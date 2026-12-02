@@ -38,7 +38,7 @@ class DashboardController
             $stats[] = ['label' => 'Permissions', 'value' => Permission::query()->where('guard_name', 'web')->count(), 'icon' => 'key-round', 'tone' => 'violet'];
         }
 
-        return view('dashboard', [
+        return view('businessOwner.Dashboard', [
             'canManageUsers' => $user->can('manage users'),
             'activeRole' => $activeRole,
             'recentUsers' => $user->can('manage users')

@@ -17,6 +17,34 @@ use App\Http\Controllers\Web\AddressController;
 use App\Http\Controllers\Web\AddressLocationController;
 
 Route::view('/', 'home')->name('home');
+// TEMPORARY: authentication is bypassed so the dashboard UI can be worked on
+// without signing in. Restore `->middleware(['auth'])` when the UI is done.
+Route::get('/owner-dashboard', function () {
+    if (! auth()->check()) {
+        $previewUser = \App\Models\User::query()->first();
+
+        abort_unless($previewUser, 404, 'Create at least one user to preview the dashboard.');
+
+        auth()->setUser($previewUser);
+    }
+
+    return view('businessOwner.Dashboard');
+})->name('owner.dashboard');
+
+
+// Language Switching
+Route::get('/language', function (Request $request) {
+
+    $locale = $request->query('locale');
+
+    abort_unless(in_array($locale, ['en', 'my']), 404);
+
+    session(['locale' => $locale]);
+
+    return redirect()->back();
+
+})->name('language.switch');
+
 
 Route::get('/dashboard', DashboardController::class)
     ->middleware(['auth', 'verified', 'can:access-admin-dashboard'])
@@ -153,8 +181,8 @@ foreach ([
 
         $suffix = $path === null || $path === ''
             ? ''
-            : '/'.implode('/', array_map('rawurlencode', explode('/', trim($path, '/'))));
-        $target = '/'.AdminDashboardAccess::slugFor($role)."/{$resource}{$suffix}";
+            : '/' . implode('/', array_map('rawurlencode', explode('/', trim($path, '/'))));
+        $target = '/' . AdminDashboardAccess::slugFor($role) . "/{$resource}{$suffix}";
         $query = $request->getQueryString();
 
         return redirect()->to($query ? "{$target}?{$query}" : $target, 307);
@@ -202,4 +230,4 @@ Route::middleware('auth')->group(function () {
     });
 });
 
-require __DIR__.'/auth.php';
+require __DIR__ . '/auth.php';

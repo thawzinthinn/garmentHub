@@ -44,24 +44,29 @@
                     <span :class="{ 'lg:hidden': sidebarCollapsed }">Dashboard</span>
                 </a>
             @endif
-            @can('viewAny', \App\Models\User::class)
-                <a href="{{ route('role.users.index') }}" @click="sidebarOpen = false" @class(['sidebar-link', 'sidebar-link-active' => request()->routeIs('role.users.*')]) :title="sidebarCollapsed ? 'Users' : null">
-                    <x-icon name="users" class="h-[18px] w-[18px] shrink-0" />
-                    <span :class="{ 'lg:hidden': sidebarCollapsed }">Users</span>
-                </a>
-            @endcan
-            @can('viewAny', \App\Models\Role::class)
-                <a href="{{ route('role.roles.index') }}" @click="sidebarOpen = false" @class(['sidebar-link', 'sidebar-link-active' => request()->routeIs('role.roles.*')]) :title="sidebarCollapsed ? 'Roles' : null">
-                    <x-icon name="shield" class="h-[18px] w-[18px] shrink-0" />
-                    <span :class="{ 'lg:hidden': sidebarCollapsed }">Roles</span>
-                </a>
-            @endcan
-            @can('viewAny', \App\Models\Permission::class)
-                <a href="{{ route('role.permissions.index') }}" @click="sidebarOpen = false" @class(['sidebar-link', 'sidebar-link-active' => request()->routeIs('role.permissions.*')]) :title="sidebarCollapsed ? 'Permissions' : null">
-                    <x-icon name="key-round" class="h-[18px] w-[18px] shrink-0" />
-                    <span :class="{ 'lg:hidden': sidebarCollapsed }">Permissions</span>
-                </a>
-            @endcan
+            {{-- Role-scoped links need an active role. Hide them while previewing
+                 the dashboard without authentication so route() never receives a
+                 missing roleSlug. --}}
+            @if (($activeRole ?? null) && isset($roleSlugs[$activeRole->id]))
+                @can('viewAny', \App\Models\User::class)
+                    <a href="{{ route('role.users.index', ['roleSlug' => $roleSlugs[$activeRole->id]]) }}" @click="sidebarOpen = false" @class(['sidebar-link', 'sidebar-link-active' => request()->routeIs('role.users.*')]) :title="sidebarCollapsed ? 'Users' : null">
+                        <x-icon name="users" class="h-[18px] w-[18px] shrink-0" />
+                        <span :class="{ 'lg:hidden': sidebarCollapsed }">Users</span>
+                    </a>
+                @endcan
+                @can('viewAny', \App\Models\Role::class)
+                    <a href="{{ route('role.roles.index', ['roleSlug' => $roleSlugs[$activeRole->id]]) }}" @click="sidebarOpen = false" @class(['sidebar-link', 'sidebar-link-active' => request()->routeIs('role.roles.*')]) :title="sidebarCollapsed ? 'Roles' : null">
+                        <x-icon name="shield" class="h-[18px] w-[18px] shrink-0" />
+                        <span :class="{ 'lg:hidden': sidebarCollapsed }">Roles</span>
+                    </a>
+                @endcan
+                @can('viewAny', \App\Models\Permission::class)
+                    <a href="{{ route('role.permissions.index', ['roleSlug' => $roleSlugs[$activeRole->id]]) }}" @click="sidebarOpen = false" @class(['sidebar-link', 'sidebar-link-active' => request()->routeIs('role.permissions.*')]) :title="sidebarCollapsed ? 'Permissions' : null">
+                        <x-icon name="key-round" class="h-[18px] w-[18px] shrink-0" />
+                        <span :class="{ 'lg:hidden': sidebarCollapsed }">Permissions</span>
+                    </a>
+                @endcan
+            @endif
         </nav>
 
         @can('manage master data')
