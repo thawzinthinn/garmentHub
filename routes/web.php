@@ -125,6 +125,22 @@ Route::middleware(['auth', 'resolve.role.dashboard', 'share.active.role'])
                 Route::put('/{permission}', [PermissionController::class, 'update'])->name('update');
                 Route::delete('/{permission}', [PermissionController::class, 'destroy'])->name('destroy');
             });
+
+        Route::get('/{module}', [DashboardController::class, 'showModule'])
+            ->whereIn('module', [
+                'supplier-material-listings', 'supplier-material-requests',
+                'shipments-delivery',
+                'platform-business-management', 'platform-supplier-management',
+                'marketplace-monitoring', 'reports-activity-logs',
+                'supplier-marketplace', 'rfqs', 'quotations', 'purchase-orders',
+                'purchase-history', 'goods-receiving', 'inventory', 'raw-materials',
+                'products', 'manufacturing', 'customers', 'sales', 'sales-history',
+                'payments', 'payment-history', 'expenses', 'employee-wages',
+                'employees', 'reports', 'business-profile', 'production-tasks',
+                'production-progress', 'material-usage', 'quality-control',
+                'daily-reports',
+            ])
+            ->name('module');
     });
 
 

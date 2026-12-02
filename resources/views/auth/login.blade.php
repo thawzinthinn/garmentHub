@@ -1,4 +1,4 @@
-<x-guest-layout>
+<x-guest-layout maxWidth="max-w-sm">
     <div class="mb-7">
         <p class="text-xs font-semibold uppercase tracking-[0.16em] text-indigo-600">Sign in</p>
         <h1 class="mt-2 text-2xl font-semibold tracking-tight text-slate-900">Welcome back</h1>

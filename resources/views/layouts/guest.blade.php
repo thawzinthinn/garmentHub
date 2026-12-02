@@ -36,11 +36,11 @@
         <x-icon name="moon" class="h-5 w-5" x-show="!dark" />
     </button>
 
-    <main class="grid min-h-screen lg:grid-cols-[minmax(0,1fr)_minmax(24rem,0.82fr)]">
+    <main class="grid min-h-screen lg:grid-cols-[minmax(0,0.78fr)_minmax(28rem,1.22fr)]">
 
         {{-- Left Branding Panel --}}
         <section
-            class="relative hidden overflow-hidden bg-[#24143f] p-10 text-white lg:flex lg:flex-col lg:justify-between xl:p-14">
+            class="relative hidden overflow-hidden bg-[#24143f] p-10 text-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:justify-between xl:p-14">
 
             {{-- Decorative Background --}}
             <div
@@ -126,7 +126,7 @@
             </a>
 
             {{-- Form Content --}}
-            <div class="w-full max-w-[25rem]">
+            <div class="mx-auto w-full {{ $maxWidth }}">
                 {{ $slot }}
             </div>
 

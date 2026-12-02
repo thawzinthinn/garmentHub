@@ -178,15 +178,6 @@
                             class="rounded-full border border-white/25 px-7 py-3.5 text-sm font-semibold transition hover:bg-white/10">
                             {{ __('Explore suppliers') }}
                         </a>
-                        {{-- Admin Dashboard Button --}}
-                        <a href="{{ route('owner.dashboard') }}"
-                            class="group inline-flex items-center gap-2 rounded-full bg-white px-7 py-3.5 text-sm font-semibold text-violet-900 shadow-lg shadow-violet-950/50 transition hover:-translate-y-0.5">
-
-                            {{ __('Admin Dashboard') }}
-
-                            <span class="transition group-hover:translate-x-1">→</span>
-
-                        </a>
                     </div>
 
                     {{-- Statistics --}}

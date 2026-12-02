@@ -10,6 +10,12 @@ return new class extends Migration {
      */
     public function up(): void
     {
+        // This migration duplicates the earlier "add missing fields" migration.
+        // Guard it so it stays safe when that migration already ran.
+        if (Schema::hasColumn('businesses', 'business_code')) {
+            return;
+        }
+
         Schema::table('businesses', function (Blueprint $table) {
 
             // Add a unique business identification code.
@@ -32,6 +38,10 @@ return new class extends Migration {
      */
     public function down(): void
     {
+        if (! Schema::hasColumn('businesses', 'business_code')) {
+            return;
+        }
+
         Schema::table('businesses', function (Blueprint $table) {
 
             $table->dropUnique(['business_code']);

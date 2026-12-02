@@ -269,6 +269,12 @@ LocalOnly!2026
 | Role administrator | `role-administrator` | `roles.rbac1331@gmail.com` |
 | Permission administrator | `permission-administrator` | `permissions.rbac1331@gmail.com` |
 | Standard user | None | `member.rbac1331@gmail.com` |
+| GarmentHub super admin | `super-admin` | `superadmin@garmenthub.test` |
+| GarmentHub business owner | `business_owner` | `business.owner@garmenthub.test` |
+| GarmentHub employer | `employer` | `employer@garmenthub.test` |
+| GarmentHub supplier | `Supplier` | `supplier@garmenthub.test` |
+
+Each GarmentHub sample account is email-verified and is redirected after login to its role dashboard at `/{roleSlug}/dashboard` (for example `/business-owner/dashboard` or `/supplier/dashboard`).
 
 These credentials are strictly for local testing. Change or remove them before using a database outside local development.
 
