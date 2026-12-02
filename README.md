@@ -135,6 +135,8 @@ docker compose -p based_code up -d --build
 
 Docker Compose starts the application, web server, database, Redis, queue worker, and scheduler.
 
+The Compose setup also starts Vite on port `5173` for live frontend development. Edit Blade templates, `resources/css/app.css`, or `resources/js/app.js` and Vite updates the page without rebuilding Docker images. Open the app through the configured `APP_HTTP_PORT` and keep the `vite` service running while developing. The first start installs npm dependencies in its own Docker volume; later starts reuse them.
+
 ### Automatic Database Migrations and Seeding
 
 The application container automatically executes:
