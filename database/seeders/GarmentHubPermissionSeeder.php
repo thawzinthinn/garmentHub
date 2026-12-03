@@ -81,7 +81,35 @@ class GarmentHubPermissionSeeder extends Seeder
         'business_owner' => self::BUSINESS_OWNER_PERMISSIONS,
         'employer' => self::EMPLOYER_PERMISSIONS,
         'Supplier' => self::SUPPLIER_PERMISSIONS,
-        'super-admin' => self::PERMISSIONS,
+        'super-admin' => [
+            'view supplier marketplace',
+            'view material requests',
+            'view shipments and delivery',
+            'view rfqs',
+            'view quotations',
+            'view purchase orders',
+            'view purchase history',
+            'view goods receiving',
+            'view inventory',
+            'view raw materials',
+            'view products',
+            'view manufacturing',
+            'view customers',
+            'view sales',
+            'view sales history',
+            'view payments',
+            'view payment history',
+            'view expenses',
+            'view employee wages',
+            'view employees',
+            'view reports',
+            'view business profile',
+            'view production tasks',
+            'view production progress',
+            'record material usage',
+            'view quality control',
+            'submit daily reports',
+        ],
     ];
 
     public function run(): void
@@ -103,6 +131,10 @@ class GarmentHubPermissionSeeder extends Seeder
 
             if (! $role) {
                 continue;
+            }
+
+            if ($roleName === 'super-admin') {
+                $role->revokePermissionTo('manage material listings');
             }
 
             foreach ($permissionNames as $permissionName) {

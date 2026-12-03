@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', $moduleTitle)
-@section('description', __('This module is ready for its implementation.'))
+@section('description', __('The menu and permission wiring are in place. Module screens can be added here.'))
 
 @section('content')
     <div class="rounded-2xl border border-dashed border-violet-200 bg-white p-10 text-center shadow-sm">

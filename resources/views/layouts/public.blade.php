@@ -104,15 +104,49 @@
                     </div>
                 </form>
 
-                <a href="{{ route('login') }}"
-                    class="text-sm font-semibold text-slate-700 transition hover:text-violet-700">
-                    {{ __('Login') }}
-                </a>
-
-                <a href="{{ route('register') }}"
-                    class="rounded-lg bg-violet-700 px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-violet-200 transition hover:bg-violet-800 hover:shadow-lg">
-                    {{ __('Get Started') }}
-                </a>
+                @auth
+                    <div class="relative" x-data="{ userMenuOpen: false }">
+                        <button type="button" @click="userMenuOpen = !userMenuOpen" @click.outside="userMenuOpen = false"
+                            :aria-expanded="userMenuOpen" aria-label="{{ __('Open profile menu') }}"
+                            class="flex items-center gap-2 rounded-lg p-1.5 text-left transition hover:bg-violet-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500">
+                            @if (auth()->user()->profileImage())
+                                <img src="{{ route('profile.image', ['user' => auth()->user()]) }}" alt="" class="h-9 w-9 rounded-full object-cover ring-2 ring-violet-100">
+                            @else
+                                <span class="flex h-9 w-9 items-center justify-center rounded-full bg-violet-100 text-sm font-semibold text-violet-700">
+                                    {{ strtoupper(substr(auth()->user()->name ?: auth()->user()->email, 0, 1)) }}
+                                </span>
+                            @endif
+                            <span class="max-w-36 truncate text-sm font-semibold text-slate-700">{{ auth()->user()->name ?: auth()->user()->email }}</span>
+                            <svg class="h-4 w-4 text-slate-400" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.22 7.47a.75.75 0 0 1 1.06 0L10 11.19l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 8.53a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd" /></svg>
+                        </button>
+                        <div x-cloak x-show="userMenuOpen" x-transition.origin.top.right
+                            class="absolute right-0 z-50 mt-2 w-64 rounded-xl border border-slate-100 bg-white p-1.5 shadow-xl shadow-slate-900/10">
+                            <div class="border-b border-slate-100 px-3 py-2">
+                                <p class="truncate text-sm font-semibold text-slate-800">{{ auth()->user()->name ?: __('Account') }}</p>
+                                <p class="truncate text-xs text-slate-500">{{ auth()->user()->email }}</p>
+                            </div>
+                            <a href="{{ \App\Support\AdminDashboardAccess::profileUrlFor(auth()->user()) }}"
+                                class="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm text-slate-700 transition hover:bg-violet-50 hover:text-violet-700">
+                                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path stroke-linecap="round" stroke-linejoin="round" d="M5 21a7 7 0 0 1 14 0"/></svg>
+                                {{ __('My profile') }}
+                            </a>
+                            <form method="POST" action="{{ route('logout') }}">
+                                @csrf
+                                <button type="submit" class="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm text-slate-700 transition hover:bg-violet-50 hover:text-violet-700">
+                                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M10 17l5-5-5-5m5 5H3m9-9h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg>
+                                    {{ __('Sign out') }}
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                @else
+                    <a href="{{ route('login') }}" class="text-sm font-semibold text-slate-700 transition hover:text-violet-700">
+                        {{ __('Login') }}
+                    </a>
+                    <a href="{{ route('register') }}" class="rounded-lg bg-violet-700 px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-violet-200 transition hover:bg-violet-800 hover:shadow-lg">
+                        {{ __('Get Started') }}
+                    </a>
+                @endauth
             </div>
 
             {{-- MOBILE MENU --}}
@@ -189,15 +223,29 @@
 
                         <hr class="my-2 border-slate-100">
 
-                        <a href="{{ route('login') }}"
-                            class="rounded-lg px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-violet-50">
-                            {{ __('Login') }}
-                        </a>
-
-                        <a href="{{ route('register') }}"
-                            class="mt-1 rounded-lg bg-violet-700 px-4 py-3 text-center text-sm font-semibold text-white transition hover:bg-violet-800">
-                            {{ __('Create an Account') }}
-                        </a>
+                        @auth
+                            <div class="my-2 border-t border-slate-100 pt-3">
+                                <div class="flex items-center gap-3 px-3 py-2">
+                                    @if (auth()->user()->profileImage())
+                                        <img src="{{ route('profile.image', ['user' => auth()->user()]) }}" alt="" class="h-10 w-10 rounded-full object-cover ring-2 ring-violet-100">
+                                    @else
+                                        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-violet-100 text-sm font-semibold text-violet-700">{{ strtoupper(substr(auth()->user()->name ?: auth()->user()->email, 0, 1)) }}</span>
+                                    @endif
+                                    <div class="min-w-0">
+                                        <p class="truncate text-sm font-semibold text-slate-800">{{ auth()->user()->name ?: __('Account') }}</p>
+                                        <p class="truncate text-xs text-slate-500">{{ auth()->user()->email }}</p>
+                                    </div>
+                                </div>
+                                <a href="{{ \App\Support\AdminDashboardAccess::profileUrlFor(auth()->user()) }}" class="mt-1 block rounded-lg px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-violet-50 hover:text-violet-700">{{ __('My profile') }}</a>
+                                <form method="POST" action="{{ route('logout') }}">
+                                    @csrf
+                                    <button type="submit" class="w-full rounded-lg px-3 py-2.5 text-left text-sm font-semibold text-slate-700 hover:bg-violet-50 hover:text-violet-700">{{ __('Sign out') }}</button>
+                                </form>
+                            </div>
+                        @else
+                            <a href="{{ route('login') }}" class="rounded-lg px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-violet-50">{{ __('Login') }}</a>
+                            <a href="{{ route('register') }}" class="mt-1 rounded-lg bg-violet-700 px-4 py-3 text-center text-sm font-semibold text-white transition hover:bg-violet-800">{{ __('Create an Account') }}</a>
+                        @endauth
                     </div>
                 </div>
             </details>

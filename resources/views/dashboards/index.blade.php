@@ -2,21 +2,35 @@
 
 @php
     $user = auth()->user();
-    $showBusinessOverview = $user->can('view reports');
-    $showProductionOverview = ! $showBusinessOverview && $user->can('view production tasks');
+    $showPlatformOverview = $user->can('manage system permissions');
+    $showBusinessOverview = !$showPlatformOverview && $user->can('view reports');
+    $showProductionOverview = !$showBusinessOverview && $user->can('view production tasks');
 @endphp
 
-@section('title', $showProductionOverview ? __('Production Dashboard') : __('Business Dashboard'))
-@section('description', $showProductionOverview
+@section('title',
+    $showPlatformOverview
+    ? __('Platform Dashboard')
+    : ($showProductionOverview
+    ? __('Production
+    Dashboard')
+    : __('Business Dashboard')))
+@section('description',
+    $showPlatformOverview
+    ? __('Manage businesses, suppliers, marketplace activity, and platform
+    reports.')
+    : ($showProductionOverview
     ? __('Your production overview for today.')
-    : __('An overview of procurement, inventory, sales and production.'))
+    : __('An overview of procurement,
+    inventory, sales and production.')))
 
 @section('content')
-    @if ($showBusinessOverview)
-        @include('dashboards.partials.business-owner')
+    @if ($showPlatformOverview)
+        @include('platform_admin.platform_admin_dashboard')
+    @elseif ($showBusinessOverview)
+        @include('business_owner.business_owner_overview')
     @elseif ($showProductionOverview)
-        @include('dashboards.partials.employer')
+        @include('employee.employee_dashboard')
     @else
-        @include('dashboards.partials.generic')
+        @include('supplier.supplier_dashboard')
     @endif
 @endsection

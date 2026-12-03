@@ -28,7 +28,7 @@ Route::get('/owner-dashboard', function () {
         auth()->setUser($previewUser);
     }
 
-    return view('businessOwner.Dashboard');
+    return view('business_owner.business_owner_dashboard');
 })->name('owner.dashboard');
 
 
@@ -125,6 +125,11 @@ Route::middleware(['auth', 'resolve.role.dashboard', 'share.active.role'])
                 Route::put('/{permission}', [PermissionController::class, 'update'])->name('update');
                 Route::delete('/{permission}', [PermissionController::class, 'destroy'])->name('destroy');
             });
+
+        Route::post('/businesses/{business}/status', [DashboardController::class, 'updateBusinessStatus'])
+            ->whereNumber('business')
+            ->middleware('can:manage system permissions')
+            ->name('businesses.status.update');
 
         Route::get('/{module}', [DashboardController::class, 'showModule'])
             ->whereIn('module', [
