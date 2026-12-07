@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\User;
+use App\Models\Role;
 use Illuminate\Support\Facades\Hash;
 use App\Contracts\UserInterface;
 use App\Events\UserRegistered;
@@ -39,6 +40,8 @@ class RegistrationService extends Common
             'name' => $data['name'],
             'email' => $email,
             'password' => Hash::make($data['password']),
+            'account_type' => $data['account_type'] ?? 'business_owner',
+            'employee_position' => $data['employee_position'] ?? null,
             'otp_hash' => Hash::make($otp),
         ];
 
@@ -109,10 +112,28 @@ class RegistrationService extends Common
             'password' => $data['password'],
         ]);
 
+        $user->forceFill([
+            'account_type' => $data['account_type'] ?? 'business_owner',
+        ])->save();
+
         // email_verified_at is deliberately set after OTP verification.
         $user->forceFill([
             'email_verified_at' => now(),
         ])->save();
+
+        $roleName = match ($data['account_type'] ?? 'business_owner') {
+            'supplier' => 'Supplier',
+            'employee' => 'employer',
+            default => 'business_owner',
+        };
+        $role = Role::query()
+            ->where('name', $roleName)
+            ->where('guard_name', 'web')
+            ->first();
+
+        if ($role) {
+            $user->assignRole($role);
+        }
 
         Redis::del($key);
         Redis::del($attemptKey);

@@ -48,7 +48,7 @@
                 </a>
 
                 {{-- SUPPLIERS --}}
-                <a href="{{ route('home') }}#suppliers"
+                <a href="{{ route('supplier.marketplace.public') }}"
                     class="text-sm font-medium text-slate-600 transition hover:text-violet-700">
                     {{ __('Suppliers') }}
                 </a>
@@ -174,7 +174,7 @@
                             {{ __('Home') }}
                         </a>
 
-                        <a href="{{ route('home') }}#suppliers"
+                        <a href="{{ route('supplier.marketplace.public') }}"
                             class="rounded-lg px-3 py-2.5 text-sm text-slate-600 hover:bg-violet-50 hover:text-violet-700">
                             {{ __('Suppliers') }}
                         </a>

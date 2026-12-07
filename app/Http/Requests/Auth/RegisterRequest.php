@@ -15,6 +15,8 @@ class RegisterRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:255'],
+            'account_type' => ['required', 'in:business_owner,supplier,employee'],
+            'employee_position' => ['required_if:account_type,employee', 'nullable', 'in:production_manager,inventory_warehouse_manager'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
             'password_confirmation' => ['required'],

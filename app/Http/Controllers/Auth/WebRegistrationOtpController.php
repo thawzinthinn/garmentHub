@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Auth;
 
 use Illuminate\Routing\Controller;
+use Illuminate\Support\Facades\Auth;
+use App\Support\AdminDashboardAccess;
 use App\Services\RegistrationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -50,9 +52,10 @@ class WebRegistrationOtpController extends Controller
         }
 
         $request->session()->forget('pending_registration_email');
+        Auth::login($user);
+        $request->session()->regenerate();
 
-        return redirect()->route('login')
-            ->with('status', 'Email verified successfully. Please log in.');
+        return redirect()->to(AdminDashboardAccess::dashboardUrlFor($user));
     }
 
     public function resend(Request $request): RedirectResponse

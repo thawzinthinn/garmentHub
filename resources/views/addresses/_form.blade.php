@@ -1,13 +1,13 @@
 @csrf
-<div class="surface-card grid gap-4 p-5 sm:grid-cols-2 sm:p-6" x-data="addressForm()">
+<div class="grid gap-5 rounded-xl border border-slate-200 bg-slate-50/60 p-4 sm:grid-cols-2 sm:p-5" x-data="addressForm()">
     <div class="sm:col-span-2">
-        <label class="field-label" for="address_line_1">Address line 1</label>
+        <label class="field-label" for="address_line_1">Street address</label>
         <input class="input-control" id="address_line_1" name="address_line_1" required maxlength="255" value="{{ old('address_line_1', $address->address_line_1) }}">
         <x-input-error :messages="$errors->get('address_line_1')" />
     </div>
-    <div class="sm:col-span-2">
-        <label class="field-label" for="address_line_2">Address line 2</label>
-        <input class="input-control" id="address_line_2" name="address_line_2" maxlength="255" value="{{ old('address_line_2', $address->address_line_2) }}">
+    <div class="sm:col-span-2 border-t border-slate-200 pt-4">
+        <h4 class="text-sm font-semibold text-slate-800">Location details</h4>
+        <p class="mt-1 text-xs leading-5 text-slate-500">Choose a country first, then select each location level.</p>
     </div>
     <div>
         <label class="field-label" for="country_id">Country</label>
@@ -38,23 +38,7 @@
             <x-input-error :messages="$errors->get($field)" />
         </div>
     @endforeach
-    <div>
-        <label class="field-label" for="building_name">Building name</label>
-        <input class="input-control" id="building_name" name="building_name" value="{{ old('building_name', $address->building_name) }}">
-    </div>
-    <div>
-        <label class="field-label" for="unit_number">Unit / Room</label>
-        <input class="input-control" id="unit_number" name="unit_number" value="{{ old('unit_number', $address->unit_number) }}">
-    </div>
-    <div>
-        <label class="field-label" for="postal_code">Postal code</label>
-        <input class="input-control" id="postal_code" name="postal_code" value="{{ old('postal_code', $address->postal_code) }}">
-    </div>
-    <div>
-        <label class="field-label" for="landmark">Landmark</label>
-        <input class="input-control" id="landmark" name="landmark" value="{{ old('landmark', $address->landmark) }}">
-    </div>
-    <div class="sm:col-span-2">
+    <div class="sm:col-span-2 border-t border-slate-200 pt-4">
         <label class="inline-flex items-center gap-2 text-sm text-slate-700">
             <input type="checkbox" name="is_default" value="1" @checked(old('is_default', $address->is_default))>
             Set as my default address

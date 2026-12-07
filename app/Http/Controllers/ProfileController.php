@@ -12,6 +12,7 @@ use App\Models\State;
 use App\Models\Township;
 use App\Support\AdminDashboardAccess;
 use App\Traits\HasMedia;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -39,9 +40,9 @@ class ProfileController extends Controller
         }
 
         $user = $request->user();
-
         $user->loadMissing(['roles', 'media']);
 
+        // Personal addresses
         $addresses = $user->addresses()
             ->with(['country', 'state', 'district', 'township', 'ward'])
             ->latest()
@@ -58,26 +59,123 @@ class ProfileController extends Controller
         $districtId = old('district_id', $address->district_id);
         $townshipId = old('township_id', $address->township_id);
 
+        // Role checks
+        $isSupplier = $user->hasRole('Supplier');
+        $isBusinessOwner = $user->hasRole('Business Owner');
+        $isEmployee = $user->hasRole('Production Manager');
+        $isPlatformAdmin = $user->hasRole('Platform Admin');
+
+        // Supplier profile
+        $supplierProfile = null;
+
+        if ($isSupplier) {
+            $supplierProfile = DB::table('supplier_profiles as sp')
+                ->leftJoin(
+                    'master_data_items as status',
+                    'status.id',
+                    '=',
+                    'sp.supplier_status_id'
+                )
+                ->where('sp.user_id', $user->id)
+                ->select([
+                    'sp.id',
+                    'sp.supplier_name',
+                    'sp.supplier_code',
+                    'sp.description',
+                    'status.label as status_label',
+                ])
+                ->first();
+        }
+
+        // Businesses owned by this user
+        $ownedBusinesses = collect();
+
+        if ($isBusinessOwner) {
+            $ownedBusinesses = DB::table('businesses as b')
+                ->leftJoin(
+                    'master_data_items as status',
+                    'status.id',
+                    '=',
+                    'b.business_status_id'
+                )
+                ->where('b.owner_user_id', $user->id)
+                ->select([
+                    'b.id',
+                    'b.business_name',
+                    'b.business_code',
+                    'b.description',
+                    'b.business_email',
+                    'b.business_phone',
+                    'status.label as status_label',
+                ])
+                ->orderBy('b.business_name')
+                ->get();
+        }
+
+        // Employee business memberships
+        $employeeMemberships = collect();
+
+        if ($isEmployee) {
+            $employeeMemberships = DB::table('business_memberships as bm')
+                ->join('businesses as b', 'b.id', '=', 'bm.business_id')
+                ->join('roles as r', 'r.id', '=', 'bm.business_role_id')
+                ->leftJoin(
+                    'master_data_items as status',
+                    'status.id',
+                    '=',
+                    'bm.membership_status_id'
+                )
+                ->where('bm.user_id', $user->id)
+                ->select([
+                    'bm.id',
+                    'bm.joined_at',
+                    'bm.left_at',
+                    'b.business_name',
+                    'b.business_code',
+                    'r.name as business_role',
+                    'status.label as status_label',
+                ])
+                ->orderByDesc('bm.created_at')
+                ->get();
+        }
+
         return view('profile.edit', [
             'user' => $user,
+
+            // Existing personal profile data
             'addresses' => $addresses,
             'countries' => Country::query()->orderBy('name')->get(),
+
             'locationOptions' => [
                 'state_id' => $countryId
                     ? State::where('country_id', $countryId)->orderBy('name')->get()
                     : collect(),
+
                 'district_id' => $stateId
                     ? District::where('state_id', $stateId)->orderBy('name')->get()
                     : collect(),
+
                 'township_id' => $districtId
                     ? Township::where('district_id', $districtId)->orderBy('name')->get()
                     : collect(),
+
                 'ward_id' => $townshipId
                     ? Ward::where('township_id', $townshipId)->orderBy('name')->get()
                     : collect(),
             ],
+
             'address' => $address,
             'roleDashboard' => $request->routeIs('role.profile'),
+
+            // Role-specific information
+            'isSupplier' => $isSupplier,
+            'isBusinessOwner' => $isBusinessOwner,
+            'isEmployee' => $isEmployee,
+            'isPlatformAdmin' => $isPlatformAdmin,
+
+            'supplierProfile' => $supplierProfile,
+            'ownedBusinesses' => $ownedBusinesses,
+            'employeeMemberships' => $employeeMemberships,
         ]);
     }
 
@@ -102,6 +200,51 @@ class ProfileController extends Controller
 
         return Redirect::to($this->profileUrl($roleSlug))->with('status', 'profile-updated');
     }
+
+
+    /**
+     * Update the logged-in supplier's profile information.
+     */
+    public function updateSupplierProfile(
+        Request $request,
+        ?string $roleSlug = null
+    ): RedirectResponse {
+        if ($redirect = $this->legacyProfileRedirect($request)) {
+            return $redirect;
+        }
+
+        $user = $request->user();
+
+        $this->authorize('update', $user);
+
+        // Only Supplier accounts can update supplier information.
+        abort_unless($user->hasRole('Supplier'), 403);
+
+        $validated = $request->validate([
+            'supplier_name' => ['required', 'string', 'max:180'],
+            'description' => ['nullable', 'string'],
+        ]);
+
+        $supplierProfile = DB::table('supplier_profiles')
+            ->where('user_id', $user->id);
+
+        if (!$supplierProfile->exists()) {
+            return Redirect::to($this->profileUrl($roleSlug))
+                ->withErrors([
+                    'supplier_profile' => 'Supplier profile not found.',
+                ]);
+        }
+
+        $supplierProfile->update([
+            'supplier_name' => $validated['supplier_name'],
+            'description' => $validated['description'] ?? null,
+            'updated_at' => now(),
+        ]);
+
+        return Redirect::to($this->profileUrl($roleSlug))
+            ->with('status', 'supplier-profile-updated');
+    }
+
 
     public function updateImage(Request $request, ?string $roleSlug = null): RedirectResponse
     {
@@ -140,7 +283,7 @@ class ProfileController extends Controller
         $this->authorize('view', $user);
 
         $media = $user->profileImage();
-        if (! $media || ! Storage::disk('private')->exists($media->url)) {
+        if (!$media || !Storage::disk('private')->exists($media->url)) {
             abort(404);
         }
 
@@ -186,7 +329,7 @@ class ProfileController extends Controller
 
     private function legacyProfileRedirect(Request $request): ?RedirectResponse
     {
-        if (! $request->routeIs('profile.*')) {
+        if (!$request->routeIs('profile.*')) {
             return null;
         }
 

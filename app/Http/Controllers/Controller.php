@@ -10,7 +10,7 @@ use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Foundation\Validation\ValidatesRequests;
 use App\Traits\{
     apiResponse,
-    serviceHelper,
+    serviceHelper,  
     configFileHandler,
     viewHelper,
     CacheHelper

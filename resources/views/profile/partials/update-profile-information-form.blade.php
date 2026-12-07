@@ -5,7 +5,7 @@
         </h2>
 
         <p class="mt-1 text-sm text-gray-600">
-            {{ __("Update your account's profile information and email address.") }}
+            {{ __("Update your name, phone number, and email address.") }}
         </p>
     </header>
 
@@ -13,14 +13,23 @@
         @csrf
     </form>
 
-    <form method="post" action="{{ ($roleDashboard ?? false) ? route('role.profile.update', ['roleSlug' => $roleSlugs[$activeRole->id]]) : route('profile.update') }}" class="mt-6 space-y-6">
+    <form method="post" action="{{ ($roleDashboard ?? false) ? route('role.profile.update', ['roleSlug' => $roleSlugs[$activeRole->id]]) : route('profile.update') }}" class="mt-6 space-y-5">
         @csrf
         @method('patch')
 
-        <div>
-            <x-input-label for="name" :value="__('Name')" />
-            <x-text-input id="name" name="name" type="text" class="mt-1 block w-full" :value="old('name', $user->name)" required autofocus autocomplete="name" />
-            <x-input-error class="mt-2" :messages="$errors->get('name')" />
+        <div class="grid gap-5 sm:grid-cols-2">
+            <div>
+                <x-input-label for="name" :value="__('Name')" />
+                <x-text-input id="name" name="name" type="text" class="mt-1 block w-full" :value="old('name', $user->name)" required autofocus autocomplete="name" />
+                <x-input-error class="mt-2" :messages="$errors->get('name')" />
+            </div>
+
+            <div>
+                <x-input-label for="phone" :value="__('Phone Number')" />
+                <x-text-input id="phone" name="phone" type="tel" class="mt-1 block w-full" :value="old('phone', $user->phone)" autocomplete="tel" inputmode="tel" maxlength="30" placeholder="+95 9..." />
+                <p class="mt-1 text-xs text-gray-500">{{ __('Include your country code if applicable.') }}</p>
+                <x-input-error class="mt-2" :messages="$errors->get('phone')" />
+            </div>
         </div>
 
         <div>

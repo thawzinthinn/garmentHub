@@ -9,7 +9,7 @@
     class="fixed inset-0 z-40 bg-slate-950/40 lg:hidden" aria-hidden="true"></div>
 
 <aside
-    class="fixed inset-y-0 left-0 z-50 flex w-64 -translate-x-full flex-col border-r border-slate-800 bg-slate-950 text-slate-300 transition-[width,transform] duration-200 lg:translate-x-0"
+    class="fixed inset-y-0 left-0 z-50 flex w-64 -translate-x-full flex-col border-r border-slate-800 bg-[#2A0542] text-slate-300 transition-[width,transform] duration-200 lg:translate-x-0"
     :class="{ 'translate-x-0': sidebarOpen, '-translate-x-full': !sidebarOpen, 'lg:w-[5.5rem]': sidebarCollapsed }"
     aria-label="Main navigation">
     <div class="flex h-[4.5rem] items-center gap-3 border-b border-slate-800 px-5">

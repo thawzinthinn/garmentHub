@@ -48,6 +48,8 @@ class RegisteredUserController extends Controller
             'name' => $validated['name'],
             'email' => $email,
             'password' => $validated['password'],
+            'account_type' => $validated['account_type'],
+            'employee_position' => $validated['employee_position'] ?? null,
         ]);
 
         $request->session()->put('pending_registration_email', $email);

@@ -49,7 +49,24 @@ final class AdminDashboardAccess
     public static function activeRole(User $user, ?int $preferredRoleId = null): ?Role
     {
         $roles = self::assignedRoles($user);
-        $preferredRoleId ??= session('active_role_id');
+        $accountRoleName = match ($user->account_type) {
+            'business_owner' => 'business_owner',
+            'supplier' => 'Supplier',
+            'employee' => 'employer',
+            default => null,
+        };
+        $accountRole = $accountRoleName
+            ? $roles->firstWhere('name', $accountRoleName)
+            : null;
+
+        // Account type should determine the landing dashboard when the user
+        // has more than one role or a stale role selection in their session.
+        if ($accountRole) {
+            $preferredRoleId = (int) $accountRole->getKey();
+        } else {
+            $preferredRoleId ??= session('active_role_id');
+        }
+
         $role = $roles->firstWhere('id', $preferredRoleId) ?? $roles->first();
 
         if ($role) {
@@ -63,11 +80,35 @@ final class AdminDashboardAccess
 
     public static function dashboardUrlFor(User $user): string
     {
+        self::assignAccountRoleIfMissing($user);
         $role = self::activeRole($user);
 
         return $role
             ? route('role.dashboard', ['roleSlug' => self::slugFor($role)])
             : route('home');
+    }
+
+    private static function assignAccountRoleIfMissing(User $user): void
+    {
+        $roleName = match ($user->account_type) {
+            'business_owner' => 'business_owner',
+            'supplier' => 'Supplier',
+            'employee' => 'employer',
+            default => null,
+        };
+
+        if (! $roleName || $user->hasRole($roleName, 'web')) {
+            return;
+        }
+
+        $role = Role::query()
+            ->where('name', $roleName)
+            ->where('guard_name', 'web')
+            ->first();
+
+        if ($role) {
+            $user->assignRole($role);
+        }
     }
 
     public static function profileUrlFor(User $user): string

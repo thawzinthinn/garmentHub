@@ -24,6 +24,8 @@ use App\Repositories\UserRepository;
 use App\Repositories\roleRepository;
 use App\Services\configFiles;
 use Illuminate\Support\ServiceProvider;
+use App\Contracts\SupplierMaterialListingInterface;
+use App\Repositories\SupplierMaterialListingRepository;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -40,6 +42,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(MasterDataItemInterface::class, MasterDataItemRepository::class);
         $this->app->bind(MediaInterface::class, MediaRepository::class);
         $this->app->bind(configFiles::class);
+        $this->app->bind(SupplierMaterialListingInterface::class,SupplierMaterialListingRepository::class);
     }
 
     public function boot(): void

@@ -4,11 +4,6 @@
 
 @section('content')
 
-    {{-- ==========================================
-        1. LANDING PAGE DATA
-        Store the information used throughout the page.
-    ========================================== --}}
-
     @php
 
         // Main features of GarmentHub
@@ -28,25 +23,6 @@
             [
                 'title' => __('Business records'),
                 'description' => __('Keep sales, expenses and wages in one place.'),
-            ],
-        ];
-
-        // Supplier marketplace information
-        $supplierCards = [
-            [
-                'category' => __('Profiles'),
-                'title' => __('Discover suppliers'),
-                'description' => __('View public supplier information and their material offerings.'),
-            ],
-            [
-                'category' => __('Directory'),
-                'title' => __('Browse by category'),
-                'description' => __('Find suppliers by the materials and products they provide.'),
-            ],
-            [
-                'category' => __('Procurement'),
-                'title' => __('Request a quote'),
-                'description' => __('Sign in when you are ready to submit a Request for Quotation.'),
             ],
         ];
 
@@ -100,36 +76,28 @@
     <div class="font-sans text-slate-900 antialiased">
 
         {{-- ==========================================
-            2. HERO SECTION
-            Main landing page banner.
+            1. HERO SECTION
         ========================================== --}}
 
         <section class="relative isolate overflow-hidden bg-violet-950 text-white">
 
-            {{-- Background image --}}
             <img src="https://images.unsplash.com/photo-1558769132-cb1aea458c5e?auto=format&fit=crop&w=1920&q=80"
                 alt="" aria-hidden="true" class="absolute inset-0 -z-20 h-full w-full object-cover opacity-25">
 
-            {{-- Dark overlay --}}
             <div class="absolute inset-0 -z-10 bg-gradient-to-br from-violet-950 via-violet-950/90 to-purple-900/80"></div>
 
-            {{-- Background decoration --}}
             <div class="absolute -left-32 top-20 -z-10 h-96 w-96 rounded-full bg-violet-600/30 blur-3xl"></div>
 
             <div class="absolute -right-20 bottom-0 -z-10 h-80 w-80 rounded-full bg-fuchsia-500/20 blur-3xl"></div>
 
-            {{-- Decorative dot pattern --}}
             <div class="absolute inset-0 -z-10 opacity-[0.07]"
                 style="background-image: radial-gradient(circle, #fff 1px, transparent 1px); background-size: 28px 28px;">
             </div>
 
-            {{-- Hero content --}}
             <div class="mx-auto grid max-w-6xl items-center gap-16 px-6 py-24 sm:py-32 lg:grid-cols-[1.1fr_1fr]">
 
-                {{-- Left side: Text and buttons --}}
                 <div>
 
-                    {{-- Small label --}}
                     <span
                         class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-xs font-medium backdrop-blur">
 
@@ -143,7 +111,6 @@
 
                     </span>
 
-                    {{-- Main heading --}}
                     <h1 class="mt-8 text-5xl font-semibold leading-[1.02] tracking-tight sm:text-7xl">
 
                         {{ __('Better work.') }}
@@ -157,30 +124,25 @@
 
                     </h1>
 
-                    {{-- Introduction --}}
                     <p class="mt-8 max-w-xl text-lg leading-8 text-violet-100/80">
                         {{ __('Manage production, inventory, sales and records — and discover trusted suppliers and materials — in one connected platform.') }}
                     </p>
 
-                    {{-- Hero buttons --}}
                     <div class="mt-10 flex flex-wrap gap-3">
 
-                        {{-- Register button --}}
                         <a href="{{ route('register') }}"
                             class="group inline-flex items-center gap-2 rounded-full bg-white px-7 py-3.5 text-sm font-semibold text-violet-900 shadow-lg shadow-violet-950/50 transition hover:-translate-y-0.5">
                             {{ __('Get started') }}
-
                             <span class="transition group-hover:translate-x-1">→</span>
                         </a>
 
-                        {{-- Supplier section button --}}
                         <a href="#suppliers"
                             class="rounded-full border border-white/25 px-7 py-3.5 text-sm font-semibold transition hover:bg-white/10">
                             {{ __('Explore suppliers') }}
                         </a>
+
                     </div>
 
-                    {{-- Statistics --}}
                     <div class="mt-12 flex flex-wrap gap-10 border-t border-white/10 pt-8">
 
                         <div>
@@ -208,20 +170,16 @@
 
                 </div>
 
-                {{-- Right side: Image collage --}}
                 <div class="relative hidden h-[520px] lg:block">
 
-                    {{-- Clothing image --}}
                     <img src="https://images.unsplash.com/photo-1558769132-cb1aea458c5e?auto=format&fit=crop&w=900&q=80"
                         alt="{{ __('Clothing rack') }}"
                         class="absolute right-0 top-0 h-[400px] w-[300px] rotate-2 rounded-3xl object-cover shadow-2xl ring-1 ring-white/10">
 
-                    {{-- Fabric image --}}
                     <img src="https://images.unsplash.com/photo-1528459801416-a9e53bbf4e17?auto=format&fit=crop&w=700&q=80"
                         alt="{{ __('Fabric rolls') }}"
                         class="absolute bottom-0 left-4 h-[280px] w-[240px] -rotate-3 rounded-3xl object-cover shadow-2xl ring-4 ring-violet-950">
 
-                    {{-- Production progress card --}}
                     <div
                         class="absolute left-0 top-16 w-56 rounded-2xl border border-white/10 bg-white/10 p-4 backdrop-blur-md">
 
@@ -243,7 +201,6 @@
 
                     </div>
 
-                    {{-- Quotation notification card --}}
                     <div
                         class="absolute bottom-12 right-2 flex items-center gap-3 rounded-2xl bg-white p-4 text-slate-900 shadow-2xl">
 
@@ -270,8 +227,7 @@
         </section>
 
         {{-- ==========================================
-            3. FEATURES SECTION
-            Display the main features of GarmentHub.
+            2. FEATURES SECTION
         ========================================== --}}
 
         <section class="border-y border-violet-100 bg-white">
@@ -298,15 +254,14 @@
         </section>
 
         {{-- ==========================================
-            4. SUPPLIER MARKETPLACE
-            Search and discover suppliers.
+            3. SUPPLIER MARKETPLACE
+            Display actual supplier profiles.
         ========================================== --}}
 
         <section id="suppliers" class="scroll-mt-16 bg-white">
 
             <div class="mx-auto max-w-6xl px-6 py-24">
 
-                {{-- Section heading --}}
                 <div class="max-w-2xl">
 
                     <p class="text-xs font-semibold uppercase tracking-[0.2em] text-violet-700">
@@ -324,7 +279,8 @@
                 </div>
 
                 {{-- Supplier search form --}}
-                <form action="{{ url('/suppliers') }}" method="GET" class="mt-10 flex max-w-xl gap-2">
+
+                <form action="{{ route('supplier.marketplace.public') }}" method="GET" class="mt-10 flex max-w-xl gap-2">
 
                     <label for="supplier-search" class="sr-only">
                         {{ __('Search suppliers') }}
@@ -341,35 +297,79 @@
 
                 </form>
 
-                {{-- Supplier information cards --}}
-                <div
-                    class="mt-16 grid gap-px overflow-hidden rounded-md border border-violet-100 bg-violet-100 md:grid-cols-3">
+                {{-- Actual supplier profile cards --}}
 
-                    @foreach ($supplierCards as $supplier)
-                        <div class="bg-white p-8">
+                <div class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
 
-                            <p class="text-xs text-slate-500">
-                                {{ $supplier['category'] }}
-                            </p>
+                    @forelse (($suppliers ?? collect()) as $supplier)
+                        <article
+                            class="group flex flex-col rounded-xl border border-violet-100 bg-white p-7 transition duration-300 hover:-translate-y-1 hover:border-violet-300 hover:shadow-lg hover:shadow-violet-100/60">
 
-                            <h3 class="mt-3 text-lg font-medium">
-                                {{ $supplier['title'] }}
+                            {{-- Supplier icon --}}
+
+                            <div
+                                class="flex h-12 w-12 items-center justify-center rounded-xl bg-violet-100 text-xl font-semibold text-violet-800">
+                                {{ strtoupper(substr($supplier->supplier_name, 0, 1)) }}
+                            </div>
+
+                            {{-- Supplier name --}}
+
+                            <h3 class="mt-5 text-lg font-semibold text-slate-900">
+                                {{ $supplier->supplier_name }}
                             </h3>
 
-                            <p class="mt-2 text-sm leading-6 text-slate-500">
-                                {{ $supplier['description'] }}
+                            {{-- Supplier code --}}
+
+                            @if ($supplier->supplier_code)
+                                <p class="mt-1 text-xs font-medium uppercase tracking-wider text-violet-700">
+                                    {{ __('Supplier Code') }}: {{ $supplier->supplier_code }}
+                                </p>
+                            @endif
+
+                            {{-- Supplier description --}}
+
+                            <p class="mt-4 flex-1 text-sm leading-6 text-slate-500">
+                                {{ $supplier->description ?: __('No supplier description is available yet.') }}
+                            </p>
+
+                            <div class="mt-6 border-t border-violet-100 pt-4">
+
+                                <span class="text-sm font-medium text-violet-800">
+                                    {{ __('Supplier profile') }}
+                                </span>
+
+                            </div>
+
+                        </article>
+
+                    @empty
+
+                        <div
+                            class="col-span-full rounded-xl border border-dashed border-violet-200 bg-violet-50/50 px-6 py-14 text-center">
+
+                            <div
+                                class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-violet-100 text-2xl text-violet-700">
+                                <span>⌕</span>
+                            </div>
+
+                            <h3 class="mt-5 text-lg font-semibold text-slate-900">
+                                {{ __('No supplier profiles available yet.') }}
+                            </h3>
+
+                            <p class="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-500">
+                                {{ __('Supplier profiles will appear here when they become available.') }}
                             </p>
 
                         </div>
-                    @endforeach
+                    @endforelse
 
                 </div>
 
                 {{-- Browse all suppliers --}}
-                <a href="{{ url('/suppliers') }}"
-                    class="mt-10 inline-flex items-center gap-2 text-sm font-medium hover:underline">
-                    {{ __('Browse all suppliers') }}
 
+                <a href="{{ route('supplier.marketplace.public') }}"
+                    class="mt-10 inline-flex items-center gap-2 text-sm font-medium text-violet-800 hover:underline">
+                    {{ __('Browse all suppliers') }}
                     <span>→</span>
                 </a>
 
@@ -378,15 +378,13 @@
         </section>
 
         {{-- ==========================================
-            5. MATERIAL DIRECTORY
-            Display fabric and material categories.
+            4. MATERIAL DIRECTORY
         ========================================== --}}
 
         <section id="materials" class="scroll-mt-16 bg-violet-50">
 
             <div class="mx-auto max-w-6xl px-6 py-24">
 
-                {{-- Section heading --}}
                 <div class="max-w-2xl">
 
                     <p class="text-xs font-semibold uppercase tracking-[0.2em] text-violet-700">
@@ -403,7 +401,6 @@
 
                 </div>
 
-                {{-- Material search form --}}
                 <form action="{{ url('/materials') }}" method="GET" class="mt-10 flex max-w-xl gap-2">
 
                     <label for="material-search" class="sr-only">
@@ -421,13 +418,11 @@
 
                 </form>
 
-                {{-- Material category cards --}}
                 <div class="mt-16 grid gap-8 md:grid-cols-3">
 
                     @foreach ($materials as $material)
                         <a href="{{ url('/materials') }}?category={{ $material['category'] }}" class="group block">
 
-                            {{-- Material image --}}
                             <div class="overflow-hidden rounded-md">
 
                                 <img src="{{ $material['image'] }}" alt="{{ $material['title'] }}" loading="lazy"
@@ -435,7 +430,6 @@
 
                             </div>
 
-                            {{-- Material title --}}
                             <h3 class="mt-5 flex items-center justify-between font-medium">
 
                                 {{ $material['title'] }}
@@ -446,7 +440,6 @@
 
                             </h3>
 
-                            {{-- Material description --}}
                             <p class="mt-1 text-sm text-slate-500">
                                 {{ $material['description'] }}
                             </p>
@@ -461,15 +454,13 @@
         </section>
 
         {{-- ==========================================
-            6. HOW IT WORKS
-            Explain the GarmentHub workflow.
+            5. HOW IT WORKS
         ========================================== --}}
 
         <section id="how-it-works" class="scroll-mt-16 bg-white">
 
             <div class="mx-auto max-w-6xl px-6 py-24">
 
-                {{-- Section heading --}}
                 <div class="max-w-2xl">
 
                     <p class="text-xs font-semibold uppercase tracking-[0.2em] text-violet-700">
@@ -486,23 +477,19 @@
 
                 </div>
 
-                {{-- Workflow steps --}}
                 <ol class="mt-16 grid gap-10 md:grid-cols-2 lg:grid-cols-4">
 
                     @foreach ($workflowSteps as $index => $step)
                         <li class="border-t border-violet-700 pt-6">
 
-                            {{-- Step number --}}
                             <span class="text-sm tabular-nums text-violet-700">
                                 {{ str_pad($index + 1, 2, '0', STR_PAD_LEFT) }}
                             </span>
 
-                            {{-- Step title --}}
                             <h3 class="mt-3 font-medium">
                                 {{ $step['title'] }}
                             </h3>
 
-                            {{-- Step description --}}
                             <p class="mt-2 text-sm leading-6 text-slate-500">
                                 {{ $step['description'] }}
                             </p>
@@ -517,20 +504,17 @@
         </section>
 
         {{-- ==========================================
-            7. ABOUT SECTION
-            Introduce the GarmentHub platform.
+            6. ABOUT SECTION
         ========================================== --}}
 
         <section id="about" class="scroll-mt-16 border-t border-violet-100 bg-white">
 
             <div class="mx-auto grid max-w-6xl items-center gap-16 px-6 py-24 lg:grid-cols-2">
 
-                {{-- About image --}}
                 <img src="https://images.unsplash.com/photo-1452860606245-08befc0ff44b?auto=format&fit=crop&w=1200&q=80"
                     alt="{{ __('Garment business operations') }}" loading="lazy"
                     class="aspect-[4/3] w-full rounded-md object-cover">
 
-                {{-- About text --}}
                 <div class="max-w-2xl">
 
                     <p class="text-xs font-semibold uppercase tracking-[0.2em] text-violet-700">
@@ -552,8 +536,7 @@
         </section>
 
         {{-- ==========================================
-            8. CONTACT SECTION
-            Provide registration and login links.
+            7. CONTACT SECTION
         ========================================== --}}
 
         <section id="contact" class="scroll-mt-16 bg-violet-900 text-white">
@@ -561,7 +544,6 @@
             <div
                 class="mx-auto flex max-w-6xl flex-col items-start justify-between gap-8 px-6 py-20 md:flex-row md:items-end">
 
-                {{-- Contact heading --}}
                 <div>
 
                     <h2 class="text-3xl font-semibold tracking-tight sm:text-4xl">
@@ -574,7 +556,6 @@
 
                 </div>
 
-                {{-- Registration and login buttons --}}
                 <div class="flex gap-3">
 
                     <a href="{{ route('register') }}"

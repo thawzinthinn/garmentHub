@@ -10,17 +10,30 @@ use App\Http\Controllers\Web\PaymentController;
 use App\Http\Controllers\Web\PermissionController;
 use App\Http\Controllers\Web\RoleController;
 use App\Http\Controllers\Web\UserController;
-use App\Support\AdminDashboardAccess;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Web\AddressController;
 use App\Http\Controllers\Web\AddressLocationController;
+use App\Http\Controllers\Web\SupplierMaterialListingController;
+use App\Support\AdminDashboardAccess;
+use App\Models\SupplierProfile;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
 
-Route::view('/', 'home')->name('home');
+Route::get('/', function () {
+    $suppliers = SupplierProfile::latest()
+        ->take(6)
+        ->get();
+
+    return view('home', compact('suppliers'));
+})->name('home');
+
+Route::get('/supplier-marketplace', function () {
+    return view('business_owner.supplier_marketplace');
+})->name('supplier.marketplace.public');
+
 // TEMPORARY: authentication is bypassed so the dashboard UI can be worked on
 // without signing in. Restore `->middleware(['auth'])` when the UI is done.
 Route::get('/owner-dashboard', function () {
-    if (! auth()->check()) {
+    if (!auth()->check()) {
         $previewUser = \App\Models\User::query()->first();
 
         abort_unless($previewUser, 404, 'Create at least one user to preview the dashboard.');
@@ -31,10 +44,8 @@ Route::get('/owner-dashboard', function () {
     return view('business_owner.business_owner_dashboard');
 })->name('owner.dashboard');
 
-
 // Language Switching
 Route::get('/language', function (Request $request) {
-
     $locale = $request->query('locale');
 
     abort_unless(in_array($locale, ['en', 'my']), 404);
@@ -42,9 +53,7 @@ Route::get('/language', function (Request $request) {
     session(['locale' => $locale]);
 
     return redirect()->back();
-
 })->name('language.switch');
-
 
 Route::get('/dashboard', DashboardController::class)
     ->middleware(['auth', 'verified', 'can:access-admin-dashboard'])
@@ -54,6 +63,7 @@ Route::post('/active-role', function (Request $request) {
     $validated = $request->validate([
         'role_id' => ['required', 'integer'],
     ]);
+
     $role = AdminDashboardAccess::assignedRoles($request->user())
         ->firstWhere('id', (int) $validated['role_id']);
 
@@ -71,6 +81,7 @@ Route::middleware(['auth', 'resolve.role.dashboard', 'share.active.role'])
     ->where(['roleSlug' => '[A-Za-z0-9][A-Za-z0-9-]*'])
     ->name('role.')
     ->group(function () {
+
         Route::get('/dashboard', DashboardController::class)
             ->middleware('verified')
             ->name('dashboard');
@@ -80,6 +91,11 @@ Route::middleware(['auth', 'resolve.role.dashboard', 'share.active.role'])
         Route::post('/profile/image', [ProfileController::class, 'updateImage'])->name('profile.image.update');
         Route::delete('/profile/image', [ProfileController::class, 'deleteImage'])->name('profile.image.delete');
         Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+        Route::patch('/profile/supplier', [
+            ProfileController::class,
+            'updateSupplierProfile'
+        ])->name('profile.supplier.update');
 
         Route::prefix('two-factor')
             ->name('twofactor.')
@@ -131,28 +147,66 @@ Route::middleware(['auth', 'resolve.role.dashboard', 'share.active.role'])
             ->middleware('can:manage system permissions')
             ->name('businesses.status.update');
 
+        /*
+        |--------------------------------------------------------------------------
+        | Supplier Material Listings
+        |--------------------------------------------------------------------------
+        */
+
+        Route::get(
+            '/supplier-material-listings',
+            [SupplierMaterialListingController::class, 'index']
+        )->name('supplier.material-listings.index');
+
+        Route::post(
+            '/supplier-material-listings',
+            [SupplierMaterialListingController::class, 'store']
+        )->name('supplier.material-listings.store');
+        /*
+        |--------------------------------------------------------------------------
+        | Existing Generic Dashboard Module Route
+        |--------------------------------------------------------------------------
+        */
+
         Route::get('/{module}', [DashboardController::class, 'showModule'])
             ->whereIn('module', [
-                'supplier-material-listings', 'supplier-material-requests',
+                'supplier-material-listings',
+                'supplier-material-requests',
                 'shipments-delivery',
-                'platform-business-management', 'platform-supplier-management',
-                'marketplace-monitoring', 'reports-activity-logs',
-                'supplier-marketplace', 'rfqs', 'quotations', 'purchase-orders',
-                'purchase-history', 'goods-receiving', 'inventory', 'raw-materials',
-                'products', 'manufacturing', 'customers', 'sales', 'sales-history',
-                'payments', 'payment-history', 'expenses', 'employee-wages',
-                'employees', 'reports', 'business-profile', 'production-tasks',
-                'production-progress', 'material-usage', 'quality-control',
+                'platform-business-management',
+                'platform-supplier-management',
+                'marketplace-monitoring',
+                'reports-activity-logs',
+                'supplier-marketplace',
+                'rfqs',
+                'quotations',
+                'purchase-orders',
+                'purchase-history',
+                'goods-receiving',
+                'inventory',
+                'raw-materials',
+                'products',
+                'manufacturing',
+                'customers',
+                'sales',
+                'sales-history',
+                'payments',
+                'payment-history',
+                'expenses',
+                'employee-wages',
+                'employees',
+                'reports',
+                'business-profile',
+                'production-tasks',
+                'production-progress',
+                'material-usage',
+                'quality-control',
                 'daily-reports',
             ])
             ->name('module');
     });
 
-
 // Dynamic Master Data CRUD.
-// Permission is assigned to roles through the existing RBAC system.
-// Keep these routes outside the {roleSlug} group because the generic
-// parent controller reads the first route parameter as the resource ID.
 Route::middleware(['auth', 'share.active.role', 'can:manage master data'])->group(function () {
     Route::prefix('master-data-categories')
         ->name('master-data-categories.')
@@ -203,6 +257,7 @@ foreach ([
         $suffix = $path === null || $path === ''
             ? ''
             : '/' . implode('/', array_map('rawurlencode', explode('/', trim($path, '/'))));
+
         $target = '/' . AdminDashboardAccess::slugFor($role) . "/{$resource}{$suffix}";
         $query = $request->getQueryString();
 
