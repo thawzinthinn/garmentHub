@@ -294,6 +294,25 @@ class ProfileController extends Controller
         );
     }
 
+    public function supplierImage(User $user): StreamedResponse
+    {
+        abort_unless(
+            DB::table('supplier_profiles')->where('user_id', $user->id)->exists(),
+            404
+        );
+
+        $media = $user->profileImage();
+        if (!$media || !Storage::disk('private')->exists($media->url)) {
+            abort(404);
+        }
+
+        return Storage::disk('private')->response(
+            $media->url,
+            $media->original_filename,
+            ['Cache-Control' => 'public, max-age=3600']
+        );
+    }
+
     /**
      * Delete the user's account.
      */

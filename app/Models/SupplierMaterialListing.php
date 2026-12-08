@@ -1,8 +1,9 @@
 <?php
 
 namespace App\Models;
-
+use App\Models\Media;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class SupplierMaterialListing extends BaseModel
 {
@@ -41,5 +42,18 @@ class SupplierMaterialListing extends BaseModel
             MaterialCatalog::class,
             'material_catalog_id'
         );
+    }
+    public function media()
+    {
+        return $this->morphMany(Media::class, 'mediable');
+    }
+    public function colors(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            Color::class,
+            'supplier_material_listing_colors',
+            'supplier_material_listing_id',
+            'color_id'
+        )->withTimestamps();
     }
 }

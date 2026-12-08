@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\TwoFactorController;
+use App\Http\Controllers\Web\ColorController;
 use App\Http\Controllers\Web\DashboardController;
 use App\Http\Controllers\Web\MessageController;
 use App\Http\Controllers\Web\MasterDataCategoryController;
@@ -17,6 +18,7 @@ use App\Support\AdminDashboardAccess;
 use App\Models\SupplierProfile;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Web\SupplierMarketplaceController;
 
 Route::get('/', function () {
     $suppliers = SupplierProfile::latest()
@@ -26,9 +28,11 @@ Route::get('/', function () {
     return view('home', compact('suppliers'));
 })->name('home');
 
-Route::get('/supplier-marketplace', function () {
-    return view('business_owner.supplier_marketplace');
-})->name('supplier.marketplace.public');
+
+Route::get('/supplier-marketplace', [
+    SupplierMarketplaceController::class,
+    'index'
+])->name('supplier.marketplace.public');
 
 // TEMPORARY: authentication is bypassed so the dashboard UI can be worked on
 // without signing in. Restore `->middleware(['auth'])` when the UI is done.
@@ -153,6 +157,12 @@ Route::middleware(['auth', 'resolve.role.dashboard', 'share.active.role'])
         |--------------------------------------------------------------------------
         */
 
+        /*
+ |--------------------------------------------------------------------------
+ | Supplier Material Listings
+ |--------------------------------------------------------------------------
+ */
+
         Route::get(
             '/supplier-material-listings',
             [SupplierMaterialListingController::class, 'index']
@@ -162,6 +172,24 @@ Route::middleware(['auth', 'resolve.role.dashboard', 'share.active.role'])
             '/supplier-material-listings',
             [SupplierMaterialListingController::class, 'store']
         )->name('supplier.material-listings.store');
+
+        Route::put(
+            '/supplier-material-listings/{listing}',
+            [SupplierMaterialListingController::class, 'update']
+        )->whereNumber('listing')
+            ->name('supplier.material-listings.update');
+
+        Route::delete(
+            '/supplier-material-listings/{listing}',
+            [SupplierMaterialListingController::class, 'destroy']
+        )->whereNumber('listing')
+            ->name('supplier.material-listings.destroy');
+
+        Route::get('/colors', [ColorController::class, 'index'])
+            ->name('colors.index');
+
+        Route::post('/colors', [ColorController::class, 'store'])
+            ->name('colors.store');
         /*
         |--------------------------------------------------------------------------
         | Existing Generic Dashboard Module Route
@@ -236,6 +264,9 @@ Route::middleware(['auth', 'share.active.role', 'can:manage master data'])->grou
 Route::get('/profile/image/{user}', [ProfileController::class, 'image'])
     ->middleware('auth')
     ->name('profile.image');
+
+Route::get('/supplier-profile-image/{user}', [ProfileController::class, 'supplierImage'])
+    ->name('supplier.profile-image');
 
 Route::middleware(['auth', 'share.active.role'])->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

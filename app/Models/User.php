@@ -120,4 +120,9 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return $this->morphMany(\App\Models\Address::class, 'addressable');
     }
+
+    public function businesses()
+    {
+        return $this->hasMany(Business::class, 'owner_user_id');
+    }
 }

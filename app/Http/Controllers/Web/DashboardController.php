@@ -146,12 +146,39 @@ class DashboardController
             $viewData += $this->businessOwnerRfqData((int) request()->user()->getKey());
         }
 
+
         if (
             $module === 'supplier-marketplace'
             && Str::beforeLast($roleSlug, '--') === 'business-owner'
         ) {
             $moduleView = 'business_owner.supplier_marketplace';
+
+            $listings = \App\Models\SupplierMaterialListing::query()
+                ->with([
+                    'supplierProfile.user.media',
+                    'material.category',
+                    'material.measurementUnit',
+                    'media',
+                    'colors',
+                ])
+                ->latest()
+                ->get();
+
+            $suppliers = $listings
+                ->pluck('supplierProfile')
+                ->filter()
+                ->unique('id')
+                ->values();
+
+            $categories = $listings
+                ->pluck('material.category')
+                ->filter()
+                ->unique('id')
+                ->values();
+
+            $viewData += compact('listings', 'suppliers', 'categories');
         }
+
 
         if (
             $module === 'purchase-orders'

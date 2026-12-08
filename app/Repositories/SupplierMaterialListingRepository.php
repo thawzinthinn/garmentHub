@@ -18,6 +18,8 @@ class SupplierMaterialListingRepository extends BaseRepository implements Suppli
             ->with([
                 'material.category',
                 'material.measurementUnit',
+                'colors',
+                'media',
             ])
             ->where('supplier_profile_id', $supplierProfileId)
             ->latest();

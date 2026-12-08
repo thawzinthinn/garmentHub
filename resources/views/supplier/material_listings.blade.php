@@ -1,18 +1,16 @@
 @extends('layouts.app')
 
 @section('content')
-    <div class="min-h-screen bg-slate-50/80 px-4 py-6 sm:px-6 lg:px-8">
+    <div class="min-h-screen bg-slate-50 px-4 py-8 sm:px-6 lg:px-8">
         <div class="mx-auto max-w-7xl space-y-6">
 
             {{-- Header --}}
             <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                    <span
-                        class="inline-flex items-center gap-2 rounded-full bg-violet-50 px-3 py-1 text-xs font-semibold text-violet-700">
-                        <span class="h-1.5 w-1.5 rounded-full bg-violet-600"></span>
+                    <span class="rounded-full bg-violet-50 px-3 py-1 text-xs font-semibold text-violet-700">
                         Supplier workspace
                     </span>
-                    <h1 class="mt-2 text-2xl font-bold text-slate-900 sm:text-3xl">
+                    <h1 class="mt-3 text-2xl font-bold text-slate-900 sm:text-3xl">
                         Material listings
                     </h1>
                     <p class="mt-1 text-sm text-slate-500">
@@ -20,11 +18,29 @@
                     </p>
                 </div>
 
-                <button type="button" onclick="document.getElementById('addMaterialModal').classList.remove('hidden')"
+                <button type="button" onclick="openAddModal()"
                     class="rounded-xl bg-violet-700 px-5 py-3 text-sm font-semibold text-white hover:bg-violet-800">
                     + Add material
                 </button>
             </div>
+
+            {{-- Messages --}}
+            @if (session('success'))
+                <div class="rounded-xl bg-emerald-50 p-4 text-sm text-emerald-700">
+                    {{ session('success') }}
+                </div>
+            @endif
+
+            @if ($errors->any())
+                <div class="rounded-xl bg-rose-50 p-4 text-sm text-rose-700">
+                    <p class="font-semibold">Please check the following errors:</p>
+                    <ul class="mt-2 list-inside list-disc">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
 
             {{-- Summary --}}
             <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -35,14 +51,14 @@
                     </p>
                 </div>
 
-                <div class="rounded-2xl border border-emerald-100 bg-white p-5 shadow-sm">
+                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                     <p class="text-sm text-slate-500">Current page</p>
                     <p class="mt-2 text-3xl font-bold text-emerald-700">
                         {{ $listings->count() }}
                     </p>
                 </div>
 
-                <div class="rounded-2xl border border-amber-100 bg-white p-5 shadow-sm">
+                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                     <p class="text-sm text-slate-500">Pending review</p>
                     <p class="mt-2 text-3xl font-bold text-amber-700">
                         {{ $listings->where('reviewed_at', null)->count() }}
@@ -55,7 +71,7 @@
                 <form method="GET" action="{{ request()->url() }}" class="flex flex-col gap-3 sm:flex-row">
                     <input type="text" name="search" value="{{ request('search') }}"
                         placeholder="Search material name or code..."
-                        class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm focus:border-violet-400 focus:outline-none focus:ring-4 focus:ring-violet-50">
+                        class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm">
 
                     <button type="submit"
                         class="rounded-xl bg-violet-700 px-6 py-3 text-sm font-semibold text-white hover:bg-violet-800">
@@ -69,15 +85,17 @@
                 </form>
             </div>
 
-            {{-- Listings --}}
+            {{-- Listings table --}}
             <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
                 <div class="border-b border-slate-100 px-5 py-4">
                     <h2 class="font-semibold text-slate-900">My materials</h2>
-                    <p class="mt-1 text-xs text-slate-500">Materials saved in your supplier account.</p>
+                    <p class="mt-1 text-xs text-slate-500">
+                        Materials saved in your supplier account.
+                    </p>
                 </div>
 
                 <div class="overflow-x-auto">
-                    <table class="w-full min-w-[850px] text-left text-sm">
+                    <table class="w-full min-w-[1000px] text-left text-sm">
                         <thead class="bg-slate-50 text-xs uppercase tracking-wider text-slate-500">
                             <tr>
                                 <th class="px-5 py-4">Material</th>
@@ -87,6 +105,7 @@
                                 <th class="px-4 py-4">Minimum order</th>
                                 <th class="px-4 py-4">Availability</th>
                                 <th class="px-5 py-4">Review</th>
+                                <th class="px-5 py-4">Actions</th>
                             </tr>
                         </thead>
 
@@ -100,6 +119,27 @@
                                         <p class="mt-1 text-xs text-slate-400">
                                             {{ $listing->material?->material_code ?? 'No code' }}
                                         </p>
+
+                                        <div class="mt-2 flex flex-wrap gap-1.5">
+                                            @forelse ($listing->colors as $color)
+                                                <span class="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2 py-1 text-[11px] text-slate-600">
+                                                    <span class="h-3 w-3 rounded-full border border-slate-300"
+                                                        style="background-color: {{ $color->color_code }}"></span>
+                                                    {{ $color->color_name }}
+                                                </span>
+                                            @empty
+                                                <span class="text-xs text-slate-400">No colors selected</span>
+                                            @endforelse
+                                        </div>
+
+                                        @if ($listing->media->isNotEmpty())
+                                            <div class="mt-3 flex flex-wrap gap-2">
+                                                @foreach ($listing->media as $photo)
+                                                    <img src="{{ asset('storage/' . $photo->url) }}" alt="Material photo"
+                                                        class="h-16 w-16 rounded-lg border border-slate-200 object-cover">
+                                                @endforeach
+                                            </div>
+                                        @endif
                                     </td>
 
                                     <td class="px-4 py-4 text-slate-600">
@@ -111,11 +151,7 @@
                                     </td>
 
                                     <td class="px-4 py-4 font-semibold text-slate-800">
-                                        @if ($listing->unit_price !== null)
-                                            MMK {{ number_format((float) $listing->unit_price, 2) }}
-                                        @else
-                                            —
-                                        @endif
+                                        {{ $listing->unit_price !== null ? 'MMK ' . number_format((float) $listing->unit_price, 2) : '—' }}
                                     </td>
 
                                     <td class="px-4 py-4 text-slate-600">
@@ -132,30 +168,91 @@
 
                                         <span
                                             class="rounded-full px-3 py-1 text-xs font-semibold
-                                        {{ $availability?->key === 'active' ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600' }}">
+                                            {{ $availability?->key === 'active' ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600' }}">
                                             {{ $availability?->label ?? ($availability?->value ?? 'Not set') }}
                                         </span>
                                     </td>
 
                                     <td class="px-5 py-4">
-                                        @if ($listing->reviewed_at === null)
+                                        @if ($listing->rejection_reason)
+                                            <div class="space-y-2">
+                                                <span
+                                                    class="inline-flex rounded-full bg-red-50 px-3 py-1 text-xs font-semibold text-red-700">
+                                                    Rejected
+                                                </span>
+
+                                                <div class="max-w-xs rounded-lg border border-red-200 bg-red-50 p-3">
+                                                    <p class="text-xs font-semibold text-red-800">
+                                                        Admin's rejection reason
+                                                    </p>
+
+                                                    <p class="mt-1 whitespace-pre-line text-xs text-red-700">
+                                                        {{ $listing->rejection_reason }}
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        @elseif ($listing->reviewed_at === null)
                                             <span
-                                                class="rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700">
+                                                class="inline-flex rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700">
                                                 Pending review
                                             </span>
                                         @else
-                                            <span class="text-xs text-slate-500">
+                                            <span
+                                                class="inline-flex rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
                                                 Reviewed
                                             </span>
                                         @endif
                                     </td>
+
+                                    <td class="px-5 py-4">
+                                        <div class="flex items-center gap-2">
+                                            <button type="button" onclick="openEditModal(@js([
+    'id' => $listing->id,
+    'materialName' => $listing->material?->material_name,
+    'materialCode' => $listing->material?->material_code,
+    'categoryId' => $listing->material?->material_category_id,
+    'unitId' => $listing->material?->measurement_unit_id,
+    'materialDescription' => $listing->material?->description,
+    'unitPrice' => $listing->unit_price,
+    'minimumOrder' => $listing->minimum_order_quantity,
+    'availabilityStatusId' => $listing->availability_status_id,
+    'colors' => $listing->colors->pluck('id')->values(),
+    'photos' => $listing->media
+        ->map(
+            fn($photo) => [
+                'id' => $photo->id,
+                'url' => asset('storage/' . $photo->url),
+                'name' => $photo->original_filename,
+            ],
+        )
+        ->values(),
+]))"
+                                                class="rounded-lg bg-violet-50 px-3 py-2 text-xs font-semibold text-violet-700 hover:bg-violet-100">
+                                                Edit
+                                            </button>
+
+                                            <button type="button"
+                                                onclick="openDeleteModal(
+                                                    @js(
+    route('role.supplier.material-listings.destroy', [
+        'roleSlug' => 'supplier',
+        'listing' => $listing->id,
+    ]),
+),
+                                                    @js($listing->material?->material_name)
+                                                )"
+                                                class="rounded-lg bg-red-50 px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-100">
+                                                Delete
+                                            </button>
+                                        </div>
+                                    </td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="7" class="px-5 py-16 text-center">
-                                        <div class="text-base font-semibold text-slate-800">
+                                    <td colspan="8" class="px-5 py-16 text-center">
+                                        <p class="font-semibold text-slate-800">
                                             No materials listed yet
-                                        </div>
+                                        </p>
                                         <p class="mt-2 text-sm text-slate-500">
                                             Click “Add material” to post your first material.
                                         </p>
@@ -173,155 +270,206 @@
         </div>
     </div>
 
-    {{-- Add material modal --}}
-    <div id="addMaterialModal"
-        class="fixed inset-0 z-50 hidden items-center justify-center overflow-y-auto bg-slate-950/50 p-4">
-        <div class="my-8 w-full max-w-2xl rounded-2xl bg-white shadow-2xl">
-            <div class="flex items-center justify-between border-b border-slate-100 px-6 py-5">
+    {{-- Add / Edit modal --}}
+    <div id="materialModal"
+        class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm">
+
+        <div
+            class="relative my-auto flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
+
+            <div class="flex shrink-0 items-center justify-between border-b border-slate-100 px-6 py-5">
                 <div>
-                    <h2 class="text-xl font-bold text-slate-900">Add material</h2>
-                    <p class="mt-1 text-xs text-slate-500">Enter your material and listing information.</p>
+                    <h2 id="materialModalTitle" class="text-xl font-bold text-slate-900">
+                        Add material
+                    </h2>
+                    <p class="mt-1 text-xs text-slate-500">
+                        Enter your material and listing information.
+                    </p>
                 </div>
 
-                <button type="button" onclick="document.getElementById('addMaterialModal').classList.add('hidden')"
+                <button type="button" onclick="closeMaterialModal()"
                     class="rounded-lg px-3 py-2 text-slate-400 hover:bg-slate-100">
                     ✕
                 </button>
             </div>
 
-            {{-- POST endpoint will be connected in the next step --}}
-            <form method="POST" action="{{ route('role.supplier.material-listings.store', ['roleSlug' => 'supplier']) }}"
-                class="space-y-5 p-6"> @csrf
+            <form id="materialForm" method="POST"
+                action="{{ route('role.supplier.material-listings.store', ['roleSlug' => 'supplier']) }}"
+                enctype="multipart/form-data" class="overflow-y-auto">
 
-                <div>
-                    <label class="mb-1.5 block text-sm font-semibold text-slate-700">
-                        Material name <span class="text-rose-500">*</span>
-                    </label>
-                    <input type="text" name="material_name" maxlength="180" required value="{{ old('material_name') }}"
-                        placeholder="e.g. Cotton Single Jersey"
-                        class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm focus:border-violet-400 focus:outline-none focus:ring-4 focus:ring-violet-50">
-                    @error('material_name')
-                        <p class="mt-1 text-xs text-rose-600">{{ $message }}</p>
-                    @enderror
-                </div>
+                @csrf
+                <input type="hidden" name="_method" id="formMethod" value="POST">
 
-                <div>
-                    <label class="mb-1.5 block text-sm font-semibold text-slate-700">
-                        Material code <span class="text-rose-500">*</span>
-                    </label>
-                    <input type="text" name="material_code" maxlength="50" required value="{{ old('material_code') }}"
-                        placeholder="e.g. FAB-COT-001"
-                        class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm focus:border-violet-400 focus:outline-none focus:ring-4 focus:ring-violet-50">
-                    @error('material_code')
-                        <p class="mt-1 text-xs text-rose-600">{{ $message }}</p>
-                    @enderror
-                </div>
+                <div class="space-y-6 p-6">
 
-                <div class="grid gap-4 sm:grid-cols-2">
-                    <div>
-                        <label class="mb-1.5 block text-sm font-semibold text-slate-700">
-                            Category <span class="text-rose-500">*</span>
-                        </label>
-                        <select name="material_category_id" required
-                            class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm focus:border-violet-400 focus:outline-none focus:ring-4 focus:ring-violet-50">
-                            <option value="">Select category</option>
-                            @foreach ($categories as $category)
-                                <option value="{{ $category->id }}" @selected(old('material_category_id') == $category->id)>
-                                    {{ $category->category_name }}
-                                </option>
-                            @endforeach
-                        </select>
-                        @error('material_category_id')
-                            <p class="mt-1 text-xs text-rose-600">{{ $message }}</p>
-                        @enderror
+                    {{-- Material information --}}
+                    <div id="materialInformation" class="space-y-4">
+                        <h3 class="font-semibold text-slate-900">Material information</h3>
+
+                        <div class="grid gap-4 sm:grid-cols-2">
+                            <div>
+                                <label class="mb-1 block text-sm font-medium text-slate-700">
+                                    Material name *
+                                </label>
+                                <input type="text" name="material_name" required
+                                    class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm">
+                            </div>
+
+                            <div>
+                                <label class="mb-1 block text-sm font-medium text-slate-700">
+                                    Material code *
+                                </label>
+                                <input type="text" name="material_code" required
+                                    class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm">
+                            </div>
+
+                            <div>
+                                <label class="mb-1 block text-sm font-medium text-slate-700">
+                                    Material category *
+                                </label>
+                                <select name="material_category_id" required
+                                    class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm">
+                                    <option value="">Select category</option>
+                                    @foreach ($categories as $category)
+                                        <option value="{{ $category->id }}">
+                                            {{ $category->category_name }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="mb-1 block text-sm font-medium text-slate-700">
+                                    Measurement unit *
+                                </label>
+                                <select name="measurement_unit_id" required
+                                    class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm">
+                                    <option value="">Select unit</option>
+                                    @foreach ($measurementUnits as $unit)
+                                        <option value="{{ $unit->id }}">
+                                            {{ $unit->unit_name }} ({{ $unit->unit_symbol }})
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="mb-1 block text-sm font-medium text-slate-700">
+                                Material description
+                            </label>
+                            <textarea name="material_description" rows="3"
+                                class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm"></textarea>
+                        </div>
                     </div>
 
-                    <div>
-                        <label class="mb-1.5 block text-sm font-semibold text-slate-700">
-                            Measurement unit <span class="text-rose-500">*</span>
-                        </label>
-                        <select name="measurement_unit_id" required
-                            class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm focus:border-violet-400 focus:outline-none focus:ring-4 focus:ring-violet-50">
-                            <option value="">Select unit</option>
-                            @foreach ($measurementUnits as $unit)
-                                <option value="{{ $unit->id }}" @selected(old('measurement_unit_id') == $unit->id)>
-                                    {{ $unit->unit_name }} ({{ $unit->unit_symbol }})
-                                </option>
-                            @endforeach
-                        </select>
-                        @error('measurement_unit_id')
-                            <p class="mt-1 text-xs text-rose-600">{{ $message }}</p>
-                        @enderror
+                    {{-- Listing information --}}
+                    <div class="space-y-4">
+                        <h3 class="font-semibold text-slate-900">Listing information</h3>
+
+                        <div class="grid gap-4 sm:grid-cols-2">
+                            <div>
+                                <label class="mb-1 block text-sm font-medium text-slate-700">
+                                    Unit price (MMK)
+                                </label>
+                                <input type="number" id="unitPrice" name="unit_price" min="0" step="0.01"
+                                    class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm">
+                            </div>
+
+                            <div>
+                                <label class="mb-1 block text-sm font-medium text-slate-700">
+                                    Minimum order quantity
+                                </label>
+                                <input type="number" id="minimumOrder" name="minimum_order_quantity" min="0"
+                                    step="0.001" class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm">
+                            </div>
+
+                            <div class="sm:col-span-2">
+                                <label class="mb-1 block text-sm font-medium text-slate-700">
+                                    Availability status *
+                                </label>
+                                <select id="availabilityStatus" name="availability_status_id" required
+                                    class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm">
+                                    <option value="">Select availability</option>
+                                    @foreach ($availabilityStatuses as $status)
+                                        <option value="{{ $status->id }}">
+                                            {{ $status->label ?? $status->value }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    {{-- Colors --}}
+                    <div id="colorSection" class="space-y-4">
+                        <h3 class="font-semibold text-slate-900">Available colors</h3>
+
+                        <div id="colorOptions" class="flex flex-wrap gap-2">
+                            @forelse ($colors as $color)
+                                <label
+                                    class="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 hover:border-violet-400">
+                                    <input type="checkbox" name="colors[]" value="{{ $color->id }}">
+                                    <span class="h-5 w-5 rounded-full border border-slate-300"
+                                        style="background-color: {{ $color->color_code }}"></span>
+                                    <span class="text-sm text-slate-700">
+                                        {{ $color->color_name }}
+                                    </span>
+                                </label>
+                            @empty
+                                <p id="noColorsMessage" class="text-sm text-slate-500">
+                                    No colors available.
+                                </p>
+                            @endforelse
+                        </div>
+
+                        <div class="rounded-xl bg-slate-50 p-4">
+                            <p class="mb-3 text-sm font-semibold text-slate-700">
+                                Add a new color
+                            </p>
+
+                            <div class="flex flex-col gap-3 sm:flex-row">
+                                <input type="text" id="newColorName" placeholder="Color name"
+                                    class="flex-1 rounded-lg border border-slate-200 px-3 py-2 text-sm">
+
+                                <input type="color" id="newColorCode" value="#000000"
+                                    class="h-10 w-full rounded-lg border border-slate-200 sm:w-16">
+
+                                <button type="button" id="addColorButton"
+                                    class="rounded-lg bg-violet-700 px-4 py-2 text-sm font-semibold text-white hover:bg-violet-800">
+                                    + Add color
+                                </button>
+                            </div>
+
+                            <p id="colorMessage" class="mt-2 text-xs"></p>
+                        </div>
+                    </div>
+
+                    {{-- Photos --}}
+                    <div class="space-y-3">
+                        <h3 class="font-semibold text-slate-900">Material photos</h3>
+
+                        <input type="file" id="materialPhotos" name="photos[]" multiple
+                            accept="image/jpeg,image/png,image/webp"
+                            class="w-full rounded-xl border border-slate-200 p-3 text-sm">
+
+                        <p class="text-xs text-slate-500">
+                            You can upload up to 5 photos. Maximum 5 MB per photo.
+                        </p>
+
+                        <div id="existingPhotoPreview" class="grid grid-cols-2 gap-3 sm:grid-cols-4"></div>
+                        <div id="photoPreview" class="grid grid-cols-2 gap-3 sm:grid-cols-4"></div>
                     </div>
                 </div>
 
-                <div>
-                    <label class="mb-1.5 block text-sm font-semibold text-slate-700">
-                        Material description
-                    </label>
-                    <textarea name="material_description" rows="3" placeholder="Describe the material..."
-                        class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm focus:border-violet-400 focus:outline-none focus:ring-4 focus:ring-violet-50">{{ old('material_description') }}</textarea>
-                </div>
-
-                <div class="grid gap-4 sm:grid-cols-2">
-                    <div>
-                        <label class="mb-1.5 block text-sm font-semibold text-slate-700">
-                            Unit price (MMK)
-                        </label>
-                        <input type="number" name="unit_price" min="0" step="0.01"
-                            value="{{ old('unit_price') }}" placeholder="8500"
-                            class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm focus:border-violet-400 focus:outline-none focus:ring-4 focus:ring-violet-50">
-                        @error('unit_price')
-                            <p class="mt-1 text-xs text-rose-600">{{ $message }}</p>
-                        @enderror
-                    </div>
-
-                    <div>
-                        <label class="mb-1.5 block text-sm font-semibold text-slate-700">
-                            Minimum order quantity
-                        </label>
-                        <input type="number" name="minimum_order_quantity" min="0" step="0.001"
-                            value="{{ old('minimum_order_quantity') }}" placeholder="100"
-                            class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm focus:border-violet-400 focus:outline-none focus:ring-4 focus:ring-violet-50">
-                        @error('minimum_order_quantity')
-                            <p class="mt-1 text-xs text-rose-600">{{ $message }}</p>
-                        @enderror
-                    </div>
-                </div>
-
-                <div>
-                    <label class="mb-1.5 block text-sm font-semibold text-slate-700">
-                        Availability <span class="text-rose-500">*</span>
-                    </label>
-                    <select name="availability_status_id" required
-                        class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm focus:border-violet-400 focus:outline-none focus:ring-4 focus:ring-violet-50">
-                        <option value="">Select availability</option>
-                        @foreach ($availabilityStatuses as $status)
-                            <option value="{{ $status->id }}" @selected(old('availability_status_id') == $status->id)>
-                                {{ $status->label ?? $status->value }}
-                            </option>
-                        @endforeach
-                    </select>
-                    @error('availability_status_id')
-                        <p class="mt-1 text-xs text-rose-600">{{ $message }}</p>
-                    @enderror
-                </div>
-
-                <div>
-                    <label class="mb-1.5 block text-sm font-semibold text-slate-700">
-                        Listing description
-                    </label>
-                    <textarea name="listing_description" rows="3" placeholder="Add any additional information for buyers..."
-                        class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm focus:border-violet-400 focus:outline-none focus:ring-4 focus:ring-violet-50">{{ old('listing_description') }}</textarea>
-                </div>
-
-                <div class="flex flex-col-reverse gap-2 border-t border-slate-100 pt-5 sm:flex-row sm:justify-end">
-                    <button type="button" onclick="document.getElementById('addMaterialModal').classList.add('hidden')"
-                        class="rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+                {{-- Modal footer --}}
+                <div class="flex shrink-0 justify-end gap-3 border-t border-slate-100 bg-white px-6 py-4">
+                    <button type="button" onclick="closeMaterialModal()"
+                        class="rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-700">
                         Cancel
                     </button>
 
-                    <button type="submit"
+                    <button type="submit" id="materialSubmitButton"
                         class="rounded-xl bg-violet-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-violet-800">
                         Save material
                     </button>
@@ -329,4 +477,396 @@
             </form>
         </div>
     </div>
+
+    {{-- Delete confirmation modal --}}
+    <div id="deleteMaterialModal"
+        class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm">
+
+        <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <h2 class="text-lg font-bold text-slate-900">
+                    Delete material listing
+                </h2>
+
+                <button type="button" onclick="closeDeleteModal()"
+                    class="rounded-lg px-3 py-2 text-slate-400 hover:bg-slate-100">
+                    ✕
+                </button>
+            </div>
+
+            <p class="mt-4 text-sm text-slate-600">
+                Are you sure you want to delete
+                <strong id="deleteMaterialName"></strong>?
+                This action cannot be undone.
+            </p>
+
+            <form id="deleteMaterialForm" method="POST" class="mt-6 flex justify-end gap-3">
+                @csrf
+                @method('DELETE')
+
+                <button type="button" onclick="closeDeleteModal()"
+                    class="rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-700">
+                    Cancel
+                </button>
+
+                <button type="submit"
+                    class="rounded-xl bg-red-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-red-700">
+                    Confirm delete
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const materialModal = document.getElementById('materialModal');
+        const deleteModal = document.getElementById('deleteMaterialModal');
+        const materialForm = document.getElementById('materialForm');
+
+        const storeUrl = @json(route('role.supplier.material-listings.store', [
+                'roleSlug' => 'supplier',
+            ]));
+
+        const updateUrlTemplate = @json(url('/supplier/supplier-material-listings'));
+
+        let selectedPhotos = [];
+
+        // Enable or disable material information fields.
+        function setMaterialFieldsEnabled(enabled) {
+            const fields = [
+                'material_name',
+                'material_code',
+                'material_category_id',
+                'measurement_unit_id',
+                'material_description'
+            ];
+
+            fields.forEach(name => {
+                const field = materialForm.querySelector(`[name="${name}"]`);
+                if (field) field.disabled = !enabled;
+            });
+        }
+
+        // Reset color selections.
+        function resetColorSelections() {
+            document.querySelectorAll('#colorOptions input[name="colors[]"]').forEach(checkbox => {
+                checkbox.checked = false;
+            });
+        }
+
+        // Add modal.
+        function openAddModal() {
+            materialForm.reset();
+
+            materialForm.action = storeUrl;
+            document.getElementById('formMethod').value = 'POST';
+
+            document.getElementById('materialModalTitle').textContent = 'Add material';
+            document.getElementById('materialSubmitButton').textContent = 'Save material';
+
+            document.getElementById('materialInformation').classList.remove('hidden');
+            document.getElementById('colorSection').classList.remove('hidden');
+
+            setMaterialFieldsEnabled(true);
+            resetColorSelections();
+
+            document.getElementById('existingPhotoPreview').innerHTML = '';
+            document.getElementById('colorMessage').textContent = '';
+            document.getElementById('newColorName').value = '';
+
+            selectedPhotos = [];
+            updatePhotoPreview();
+
+            materialModal.classList.remove('hidden');
+            materialModal.classList.add('flex');
+            document.body.classList.add('overflow-hidden');
+        }
+
+        // Edit modal.
+        function openEditModal(listing) {
+            materialForm.reset();
+
+            materialForm.action = `${updateUrlTemplate}/${listing.id}`;
+            document.getElementById('formMethod').value = 'PUT';
+
+            document.getElementById('materialModalTitle').textContent = 'Edit material listing';
+            document.getElementById('materialSubmitButton').textContent = 'Update listing';
+
+            document.getElementById('materialInformation').classList.remove('hidden');
+
+            // Show colors in edit mode too.
+            document.getElementById('colorSection').classList.remove('hidden');
+
+            setMaterialFieldsEnabled(true);
+
+            materialForm.querySelector('[name="material_name"]').value =
+                listing.materialName ?? '';
+
+            materialForm.querySelector('[name="material_code"]').value =
+                listing.materialCode ?? '';
+
+            materialForm.querySelector('[name="material_category_id"]').value =
+                listing.categoryId ?? '';
+
+            materialForm.querySelector('[name="measurement_unit_id"]').value =
+                listing.unitId ?? '';
+
+            materialForm.querySelector('[name="material_description"]').value =
+                listing.materialDescription ?? '';
+
+            // Listing information.
+            document.getElementById('unitPrice').value = listing.unitPrice ?? '';
+            document.getElementById('minimumOrder').value = listing.minimumOrder ?? '';
+            document.getElementById('availabilityStatus').value =
+                listing.availabilityStatusId ?? '';
+
+            // Select the colors already assigned to this listing.
+            resetColorSelections();
+
+            const selectedColorIds = (listing.colors || []).map(id => String(id));
+
+            document.querySelectorAll('#colorOptions input[name="colors[]"]').forEach(checkbox => {
+                checkbox.checked = selectedColorIds.includes(String(checkbox.value));
+            });
+
+            document.getElementById('colorMessage').textContent = '';
+            document.getElementById('newColorName').value = '';
+
+            // Clear newly selected photos.
+            selectedPhotos = [];
+            updatePhotoPreview();
+
+            // Display existing photos and removal checkboxes.
+            const existingPreview = document.getElementById('existingPhotoPreview');
+            existingPreview.innerHTML = '';
+
+            (listing.photos || []).forEach(photo => {
+                const container = document.createElement('div');
+                container.className = 'relative';
+
+                const image = document.createElement('img');
+                image.src = photo.url;
+                image.alt = photo.name || 'Existing material photo';
+                image.className =
+                    'h-32 w-full rounded-lg border border-slate-200 object-cover';
+
+                const label = document.createElement('label');
+                label.className =
+                    'mt-2 flex items-center gap-2 text-xs text-slate-600';
+
+                const checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.name = 'remove_photo_ids[]';
+                checkbox.value = photo.id;
+
+                const text = document.createElement('span');
+                text.textContent = 'Remove photo';
+
+                label.append(checkbox, text);
+                container.append(image, label);
+                existingPreview.appendChild(container);
+            });
+
+            materialModal.classList.remove('hidden');
+            materialModal.classList.add('flex');
+            document.body.classList.add('overflow-hidden');
+        }
+
+        function closeMaterialModal() {
+            materialModal.classList.add('hidden');
+            materialModal.classList.remove('flex');
+            document.body.classList.remove('overflow-hidden');
+        }
+
+        // Delete modal.
+        function openDeleteModal(url, materialName) {
+            document.getElementById('deleteMaterialForm').action = url;
+
+            document.getElementById('deleteMaterialName').textContent =
+                materialName || 'this material';
+
+            deleteModal.classList.remove('hidden');
+            deleteModal.classList.add('flex');
+            document.body.classList.add('overflow-hidden');
+        }
+
+        function closeDeleteModal() {
+            deleteModal.classList.add('hidden');
+            deleteModal.classList.remove('flex');
+            document.body.classList.remove('overflow-hidden');
+        }
+
+        // Close modals when clicking the background.
+        materialModal.addEventListener('click', function(event) {
+            if (event.target === materialModal) {
+                closeMaterialModal();
+            }
+        });
+
+        deleteModal.addEventListener('click', function(event) {
+            if (event.target === deleteModal) {
+                closeDeleteModal();
+            }
+        });
+
+        // Close modals with Escape.
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                closeMaterialModal();
+                closeDeleteModal();
+            }
+        });
+
+        // Add color using AJAX.
+        document.getElementById('addColorButton').addEventListener('click', async function() {
+            const nameInput = document.getElementById('newColorName');
+            const codeInput = document.getElementById('newColorCode');
+            const message = document.getElementById('colorMessage');
+            const button = this;
+
+            const colorName = nameInput.value.trim();
+            const colorCode = codeInput.value;
+
+            if (!colorName) {
+                message.textContent = 'Please enter a color name.';
+                message.className = 'mt-2 text-xs text-rose-600';
+                return;
+            }
+
+            button.disabled = true;
+            button.textContent = 'Adding...';
+
+            try {
+                const csrfToken =
+                    document.querySelector('meta[name="csrf-token"]')?.content ||
+                    document.querySelector('input[name="_token"]')?.value;
+
+                const response = await fetch(
+                    @json(route('role.colors.store', ['roleSlug' => 'supplier'])), {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': csrfToken
+                        },
+                        body: JSON.stringify({
+                            color_name: colorName,
+                            color_code: colorCode
+                        })
+                    }
+                );
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.message || 'Unable to add color.');
+                }
+
+                const color = result.color;
+
+                const label = document.createElement('label');
+                label.className =
+                    'flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 hover:border-violet-400';
+
+                const checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.name = 'colors[]';
+                checkbox.value = color.id;
+
+                // Automatically select the newly added color.
+                checkbox.checked = true;
+
+                const swatch = document.createElement('span');
+                swatch.className = 'h-5 w-5 rounded-full border border-slate-300';
+                swatch.style.backgroundColor = color.color_code;
+
+                const text = document.createElement('span');
+                text.className = 'text-sm text-slate-700';
+                text.textContent = color.color_name;
+
+                label.append(checkbox, swatch, text);
+                document.getElementById('colorOptions').appendChild(label);
+
+                document.getElementById('noColorsMessage')?.remove();
+
+                nameInput.value = '';
+                message.textContent = 'Color added and selected.';
+                message.className = 'mt-2 text-xs text-emerald-600';
+
+            } catch (error) {
+                message.textContent = error.message;
+                message.className = 'mt-2 text-xs text-rose-600';
+            } finally {
+                button.disabled = false;
+                button.textContent = '+ Add color';
+            }
+        });
+
+        // Photo selection.
+        document.getElementById('materialPhotos').addEventListener('change', function(event) {
+            const newFiles = Array.from(event.target.files);
+
+            newFiles.forEach(file => {
+                if (!file.type.startsWith('image/')) return;
+
+                const alreadyExists = selectedPhotos.some(photo =>
+                    photo.name === file.name &&
+                    photo.size === file.size &&
+                    photo.lastModified === file.lastModified
+                );
+
+                if (!alreadyExists) {
+                    selectedPhotos.push(file);
+                }
+            });
+
+            updatePhotoPreview();
+        });
+
+        function updatePhotoPreview() {
+            const preview = document.getElementById('photoPreview');
+            const input = document.getElementById('materialPhotos');
+
+            preview.innerHTML = '';
+
+            selectedPhotos.forEach((file, index) => {
+                const container = document.createElement('div');
+                container.className = 'relative';
+
+                const image = document.createElement('img');
+                const objectUrl = URL.createObjectURL(file);
+
+                image.src = objectUrl;
+                image.className =
+                    'h-32 w-full rounded-lg border border-slate-200 object-cover';
+
+                image.onload = () => URL.revokeObjectURL(objectUrl);
+
+                const removeButton = document.createElement('button');
+                removeButton.type = 'button';
+                removeButton.textContent = '✕';
+                removeButton.className =
+                    'absolute right-2 top-2 rounded-full bg-slate-900/80 px-2 py-1 text-xs text-white hover:bg-rose-600';
+
+                removeButton.addEventListener('click', function() {
+                    selectedPhotos.splice(index, 1);
+                    updatePhotoPreview();
+                });
+
+                const fileName = document.createElement('p');
+                fileName.className = 'mt-1 truncate text-xs text-slate-500';
+                fileName.textContent = file.name;
+
+                container.append(image, removeButton, fileName);
+                preview.appendChild(container);
+            });
+
+            const dataTransfer = new DataTransfer();
+
+            selectedPhotos.forEach(file => {
+                dataTransfer.items.add(file);
+            });
+
+            input.files = dataTransfer.files;
+        }
+    </script>
 @endsection

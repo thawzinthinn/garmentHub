@@ -1,275 +1,395 @@
+
 @extends(auth()->check() ? 'layouts.app' : 'layouts.public')
 
 @section('title', __('Supplier Marketplace'))
 
 @section('content')
-<div x-data="supplierMarketplace()" class="min-h-screen bg-slate-50 p-4 sm:p-5 lg:p-6">
-    <style>
-        .marketplace-scrollbar::-webkit-scrollbar {
-            height: 5px;
-        }
+<div x-data="supplierMarketplace()" class="min-h-screen bg-slate-50 p-4 sm:p-6 lg:p-8">
 
+    <style>
+        [x-cloak] { display: none !important; }
+
+        .marketplace-scrollbar::-webkit-scrollbar { height: 5px; }
         .marketplace-scrollbar::-webkit-scrollbar-thumb {
             background: #d8cde3;
             border-radius: 10px;
         }
 
         .marketplace-card {
-            transition: all .2s ease;
+            transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
         }
 
         .marketplace-card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 22px rgba(45, 10, 65, .08);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(45, 10, 65, .07);
+            border-color: #d8b4fe;
         }
     </style>
 
-    <!-- Page heading -->
-    <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+    <!-- PAGE HEADER -->
+    <div class="mb-7 flex flex-wrap items-center justify-between gap-4">
         <div>
-            <p class="text-xs text-slate-400">
-                Procurement & Suppliers / Supplier Marketplace
+            <p class="text-xs font-medium text-slate-400">
+                Procurement / Supplier Marketplace
             </p>
-            <h1 class="text-2xl font-bold tracking-tight text-purple-950">
+            <h1 class="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
                 Supplier Marketplace
             </h1>
-            <p class="mt-1 text-xs text-slate-500">Compare materials and choose suppliers before preparing a request.</p>
+            <p class="mt-2 text-sm text-slate-500">
+                Discover garment material suppliers and explore available products.
+            </p>
         </div>
 
         <button type="button" @click="cartOpen = true"
-            class="inline-flex items-center gap-2 rounded-lg border border-purple-200 bg-white px-4 py-2.5 text-sm font-semibold text-purple-950 shadow-sm transition hover:bg-purple-50 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2">
-            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            class="inline-flex items-center gap-2 rounded-xl border border-purple-200 bg-white px-4 py-3 text-sm font-semibold text-purple-800 shadow-sm transition hover:bg-purple-50">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
                     d="M3 3h2l2.2 11.2a2 2 0 002 1.6h8.9a2 2 0 002-1.6L22 7H6" />
                 <circle cx="10" cy="20" r="1" />
                 <circle cx="18" cy="20" r="1" />
             </svg>
             RFQ Cart
-            <span class="ml-1 rounded-full bg-lime-400 px-2 py-0.5 text-xs font-bold text-purple-950"
+            <span class="rounded-full bg-purple-100 px-2.5 py-1 text-xs font-bold text-purple-800"
                 x-text="cart.length"></span>
         </button>
     </div>
 
-    <!-- Hero search banner -->
-    <section class="mb-5 rounded-xl bg-purple-950 px-5 py-6 text-white sm:px-7">
-        <h2 class="text-xl font-bold sm:text-2xl">
-            Find Materials & Trusted Suppliers
-        </h2>
-        <p class="mt-1 text-xs text-purple-200">
-            Explore garment materials, compare suppliers and collect quotations for your business.
-        </p>
+    <!-- HERO / SEARCH -->
+    <section class="mb-7 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div class="grid items-center gap-6 p-6 sm:p-8 lg:grid-cols-[1.3fr_.7fr]">
+            <div>
+                <span class="inline-flex items-center rounded-full bg-purple-50 px-3 py-1 text-xs font-semibold text-purple-700">
+                    Garment Materials Marketplace
+                </span>
 
-        <div class="mt-5 flex max-w-2xl items-center gap-2 rounded-lg bg-white p-1.5">
-            <svg class="ml-2 h-4 w-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <circle cx="11" cy="11" r="7" stroke-width="2" />
-                <path stroke-width="2" stroke-linecap="round" d="m16 16 4 4" />
-            </svg>
+                <h2 class="mt-4 max-w-xl text-2xl font-bold leading-tight text-slate-900 sm:text-3xl">
+                    Find the right materials for your production.
+                </h2>
 
-            <input x-model.debounce.200ms="search" @input="currentPage = 1" @keydown.enter="currentPage = 1"
-                type="search" aria-label="Search materials and suppliers"
-                placeholder="Search materials or suppliers..."
-                class="min-w-0 flex-1 border-0 bg-transparent px-2 py-2 text-xs text-slate-800 outline-none placeholder:text-slate-400 focus:ring-0">
+                <p class="mt-3 max-w-xl text-sm leading-6 text-slate-500">
+                    Explore supplier profiles, compare material listings and prepare quotation requests for your business.
+                </p>
 
-            <button type="button" @click="currentPage = 1"
-                class="rounded-md bg-purple-950 px-6 py-2 text-xs font-semibold text-white hover:bg-purple-800">
-                Search
-            </button>
+                <div class="mt-6 flex max-w-2xl items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 p-2 focus-within:border-purple-400 focus-within:ring-2 focus-within:ring-purple-100">
+                    <svg class="ml-2 h-5 w-5 shrink-0 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <circle cx="11" cy="11" r="7" stroke-width="2" />
+                        <path stroke-width="2" stroke-linecap="round" d="m16 16 4 4" />
+                    </svg>
+
+                    <input x-model.debounce.200ms="search"
+                        @input="currentPage = 1"
+                        @keydown.enter="currentPage = 1"
+                        type="search"
+                        aria-label="Search materials and suppliers"
+                        placeholder="Search materials, categories or suppliers..."
+                        class="min-w-0 flex-1 border-0 bg-transparent px-2 py-2.5 text-sm text-slate-800 outline-none placeholder:text-slate-400 focus:ring-0">
+
+                    <button type="button" @click="currentPage = 1"
+                        class="rounded-lg bg-purple-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-purple-800">
+                        Search
+                    </button>
+                </div>
+            </div>
+
+            <div class="hidden justify-center lg:flex">
+                <div class="flex h-44 w-44 items-center justify-center rounded-full bg-purple-50">
+                    <div class="flex h-32 w-32 items-center justify-center rounded-full bg-purple-100">
+                        <svg class="h-16 w-16 text-purple-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"
+                                d="M4 7l8-4 8 4v10l-8 4-8-4V7zM4 7l8 4 8-4M12 11v10M8 5l8 4" />
+                        </svg>
+                    </div>
+                </div>
+            </div>
         </div>
     </section>
 
-    <!-- Summary cards -->
-    <section class="mb-6 grid grid-cols-2 gap-3 xl:grid-cols-4">
+    <!-- SUMMARY CARDS -->
+    <section class="mb-8 grid grid-cols-2 gap-3 xl:grid-cols-4">
         <template x-for="stat in stats" :key="stat.label">
-            <div class="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
-                <p class="text-[10px] font-semibold uppercase tracking-wide text-slate-500" x-text="stat.label"></p>
-                <div class="mt-1 flex items-end justify-between gap-2">
-                    <span class="text-2xl font-bold text-purple-950" x-text="stat.value"></span>
-                    <span class="text-[9px] text-slate-400" x-text="stat.note"></span>
+            <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                <p class="text-xs font-semibold uppercase tracking-wide text-slate-400" x-text="stat.label"></p>
+                <div class="mt-2 flex items-end justify-between gap-2">
+                    <span class="text-2xl font-bold text-slate-900" x-text="stat.value"></span>
+                    <span class="text-[10px] text-slate-400" x-text="stat.note"></span>
                 </div>
             </div>
         </template>
     </section>
 
-    <!-- Public supplier profiles -->
-    <section class="mb-6">
-        <div class="mb-3 flex items-center justify-between">
+    <!-- SUPPLIER PROFILES -->
+    <section class="mb-9">
+        <div class="mb-5 flex flex-wrap items-end justify-between gap-2">
             <div>
-                <h3 class="text-sm font-bold text-purple-950">Supplier Profiles</h3>
-                <p class="mt-1 text-[10px] text-slate-500">Review supplier profiles before signing in.</p>
+                <h2 class="text-xl font-bold text-slate-900">Our Suppliers</h2>
+                <p class="mt-1 text-sm text-slate-500">
+                    Discover suppliers and explore the materials they offer.
+                </p>
             </div>
+            <span class="text-xs font-medium text-slate-400"
+                x-text="suppliers.length + ' suppliers'"></span>
         </div>
-        <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            <template x-for="supplier in suppliers" :key="supplier.name">
-                <button type="button" @click="viewSupplier(supplier)"
-                    :aria-label="'View profile for ' + supplier.name"
-                    class="rounded-lg border border-slate-200 bg-white p-4 text-left shadow-sm transition hover:border-purple-300 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-500">
-                    <div class="flex items-start justify-between gap-3">
-                        <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-purple-100 text-sm font-bold text-purple-900"
-                            x-text="supplier.initials"></div>
-                        <span x-show="supplier.verified"
-                            class="rounded-sm bg-lime-100 px-2 py-0.5 text-[8px] font-bold uppercase text-green-800">
-                            Verified
-                        </span>
+
+        <div class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+            <template x-for="supplier in suppliers" :key="supplier.id">
+                <article class="marketplace-card overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+
+                    <!-- Supplier image: no purple banner -->
+                    <div class="px-5 pt-5">
+                        <div class="flex h-16 w-16 items-center justify-center overflow-hidden rounded-full border border-slate-200 bg-slate-50 text-lg font-bold text-purple-700">
+                            <template x-if="supplier.image">
+                                <img :src="supplier.image" :alt="supplier.name"
+                                    class="h-full w-full object-cover">
+                            </template>
+                            <template x-if="!supplier.image">
+                                <span x-text="supplier.initials"></span>
+                            </template>
+                        </div>
                     </div>
-                    <h4 class="mt-3 text-xs font-bold text-purple-950" x-text="supplier.name"></h4>
-                    <p class="mt-1 text-[10px] text-slate-500" x-text="supplier.location"></p>
-                    <p class="mt-3 text-[10px] font-semibold text-purple-700">View supplier profile →</p>
-                </button>
+
+                    <div class="px-5 pb-5 pt-4">
+                        <div class="flex items-start justify-between gap-2">
+                            <h3 class="truncate text-base font-bold text-slate-900"
+                                x-text="supplier.name"></h3>
+
+                            <span x-show="supplier.verified"
+                                class="shrink-0 rounded-full bg-green-50 px-2.5 py-1 text-[10px] font-semibold text-green-700">
+                                Verified
+                            </span>
+                        </div>
+
+                        <p class="mt-2 min-h-10 text-sm leading-5 text-slate-500"
+                            x-text="supplier.description || 'No supplier description available yet.'"></p>
+
+                        <div class="mt-4">
+                            <p class="mb-2 text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                                Material Categories
+                            </p>
+
+                            <div class="flex min-h-7 flex-wrap gap-2">
+                                <template x-if="supplier.categories">
+                                    <template x-for="category in supplier.categories.split(',')" :key="category">
+                                        <span class="rounded-full bg-purple-50 px-3 py-1 text-xs font-medium text-purple-700"
+                                            x-text="category.trim()"></span>
+                                    </template>
+                                </template>
+
+                                <template x-if="!supplier.categories">
+                                    <span class="text-xs text-slate-400">No categories available</span>
+                                </template>
+                            </div>
+                        </div>
+
+                        <div class="mt-5 border-t border-slate-100 pt-4">
+                            <button type="button" @click="viewSupplier(supplier)"
+                                class="flex w-full items-center justify-center gap-2 rounded-xl bg-purple-700 px-4 py-3 text-sm font-semibold text-white transition hover:bg-purple-800 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2">
+                                View Supplier Profile
+                                <span aria-hidden="true">→</span>
+                            </button>
+                        </div>
+                    </div>
+                </article>
             </template>
+        </div>
+
+        <div x-show="suppliers.length === 0"
+            class="rounded-xl border border-dashed border-slate-300 bg-white py-12 text-center">
+            <p class="text-sm font-semibold text-slate-700">No suppliers available yet</p>
+            <p class="mt-1 text-xs text-slate-400">Supplier profiles will appear here when listings are available.</p>
         </div>
     </section>
 
-    <!-- Browse categories -->
-    <section class="mb-6">
-        <div class="mb-3 flex items-center justify-between">
-            <h3 class="text-sm font-bold text-purple-950">Browse Categories</h3>
-            <button type="button" @click="selectedCategory = 'All Categories'; currentPage = 1"
-                class="text-[11px] font-semibold text-purple-900 hover:underline">
+    <!-- BROWSE CATEGORIES -->
+    <section class="mb-9">
+        <div class="mb-4 flex items-center justify-between">
+            <div>
+                <h2 class="text-xl font-bold text-slate-900">Browse Categories</h2>
+                <p class="mt-1 text-sm text-slate-500">Find materials by category.</p>
+            </div>
+
+            <button type="button"
+                @click="selectedCategory = 'All Categories'; currentPage = 1"
+                class="text-xs font-semibold text-purple-700 hover:text-purple-900 hover:underline">
                 View all categories →
             </button>
         </div>
 
-        <div class="marketplace-scrollbar flex gap-3 overflow-x-auto pb-2">
+        <div class="marketplace-scrollbar flex gap-3 overflow-x-auto pb-3">
             <template x-for="category in categories" :key="category.name">
-                <button type="button" @click="selectedCategory = category.name; currentPage = 1"
+                <button type="button"
+                    @click="selectedCategory = category.name; currentPage = 1"
                     :aria-pressed="selectedCategory === category.name"
-                    :class="selectedCategory === category.name ?
-                        'border-purple-900 bg-white ring-1 ring-purple-900' :
-                        'border-slate-200 bg-white hover:border-purple-300'"
-                    class="flex min-w-[145px] flex-1 items-center gap-3 rounded-lg border px-3 py-3 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-500">
-                    <span
-                        class="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-slate-100 text-lg text-purple-900"
+                    :class="selectedCategory === category.name
+                        ? 'border-purple-500 bg-purple-50 ring-1 ring-purple-200'
+                        : 'border-slate-200 bg-white hover:border-purple-300'"
+                    class="flex min-w-[180px] flex-1 items-center gap-3 rounded-xl border p-4 text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-500">
+
+                    <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-xl text-purple-700"
                         x-text="category.icon"></span>
+
                     <span>
-                        <span class="block text-xs font-bold text-purple-950" x-text="category.name"></span>
-                        <span class="mt-0.5 block text-[9px] text-slate-400" x-text="category.count + ' items'"></span>
+                        <span class="block text-sm font-bold text-slate-800" x-text="category.name"></span>
+                        <span class="mt-1 block text-xs text-slate-400"
+                            x-text="category.count + ' items'"></span>
                     </span>
                 </button>
             </template>
         </div>
     </section>
 
-    <!-- Materials heading -->
+    <!-- AVAILABLE MATERIALS -->
     <section>
-        <div class="mb-3">
-            <h3 class="text-sm font-bold text-purple-950">Available Materials</h3>
-            <p class="mt-1 text-[10px] text-slate-500">
-                Browse material listings from suppliers and add multiple items to your RFQ Cart.
+        <div class="mb-5">
+            <h2 class="text-xl font-bold text-slate-900">Available Materials</h2>
+            <p class="mt-1 text-sm text-slate-500">
+                Browse material listings and add items to your RFQ cart.
             </p>
         </div>
 
-        <!-- Filters -->
-        <div class="mb-4 flex flex-wrap items-center gap-2">
-            <select x-model="selectedCategory" @change="currentPage = 1" aria-label="Filter by category"
-                class="min-w-[140px] rounded-md border border-slate-200 bg-white px-3 py-2 text-[11px] text-slate-600 outline-none focus:border-purple-500">
-                <template x-for="category in categories" :key="category.name">
-                    <option x-text="category.name"></option>
-                </template>
-            </select>
+        <!-- FILTERS -->
+        <div class="mb-4 rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
+            <div class="flex flex-wrap items-center gap-2">
 
-            <select x-model="selectedSupplier" @change="currentPage = 1" aria-label="Filter by supplier"
-                class="min-w-[140px] rounded-md border border-slate-200 bg-white px-3 py-2 text-[11px] text-slate-600 outline-none focus:border-purple-500">
-                <option value="All Suppliers">All Suppliers</option>
-                <template x-for="supplier in suppliers" :key="supplier.name">
-                    <option :value="supplier.name" x-text="supplier.name"></option>
-                </template>
-            </select>
+                <select x-model="selectedCategory" @change="currentPage = 1"
+                    aria-label="Filter by category"
+                    class="min-w-[150px] rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-xs text-slate-600 outline-none focus:border-purple-500">
+                    <template x-for="category in categories" :key="category.name">
+                        <option :value="category.name" x-text="category.name"></option>
+                    </template>
+                </select>
 
-            <select x-model="sortOrder" @change="currentPage = 1" aria-label="Sort materials"
-                class="min-w-[140px] rounded-md border border-slate-200 bg-white px-3 py-2 text-[11px] text-slate-600 outline-none focus:border-purple-500">
-                <option value="low">Price: Low to High</option>
-                <option value="high">Price: High to Low</option>
-                <option value="name">Name: A to Z</option>
-            </select>
+                <select x-model="selectedSupplier" @change="currentPage = 1"
+                    aria-label="Filter by supplier"
+                    class="min-w-[150px] rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-xs text-slate-600 outline-none focus:border-purple-500">
+                    <option value="All Suppliers">All Suppliers</option>
+                    <template x-for="supplier in suppliers" :key="supplier.id">
+                        <option :value="supplier.name" x-text="supplier.name"></option>
+                    </template>
+                </select>
 
-            <button type="button" @click="filtersOpen = !filtersOpen" :aria-expanded="filtersOpen"
-                class="rounded-md border border-slate-200 bg-white px-5 py-2 text-[11px] font-semibold text-purple-950 hover:bg-purple-50">
-                <svg class="mr-1 inline h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M7 12h10m-7 6h4" />
-                </svg>
-                More Filters
-            </button>
+                <select x-model="sortOrder" @change="currentPage = 1"
+                    aria-label="Sort materials"
+                    class="min-w-[150px] rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-xs text-slate-600 outline-none focus:border-purple-500">
+                    <option value="low">Price: Low to High</option>
+                    <option value="high">Price: High to Low</option>
+                    <option value="name">Name: A to Z</option>
+                </select>
 
-            <span class="ml-auto text-[10px] text-slate-400"
-                x-text="'Showing ' + filteredMaterials.length + ' of ' + materials.length + ' materials'"></span>
-            <button type="button" x-show="hasActiveFilters" @click="resetFilters()"
-                class="text-[11px] font-semibold text-purple-800 hover:underline">
-                Clear all
-            </button>
+                <button type="button" @click="filtersOpen = !filtersOpen"
+                    :aria-expanded="filtersOpen"
+                    class="rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-purple-50 hover:text-purple-800">
+                    More Filters
+                    <span class="ml-1" x-text="filtersOpen ? '−' : '+'"></span>
+                </button>
+
+                <span class="ml-auto text-xs text-slate-400"
+                    x-text="'Showing ' + filteredMaterials.length + ' of ' + materials.length + ' materials'"></span>
+
+                <button type="button" x-show="hasActiveFilters" @click="resetFilters()"
+                    class="text-xs font-semibold text-purple-700 hover:underline">
+                    Clear all
+                </button>
+            </div>
+
+            <div x-show="filtersOpen" x-transition
+                class="mt-4 flex flex-wrap gap-5 border-t border-slate-100 pt-4">
+                <label class="flex items-center gap-2 text-xs text-slate-600">
+                    <input type="checkbox" x-model="verifiedOnly" @change="currentPage = 1"
+                        class="rounded border-slate-300 text-purple-700 focus:ring-purple-500">
+                    Verified suppliers only
+                </label>
+
+                <label class="flex items-center gap-2 text-xs text-slate-600">
+                    <input type="checkbox" x-model="availableOnly" @change="currentPage = 1"
+                        class="rounded border-slate-300 text-purple-700 focus:ring-purple-500">
+                    In-stock materials only
+                </label>
+            </div>
         </div>
 
-        <!-- Additional filters -->
-        <div x-show="filtersOpen" x-transition
-            class="mb-4 flex flex-wrap items-center gap-4 rounded-lg border border-purple-100 bg-white p-4">
-            <label class="flex items-center gap-2 text-xs text-slate-600">
-                <input type="checkbox" x-model="verifiedOnly" @change="currentPage = 1"
-                    class="rounded border-slate-300 text-purple-900 focus:ring-purple-500">
-                Verified suppliers only
-            </label>
-
-            <label class="flex items-center gap-2 text-xs text-slate-600">
-                <input type="checkbox" x-model="availableOnly" @change="currentPage = 1"
-                    class="rounded border-slate-300 text-purple-900 focus:ring-purple-500">
-                In-stock materials only
-            </label>
-
-            <button @click="resetFilters()" class="text-xs font-semibold text-purple-900 hover:underline">
-                Clear filters
-            </button>
-        </div>
-
-        <!-- Material cards -->
-        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <!-- MATERIAL CARDS -->
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
             <template x-for="material in paginatedMaterials" :key="material.id">
-                <article class="marketplace-card rounded-lg border border-slate-200 bg-white p-3 shadow-sm">
+                <article class="marketplace-card rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+
                     <div class="flex gap-3">
-                        <!-- Material icon placeholder -->
-                        <div
-                            class="flex h-12 w-12 shrink-0 items-center justify-center rounded-md bg-slate-100 text-purple-900">
-                            <span class="text-2xl" x-text="material.icon"></span>
+                        <div class="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-slate-100 text-purple-700">
+                            <template x-if="material.image">
+                                <img :src="material.image" :alt="material.name"
+                                    class="h-full w-full object-cover">
+                            </template>
+                            <template x-if="!material.image">
+                                <span class="text-2xl" x-text="material.icon"></span>
+                            </template>
                         </div>
 
                         <div class="min-w-0 flex-1">
-                            <div class="mb-1 flex flex-wrap items-center gap-1">
+                            <div class="mb-2">
                                 <span x-show="material.verified"
-                                    class="rounded-sm bg-lime-100 px-2 py-0.5 text-[8px] font-bold uppercase text-green-800">
+                                    class="rounded-full bg-green-50 px-2 py-1 text-[10px] font-semibold text-green-700">
                                     Verified Supplier
                                 </span>
                                 <span x-show="!material.verified"
-                                    class="rounded-sm bg-slate-100 px-2 py-0.5 text-[8px] font-bold uppercase text-slate-500">
+                                    class="rounded-full bg-slate-100 px-2 py-1 text-[10px] font-semibold text-slate-500">
                                     Supplier
                                 </span>
                             </div>
 
-                            <h4 class="truncate text-xs font-bold text-purple-950" x-text="material.name"></h4>
-                            <p class="mt-1 truncate text-[10px] text-slate-500" x-text="material.supplier"></p>
+                            <h3 class="truncate text-sm font-bold text-slate-900"
+                                x-text="material.name"></h3>
+                            <p class="mt-1 truncate text-xs text-slate-500"
+                                x-text="material.supplier"></p>
+                            <p class="mt-1 text-xs text-slate-400"
+                                x-text="material.category"></p>
+                            <div class="mt-2 flex flex-wrap gap-1.5">
+                                <template x-if="material.colors.length === 0">
+                                    <span class="text-xs text-slate-400">No colors listed</span>
+                                </template>
+                                <template x-for="color in material.colors" :key="color.id">
+                                    <span class="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2 py-1 text-[11px] text-slate-600">
+                                        <span class="h-3 w-3 rounded-full border border-slate-300"
+                                            :style="'background-color: ' + color.code"></span>
+                                        <span x-text="color.name"></span>
+                                    </span>
+                                </template>
+                            </div>
                         </div>
                     </div>
 
-                    <div class="mt-3">
-                        <p class="text-base font-bold text-purple-950">
-                            <span x-text="Number(material.price).toLocaleString()"></span>
-                            <span class="text-[10px] font-medium text-slate-500"
-                                x-text="'MMK / ' + material.unit"></span>
+                    <div class="mt-4 border-t border-slate-100 pt-3">
+                        <p class="text-lg font-bold text-slate-900">
+                            <template x-if="material.price !== null">
+                                <span>
+                                    <span x-text="Number(material.price).toLocaleString()"></span>
+                                    <span class="text-xs font-medium text-slate-500"
+                                        x-text="'MMK / ' + material.unit"></span>
+                                </span>
+                            </template>
+                            <template x-if="material.price === null">
+                                <span class="text-sm font-semibold text-slate-500">Price on request</span>
+                            </template>
                         </p>
 
-                        <p class="mt-1 text-[10px] text-slate-500" x-text="'Minimum order: ' + material.minimum"></p>
-                        <p class="mt-0.5 text-[10px] text-slate-500" x-text="'Available stock: ' + material.stock">
-                        </p>
+                        <p class="mt-2 text-xs text-slate-500"
+                            x-text="'Minimum order: ' + material.minimum"></p>
+                        <p class="mt-1 text-xs text-slate-500"
+                            x-text="'Availability: ' + material.stock"></p>
                     </div>
 
-                    <div class="mt-3 grid grid-cols-2 gap-2">
+                    <div class="mt-4 grid grid-cols-2 gap-2">
                         <button type="button" @click="addToCart(material)"
                             :disabled="cart.some(item => item.id === material.id)"
-                            :class="cart.some(item => item.id === material.id) ?
-                                'bg-green-700 cursor-default' :
-                                'bg-purple-950 hover:bg-purple-800'"
-                            class="rounded-md px-2 py-2 text-[9px] font-semibold text-white focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2">
-                            <span x-text="cart.some(item => item.id === material.id) ? '✓ In RFQ Cart' : '+ Add to RFQ Cart'"></span>
+                            :class="cart.some(item => item.id === material.id)
+                                ? 'bg-green-700 cursor-default'
+                                : 'bg-purple-700 hover:bg-purple-800'"
+                            class="rounded-lg px-3 py-2.5 text-xs font-semibold text-white transition disabled:opacity-90">
+                            <span x-text="cart.some(item => item.id === material.id)
+                                ? '✓ In RFQ Cart'
+                                : '+ Add to RFQ Cart'"></span>
                         </button>
 
                         <button type="button" @click="viewDetails(material)"
-                            class="rounded-md border border-slate-200 bg-white px-2 py-2 text-[9px] font-semibold text-purple-950 hover:bg-purple-50">
+                            class="rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-xs font-semibold text-slate-700 transition hover:border-purple-300 hover:bg-purple-50 hover:text-purple-800">
                             View Details
                         </button>
                     </div>
@@ -277,108 +397,168 @@
             </template>
         </div>
 
-        <!-- Empty state -->
+        <!-- EMPTY STATE -->
         <div x-show="filteredMaterials.length === 0"
-            class="rounded-lg border border-dashed border-slate-300 bg-white py-12 text-center">
-            <div class="text-3xl">⌕</div>
-            <p class="mt-2 text-sm font-semibold text-purple-950">No materials found</p>
-            <p class="mt-1 text-xs text-slate-500">Try changing your search or filters.</p>
-            <button @click="resetFilters()" class="mt-3 text-xs font-semibold text-purple-900 hover:underline">
+            class="rounded-xl border border-dashed border-slate-300 bg-white py-14 text-center">
+            <div class="text-3xl text-slate-300">⌕</div>
+            <p class="mt-3 text-sm font-semibold text-slate-700">No materials found</p>
+            <p class="mt-1 text-xs text-slate-400">Try changing your search or filters.</p>
+            <button type="button" @click="resetFilters()"
+                class="mt-4 text-xs font-semibold text-purple-700 hover:underline">
                 Reset filters
             </button>
         </div>
 
-        <!-- Pagination -->
-        <div class="mt-5 flex flex-wrap items-center justify-between gap-3">
-            <p class="text-[10px] text-slate-400">
-                Marketplace listings shown for browsing. Contact the supplier through an RFQ to request a quotation.
+        <!-- PAGINATION -->
+        <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
+            <p class="text-xs text-slate-400">
+                Browse listings and contact suppliers through an RFQ to request a quotation.
             </p>
 
             <div class="flex items-center gap-1">
-                <button @click="currentPage = Math.max(1, currentPage - 1)" :disabled="currentPage === 1"
-                    class="rounded px-2 py-1 text-xs text-purple-900 hover:bg-purple-100 disabled:opacity-30">
+                <button type="button"
+                    @click="currentPage = Math.max(1, currentPage - 1)"
+                    :disabled="currentPage === 1"
+                    class="rounded-lg px-3 py-2 text-sm text-purple-700 hover:bg-purple-50 disabled:opacity-30">
                     ‹
                 </button>
 
                 <template x-for="page in totalPages" :key="page">
-                    <button @click="currentPage = page"
-                        :class="currentPage === page ? 'font-bold text-purple-950 underline' :
-                            'text-slate-500 hover:text-purple-900'"
-                        class="px-1.5 py-1 text-[10px]" x-text="page"></button>
+                    <button type="button" @click="currentPage = page"
+                        :class="currentPage === page
+                            ? 'bg-purple-700 text-white'
+                            : 'text-slate-500 hover:bg-purple-50 hover:text-purple-700'"
+                        class="min-w-8 rounded-lg px-2 py-2 text-xs font-semibold"
+                        x-text="page"></button>
                 </template>
 
-                <button @click="currentPage = Math.min(totalPages, currentPage + 1)"
+                <button type="button"
+                    @click="currentPage = Math.min(totalPages, currentPage + 1)"
                     :disabled="currentPage === totalPages"
-                    class="rounded px-2 py-1 text-xs text-purple-900 hover:bg-purple-100 disabled:opacity-30">
+                    class="rounded-lg px-3 py-2 text-sm text-purple-700 hover:bg-purple-50 disabled:opacity-30">
                     ›
                 </button>
             </div>
         </div>
     </section>
 
-    <!-- Public supplier profile modal -->
-    <div x-show="supplierProfileOpen" x-cloak role="dialog" aria-modal="true"
-        aria-labelledby="supplier-profile-title"
-        class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4"
-        @click.self="supplierProfileOpen = false" @keydown.escape.window="supplierProfileOpen = false">
-        <div class="w-full max-w-lg rounded-xl bg-white p-5 shadow-xl">
-            <div class="flex items-start justify-between gap-4">
-                <div class="flex items-center gap-3">
-                    <div class="flex h-12 w-12 items-center justify-center rounded-lg bg-purple-100 text-sm font-bold text-purple-900"
-                        x-text="selectedSupplierProfile?.initials"></div>
-                    <div>
-                        <p class="text-[10px] font-semibold uppercase tracking-wide text-purple-700">Supplier Profile</p>
-                        <h3 id="supplier-profile-title" class="mt-1 text-lg font-bold text-purple-950"
+    <!-- SUPPLIER PROFILE MODAL -->
+    <div x-show="supplierProfileOpen" x-cloak
+        @keydown.escape.window="supplierProfileOpen = false"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm"
+        @click.self="supplierProfileOpen = false">
+
+        <div x-show="supplierProfileOpen" x-transition
+            class="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white shadow-2xl">
+
+            <div class="flex items-start justify-between border-b border-slate-100 p-6">
+                <div>
+                    <p class="text-xs font-semibold uppercase tracking-widest text-purple-700">
+                        Supplier Marketplace
+                    </p>
+                    <h2 class="mt-1 text-xl font-bold text-slate-900">
+                        Supplier Profile
+                    </h2>
+                    <p class="mt-1 text-sm text-slate-500">
+                        Learn more about this supplier and their materials.
+                    </p>
+                </div>
+
+                <button type="button" @click="supplierProfileOpen = false"
+                    class="flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-xl text-slate-500 transition hover:bg-slate-200"
+                    aria-label="Close supplier profile">
+                    &times;
+                </button>
+            </div>
+
+            <div class="p-6">
+                <div class="flex flex-wrap items-center gap-4">
+                    <div class="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full border border-slate-200 bg-slate-50 text-2xl font-bold text-purple-700">
+                        <template x-if="selectedSupplierProfile?.image">
+                            <img :src="selectedSupplierProfile.image"
+                                :alt="selectedSupplierProfile.name"
+                                class="h-full w-full object-cover">
+                        </template>
+                        <template x-if="!selectedSupplierProfile?.image">
+                            <span x-text="selectedSupplierProfile?.initials"></span>
+                        </template>
+                    </div>
+
+                    <div class="min-w-0">
+                        <h3 class="text-xl font-bold text-slate-900"
                             x-text="selectedSupplierProfile?.name"></h3>
+                        <p class="mt-1 text-sm text-slate-500">Garment Material Supplier</p>
                     </div>
                 </div>
+
+                <div class="mt-7 space-y-4">
+                    <div class="rounded-xl border border-slate-200 p-5">
+                        <h4 class="text-sm font-bold text-slate-900">About Supplier</h4>
+                        <p class="mt-2 text-sm leading-6 text-slate-600"
+                            x-text="selectedSupplierProfile?.description || 'This supplier has not added a description yet.'"></p>
+                    </div>
+
+                    <div class="rounded-xl border border-slate-200 p-5">
+                        <h4 class="text-sm font-bold text-slate-900">Material Categories</h4>
+
+                        <div class="mt-3 flex flex-wrap gap-2">
+                            <template x-if="selectedSupplierProfile?.categories">
+                                <template x-for="category in selectedSupplierProfile.categories.split(',')"
+                                    :key="category">
+                                    <span class="rounded-full bg-purple-50 px-3 py-1.5 text-xs font-medium text-purple-700"
+                                        x-text="category.trim()"></span>
+                                </template>
+                            </template>
+
+                            <template x-if="!selectedSupplierProfile?.categories">
+                                <p class="text-sm text-slate-400">No material categories available.</p>
+                            </template>
+                        </div>
+                    </div>
+
+                    <div class="rounded-xl border border-slate-200 p-5">
+                        <h4 class="text-sm font-bold text-slate-900">Minimum Order Information</h4>
+                        <p class="mt-2 text-sm text-slate-600"
+                            x-text="selectedSupplierProfile?.minimum || 'Contact supplier for details.'"></p>
+                    </div>
+
+                    <div class="rounded-xl bg-purple-50 p-4">
+                        <p class="text-sm leading-6 text-purple-800">
+                            Explore this supplier's available materials in the marketplace.
+                            Review material details and minimum order quantities before preparing a Request for Quotation (RFQ).
+                        </p>
+                    </div>
+                </div>
+
                 <button type="button" @click="supplierProfileOpen = false"
-                    class="text-xl text-slate-400 hover:text-slate-700" aria-label="Close">×</button>
+                    class="mt-6 w-full rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">
+                    Close Profile
+                </button>
             </div>
-            <div class="mt-5 space-y-4 rounded-lg border border-slate-200 p-4">
-                <div>
-                    <p class="text-[10px] uppercase tracking-wide text-slate-400">Location</p>
-                    <p class="mt-1 text-xs font-semibold text-slate-800" x-text="selectedSupplierProfile?.location"></p>
-                </div>
-                <div>
-                    <p class="text-[10px] uppercase tracking-wide text-slate-400">Categories</p>
-                    <p class="mt-1 text-xs text-slate-700" x-text="selectedSupplierProfile?.categories"></p>
-                </div>
-                <div>
-                    <p class="text-[10px] uppercase tracking-wide text-slate-400">About</p>
-                    <p class="mt-1 text-xs leading-5 text-slate-700" x-text="selectedSupplierProfile?.description"></p>
-                </div>
-                <div>
-                    <p class="text-[10px] uppercase tracking-wide text-slate-400">Minimum Order</p>
-                    <p class="mt-1 text-xs font-semibold text-slate-800" x-text="selectedSupplierProfile?.minimum"></p>
-                </div>
-            </div>
-            <p class="mt-4 rounded-lg bg-violet-50 px-4 py-3 text-xs text-violet-800">
-                Supplier profiles are available publicly. Sign in to add materials and create an RFQ.
-            </p>
         </div>
     </div>
 
-    <!-- Material details modal -->
+    <!-- MATERIAL DETAILS MODAL -->
     <div x-show="detailsOpen" x-cloak role="dialog" aria-modal="true"
         aria-labelledby="material-details-title"
         class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4"
-        @click.self="detailsOpen = false" @keydown.escape.window="detailsOpen = false">
-        <div class="w-full max-w-md rounded-xl bg-white p-5 shadow-xl">
+        @click.self="detailsOpen = false"
+        @keydown.escape.window="detailsOpen = false">
+
+        <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
             <div class="flex items-start justify-between">
                 <div>
-                    <p class="text-[10px] font-semibold uppercase tracking-wide text-purple-700">
-                        Material Details
-                    </p>
-                    <h3 id="material-details-title" class="mt-1 text-lg font-bold text-purple-950"
+                    <p class="text-xs font-semibold uppercase tracking-wide text-purple-700">Material Details</p>
+                    <h3 id="material-details-title" class="mt-1 text-lg font-bold text-slate-900"
                         x-text="selectedMaterial?.name"></h3>
                 </div>
-                <button type="button" @click="detailsOpen = false" class="text-xl text-slate-400 hover:text-slate-700"
+                <button type="button" @click="detailsOpen = false"
+                    class="text-xl text-slate-400 hover:text-slate-700"
                     aria-label="Close material details">×</button>
             </div>
 
-            <div class="mt-4 rounded-lg bg-slate-50 p-4">
-                <div class="grid grid-cols-2 gap-4 text-xs">
+            <div class="mt-5 rounded-xl bg-slate-50 p-4">
+                <div class="grid grid-cols-2 gap-5 text-xs">
                     <div>
                         <p class="text-slate-400">Supplier</p>
                         <p class="mt-1 font-semibold text-slate-800" x-text="selectedMaterial?.supplier"></p>
@@ -389,78 +569,94 @@
                     </div>
                     <div>
                         <p class="text-slate-400">Price</p>
-                        <p class="mt-1 font-semibold text-purple-950"
-                            x-text="selectedMaterial ? Number(selectedMaterial.price).toLocaleString() + ' MMK / ' + selectedMaterial.unit : ''">
-                        </p>
+                        <p class="mt-1 font-semibold text-purple-800"
+                            x-text="selectedMaterial && selectedMaterial.price !== null
+                                ? Number(selectedMaterial.price).toLocaleString() + ' MMK / ' + selectedMaterial.unit
+                                : 'Price on request'"></p>
                     </div>
                     <div>
-                        <p class="text-slate-400">Minimum order</p>
+                        <p class="text-slate-400">Minimum Order</p>
                         <p class="mt-1 font-semibold text-slate-800" x-text="selectedMaterial?.minimum"></p>
                     </div>
                     <div>
-                        <p class="text-slate-400">Available stock</p>
+                        <p class="text-slate-400">Availability</p>
                         <p class="mt-1 font-semibold text-slate-800" x-text="selectedMaterial?.stock"></p>
                     </div>
                     <div>
-                        <p class="text-slate-400">Supplier status</p>
-                        <p class="mt-1 font-semibold text-green-700"
+                        <p class="text-slate-400">Supplier Status</p>
+                        <p class="mt-1 font-semibold text-slate-700"
                             x-text="selectedMaterial?.verified ? 'Verified' : 'Not verified'"></p>
                     </div>
                 </div>
             </div>
 
-            <button type="button" @click="addToCart(selectedMaterial); detailsOpen = false"
+            <button type="button"
+                @click="addToCart(selectedMaterial); detailsOpen = false"
                 :disabled="!selectedMaterial || cart.some(item => item.id === selectedMaterial.id)"
-                class="mt-4 w-full rounded-lg bg-purple-950 py-2.5 text-xs font-semibold text-white hover:bg-purple-800 disabled:opacity-50">
-                <span x-text="cart.some(item => item.id === selectedMaterial?.id) ? 'Already in RFQ Cart' : 'Add to RFQ Cart'"></span>
+                class="mt-5 w-full rounded-xl bg-purple-700 py-3 text-sm font-semibold text-white transition hover:bg-purple-800 disabled:opacity-50">
+                <span x-text="cart.some(item => item.id === selectedMaterial?.id)
+                    ? 'Already in RFQ Cart'
+                    : 'Add to RFQ Cart'"></span>
             </button>
         </div>
     </div>
 
-    <!-- RFQ cart drawer -->
+    <!-- RFQ CART DRAWER -->
     <div x-show="cartOpen" x-cloak class="fixed inset-0 z-50">
         <div class="absolute inset-0 bg-slate-950/50" @click="cartOpen = false"></div>
 
         <aside class="absolute right-0 top-0 flex h-full w-full max-w-md flex-col bg-white shadow-xl"
             role="dialog" aria-modal="true" aria-labelledby="rfq-cart-title">
+
             <div class="flex items-center justify-between border-b border-slate-200 p-5">
                 <div>
-                    <h3 id="rfq-cart-title" class="text-lg font-bold text-purple-950">RFQ Cart</h3>
+                    <h3 id="rfq-cart-title" class="text-lg font-bold text-slate-900">RFQ Cart</h3>
                     <p class="text-xs text-slate-500" x-text="cart.length + ' selected materials'"></p>
                 </div>
                 <button type="button" @click="cartOpen = false"
-                    class="text-xl text-slate-400 hover:text-slate-700" aria-label="Close RFQ cart">×</button>
+                    class="text-xl text-slate-400 hover:text-slate-700"
+                    aria-label="Close RFQ cart">×</button>
             </div>
 
-            <!-- Login prompt shown only when a guest starts the RFQ process -->
+            <!-- GUEST LOGIN PROMPT -->
             <div x-show="authPromptOpen" x-cloak
                 class="fixed inset-0 z-[70] flex items-center justify-center bg-slate-950/60 p-4"
-                @click.self="authPromptOpen = false" @keydown.escape.window="authPromptOpen = false">
-                <section class="w-full max-w-sm rounded-xl bg-white p-6 text-center shadow-xl" role="dialog" aria-modal="true"
-                    aria-labelledby="rfq-auth-title">
-                    <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-purple-100 text-purple-900">
-                        <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                @click.self="authPromptOpen = false"
+                @keydown.escape.window="authPromptOpen = false">
+
+                <section class="w-full max-w-sm rounded-2xl bg-white p-6 text-center shadow-xl"
+                    role="dialog" aria-modal="true" aria-labelledby="rfq-auth-title">
+
+                    <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-purple-50 text-purple-700">
+                        <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
                                 d="M16 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2m16 0v-2a4 4 0 00-3-3.87M14 3.13a4 4 0 010 7.75M14 7a4 4 0 11-8 0 4 4 0 018 0z" />
                         </svg>
                     </div>
-                    <h3 id="rfq-auth-title" class="mt-4 text-lg font-bold text-purple-950">Sign in to send your RFQ</h3>
-                    <p class="mt-2 text-sm leading-6 text-slate-600">
-                        Your selected materials are ready. Sign in or create an account to submit a request to the supplier.
+
+                    <h3 id="rfq-auth-title" class="mt-4 text-lg font-bold text-slate-900">
+                        Sign in to continue
+                    </h3>
+                    <p class="mt-2 text-sm leading-6 text-slate-500">
+                        Your selected materials are ready. Sign in or create an account to continue with your quotation request.
                     </p>
-                    <p x-show="cartStorageError" role="status" class="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
+
+                    <p x-show="cartStorageError" role="status"
+                        class="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
                         Your cart could not be saved for later. Keep this page open while signing in.
                     </p>
+
                     <div class="mt-5 grid gap-2">
                         <a :href="loginUrl" @click.prevent="continueToAuth(loginUrl)"
-                            class="rounded-lg bg-purple-950 px-4 py-3 text-sm font-semibold text-white hover:bg-purple-800">
+                            class="rounded-xl bg-purple-700 px-4 py-3 text-sm font-semibold text-white hover:bg-purple-800">
                             Sign in
                         </a>
                         <a :href="registerUrl" @click.prevent="continueToAuth(registerUrl)"
-                            class="rounded-lg border border-purple-200 px-4 py-3 text-sm font-semibold text-purple-950 hover:bg-purple-50">
+                            class="rounded-xl border border-purple-200 px-4 py-3 text-sm font-semibold text-purple-800 hover:bg-purple-50">
                             Create an account
                         </a>
                     </div>
+
                     <button type="button" @click="authPromptOpen = false"
                         class="mt-4 text-xs font-medium text-slate-500 hover:text-slate-800">
                         Keep browsing
@@ -473,15 +669,18 @@
                     class="mb-3 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
                     Cart storage is unavailable. Your selections will remain only while this page stays open.
                 </p>
+
                 <template x-for="item in cart" :key="item.id">
-                    <div class="mb-3 flex items-center justify-between gap-3 rounded-lg border border-slate-200 p-3">
+                    <div class="mb-3 flex items-center justify-between gap-3 rounded-xl border border-slate-200 p-3">
                         <div class="min-w-0">
-                            <p class="truncate text-xs font-bold text-purple-950" x-text="item.name"></p>
-                            <p class="mt-1 text-[10px] text-slate-500" x-text="item.supplier"></p>
-                            <p class="mt-1 text-xs font-semibold text-purple-900"
-                                x-text="Number(item.price).toLocaleString() + ' MMK / ' + item.unit"></p>
+                            <p class="truncate text-sm font-bold text-slate-900" x-text="item.name"></p>
+                            <p class="mt-1 text-xs text-slate-500" x-text="item.supplier"></p>
+                            <p class="mt-1 text-xs font-semibold text-purple-800"
+                                x-text="item.price !== null
+                                    ? Number(item.price).toLocaleString() + ' MMK / ' + item.unit
+                                    : 'Price on request'"></p>
                         </div>
-                        <button @click="removeFromCart(item.id)"
+                        <button type="button" @click="removeFromCart(item.id)"
                             class="shrink-0 text-xs font-semibold text-red-600 hover:underline">
                             Remove
                         </button>
@@ -490,109 +689,158 @@
 
                 <div x-show="cart.length === 0" class="py-16 text-center">
                     <div class="text-4xl">🛒</div>
-                    <p class="mt-3 text-sm font-semibold text-purple-950">Your RFQ Cart is empty</p>
+                    <p class="mt-3 text-sm font-semibold text-slate-800">Your RFQ Cart is empty</p>
                     <p class="mt-1 text-xs text-slate-500">Add materials to prepare a quotation request.</p>
                 </div>
             </div>
 
             <div class="border-t border-slate-200 p-5">
-                <button :disabled="cart.length === 0" @click="openRfqComposer()"
-                    class="w-full rounded-lg bg-purple-950 py-3 text-xs font-semibold text-white hover:bg-purple-800 disabled:cursor-not-allowed disabled:opacity-40">
+                <button type="button" :disabled="cart.length === 0"
+                    @click="openRfqComposer()"
+                    class="w-full rounded-xl bg-purple-700 py-3 text-sm font-semibold text-white hover:bg-purple-800 disabled:cursor-not-allowed disabled:opacity-40">
                     Continue to RFQ
                 </button>
                 <p class="mt-2 text-center text-[10px] text-slate-400"
-                    x-text="isAuthenticated ? 'Create and send an RFQ after reviewing the selected materials.' : 'Sign in to create and send an RFQ.'"></p>
+                    x-text="isAuthenticated
+                        ? 'Continue to prepare your quotation request.'
+                        : 'Sign in to continue with an RFQ.'"></p>
             </div>
         </aside>
     </div>
 
-    <!-- RFQ composer: available only after authentication -->
+    <!-- RFQ COMPOSER -->
     <div x-show="rfqComposerOpen" x-cloak
         class="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/50 p-4"
-        @click.self="rfqComposerOpen = false" @keydown.escape.window="rfqComposerOpen = false">
+        @click.self="rfqComposerOpen = false"
+        @keydown.escape.window="rfqComposerOpen = false">
+
         <form @submit.prevent="submitRfq"
-            class="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-xl bg-white shadow-xl">
+            class="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white shadow-xl">
+
             <div class="sticky top-0 flex items-center justify-between border-b border-slate-200 bg-white px-5 py-4">
                 <div>
-                    <p class="text-[10px] font-semibold uppercase tracking-wide text-purple-700">New request</p>
-                    <h3 class="mt-1 text-lg font-bold text-purple-950">Create and Send RFQ</h3>
+                    <p class="text-xs font-semibold uppercase tracking-wide text-purple-700">New Request</p>
+                    <h3 class="mt-1 text-lg font-bold text-slate-900">Create RFQ</h3>
                 </div>
                 <button type="button" @click="rfqComposerOpen = false"
-                    class="text-xl text-slate-400 hover:text-slate-700" aria-label="Close">×</button>
+                    class="text-xl text-slate-400 hover:text-slate-700" aria-label="Close RFQ form">×</button>
             </div>
+
             <div class="space-y-4 p-5">
                 <div class="grid gap-4 sm:grid-cols-2">
-                    <label class="text-xs font-semibold text-slate-700">Supplier
+                    <label class="text-xs font-semibold text-slate-700">
+                        Supplier
                         <input type="text" x-model="rfqForm.supplier" readonly
                             class="mt-2 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs text-slate-700">
                     </label>
-                    <label class="text-xs font-semibold text-slate-700">Material / Item
+
+                    <label class="text-xs font-semibold text-slate-700">
+                        Material / Item
                         <input type="text" x-model="rfqForm.item" required
                             class="mt-2 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-xs outline-none focus:border-purple-500">
                     </label>
-                    <label class="text-xs font-semibold text-slate-700">Quantity
+
+                    <label class="text-xs font-semibold text-slate-700">
+                        Quantity
                         <input type="number" min="1" step="1" x-model="rfqForm.quantity" required
                             class="mt-2 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-xs outline-none focus:border-purple-500">
                     </label>
-                    <label class="text-xs font-semibold text-slate-700">Unit
+
+                    <label class="text-xs font-semibold text-slate-700">
+                        Unit
                         <select x-model="rfqForm.unit"
                             class="mt-2 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-xs outline-none focus:border-purple-500">
-                            <option>yards</option><option>meters</option><option>pieces</option><option>rolls</option><option>kg</option><option>cones</option>
+                            <option>yards</option>
+                            <option>meters</option>
+                            <option>pieces</option>
+                            <option>rolls</option>
+                            <option>kg</option>
+                            <option>cones</option>
                         </select>
                     </label>
-                    <label class="text-xs font-semibold text-slate-700">Quotation Deadline
+
+                    <label class="text-xs font-semibold text-slate-700">
+                        Quotation Deadline
                         <input type="date" x-model="rfqForm.deadline" required
                             class="mt-2 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-xs outline-none focus:border-purple-500">
                     </label>
-                    <label class="text-xs font-semibold text-slate-700">Requested Delivery Date
+
+                    <label class="text-xs font-semibold text-slate-700">
+                        Requested Delivery Date
                         <input type="date" x-model="rfqForm.delivery_date" required
                             class="mt-2 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-xs outline-none focus:border-purple-500">
                     </label>
                 </div>
-                <label class="block text-xs font-semibold text-slate-700">Delivery Address
+
+                <label class="block text-xs font-semibold text-slate-700">
+                    Delivery Address
                     <textarea rows="2" x-model="rfqForm.delivery_address" required
                         class="mt-2 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-xs outline-none focus:border-purple-500"></textarea>
                 </label>
-                <label class="block text-xs font-semibold text-slate-700">Specifications
+
+                <label class="block text-xs font-semibold text-slate-700">
+                    Specifications
                     <textarea rows="2" x-model="rfqForm.specifications"
                         class="mt-2 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-xs outline-none focus:border-purple-500"></textarea>
                 </label>
-                <label class="block text-xs font-semibold text-slate-700">Payment Preference
+
+                <label class="block text-xs font-semibold text-slate-700">
+                    Payment Preference
                     <select x-model="rfqForm.payment_preference"
                         class="mt-2 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-xs outline-none focus:border-purple-500">
-                        <option>Payment on Delivery</option><option>Full Advance</option>
-                        <option>50% Advance, 50% on Delivery</option><option>Credit</option><option>Custom</option>
+                        <option>Payment on Delivery</option>
+                        <option>Full Advance</option>
+                        <option>50% Advance, 50% on Delivery</option>
+                        <option>Credit</option>
+                        <option>Custom</option>
                     </select>
                 </label>
-                <label class="block text-xs font-semibold text-slate-700">Additional Notes
+
+                <label class="block text-xs font-semibold text-slate-700">
+                    Additional Notes
                     <textarea rows="2" x-model="rfqForm.notes"
                         class="mt-2 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-xs outline-none focus:border-purple-500"></textarea>
                 </label>
             </div>
+
             <div class="flex justify-end gap-2 border-t border-slate-100 px-5 py-4">
                 <button type="button" @click="rfqComposerOpen = false"
-                    class="rounded-lg border border-slate-200 px-4 py-2.5 text-xs font-semibold text-slate-700">Cancel</button>
+                    class="rounded-lg border border-slate-200 px-4 py-2.5 text-xs font-semibold text-slate-700">
+                    Cancel
+                </button>
                 <button type="submit"
-                    class="rounded-lg bg-purple-950 px-5 py-2.5 text-xs font-semibold text-white hover:bg-purple-800">Submit RFQ</button>
+                    class="rounded-lg bg-purple-700 px-5 py-2.5 text-xs font-semibold text-white hover:bg-purple-800">
+                    Submit RFQ
+                </button>
             </div>
         </form>
     </div>
 
-    <!-- Notice -->
-    <div x-show="showNotice" x-cloak class="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/50 p-4"
+    <!-- NOTICE -->
+    <div x-show="showNotice" x-cloak
+        class="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/50 p-4"
         @click.self="showNotice = false">
-        <div class="w-full max-w-sm rounded-xl bg-white p-5 text-center shadow-xl">
-            <div class="text-3xl">✓</div>
-            <h3 class="mt-2 font-bold text-purple-950"
-                x-text="rfqSubmitted ? 'RFQ Submitted' : 'Please complete the RFQ'"></h3>
-            <p class="mt-2 text-xs text-slate-500"
-                x-text="rfqSubmitted ? 'Your RFQ has been prepared and sent to the selected supplier.' : 'Complete the supplier, quantity and delivery details before submitting.'"></p>
-            <button @click="showNotice = false"
-                class="mt-4 rounded-lg bg-purple-950 px-6 py-2 text-xs font-semibold text-white">
+
+        <div class="w-full max-w-sm rounded-2xl bg-white p-6 text-center shadow-xl">
+            <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-purple-50 text-2xl text-purple-700">
+                ✓
+            </div>
+
+            <h3 class="mt-3 font-bold text-slate-900"
+                x-text="rfqSubmitted ? 'RFQ Prepared' : 'Please complete the RFQ'"></h3>
+
+            <p class="mt-2 text-xs leading-5 text-slate-500"
+                x-text="rfqSubmitted
+                    ? 'Your RFQ form has been completed. Backend submission and supplier notification still need to be connected.'
+                    : 'Complete the supplier, quantity and delivery details before continuing.'"></p>
+
+            <button type="button" @click="showNotice = false"
+                class="mt-5 rounded-lg bg-purple-700 px-6 py-2.5 text-xs font-semibold text-white hover:bg-purple-800">
                 Close
             </button>
         </div>
     </div>
+
 </div>
 
 <script>
@@ -615,12 +863,15 @@
             selectedMaterial: null,
             selectedSupplierProfile: null,
             cartStorageError: false,
+
             isAuthenticated: @js(auth()->check()),
             loginUrl: @js(route('login')),
             registerUrl: @js(url('/register')),
+
             currentPage: 1,
             perPage: 6,
             cart: [],
+
             rfqForm: {
                 supplier: '',
                 item: '',
@@ -634,166 +885,80 @@
                 notes: ''
             },
 
-            suppliers: [{
-                    name: 'Golden Textile Co.',
-                    initials: 'GT',
-                    location: 'Yangon, Myanmar',
-                    verified: true,
-                    categories: 'Cotton fabric, polyester fabric, woven labels',
-                    description: 'Established garment textile supplier offering fabrics and trim products for local manufacturers.',
-                    minimum: 'Available from 50 yards / 1,000 pieces'
-                },
-                {
-                    name: 'Myanmar Fabrics Ltd.',
-                    initials: 'MF',
-                    location: 'Yangon, Myanmar',
-                    verified: true,
-                    categories: 'Polyester fabric, sewing thread',
-                    description: 'Supplier of industrial fabric and sewing materials for garment and sportswear production.',
-                    minimum: 'Available from 100 yards / 50 cones'
-                },
-                {
-                    name: 'Star Accessories',
-                    initials: 'SA',
-                    location: 'Mandalay, Myanmar',
-                    verified: true,
-                    categories: 'Buttons, snaps and garment accessories',
-                    description: 'Accessory manufacturer and distributor for standard and custom garment fasteners.',
-                    minimum: 'Available from 300 pieces'
-                },
-                {
-                    name: 'Quality Trims & Supply',
-                    initials: 'QS',
-                    location: 'Yangon, Myanmar',
-                    verified: true,
-                    categories: 'Zippers, sewing thread and trims',
-                    description: 'Garment trim supplier serving apparel factories with zippers, thread and related supplies.',
-                    minimum: 'Available from 200 pieces / 50 cones'
-                }
-            ],
+            suppliers: @js(
+                $suppliers
+                    ->map(function ($supplier) use ($listings) {
+                        $supplierListings = $listings->where('supplier_profile_id', $supplier->id);
 
-            materials: [{
-                    id: 1,
-                    name: 'Premium Cotton Fabric',
-                    category: 'Fabrics',
-                    supplier: 'Golden Textile Co.',
-                    price: 12500,
-                    unit: 'yard',
-                    minimum: '50 yards',
-                    stock: '2,500 yards',
-                    verified: true,
-                    available: true,
-                    icon: '▤'
-                },
-                {
-                    id: 2,
-                    name: 'Polyester Fabric',
-                    category: 'Fabrics',
-                    supplier: 'Myanmar Fabrics Ltd.',
-                    price: 8500,
-                    unit: 'yard',
-                    minimum: '100 yards',
-                    stock: '4,000 yards',
-                    verified: true,
-                    available: true,
-                    icon: '▤'
-                },
-                {
-                    id: 3,
-                    name: 'Plastic Buttons - 4 Hole',
-                    category: 'Buttons',
-                    supplier: 'Star Accessories',
-                    price: 150,
-                    unit: 'piece',
-                    minimum: '500 pieces',
-                    stock: '15,000 pieces',
-                    verified: true,
-                    available: true,
-                    icon: '◉'
-                },
-                {
-                    id: 4,
-                    name: 'Metal Zippers - 20 cm',
-                    category: 'Zippers',
-                    supplier: 'Quality Trims & Supply',
-                    price: 450,
-                    unit: 'piece',
-                    minimum: '200 pieces',
-                    stock: '8,000 pieces',
-                    verified: true,
-                    available: true,
-                    icon: '↔'
-                },
-                {
-                    id: 5,
-                    name: 'Polyester Thread - White',
-                    category: 'Threads',
-                    supplier: 'Myanmar Fabrics Ltd.',
-                    price: 3500,
-                    unit: 'cone',
-                    minimum: '100 cones',
-                    stock: '6,500 cones',
-                    verified: true,
-                    available: true,
-                    icon: '⌁'
-                },
-                {
-                    id: 6,
-                    name: 'Woven Garment Labels',
-                    category: 'Labels',
-                    supplier: 'Golden Textile Co.',
-                    price: 80,
-                    unit: 'piece',
-                    minimum: '1,000 pieces',
-                    stock: '20,000 pieces',
-                    verified: true,
-                    available: true,
-                    icon: '▧'
-                },
-                {
-                    id: 7,
-                    name: 'Cotton Sewing Thread',
-                    category: 'Threads',
-                    supplier: 'Quality Trims & Supply',
-                    price: 2800,
-                    unit: 'cone',
-                    minimum: '50 cones',
-                    stock: '3,000 cones',
-                    verified: false,
-                    available: true,
-                    icon: '⌁'
-                },
-                {
-                    id: 8,
-                    name: 'Metal Snap Buttons',
-                    category: 'Buttons',
-                    supplier: 'Star Accessories',
-                    price: 220,
-                    unit: 'piece',
-                    minimum: '300 pieces',
-                    stock: '9,000 pieces',
-                    verified: true,
-                    available: true,
-                    icon: '◉'
-                },
-                {
-                    id: 9,
-                    name: 'Decorative Lace Trim',
-                    category: 'Accessories',
-                    supplier: 'Golden Textile Co.',
-                    price: 1200,
-                    unit: 'yard',
-                    minimum: '100 yards',
-                    stock: '1,200 yards',
-                    verified: true,
-                    available: true,
-                    icon: '✧'
-                },
-            ],
+                        $categories = $supplierListings
+                            ->pluck('material.category.category_name')
+                            ->filter()
+                            ->unique()
+                            ->values();
+
+                        $profileMedia = $supplier->user?->media?->first();
+
+                        return [
+                            'id' => $supplier->id,
+                            'name' => $supplier->supplier_name,
+                            'initials' => strtoupper(substr($supplier->supplier_name, 0, 2)),
+                            'image' => $profileMedia?->url
+                                ? route('supplier.profile-image', $supplier->user)
+                                : null,
+                            'location' => 'Location not provided',
+                            'verified' => false,
+                            'categories' => $categories->implode(', '),
+                            'description' => $supplier->description ?? '',
+                            'minimum' => 'See individual material listings',
+                        ];
+                    })
+                    ->values(),
+            ),
+
+            materials: @js(
+                $listings
+                    ->map(function ($listing) {
+                        $material = $listing->material;
+                        $supplier = $listing->supplierProfile;
+
+                        $unitName = $material?->measurementUnit?->unit_name ?? 'unit';
+                        $minimumQuantity = $listing->minimum_order_quantity;
+                        $materialMedia = $listing->media->first();
+
+                        return [
+                            'id' => $listing->id,
+                            'name' => $material?->material_name ?? 'Unnamed Material',
+                            'category' => $material?->category?->category_name ?? 'Other',
+                            'colors' => $listing->colors
+                                ->map(fn($color) => [
+                                    'id' => $color->id,
+                                    'name' => $color->color_name,
+                                    'code' => $color->color_code,
+                                ])
+                                ->values(),
+                            'supplier' => $supplier?->supplier_name ?? 'Unknown Supplier',
+                            'price' => $listing->unit_price !== null ? (float) $listing->unit_price : null,
+                            'unit' => $unitName,
+                            'minimum' => $minimumQuantity !== null
+                                ? $minimumQuantity . ' ' . $unitName
+                                : 'Not specified',
+                            'stock' => 'Contact supplier for availability',
+                            'image' => $materialMedia?->url
+                                ? \Illuminate\Support\Facades\Storage::disk('public')->url($materialMedia->url)
+                                : null,
+                            'verified' => false,
+                            'available' => true,
+                            'icon' => '▤',
+                        ];
+                    })
+                    ->values(),
+            ),
 
             categoryIcons: {
                 Fabrics: '▤',
+                Fabric: '▤',
                 Threads: '⌁',
+                Thread: '⌁',
                 Buttons: '◉',
                 Zippers: '↔',
                 Labels: '▧',
@@ -805,23 +970,24 @@
             },
 
             get stats() {
-                return [{
-                        label: 'Suppliers shown',
+                return [
+                    {
+                        label: 'Suppliers',
                         value: this.suppliers.length,
-                        note: 'Browse profiles'
+                        note: 'Available profiles'
                     },
                     {
-                        label: 'Materials shown',
+                        label: 'Materials',
                         value: this.materials.length,
                         note: 'Current listings'
                     },
                     {
-                        label: 'Verified suppliers',
+                        label: 'Verified Suppliers',
                         value: this.suppliers.filter(supplier => supplier.verified).length,
                         note: 'In this marketplace'
                     },
                     {
-                        label: 'RFQ selections',
+                        label: 'RFQ Selections',
                         value: this.cart.length,
                         note: 'In your cart'
                     }
@@ -840,7 +1006,8 @@
             get categories() {
                 const names = [...new Set(this.materials.map(material => material.category))];
 
-                return [{
+                return [
+                    {
                         name: 'All Categories',
                         icon: '▦',
                         count: this.materials.length
@@ -871,17 +1038,27 @@
                         item.supplier === this.selectedSupplier;
 
                     const matchesVerified = !this.verifiedOnly || item.verified;
-
                     const matchesAvailable = !this.availableOnly || item.available;
 
-                    return matchesSearch && matchesCategory &&
-                        matchesSupplier && matchesVerified && matchesAvailable;
+                    return matchesSearch &&
+                        matchesCategory &&
+                        matchesSupplier &&
+                        matchesVerified &&
+                        matchesAvailable;
                 });
 
                 if (this.sortOrder === 'low') {
-                    results.sort((a, b) => a.price - b.price);
+                    results.sort((a, b) => {
+                        if (a.price === null) return 1;
+                        if (b.price === null) return -1;
+                        return a.price - b.price;
+                    });
                 } else if (this.sortOrder === 'high') {
-                    results.sort((a, b) => b.price - a.price);
+                    results.sort((a, b) => {
+                        if (a.price === null) return 1;
+                        if (b.price === null) return -1;
+                        return b.price - a.price;
+                    });
                 } else {
                     results.sort((a, b) => a.name.localeCompare(b.name));
                 }
@@ -901,9 +1078,11 @@
             restoreCart() {
                 try {
                     const savedCart = sessionStorage.getItem('supplierMarketplaceRfqCart');
+
                     if (!savedCart) return;
 
                     const parsedCart = JSON.parse(savedCart);
+
                     if (!Array.isArray(parsedCart)) {
                         throw new TypeError('Saved RFQ cart is not a list.');
                     }
@@ -919,7 +1098,11 @@
 
             persistCart() {
                 try {
-                    sessionStorage.setItem('supplierMarketplaceRfqCart', JSON.stringify(this.cart));
+                    sessionStorage.setItem(
+                        'supplierMarketplaceRfqCart',
+                        JSON.stringify(this.cart)
+                    );
+
                     this.cartStorageError = false;
                     return true;
                 } catch (error) {
@@ -939,9 +1122,7 @@
                 if (!material) return;
 
                 if (!this.cart.some(item => item.id === material.id)) {
-                    this.cart.push({
-                        ...material
-                    });
+                    this.cart.push({ ...material });
                     this.persistCart();
                 }
             },
@@ -956,13 +1137,16 @@
                     this.authPromptOpen = true;
                     return;
                 }
+
                 this.rfqSubmitted = false;
+
                 if (!this.cart.length) {
                     this.cartOpen = true;
                     return;
                 }
 
                 const firstItem = this.cart[0];
+
                 this.rfqForm = {
                     supplier: firstItem.supplier,
                     item: this.cart.map(item => item.name).join(', '),
@@ -975,6 +1159,7 @@
                     payment_preference: 'Payment on Delivery',
                     notes: ''
                 };
+
                 this.cartOpen = false;
                 this.rfqComposerOpen = true;
             },
@@ -984,18 +1169,24 @@
                     window.location.href = this.loginUrl;
                     return;
                 }
-                if (!this.rfqForm.supplier || !this.rfqForm.item ||
+
+                if (
+                    !this.rfqForm.supplier ||
+                    !this.rfqForm.item ||
                     !Number.isInteger(Number(this.rfqForm.quantity)) ||
                     Number(this.rfqForm.quantity) < 1 ||
                     !this.rfqForm.deadline ||
                     !this.rfqForm.delivery_date ||
-                    !this.rfqForm.delivery_address.trim()) {
+                    !this.rfqForm.delivery_address.trim()
+                ) {
                     this.showNotice = true;
                     return;
                 }
+
                 this.rfqComposerOpen = false;
                 this.cart = [];
                 this.persistCart();
+
                 this.rfqSubmitted = true;
                 this.showNotice = true;
             },
@@ -1018,7 +1209,7 @@
                 this.verifiedOnly = false;
                 this.availableOnly = false;
                 this.currentPage = 1;
-            },
+            }
         };
     }
 </script>
