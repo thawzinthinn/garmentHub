@@ -25,8 +25,9 @@
                             @class([
                                 'sidebar-link',
                                 'sidebar-link-active' =>
-                                    request()->routeIs('role.module') &&
-                                    request()->route('module') === 'supplier-material-requests',
+                                    request()->routeIs('supplier.material_requests.index') ||
+                                    (request()->routeIs('role.module') &&
+                                    request()->route('module') === 'supplier-material-requests'),
                             ]) :title="sidebarCollapsed ? 'Material Requests' : null">
                             <x-icon name="mail" class="h-[18px] w-[18px] shrink-0" />
                             <span :class="{ 'lg:hidden': sidebarCollapsed }">Material Requests</span>

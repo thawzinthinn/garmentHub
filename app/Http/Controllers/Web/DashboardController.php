@@ -84,16 +84,6 @@ class DashboardController
             default => null,
         };
 
-        // Supplier incoming RFQ requests.
-        if ($module === 'supplier-material-requests') {
-            $supplierRfqData = $this->dashboard->supplierRfqData(
-                (int) request()->user()->getKey()
-            );
-            $viewData['incomingRfqRequests'] = $supplierRfqData['incoming'];
-            $viewData['quotationHistory'] = $supplierRfqData['history'];
-            $viewData['supplierPayments'] = $supplierRfqData['payments'];
-        }
-
         // Business Owner Supplier Marketplace.
         if ($module === 'supplier-marketplace' && $isBusinessOwner) {
             $moduleView = 'business_owner.supplier_marketplace';

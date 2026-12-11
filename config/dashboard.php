@@ -14,12 +14,6 @@ return [
             'view' => 'supplier.material_listings',
         ],
 
-        'supplier-material-requests' => [
-            'title' => 'Material Requests',
-            'permission' => 'view material requests',
-            'view' => 'supplier.material_requests',
-        ],
-
         'shipments-delivery' => [
             'title' => 'Shipments & Delivery',
             'permission' => 'view shipments and delivery',

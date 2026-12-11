@@ -17,6 +17,7 @@ use App\Http\Controllers\Web\UserController;
 use App\Http\Controllers\Web\AddressController;
 use App\Http\Controllers\Web\AddressLocationController;
 use App\Http\Controllers\Web\SupplierMaterialListingController;
+use App\Http\Controllers\Web\SupplierMaterialRequestController;
 use App\Http\Controllers\Web\SupplierQuotationController;
 use App\Http\Controllers\Web\SupplierMarketplaceController;
 use App\Support\AdminDashboardAccess;
@@ -337,7 +338,6 @@ Route::middleware(['auth', 'resolve.role.dashboard', 'share.active.role'])
         ])
             ->whereIn('module', [
                 'supplier-material-listings',
-                'supplier-material-requests',
                 'shipments-delivery',
 
                 'platform-business-management',
@@ -390,6 +390,14 @@ Route::middleware(['auth', 'resolve.role.dashboard', 'share.active.role'])
             ->name('module');
 
     }); // Closes the role-based dashboard route group
+
+Route::middleware(['auth', 'resolve.role.dashboard', 'share.active.role'])
+    ->prefix('{roleSlug}')
+    ->where(['roleSlug' => '[A-Za-z0-9][A-Za-z0-9-]*'])
+    ->group(function (): void {
+        Route::get('/supplier-material-requests', [SupplierMaterialRequestController::class, 'index'])
+            ->name('supplier.material_requests.index');
+    });
 
 Route::middleware(['auth', 'resolve.role.dashboard', 'share.active.role'])
     ->prefix('{roleSlug}')

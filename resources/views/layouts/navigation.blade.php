@@ -1,10 +1,12 @@
 @php
     $activeRoleSlug = ($activeRole ?? null) && isset($roleSlugs[$activeRole->id]) ? $roleSlugs[$activeRole->id] : null;
-    $moduleLink = fn(string $module) => $activeRoleSlug
-        ? ($module === 'rfqs'
-            ? route('rfqs.index', ['roleSlug' => $activeRoleSlug])
-            : route('role.module', ['roleSlug' => $activeRoleSlug, 'module' => $module]))
-        : '#';
+    $moduleLink = fn(string $module) => !$activeRoleSlug
+        ? '#'
+        : match ($module) {
+            'rfqs' => route('rfqs.index', ['roleSlug' => $activeRoleSlug]),
+            'supplier-material-requests' => route('supplier.material_requests.index', ['roleSlug' => $activeRoleSlug]),
+            default => route('role.module', ['roleSlug' => $activeRoleSlug, 'module' => $module]),
+        };
 @endphp
 
 <div x-cloak x-show="sidebarOpen" x-transition.opacity @click="sidebarOpen = false"
