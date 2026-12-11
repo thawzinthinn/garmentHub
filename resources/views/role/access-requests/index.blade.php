@@ -303,45 +303,7 @@
                     type: 'success',
                 },
 
-                // Demonstration data only.
-                // Replace with records from Laravel when backend integration is ready.
-                requests: [{
-                        id: 1,
-                        name: 'Aung Aung',
-                        email: 'aung@example.com',
-                        role: 'Production Manager',
-                        requestDate: '2026-12-05',
-                        status: 'pending',
-                        message: 'I would like to join your business as a Production Manager.',
-                    },
-                    {
-                        id: 2,
-                        name: 'Su Su',
-                        email: 'susu@example.com',
-                        role: 'Production Manager',
-                        requestDate: '2026-12-04',
-                        status: 'pending',
-                        message: 'I have experience in production planning and monitoring.',
-                    },
-                    {
-                        id: 3,
-                        name: 'Kyaw Kyaw',
-                        email: 'kyaw@example.com',
-                        role: 'Production Manager',
-                        requestDate: '2026-12-02',
-                        status: 'approved',
-                        message: 'I am interested in joining your team.',
-                    },
-                    {
-                        id: 4,
-                        name: 'Mya Mya',
-                        email: 'mya@example.com',
-                        role: 'Production Manager',
-                        requestDate: '2026-12-01',
-                        status: 'rejected',
-                        message: 'I would like to request employee access.',
-                    },
-                ],
+                requests: @json($accessRequests ?? []),
 
                 filteredRequests() {
                     return this.requests.filter(request => {

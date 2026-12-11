@@ -356,7 +356,7 @@
 
             </div>
 
-            <a href="{{ url('/business-owner/access-requests') }}"
+            <a href="{{ route('role.access-requests.index', ['roleSlug' => request()->route('roleSlug')]) }}"
                 class="mt-7 flex w-full items-center justify-center gap-2 rounded-xl border border-violet-200 px-4 py-3 text-sm font-semibold text-violet-700 transition hover:bg-violet-50">
                 Manage Access Requests
                 <x-icon name="arrow-right" class="h-4 w-4" />

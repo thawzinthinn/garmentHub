@@ -58,8 +58,6 @@ class DashboardController
             403
         );
 
-        $isBusinessOwner = Str::beforeLast($roleSlug, '--') === 'business-owner';
-
         // Default view comes from config/dashboard.php.
         $moduleView = $moduleConfig['view'];
 
@@ -79,11 +77,6 @@ class DashboardController
         $viewData['platformData'] = match ($module) {
             default => null,
         };
-
-        // Business Owner Join Requests.
-        if ($module === 'access-requests' && $isBusinessOwner) {
-            $moduleView = 'business_owner.join_requests';
-        }
 
         // Return the selected module view.
         return view($moduleView, $viewData);

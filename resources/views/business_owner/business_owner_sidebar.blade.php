@@ -121,7 +121,7 @@
 
         @can('view access requests')
             <a href="{{ $moduleLink('access-requests') }}" @click="sidebarOpen = false"
-                class="sidebar-link {{ request()->routeIs('role.module') && request()->route('module') === 'access-requests' ? 'active' : '' }}">
+                class="sidebar-link {{ request()->routeIs('role.access-requests.index') ? 'active' : '' }}">
                 <x-icon name="user-check" class="h-[18px] w-[18px] shrink-0" />
                 <span :class="{ 'lg:hidden': sidebarCollapsed }">
                     {{ __('Join Requests') }}

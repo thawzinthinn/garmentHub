@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Models\ClientProfile;
 use App\Models\Business;
+use App\Models\BusinessAccessRequest;
 use App\Models\CommonTable;
 use App\Models\Customer;
 use App\Models\MasterDataCategory;
@@ -19,6 +20,7 @@ use App\Models\SupplierProfile;
 use App\Models\User;
 use App\Policies\ClientProfilePolicy;
 use App\Policies\BusinessPolicy;
+use App\Policies\BusinessAccessRequestPolicy;
 use App\Policies\CommonTablePolicy;
 use App\Policies\CustomerPolicy;
 use App\Policies\MasterDataCategoryPolicy;
@@ -45,6 +47,7 @@ class AuthServiceProvider extends ServiceProvider
         Organization::class => OrganizationPolicy::class,
         ClientProfile::class => ClientProfilePolicy::class,
         Business::class => BusinessPolicy::class,
+        BusinessAccessRequest::class => BusinessAccessRequestPolicy::class,
         CommonTable::class => CommonTablePolicy::class,
         Customer::class => CustomerPolicy::class,
         MasterDataCategory::class => MasterDataCategoryPolicy::class,

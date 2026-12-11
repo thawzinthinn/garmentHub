@@ -76,12 +76,6 @@ return [
             'view' => 'business_owner.employee_wages',
         ],
 
-        'access-requests' => [
-            'title' => 'Join Requests',
-            'permission' => 'view access requests',
-            'view' => 'business_owner.join_requests',
-        ],
-
 
         // ==========================================
         // BUSINESS OWNER - BUSINESS OVERVIEW

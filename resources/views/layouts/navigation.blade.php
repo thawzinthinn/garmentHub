@@ -12,6 +12,7 @@
             'platform-supplier-management' => route('role.platform-supplier-management.index', ['roleSlug' => $activeRoleSlug]),
             'marketplace-monitoring' => route('role.marketplace-monitoring.index', ['roleSlug' => $activeRoleSlug]),
             'reports-activity-logs' => route('role.reports-activity-logs.index', ['roleSlug' => $activeRoleSlug]),
+            'access-requests' => route('role.access-requests.index', ['roleSlug' => $activeRoleSlug]),
             default => route('role.module', ['roleSlug' => $activeRoleSlug, 'module' => $module]),
         };
 @endphp
