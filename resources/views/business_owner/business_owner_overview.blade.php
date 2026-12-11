@@ -1,8 +1,3 @@
-{{-- =========================================================
-     BUSINESS OWNER DASHBOARD OVERVIEW
-     This file is included by dashboards/index.blade.php
-========================================================= --}}
-
 @php
     // Default dashboard values (until controller data is connected)
     $totalEmployees = $totalEmployees ?? 0;

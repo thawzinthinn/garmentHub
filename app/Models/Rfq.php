@@ -1,0 +1,75 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+
+class Rfq extends BaseModel
+{
+    protected $table = 'rfqs';
+
+    protected $fillable = [
+        'business_id',
+        'rfq_number',
+        'created_by',
+        'rfq_status_id',
+        'request_date',
+        'quotation_deadline',
+        'required_date',
+        'delivery_address',
+        'payment_preference',
+        'notes',
+    ];
+
+    protected $casts = [
+        'request_date' => 'datetime',
+        'quotation_deadline' => 'date',
+        'required_date' => 'date',
+    ];
+
+    public function business(): BelongsTo
+    {
+        return $this->belongsTo(Business::class, 'business_id');
+    }
+
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function status(): BelongsTo
+    {
+        return $this->belongsTo(MasterDataItem::class, 'rfq_status_id');
+    }
+
+    public function items(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            MaterialCatalog::class,
+            'rfq_items',
+            'rfq_id',
+            'material_catalog_id'
+        )->withPivot([
+            'id',
+            'requested_quantity',
+            'measurement_unit_id',
+            'specifications',
+        ])->withTimestamps();
+    }
+
+    public function recipients(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            SupplierProfile::class,
+            'rfq_recipients',
+            'rfq_id',
+            'supplier_profile_id'
+        )->withPivot([
+            'id',
+            'response_status_id',
+            'sent_at',
+            'responded_at',
+        ])->withTimestamps();
+    }
+}

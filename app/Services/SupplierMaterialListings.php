@@ -3,13 +3,20 @@
 namespace App\Services;
 
 use App\Contracts\SupplierMaterialListingInterface;
-use App\Models\MaterialCatalog;
-use App\Models\SupplierMaterialListing;
+use App\Models\Color;
+use App\Models\MaterialCategory;
 use App\Models\MasterDataCategory;
 use App\Models\MasterDataItem;
+use App\Models\MeasurementUnit;
+use App\Models\SupplierMaterialListing;
+use App\Models\SupplierProfile;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
+
 class SupplierMaterialListings extends Common
 {
     protected SupplierMaterialListingInterface $supplierMaterialListing;
@@ -22,6 +29,71 @@ class SupplierMaterialListings extends Common
         $this->supplierMaterialListing = $supplierMaterialListing;
     }
 
+    /**
+     * Build the data required by the supplier listings page.
+     */
+    public function getSupplierListingPageData(int $userId): array
+    {
+        $supplierProfile = $this->getSupplierProfile($userId);
+        $statusCategoryId = MasterDataCategory::query()
+            ->where('key', 'status')
+            ->value('id');
+
+        return [
+            'supplierProfile' => $supplierProfile,
+            'listings' => $this->getSupplierListings($supplierProfile->id),
+            'categories' => MaterialCategory::query()
+                ->where('is_active', true)
+                ->orderBy('category_name')
+                ->get(),
+            'measurementUnits' => MeasurementUnit::query()
+                ->where('is_active', true)
+                ->orderBy('unit_name')
+                ->get(),
+            'availabilityStatuses' => MasterDataItem::query()
+                ->where('master_data_category_id', $statusCategoryId)
+                ->whereIn('key', ['active', 'inactive'])
+                ->get(),
+            'colors' => Color::query()
+                ->where('is_active', true)
+                ->orderBy('color_name')
+                ->get(),
+        ];
+    }
+
+    /** Return the supplier profile ID for an authenticated user. */
+    public function getSupplierProfileId(int $userId): int
+    {
+        return (int) $this->getSupplierProfile($userId)->id;
+    }
+
+    private function getSupplierProfile(int $userId): SupplierProfile
+    {
+        $statusCategoryId = MasterDataCategory::query()
+            ->where('key', 'status')
+            ->value('id');
+        $activeStatusId = MasterDataItem::query()
+            ->where('master_data_category_id', $statusCategoryId)
+            ->where('key', 'active')
+            ->value('id');
+
+        abort_unless($activeStatusId, 500, 'Supplier status is not configured.');
+
+        $user = \App\Models\User::query()->findOrFail($userId);
+
+        return SupplierProfile::query()->firstOrCreate(
+            ['user_id' => $user->id],
+            [
+                'supplier_name' => $user->name ?: 'Supplier ' . $user->id,
+                'supplier_code' => 'SUP-' . $user->id,
+                'supplier_status_id' => $activeStatusId,
+            ]
+        );
+    }
+
+    /**
+     * Retrieve supplier listings.
+     */
     public function getSupplierListings(int $supplierProfileId)
     {
         return $this->supplierMaterialListing
@@ -29,16 +101,70 @@ class SupplierMaterialListings extends Common
             ->paginate(10);
     }
 
+    /**
+     * Adapt the base controller's generic create operation to the listing workflow.
+     */
+    public function create(array $data): Model
+    {
+        $photos = Arr::pull($data, 'photos', []);
+        $supplierProfileId = $this->getSupplierProfileId((int) Auth::id());
+
+        return $this->createListing($supplierProfileId, $data, $photos);
+    }
+
+    /**
+     * Adapt the base controller's generic update operation to supplier-owned listings.
+     */
+    public function update(int $id, array $data): Model
+    {
+        $photos = Arr::pull($data, 'photos', []);
+        $supplierProfileId = $this->getSupplierProfileId((int) Auth::id());
+        $listing = $this->supplierMaterialListing->findSupplierListing(
+            $supplierProfileId,
+            $id
+        );
+
+        abort_if(!$listing, 404);
+
+        return $this->updateListing(
+            $listing,
+            $data,
+            $photos,
+            $data['remove_photo_ids'] ?? []
+        );
+    }
+
+    /**
+     * Adapt the base controller's generic delete operation to supplier-owned listings.
+     */
+    public function delete(int $id): bool
+    {
+        $supplierProfileId = $this->getSupplierProfileId((int) Auth::id());
+        $listing = $this->supplierMaterialListing->findSupplierListing(
+            $supplierProfileId,
+            $id
+        );
+
+        abort_if(!$listing, 404);
+
+        return $this->deleteListing($listing);
+    }
+
+    /**
+     * Create a supplier material listing.
+     */
     public function createListing(
         int $supplierProfileId,
         array $data,
         array $photos = []
-    ) {
+    ): SupplierMaterialListing {
         return DB::transaction(function () use ($supplierProfileId, $data, $photos) {
-
-            $alreadyListed = SupplierMaterialListing::where('supplier_profile_id', $supplierProfileId)
-                ->whereHas('material', fn ($query) => $query->where('material_code', $data['material_code']))
-                ->exists();
+            // Check duplicate material code for this supplier.
+            $alreadyListed = $this->supplierMaterialListing
+                ->hasListedMaterialCode(
+                    $supplierProfileId,
+                    $data['material_code']
+                );
 
             if ($alreadyListed) {
                 throw ValidationException::withMessages([
@@ -46,41 +172,29 @@ class SupplierMaterialListings extends Common
                 ]);
             }
 
-            $statusCategory = MasterDataCategory::where('key', 'status')
-                ->firstOrFail();
+            // Get or create the shared material catalog record.
+            $material = $this->supplierMaterialListing
+                ->findOrCreateMaterial($data);
 
-            $pendingStatus = MasterDataItem::where(
-                'master_data_category_id',
-                $statusCategory->id
-            )->where('key', 'pending')->firstOrFail();
+            // Get pending review status.
+            $pendingStatusId = $this->supplierMaterialListing
+                ->getPendingReviewStatusId();
 
-            // The catalog is shared across suppliers. Reuse an existing
-            // catalog item with this code while creating a separate supplier
-            // listing (and color associations) for this supplier.
-            $material = MaterialCatalog::firstOrCreate(
-                ['material_code' => $data['material_code']],
-                [
-                    'material_category_id' => $data['material_category_id'],
-                    'measurement_unit_id' => $data['measurement_unit_id'],
-                    'material_name' => $data['material_name'],
-                    'description' => $data['material_description'] ?? null,
-                ]
-            );
-
-            $listing = SupplierMaterialListing::create([
+            // Create supplier-specific listing.
+            $listing = $this->supplierMaterialListing->create([
                 'supplier_profile_id' => $supplierProfileId,
                 'material_catalog_id' => $material->id,
                 'unit_price' => $data['unit_price'] ?? null,
                 'minimum_order_quantity' => $data['minimum_order_quantity'] ?? null,
                 'availability_status_id' => $data['availability_status_id'],
-                'listing_review_status_id' => $pendingStatus->id,
+                'listing_review_status_id' => $pendingStatusId,
                 'description' => $data['listing_description'] ?? null,
-
             ]);
-            // Attach selected colors to this supplier material listing.
+
+            // Attach colors to this listing.
             $listing->colors()->sync($data['colors'] ?? []);
 
-            // Save uploaded photos and their information
+            // Upload photos.
             foreach ($photos as $photo) {
                 $path = $photo->store('materials', 'public');
 
@@ -96,37 +210,29 @@ class SupplierMaterialListings extends Common
             return $listing;
         });
     }
+
+    /**
+     * Update supplier-specific listing information.
+     */
     public function updateListing(
         SupplierMaterialListing $listing,
         array $data,
         array $photos = [],
         array $removePhotoIds = []
-    ) {
+    ): SupplierMaterialListing {
         return DB::transaction(function () use ($listing, $data, $photos, $removePhotoIds) {
-            // Update shared material catalog information.
-            $material = MaterialCatalog::findOrFail(
-                $listing->material_catalog_id
-            );
-
-            $material->update([
-                'material_name' => $data['material_name'],
-                'material_code' => $data['material_code'],
-                'material_category_id' => $data['material_category_id'],
-                'measurement_unit_id' => $data['measurement_unit_id'],
-                'description' => $data['material_description'] ?? null,
-            ]);
-
-            // Update supplier listing information.
+            // Update only supplier-specific listing information.
+            // Do not modify the shared MaterialCatalog record.
             $listing->update([
                 'unit_price' => $data['unit_price'] ?? null,
                 'minimum_order_quantity' => $data['minimum_order_quantity'] ?? null,
                 'availability_status_id' => $data['availability_status_id'],
                 'description' => $data['listing_description'] ?? null,
             ]);
-            // Update selected colors for this listing.
+
+            // Update selected colors.
             $listing->colors()->sync($data['colors'] ?? []);
 
-            
             // Remove selected existing photos.
             $removePhotos = $listing->media()
                 ->whereIn('id', $removePhotoIds)
@@ -154,16 +260,18 @@ class SupplierMaterialListings extends Common
         });
     }
 
-    public function deleteListing(SupplierMaterialListing $listing)
+    /**
+     * Delete a supplier listing and its photos.
+     */
+    public function deleteListing(SupplierMaterialListing $listing): bool
     {
         return DB::transaction(function () use ($listing) {
-
             foreach ($listing->media as $photo) {
                 Storage::disk('public')->delete($photo->url);
                 $photo->delete();
             }
 
-            return $listing->delete();
+            return (bool) $listing->delete();
         });
     }
 }

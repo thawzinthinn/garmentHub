@@ -761,7 +761,11 @@
                     throw new Error(result.message || 'Unable to add color.');
                 }
 
-                const color = result.color;
+                const color = result.color ?? result.data?.color ?? result.data?.data ?? result.data;
+
+                if (!color?.id) {
+                    throw new Error(result.message || 'The server did not return the saved color.');
+                }
 
                 const label = document.createElement('label');
                 label.className =

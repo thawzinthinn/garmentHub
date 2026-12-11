@@ -1,0 +1,55 @@
+<?php
+
+namespace App\Http\Controllers\Web;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\RecordRfqPaymentRequest;
+use App\Http\Requests\ReviewSupplierPaymentRequest;
+use App\Models\Rfq;
+use App\Services\Rfqs;
+use App\Services\RfqPaymentService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+class RfqController extends Controller
+{
+    public function __construct(Rfqs $rfqs, private readonly RfqPaymentService $paymentService)
+    {
+        parent::__construct($rfqs);
+    }
+
+    public function store(Request $request): JsonResponse
+    {
+        $this->authorize('create', Rfq::class);
+
+        $rfq = $this->service->create($this->getValidatedData($request));
+
+        return response()->json([
+            'message' => __('RFQ submitted successfully.'),
+            'data' => $rfq,
+        ], 201);
+    }
+
+    public function recordPayment(RecordRfqPaymentRequest $request, int $id): JsonResponse
+    {
+        $rfqModel = Rfq::query()->findOrFail($id);
+        $this->authorize('view', $rfqModel);
+        $data = $request->validated();
+        $transactionId = $this->paymentService->record(
+            $id,
+            (int) $data['quotation_id'],
+            (int) $request->user()->id,
+            $data,
+            $request->file('screenshot')
+        );
+
+        return response()->json(['message' => __('Payment record saved.'), 'id' => $transactionId]);
+    }
+
+    public function reviewPayment(ReviewSupplierPaymentRequest $request, int $id): JsonResponse
+    {
+        $data = $request->validated();
+        $this->paymentService->review($id, (int) $request->user()->id, $data['decision'], $data['response'] ?? null);
+        return response()->json(['message' => __('Payment record reviewed.'), 'status' => $data['decision']]);
+    }
+}

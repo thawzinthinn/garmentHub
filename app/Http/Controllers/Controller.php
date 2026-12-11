@@ -10,7 +10,7 @@ use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Foundation\Validation\ValidatesRequests;
 use App\Traits\{
     apiResponse,
-    serviceHelper,  
+    serviceHelper,
     configFileHandler,
     viewHelper,
     CacheHelper
@@ -31,9 +31,10 @@ abstract class Controller
     public function __construct($service = null)
     {
         $this->customVariables = app(CustomVariables::class);
-        $this->customMessages  = app(CustomMessages::class);
-        $this->service         = $service;
-        $this->bladeFolder     = $service ? class_basename($service) : '';
+        $this->customMessages = app(CustomMessages::class);
+        $this->service = $service;
+        $this->bladeFolder = $service ? class_basename($service) : '';
+
     }
 
     // --------------------
@@ -110,6 +111,7 @@ abstract class Controller
     // --------------------
     public function show($id)
     {
+
         $model = $this->fetchResource($id);
         $this->authorize('view', $model);
 

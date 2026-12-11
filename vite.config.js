@@ -5,15 +5,6 @@ import laravel from "laravel-vite-plugin";
 export default defineConfig({
     server: {
         host: "0.0.0.0",
-        watch: {
-            usePolling: true,
-            interval: 1000,
-            ignored: [
-                "**/storage/framework/views/**",
-                "**/storage/logs/**",
-                "**/bootstrap/cache/**",
-            ],
-        },
         hmr: {
             host: "localhost",
         },

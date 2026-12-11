@@ -4,19 +4,25 @@ namespace App\Providers;
 
 use App\Models\ClientProfile;
 use App\Models\CommonTable;
+use App\Models\Customer;
 use App\Models\MasterDataCategory;
 use App\Models\MasterDataItem;
 use App\Models\Organization;
 use App\Models\Permission;
+use App\Models\Rfq;
 use App\Models\Role;
+use App\Models\SupplierMaterialListing;
 use App\Models\User;
 use App\Policies\ClientProfilePolicy;
 use App\Policies\CommonTablePolicy;
+use App\Policies\CustomerPolicy;
 use App\Policies\MasterDataCategoryPolicy;
 use App\Policies\MasterDataItemPolicy;
 use App\Policies\OrganizationPolicy;
 use App\Policies\PermissionPolicy;
+use App\Policies\RfqPolicy;
 use App\Policies\RolePolicy;
+use App\Policies\SupplierMaterialListingPolicy;
 use App\Policies\UserPolicy;
 use App\Support\AdminDashboardAccess;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
@@ -31,8 +37,11 @@ class AuthServiceProvider extends ServiceProvider
         Organization::class => OrganizationPolicy::class,
         ClientProfile::class => ClientProfilePolicy::class,
         CommonTable::class => CommonTablePolicy::class,
+        Customer::class => CustomerPolicy::class,
         MasterDataCategory::class => MasterDataCategoryPolicy::class,
         MasterDataItem::class => MasterDataItemPolicy::class,
+        Rfq::class => RfqPolicy::class,
+        SupplierMaterialListing::class => SupplierMaterialListingPolicy::class,
     ];
 
     public function boot(): void

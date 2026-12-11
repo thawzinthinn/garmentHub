@@ -1,8 +1,8 @@
 {{-- =========================================================
-     PROCUREMENT & SUPPLIERS
+    PROCUREMENT & SUPPLIERS
 ========================================================= --}}
-@canany(['view supplier marketplace', 'view rfqs', 'view quotations', 'view purchase orders', 'view purchase history',
-    'view shipments and delivery'])
+@canany(['view supplier marketplace', 'view rfqs', 'view purchase orders', 'view purchase history'])
+
     <p class="sidebar-label mt-8" :class="{ 'lg:hidden': sidebarCollapsed }">
         {{ __('Procurement & Suppliers') }}
     </p>
@@ -10,81 +10,41 @@
     <nav class="space-y-1" aria-label="{{ __('Procurement and suppliers') }}">
 
         @can('view supplier marketplace')
-            <a href="{{ $moduleLink('supplier-marketplace') }}" @click="sidebarOpen = false" @class([
-                'sidebar-link',
-                'sidebar-link-active' =>
-                    request()->routeIs('role.module') &&
-                    request()->route('module') === 'supplier-marketplace',
-            ])
-                :title="sidebarCollapsed ? 'Supplier Marketplace' : null">
+            <a href="{{ $moduleLink('supplier-marketplace') }}" @click="sidebarOpen = false"
+                class="sidebar-link {{ request()->routeIs('role.module') && request()->route('module') === 'supplier-marketplace' ? 'active' : '' }}">
                 <x-icon name="layers" class="h-[18px] w-[18px] shrink-0" />
-                <span :class="{ 'lg:hidden': sidebarCollapsed }">{{ __('Supplier Marketplace') }}</span>
+                <span :class="{ 'lg:hidden': sidebarCollapsed }">
+                    {{ __('Supplier Marketplace') }}
+                </span>
             </a>
         @endcan
 
         @can('view rfqs')
-            <a href="{{ $moduleLink('rfqs') }}" @click="sidebarOpen = false" @class([
-                'sidebar-link',
-                'sidebar-link-active' =>
-                    request()->routeIs('role.module') &&
-                    request()->route('module') === 'rfqs',
-            ])
-                :title="sidebarCollapsed ? 'My RFQs' : null">
+            <a href="{{ $moduleLink('rfqs') }}" @click="sidebarOpen = false"
+                class="sidebar-link {{ request()->routeIs('role.module') && request()->route('module') === 'rfqs' ? 'active' : '' }}">
                 <x-icon name="mail" class="h-[18px] w-[18px] shrink-0" />
-                <span :class="{ 'lg:hidden': sidebarCollapsed }">{{ __('My RFQs') }}</span>
-            </a>
-        @endcan
-
-        @can('view quotations')
-            <a href="{{ $moduleLink('quotations') }}" @click="sidebarOpen = false" @class([
-                'sidebar-link',
-                'sidebar-link-active' =>
-                    request()->routeIs('role.module') &&
-                    request()->route('module') === 'quotations',
-            ])
-                :title="sidebarCollapsed ? 'Quotations' : null">
-                <x-icon name="activity" class="h-[18px] w-[18px] shrink-0" />
-                <span :class="{ 'lg:hidden': sidebarCollapsed }">{{ __('Quotations') }}</span>
+                <span :class="{ 'lg:hidden': sidebarCollapsed }">
+                    {{ __('My RFQs') }}
+                </span>
             </a>
         @endcan
 
         @can('view purchase orders')
-            <a href="{{ $moduleLink('purchase-orders') }}" @click="sidebarOpen = false" @class([
-                'sidebar-link',
-                'sidebar-link-active' =>
-                    request()->routeIs('role.module') &&
-                    request()->route('module') === 'purchase-orders',
-            ])
-                :title="sidebarCollapsed ? 'Purchase Orders' : null">
+            <a href="{{ $moduleLink('purchase-orders') }}" @click="sidebarOpen = false"
+                class="sidebar-link {{ request()->routeIs('role.module') && request()->route('module') === 'purchase-orders' ? 'active' : '' }}">
                 <x-icon name="layout-dashboard" class="h-[18px] w-[18px] shrink-0" />
-                <span :class="{ 'lg:hidden': sidebarCollapsed }">{{ __('Purchase Orders') }}</span>
+                <span :class="{ 'lg:hidden': sidebarCollapsed }">
+                    {{ __('Purchase Orders') }}
+                </span>
             </a>
         @endcan
 
         @can('view purchase history')
-            <a href="{{ $moduleLink('purchase-history') }}" @click="sidebarOpen = false" @class([
-                'sidebar-link',
-                'sidebar-link-active' =>
-                    request()->routeIs('role.module') &&
-                    request()->route('module') === 'purchase-history',
-            ])
-                :title="sidebarCollapsed ? 'Purchase History' : null">
+            <a href="{{ $moduleLink('purchase-history') }}" @click="sidebarOpen = false"
+                class="sidebar-link {{ request()->routeIs('role.module') && request()->route('module') === 'purchase-history' ? 'active' : '' }}">
                 <x-icon name="clock-3" class="h-[18px] w-[18px] shrink-0" />
-                <span :class="{ 'lg:hidden': sidebarCollapsed }">{{ __('Purchase History') }}</span>
-            </a>
-        @endcan
-
-        @can('view shipments and delivery')
-            <a href="{{ $moduleLink('shipments') }}" @click="sidebarOpen = false" @class([
-                'sidebar-link',
-                'sidebar-link-active' =>
-                    request()->routeIs('role.module') &&
-                    request()->route('module') === 'shipments',
-            ])
-                :title="sidebarCollapsed ? 'Shipments & Delivery Tracking' : null">
-                <x-icon name="check-circle" class="h-[18px] w-[18px] shrink-0" />
                 <span :class="{ 'lg:hidden': sidebarCollapsed }">
-                    {{ __('Shipments & Delivery Tracking') }}
+                    {{ __('Purchase History') }}
                 </span>
             </a>
         @endcan
@@ -94,9 +54,10 @@
 
 
 {{-- =========================================================
-     SALES & CUSTOMERS
+    SALES & CUSTOMERS
 ========================================================= --}}
-@canany(['view customers', 'view sales', 'view sales history', 'view sales payments'])
+@canany(['view customers', 'view sales'])
+
     <p class="sidebar-label mt-8" :class="{ 'lg:hidden': sidebarCollapsed }">
         {{ __('Sales & Customers') }}
     </p>
@@ -104,54 +65,22 @@
     <nav class="space-y-1" aria-label="{{ __('Sales and customers') }}">
 
         @can('view customers')
-            <a href="{{ $moduleLink('customers') }}" @click="sidebarOpen = false" @class([
-                'sidebar-link',
-                'sidebar-link-active' =>
-                    request()->routeIs('role.module') &&
-                    request()->route('module') === 'customers',
-            ])
-                :title="sidebarCollapsed ? 'Customers' : null">
+            <a href="{{ $moduleLink('customers') }}" @click="sidebarOpen = false"
+                class="sidebar-link {{ request()->routeIs('role.module') && request()->route('module') === 'customers' ? 'active' : '' }}">
                 <x-icon name="users" class="h-[18px] w-[18px] shrink-0" />
-                <span :class="{ 'lg:hidden': sidebarCollapsed }">{{ __('Customers') }}</span>
+                <span :class="{ 'lg:hidden': sidebarCollapsed }">
+                    {{ __('Customers') }}
+                </span>
             </a>
         @endcan
 
         @can('view sales')
-            <a href="{{ $moduleLink('sales') }}" @click="sidebarOpen = false" @class([
-                'sidebar-link',
-                'sidebar-link-active' =>
-                    request()->routeIs('role.module') &&
-                    request()->route('module') === 'sales',
-            ])
-                :title="sidebarCollapsed ? 'Sales Records' : null">
+            <a href="{{ $moduleLink('sales') }}" @click="sidebarOpen = false"
+                class="sidebar-link {{ request()->routeIs('role.module') && request()->route('module') === 'sales' ? 'active' : '' }}">
                 <x-icon name="check-circle" class="h-[18px] w-[18px] shrink-0" />
-                <span :class="{ 'lg:hidden': sidebarCollapsed }">{{ __('Sales Records') }}</span>
-            </a>
-        @endcan
-
-        @can('view sales history')
-            <a href="{{ $moduleLink('sales-history') }}" @click="sidebarOpen = false" @class([
-                'sidebar-link',
-                'sidebar-link-active' =>
-                    request()->routeIs('role.module') &&
-                    request()->route('module') === 'sales-history',
-            ])
-                :title="sidebarCollapsed ? 'Sales History' : null">
-                <x-icon name="clock-3" class="h-[18px] w-[18px] shrink-0" />
-                <span :class="{ 'lg:hidden': sidebarCollapsed }">{{ __('Sales History') }}</span>
-            </a>
-        @endcan
-
-        @can('view sales payments')
-            <a href="{{ $moduleLink('sales-payments') }}" @click="sidebarOpen = false" @class([
-                'sidebar-link',
-                'sidebar-link-active' =>
-                    request()->routeIs('role.module') &&
-                    request()->route('module') === 'sales-payments',
-            ])
-                :title="sidebarCollapsed ? 'Sales Payments' : null">
-                <x-icon name="key-round" class="h-[18px] w-[18px] shrink-0" />
-                <span :class="{ 'lg:hidden': sidebarCollapsed }">{{ __('Sales Payments') }}</span>
+                <span :class="{ 'lg:hidden': sidebarCollapsed }">
+                    {{ __('Sales Records') }}
+                </span>
             </a>
         @endcan
 
@@ -160,75 +89,42 @@
 
 
 {{-- =========================================================
-     FINANCE & PAYMENTS
+    EMPLOYEE MANAGEMENT
 ========================================================= --}}
-@canany([
-    'view supplier payment requests',
-    'view supplier payment records',
-    'view employee wages',
-    'view employee wage
-    payments',
-    ])
+@canany(['view employees', 'view employee wages', 'view access requests'])
+
     <p class="sidebar-label mt-8" :class="{ 'lg:hidden': sidebarCollapsed }">
-        {{ __('Finance & Payments') }}
+        {{ __('Employee Management') }}
     </p>
 
-    <nav class="space-y-1" aria-label="{{ __('Finance and payments') }}">
+    <nav class="space-y-1" aria-label="{{ __('Employee management') }}">
 
-        @can('view supplier payment requests')
-            <a href="{{ $moduleLink('supplier-payment-requests') }}" @click="sidebarOpen = false" @class([
-                'sidebar-link',
-                'sidebar-link-active' =>
-                    request()->routeIs('role.module') &&
-                    request()->route('module') === 'supplier-payment-requests',
-            ])
-                :title="sidebarCollapsed ? 'Supplier Payment Requests' : null">
-                <x-icon name="mail" class="h-[18px] w-[18px] shrink-0" />
+        @can('view employees')
+            <a href="{{ $moduleLink('employees') }}" @click="sidebarOpen = false"
+                class="sidebar-link {{ request()->routeIs('role.module') && request()->route('module') === 'employees' ? 'active' : '' }}">
+                <x-icon name="users" class="h-[18px] w-[18px] shrink-0" />
                 <span :class="{ 'lg:hidden': sidebarCollapsed }">
-                    {{ __('Supplier Payment Requests') }}
-                </span>
-            </a>
-        @endcan
-
-        @can('view supplier payment records')
-            <a href="{{ $moduleLink('supplier-payment-records') }}" @click="sidebarOpen = false" @class([
-                'sidebar-link',
-                'sidebar-link-active' =>
-                    request()->routeIs('role.module') &&
-                    request()->route('module') === 'supplier-payment-records',
-            ])
-                :title="sidebarCollapsed ? 'Supplier Payment Records' : null">
-                <x-icon name="clock-3" class="h-[18px] w-[18px] shrink-0" />
-                <span :class="{ 'lg:hidden': sidebarCollapsed }">
-                    {{ __('Supplier Payment Records') }}
+                    {{ __('Employees') }}
                 </span>
             </a>
         @endcan
 
         @can('view employee wages')
-            <a href="{{ $moduleLink('employee-wages') }}" @click="sidebarOpen = false" @class([
-                'sidebar-link',
-                'sidebar-link-active' =>
-                    request()->routeIs('role.module') &&
-                    request()->route('module') === 'employee-wages',
-            ])
-                :title="sidebarCollapsed ? 'Employee Wages' : null">
-                <x-icon name="users" class="h-[18px] w-[18px] shrink-0" />
-                <span :class="{ 'lg:hidden': sidebarCollapsed }">{{ __('Employee Wages') }}</span>
+            <a href="{{ $moduleLink('employee-wages') }}" @click="sidebarOpen = false"
+                class="sidebar-link {{ request()->routeIs('role.module') && request()->route('module') === 'employee-wages' ? 'active' : '' }}">
+                <x-icon name="wallet" class="h-[18px] w-[18px] shrink-0" />
+                <span :class="{ 'lg:hidden': sidebarCollapsed }">
+                    {{ __('Employee Wages') }}
+                </span>
             </a>
         @endcan
 
-        @can('view employee wage payments')
-            <a href="{{ $moduleLink('employee-wage-payments') }}" @click="sidebarOpen = false" @class([
-                'sidebar-link',
-                'sidebar-link-active' =>
-                    request()->routeIs('role.module') &&
-                    request()->route('module') === 'employee-wage-payments',
-            ])
-                :title="sidebarCollapsed ? 'Employee Wage Payments' : null">
-                <x-icon name="key-round" class="h-[18px] w-[18px] shrink-0" />
+        @can('view access requests')
+            <a href="{{ $moduleLink('access-requests') }}" @click="sidebarOpen = false"
+                class="sidebar-link {{ request()->routeIs('role.module') && request()->route('module') === 'access-requests' ? 'active' : '' }}">
+                <x-icon name="user-check" class="h-[18px] w-[18px] shrink-0" />
                 <span :class="{ 'lg:hidden': sidebarCollapsed }">
-                    {{ __('Employee Wage Payments') }}
+                    {{ __('Join Requests') }}
                 </span>
             </a>
         @endcan
@@ -238,73 +134,67 @@
 
 
 {{-- =========================================================
-     BUSINESS MANAGEMENT
+    BUSINESS OVERVIEW
 ========================================================= --}}
-@canany(['view employees', 'view access requests', 'view task assignments', 'view reports'])
+@canany(['view manufacturing', 'view inventory', 'view reports'])
+
     <p class="sidebar-label mt-8" :class="{ 'lg:hidden': sidebarCollapsed }">
-        {{ __('Business Management') }}
+        {{ __('Business Overview') }}
     </p>
 
-    <nav class="space-y-1" aria-label="{{ __('Business management') }}">
+    <nav class="space-y-1" aria-label="{{ __('Business overview') }}">
 
-        {{-- EMPLOYEE MANAGEMENT --}}
-        @canany(['view employees', 'view access requests'])
-            @can('view employees')
-                <a href="{{ $moduleLink('employees') }}" @click="sidebarOpen = false" @class([
-                    'sidebar-link',
-                    'sidebar-link-active' =>
-                        request()->routeIs('role.module') &&
-                        request()->route('module') === 'employees',
-                ])
-                    :title="sidebarCollapsed ? 'Employees' : null">
-                    <x-icon name="users" class="h-[18px] w-[18px] shrink-0" />
-                    <span :class="{ 'lg:hidden': sidebarCollapsed }">{{ __('Employees') }}</span>
-                </a>
-            @endcan
-
-            @can('view access requests')
-                <a href="{{ $moduleLink('access-requests') }}" @click="sidebarOpen = false" @class([
-                    'sidebar-link',
-                    'sidebar-link-active' =>
-                        request()->routeIs('role.module') &&
-                        request()->route('module') === 'access-requests',
-                ])
-                    :title="sidebarCollapsed ? 'Employee Requests & Responses' : null">
-                    <x-icon name="check-circle" class="h-[18px] w-[18px] shrink-0" />
-                    <span :class="{ 'lg:hidden': sidebarCollapsed }">
-                        {{ __('Employee Requests & Responses') }}
-                    </span>
-                </a>
-            @endcan
-        @endcanany
-
-        {{-- TASK ASSIGNMENT --}}
-        @can('view task assignments')
-            <a href="{{ $moduleLink('task-assignments') }}" @click="sidebarOpen = false" @class([
-                'sidebar-link',
-                'sidebar-link-active' =>
-                    request()->routeIs('role.module') &&
-                    request()->route('module') === 'task-assignments',
-            ])
-                :title="sidebarCollapsed ? 'Task Assignment' : null">
-                <x-icon name="layout-dashboard" class="h-[18px] w-[18px] shrink-0" />
-                <span :class="{ 'lg:hidden': sidebarCollapsed }">{{ __('Task Assignment') }}</span>
+        {{-- Production Overview --}}
+        @can('view manufacturing')
+            <a href="{{ $moduleLink('production-overview') }}" @click="sidebarOpen = false"
+                class="sidebar-link {{ request()->routeIs('role.module') && request()->route('module') === 'production-overview' ? 'active' : '' }}">
+                <x-icon name="activity" class="h-[18px] w-[18px] shrink-0" />
+                <span :class="{ 'lg:hidden': sidebarCollapsed }">
+                    {{ __('Production Overview') }}
+                </span>
             </a>
         @endcan
 
-        {{-- REPORTS & ANALYTICS --}}
+        {{-- Inventory Overview --}}
+        @can('view inventory')
+            <a href="{{ $moduleLink('inventory-overview') }}" @click="sidebarOpen = false"
+                class="sidebar-link {{ request()->routeIs('role.module') && request()->route('module') === 'inventory-overview' ? 'active' : '' }}">
+                <x-icon name="layers" class="h-[18px] w-[18px] shrink-0" />
+                <span :class="{ 'lg:hidden': sidebarCollapsed }">
+                    {{ __('Inventory Overview') }}
+                </span>
+            </a>
+
+            {{-- Low Stock Alerts --}}
+            <a href="{{ $moduleLink('low-stock-alerts') }}" @click="sidebarOpen = false"
+                class="sidebar-link {{ request()->routeIs('role.module') && request()->route('module') === 'low-stock-alerts' ? 'active' : '' }}">
+                <x-icon name="alert-triangle" class="h-[18px] w-[18px] shrink-0" />
+                <span :class="{ 'lg:hidden': sidebarCollapsed }">
+                    {{ __('Low Stock Alerts') }}
+                </span>
+            </a>
+        @endcan
+
+        {{-- Production and Inventory Reports --}}
         @can('view reports')
-            <a href="{{ $moduleLink('reports') }}" @click="sidebarOpen = false" @class([
-                'sidebar-link',
-                'sidebar-link-active' =>
-                    request()->routeIs('role.module') &&
-                    request()->route('module') === 'reports',
-            ])
-                :title="sidebarCollapsed ? 'Reports & Analytics' : null">
-                <x-icon name="activity" class="h-[18px] w-[18px] shrink-0" />
-                <span :class="{ 'lg:hidden': sidebarCollapsed }">{{ __('Reports & Analytics') }}</span>
+            <a href="{{ $moduleLink('production-reports') }}" @click="sidebarOpen = false"
+                class="sidebar-link {{ request()->routeIs('role.module') && request()->route('module') === 'production-reports' ? 'active' : '' }}">
+                <x-icon name="chart-column" class="h-[18px] w-[18px] shrink-0" />
+                <span :class="{ 'lg:hidden': sidebarCollapsed }">
+                    {{ __('Production Reports') }}
+                </span>
+            </a>
+
+            <a href="{{ $moduleLink('inventory-reports') }}" @click="sidebarOpen = false"
+                class="sidebar-link {{ request()->routeIs('role.module') && request()->route('module') === 'inventory-reports' ? 'active' : '' }}">
+                <x-icon name="chart-bar" class="h-[18px] w-[18px] shrink-0" />
+                <span :class="{ 'lg:hidden': sidebarCollapsed }">
+                    {{ __('Inventory Reports') }}
+                </span>
             </a>
         @endcan
 
     </nav>
 @endcanany
+
+

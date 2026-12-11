@@ -54,7 +54,7 @@ trait ApiResponse
      */
     protected function isApiRequest()
     {
-        return request()->is('api/*');
+        return request()->is('api/*') || request()->expectsJson();
     }
     protected function generateResponse(array $data = [], ?string $message = null)
     {

@@ -208,10 +208,18 @@
     @endphp
 
     <div class="min-h-screen space-y-6 bg-slate-50 p-4 sm:p-6" x-data="{
-        requests: @js($requests),
-        history: @js($responseHistory),
+        requests: @js($incomingRfqRequests ?? []),
+        history: @js($quotationHistory ?? []),
+        supplierPayments: @js($supplierPayments ?? []),
         paymentProfile: @js($supplierPaymentProfile),
         paymentProfileSaved: true,
+        quotationSubmitUrl: @js(route('supplier.quotations.store')),
+        paymentProfileSaveUrl: @js(route('supplier.payment-profile.save')),
+        paymentReviewUrlTemplate: @js(route('supplier.payment-records.review', ['id' => '__ID__'])),
+        declineUrlTemplate: @js(route('supplier.rfqs.decline', ['rfqRecipient' => '__ID__'])),
+        csrfToken: @js(csrf_token()),
+        quoteSubmitting: false,
+        paymentProfileSaving: false,
     
         activeTab: 'incoming',
     
@@ -332,6 +340,21 @@
             this.search = '';
             this.statusFilter = 'All Statuses';
         },
+        async reviewBuyerPayment(payment, decision) {
+            try {
+                const response = await fetch(this.paymentReviewUrlTemplate.replace('__ID__', encodeURIComponent(payment.id)), {
+                    method: 'POST', credentials: 'same-origin',
+                    headers: { 'Accept': 'application/json', 'Content-Type': 'application/json', 'X-CSRF-TOKEN': this.csrfToken, 'X-Requested-With': 'XMLHttpRequest' },
+                    body: JSON.stringify({ decision }),
+                });
+                const result = await response.json();
+                if (!response.ok) throw new Error(result.message || 'Could not update payment status.');
+                payment.status = decision;
+                this.showToast(result.message || 'Payment status updated.');
+            } catch (error) {
+                this.showToast(error.message || 'Could not update payment status.');
+            }
+        },
     
         resetFilters() {
             this.search = '';
@@ -400,7 +423,7 @@
             this.paymentProfile[method].qr_url = URL.createObjectURL(file);
             this.paymentProfileSaved = false;
         },
-        savePaymentProfile() {
+        async savePaymentProfile() {
             const methods = this.paymentProfile.methods;
             if (!methods.length) {
                 this.showToast('Select at least one payment method to offer.');
@@ -435,8 +458,37 @@
                 this.showToast('Complete the other wallet details and upload its QR code.');
                 return;
             }
-            this.paymentProfileSaved = true;
-            this.showToast('Payment profile saved. It will be included with your RFQ responses (demo only).');
+            this.paymentProfileSaving = true;
+            const formData = new FormData();
+            formData.append('methods', JSON.stringify(methods));
+            formData.append('details', JSON.stringify({
+                bank: this.paymentProfile.bank,
+                kpay: this.paymentProfile.kpay,
+                wavepay: this.paymentProfile.wavepay,
+                other: this.paymentProfile.other,
+            }));
+            for (const method of ['kpay', 'wavepay', 'other']) {
+                const input = document.querySelector('input[data-payment-qr=' + method + ']');
+                if (input?.files?.[0]) formData.append(`qr_files[${method}]`, input.files[0]);
+            }
+            try {
+                const response = await fetch(this.paymentProfileSaveUrl, {
+                    method: 'POST', credentials: 'same-origin',
+                    headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': this.csrfToken, 'X-Requested-With': 'XMLHttpRequest' },
+                    body: formData,
+                });
+                const result = await response.json();
+                if (!response.ok) {
+                    const validationMessage = Object.values(result.errors || {}).flat()[0];
+                    throw new Error(validationMessage || result.message || 'Unable to save payment profile.');
+                }
+                this.paymentProfileSaved = true;
+                this.showToast(result.message || 'Payment profile saved.');
+            } catch (error) {
+                this.showToast(error.message || 'Unable to save payment profile.');
+            } finally {
+                this.paymentProfileSaving = false;
+            }
         },
     
         calculateTotal(request) {
@@ -444,7 +496,7 @@
                 Number(this.quotation.unit_price || 0);
         },
     
-        submitQuotation() {
+        async submitQuotation() {
             const request = this.selectedRequest;
     
             if (!request) return;
@@ -524,41 +576,88 @@
                 return;
             }
 
-            const total = this.calculateTotal(request);
-    
-            const quotationRecord = {
-                id: Date.now(),
-                rfq_ref: request.ref,
-                business: request.business,
-                item: request.item,
-                quantity: request.quantity,
-                unit: request.unit,
-                unit_price: unitPrice,
-                total: total,
-                delivery_days: deliveryDays,
-                valid_until: this.quotation.valid_until,
-                payment_terms: this.quotation.payment_terms,
-                advance_percentage: this.quotation.payment_terms === 'Partial Advance' ?
-                    Number(this.quotation.advance_percentage) :
-                    (this.quotation.payment_terms === 'Full Advance' ? 100 : 0),
-                payment_note: paymentNote,
-                payment_methods: paymentMethods,
-                payment_details: this.paymentDetailsFor(paymentMethods),
-                notes: this.quotation.notes.trim(),
-                submitted_at: new Date().toISOString().slice(0, 10),
-                status: 'Submitted',
-                buyer_note: ''
-            };
-    
-            this.history.unshift(quotationRecord);
-    
-            request.status = 'Quotation Submitted';
-    
-            this.quotationOpen = false;
-            this.detailsOpen = false;
-            this.selectedRequest = null;
-    
-            this.showToast('Quotation sent to the Business Owner with your selected payment details (demo only).');
+            if (this.quoteSubmitting) return;
+
+            this.quoteSubmitting = true;
+
+            try {
+                const response = await fetch(this.quotationSubmitUrl, {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': this.csrfToken,
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: JSON.stringify({
+                        rfq_id: request.rfq_id,
+                        rfq_item_id: request.rfq_item_id,
+                        rfq_recipient_id: request.rfq_recipient_id,
+                        unit_price: unitPrice,
+                        offered_quantity: Number(request.quantity),
+                        measurement_unit_id: request.measurement_unit_id,
+                        delivery_days: deliveryDays,
+                        valid_until: this.quotation.valid_until,
+                        payment_terms: this.quotation.payment_terms,
+                        advance_percentage: this.quotation.payment_terms === 'Partial Advance' ?
+                            Number(this.quotation.advance_percentage) :
+                            (this.quotation.payment_terms === 'Full Advance' ? 100 : null),
+                        payment_note: paymentNote,
+                        payment_methods: paymentMethods,
+                        payment_details: this.paymentDetailsFor(paymentMethods),
+                        notes: this.quotation.notes.trim()
+                    })
+                });
+                const result = await response.json();
+
+                if (!response.ok) {
+                    const validationMessage = Object.values(result.errors || {}).flat()[0];
+                    throw new Error(validationMessage || result.message || 'Unable to submit quotation.');
+                }
+
+                const quotationRecord = {
+                    id: result.data?.id || Date.now(),
+                    rfq_ref: request.ref,
+                    business: request.business,
+                    item: request.item,
+                    quantity: request.quantity,
+                    unit: request.unit,
+                    unit_price: unitPrice,
+                    total: this.calculateTotal(request),
+                    delivery_days: deliveryDays,
+                    valid_until: this.quotation.valid_until,
+                    payment_terms: this.quotation.payment_terms,
+                    advance_percentage: this.quotation.payment_terms === 'Partial Advance' ?
+                        Number(this.quotation.advance_percentage) :
+                        (this.quotation.payment_terms === 'Full Advance' ? 100 : 0),
+                    payment_note: paymentNote,
+                    payment_methods: paymentMethods,
+                    payment_details: this.paymentDetailsFor(paymentMethods),
+                    notes: this.quotation.notes.trim(),
+                    submitted_at: new Date().toISOString().slice(0, 10),
+                    status: 'Submitted',
+                    buyer_note: ''
+                };
+
+                this.history = this.history.filter(item =>
+                    !(item.rfq_ref === quotationRecord.rfq_ref && item.item === quotationRecord.item)
+                );
+                this.history.unshift(quotationRecord);
+                this.requests
+                    .filter(item => Number(item.rfq_recipient_id) === Number(request.rfq_recipient_id)
+                        && Number(item.rfq_item_id) === Number(request.rfq_item_id))
+                    .forEach(item => item.status = 'Quotation Submitted');
+
+                this.quotationOpen = false;
+                this.detailsOpen = false;
+                this.selectedRequest = null;
+                this.showToast(result.message || 'Quotation submitted to the Business Owner.');
+            } catch (error) {
+                this.showToast(error.message || 'Unable to submit quotation.');
+            } finally {
+                this.quoteSubmitting = false;
+            }
         },
     
         openReject(request) {
@@ -572,7 +671,7 @@
             this.rejectOpen = true;
         },
     
-        rejectRequest() {
+        async rejectRequest() {
             const request = this.selectedRequest;
     
             if (!request || !this.rejectionReason.trim()) {
@@ -585,36 +684,60 @@
                 return;
             }
     
-            this.history.unshift({
-                id: Date.now(),
-                rfq_ref: request.ref,
-                business: request.business,
-                item: request.item,
-                quantity: request.quantity,
-                unit: request.unit,
-                unit_price: 0,
-                total: 0,
-                delivery_days: 0,
-                valid_until: '',
-                payment_terms: 'Not applicable',
-                advance_percentage: 0,
-                payment_methods: [],
-                payment_details: {},
-                payment_note: '',
-                notes: this.rejectionReason.trim(),
-                submitted_at: new Date().toISOString().slice(0, 10),
-                status: 'Rejected by Supplier',
-                buyer_note: ''
-            });
-    
-            request.status = 'Closed';
-    
-            this.rejectOpen = false;
-            this.detailsOpen = false;
-            this.selectedRequest = null;
-            this.rejectionReason = '';
-    
-            this.showToast('Request declined successfully.');
+            try {
+                const declineUrl = this.declineUrlTemplate.replace(
+                    '__ID__',
+                    encodeURIComponent(request.rfq_recipient_id)
+                );
+                const response = await fetch(declineUrl, {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': this.csrfToken,
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: JSON.stringify({ reason: this.rejectionReason.trim() })
+                });
+                const result = await response.json();
+
+                if (!response.ok) {
+                    const validationMessage = Object.values(result.errors || {}).flat()[0];
+                    throw new Error(validationMessage || result.message || 'Unable to decline request.');
+                }
+
+                this.history.unshift({
+                    id: Date.now(),
+                    rfq_ref: request.ref,
+                    business: request.business,
+                    item: request.item,
+                    quantity: request.quantity,
+                    unit: request.unit,
+                    unit_price: 0,
+                    total: 0,
+                    delivery_days: 0,
+                    valid_until: '',
+                    payment_terms: 'Not applicable',
+                    advance_percentage: 0,
+                    payment_methods: [],
+                    payment_details: {},
+                    payment_note: '',
+                    notes: this.rejectionReason.trim(),
+                    submitted_at: new Date().toISOString().slice(0, 10),
+                    status: 'Rejected by Supplier',
+                    buyer_note: ''
+                });
+
+                request.status = 'Rejected by Supplier';
+                this.rejectOpen = false;
+                this.detailsOpen = false;
+                this.selectedRequest = null;
+                this.rejectionReason = '';
+                this.showToast(result.message || 'Request declined successfully.');
+            } catch (error) {
+                this.showToast(error.message || 'Unable to decline request.');
+            }
         },
     
         showToast(message) {
@@ -763,7 +886,7 @@
         </div>
 
         <!-- TABS -->
-        <div class="border-b border-slate-200">
+        <div class="flex items-center justify-between gap-4 border-b border-slate-200">
             <div class="flex gap-6 overflow-x-auto">
                 <button type="button" @click="setTab('incoming')"
                     class="whitespace-nowrap border-b-2 px-1 pb-3 text-sm font-semibold transition"
@@ -799,8 +922,46 @@
                         :class="paymentProfileSaved ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700'"
                         x-text="paymentProfileSaved ? 'Ready' : 'Unsaved'"></span>
                 </button>
+                <button type="button" @click="setTab('payments')"
+                    class="whitespace-nowrap border-b-2 px-1 pb-3 text-sm font-semibold transition"
+                    :class="activeTab === 'payments' ? 'border-violet-600 text-violet-700' : 'border-transparent text-slate-500 hover:text-slate-800'">
+                    Buyer Payments
+                    <span class="ml-1 rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-700" x-text="supplierPayments.filter(payment => payment.status === 'pending').length"></span>
+                </button>
             </div>
+            <button type="button" @click="setTab('payment-profile')"
+                class="mb-2 shrink-0 rounded-lg bg-violet-600 px-4 py-2 text-sm font-semibold text-white hover:bg-violet-700">
+                Add Payment Profile
+            </button>
         </div>
+
+        <section x-show="activeTab === 'payments'" style="display:none" class="space-y-4 rounded-2xl border border-slate-200 bg-white p-5">
+            <div>
+                <h2 class="text-lg font-bold text-slate-900">Buyer Payment Confirmations</h2>
+                <p class="mt-1 text-sm text-slate-500">Review the transaction details and screenshot submitted by the business owner.</p>
+            </div>
+            <template x-for="payment in supplierPayments" :key="payment.id">
+                <article class="rounded-xl border border-slate-200 p-4">
+                    <div class="grid gap-3 sm:grid-cols-2">
+                        <p class="text-sm"><strong>RFQ:</strong> <span x-text="payment.rfq"></span></p>
+                        <p class="text-sm"><strong>Material:</strong> <span x-text="payment.item"></span></p>
+                        <p class="text-sm"><strong>Amount:</strong> <span x-text="'MMK ' + Number(payment.amount).toLocaleString()"></span></p>
+                        <p class="text-sm"><strong>Method:</strong> <span x-text="payment.method"></span></p>
+                        <p class="text-sm"><strong>Date:</strong> <span x-text="payment.paid_at"></span></p>
+                        <p class="text-sm"><strong>Reference:</strong> <span x-text="payment.reference || '—'"></span></p>
+                    </div>
+                    <a :href="payment.screenshot_url" target="_blank" class="mt-3 inline-block text-sm font-semibold text-violet-700">View transaction screenshot</a>
+                    <p class="mt-2 text-sm font-semibold" :class="payment.status === 'paid' ? 'text-green-700' : (payment.status === 'failed' ? 'text-red-700' : 'text-amber-700')" x-text="'Status: ' + payment.status"></p>
+                    <template x-if="payment.status === 'pending'">
+                        <div class="mt-4 flex gap-2">
+                            <button type="button" @click="reviewBuyerPayment(payment, 'paid')" class="rounded-lg bg-green-600 px-4 py-2 text-sm font-semibold text-white">Approve — Payment Successful</button>
+                            <button type="button" @click="reviewBuyerPayment(payment, 'failed')" class="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white">Reject — Payment Failed</button>
+                        </div>
+                    </template>
+                </article>
+            </template>
+            <p x-show="!supplierPayments.length" class="rounded-xl border border-dashed p-8 text-center text-sm text-slate-500">No buyer payment confirmations yet.</p>
+        </section>
 
         <!-- SEARCH AND FILTER -->
         <div x-show="activeTab !== 'payment-profile'" class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
@@ -881,7 +1042,7 @@
                     </thead>
 
                     <tbody class="divide-y divide-slate-100">
-                        <template x-for="request in filteredRequests" :key="request.id">
+                        <template x-for="(request, index) in filteredRequests" :key="index">
                             <tr class="transition hover:bg-slate-50">
                                 <td class="whitespace-nowrap px-5 py-4">
                                     <p class="font-semibold text-violet-700" x-text="request.ref"></p>
@@ -977,7 +1138,7 @@
                     </thead>
 
                     <tbody class="divide-y divide-slate-100">
-                        <template x-for="item in filteredHistory" :key="item.id">
+                        <template x-for="(item, index) in filteredHistory" :key="index">
                             <tr class="transition hover:bg-slate-50">
                                 <td class="whitespace-nowrap px-5 py-4">
                                     <p class="font-semibold text-violet-700" x-text="item.rfq_ref"></p>
@@ -1105,7 +1266,7 @@
                         class="rounded-lg border border-slate-200 px-3 py-2.5 text-sm">
                 </div>
                 <label class="block text-sm font-medium text-slate-700">KPay QR code image</label>
-                <input type="file" accept="image/png,image/jpeg"
+                <input type="file" data-payment-qr="kpay" accept="image/png,image/jpeg"
                     @change="selectProfileQr('kpay', $event)"
                     class="block w-full text-sm text-slate-600">
                 <p class="text-xs text-slate-500" x-text="paymentProfile.kpay.qr_file || 'No KPay QR selected'"></p>
@@ -1124,7 +1285,7 @@
                         class="rounded-lg border border-slate-200 px-3 py-2.5 text-sm">
                 </div>
                 <label class="block text-sm font-medium text-slate-700">WavePay QR code image</label>
-                <input type="file" accept="image/png,image/jpeg"
+                <input type="file" data-payment-qr="wavepay" accept="image/png,image/jpeg"
                     @change="selectProfileQr('wavepay', $event)"
                     class="block w-full text-sm text-slate-600">
                 <p class="text-xs text-slate-500" x-text="paymentProfile.wavepay.qr_file || 'No WavePay QR selected'"></p>
@@ -1145,7 +1306,7 @@
                         class="rounded-lg border border-slate-200 px-3 py-2.5 text-sm">
                 </div>
                 <label class="block text-sm font-medium text-slate-700">Other wallet QR code image</label>
-                <input type="file" accept="image/png,image/jpeg"
+                <input type="file" data-payment-qr="other" accept="image/png,image/jpeg"
                     @change="selectProfileQr('other', $event)"
                     class="block w-full text-sm text-slate-600">
                 <p class="text-xs text-slate-500" x-text="paymentProfile.other.qr_file || 'No wallet QR selected'"></p>
@@ -1156,12 +1317,11 @@
 
             <div class="flex flex-col gap-3 border-t border-slate-100 pt-4 sm:flex-row sm:items-center sm:justify-between">
                 <p class="text-xs text-slate-500">
-                    Design demo: saved values stay in this page's temporary state. Production storage and response delivery
-                    must be handled by the Laravel application.
+                    Saved payment methods and details are attached to your supplier account.
                 </p>
                 <button type="button" @click="savePaymentProfile()"
                     class="rounded-xl bg-violet-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-violet-700">
-                    Save Payment Profile
+                    <span x-text="paymentProfileSaving ? 'Saving…' : 'Save Payment Profile'"></span>
                 </button>
             </div>
         </section>
@@ -1546,9 +1706,10 @@
                         Cancel
                     </button>
 
-                    <button type="button" @click="submitQuotation()"
+                    <button type="button" @click="submitQuotation()" :disabled="quoteSubmitting"
+                        :class="quoteSubmitting ? 'cursor-not-allowed opacity-60' : ''"
                         class="rounded-xl bg-violet-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-violet-700">
-                        Submit Quotation
+                        <span x-text="quoteSubmitting ? 'Submitting...' : 'Submit Quotation'"></span>
                     </button>
                 </div>
             </div>
