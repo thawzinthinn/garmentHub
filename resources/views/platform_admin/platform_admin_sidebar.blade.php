@@ -28,8 +28,9 @@
                         @class([
                             'sidebar-link',
                             'sidebar-link-active' =>
-                                request()->routeIs('role.module') &&
-                                request()->route('module') === 'marketplace-monitoring',
+                                request()->routeIs('role.marketplace-monitoring.index') ||
+                                (request()->routeIs('role.module') &&
+                                request()->route('module') === 'marketplace-monitoring'),
                         ]) :title="sidebarCollapsed ? 'Marketplace Monitoring' : null">
                         <x-icon name="check-circle" class="h-[18px] w-[18px] shrink-0" />
                         <span :class="{ 'lg:hidden': sidebarCollapsed }">Marketplace Monitoring</span>

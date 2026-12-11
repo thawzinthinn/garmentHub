@@ -33,7 +33,7 @@
             </p>
         </div>
 
-        <a href="{{ route('role.module', ['roleSlug' => $roleSlug, 'module' => 'marketplace-monitoring']) }}"
+        <a href="{{ route('role.marketplace-monitoring.index', ['roleSlug' => $roleSlug]) }}"
             class="inline-flex w-fit items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-violet-200 hover:text-violet-700">
             <x-icon name="layers" class="h-4 w-4" />
             Marketplace monitoring

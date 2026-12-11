@@ -25,6 +25,5 @@ class DashboardService
 
 
     public function businessOwnerPurchaseOrderOverview(int $userId): array { return $this->repository->businessOwnerPurchaseOrderOverview($userId); }
-    public function marketplaceMonitoringData(): array { return $this->repository->marketplaceMonitoringData(); }
     public function reportsAnalyticsData(): array { return $this->repository->reportsAnalyticsData(); }
 }

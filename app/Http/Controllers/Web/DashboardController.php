@@ -77,7 +77,6 @@ class DashboardController
 
         // Platform Admin data.
         $viewData['platformData'] = match ($module) {
-            'marketplace-monitoring' => $this->dashboard->marketplaceMonitoringData(),
             'reports-activity-logs' => $this->dashboard->reportsAnalyticsData(),
             default => null,
         };

@@ -25,12 +25,6 @@ return [
         // PLATFORM ADMIN
         // ==========================================
 
-        'marketplace-monitoring' => [
-            'title' => 'Marketplace Monitoring',
-            'permission' => 'manage system permissions',
-            'view' => 'platform_admin.marketplace_monitoring',
-        ],
-
         'reports-activity-logs' => [
             'title' => 'Reports & Analytics',
             'permission' => 'manage system permissions',
