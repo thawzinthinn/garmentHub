@@ -19,9 +19,8 @@ class BusinessStatusController extends Controller
         $status = $request->validated('status');
         $this->businessStatuses->update($business, $status);
 
-        return redirect()->route('role.module', [
+        return redirect()->route('role.platform-business-management.index', [
             'roleSlug' => $roleSlug,
-            'module' => 'platform-business-management',
         ])->with('success', "Business account status updated to {$status}.");
     }
 }

@@ -20,6 +20,7 @@ use App\Http\Controllers\Web\SupplierMaterialListingController;
 use App\Http\Controllers\Web\SupplierMaterialRequestController;
 use App\Http\Controllers\Web\BusinessOwnerSupplierMarketplaceController;
 use App\Http\Controllers\Web\PurchaseOrderController;
+use App\Http\Controllers\Web\PlatformBusinessManagementController;
 use App\Http\Controllers\Web\SupplierQuotationController;
 use App\Http\Controllers\Web\SupplierMarketplaceController;
 use App\Support\AdminDashboardAccess;
@@ -162,6 +163,11 @@ Route::middleware(['auth', 'resolve.role.dashboard', 'share.active.role'])
         Route::get('/dashboard', DashboardController::class)
             ->middleware('verified')
             ->name('dashboard');
+
+        Route::get('/platform-business-management', [
+            PlatformBusinessManagementController::class,
+            'index',
+        ])->name('platform-business-management.index');
 
         // Profile
         Route::get('/profile', [ProfileController::class, 'edit'])
@@ -342,7 +348,6 @@ Route::middleware(['auth', 'resolve.role.dashboard', 'share.active.role'])
                 'supplier-material-listings',
                 'shipments-delivery',
 
-                'platform-business-management',
                 'platform-supplier-management',
                 'marketplace-monitoring',
                 'reports-activity-logs',

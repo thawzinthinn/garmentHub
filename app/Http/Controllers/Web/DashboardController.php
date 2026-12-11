@@ -77,7 +77,6 @@ class DashboardController
 
         // Platform Admin data.
         $viewData['platformData'] = match ($module) {
-            'platform-business-management' => $this->dashboard->businessManagementData(),
             'platform-supplier-management' => $this->dashboard->supplierManagementData(),
             'marketplace-monitoring' => $this->dashboard->marketplaceMonitoringData(),
             'reports-activity-logs' => $this->dashboard->reportsAnalyticsData(),

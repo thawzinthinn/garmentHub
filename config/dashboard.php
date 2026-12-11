@@ -25,12 +25,6 @@ return [
         // PLATFORM ADMIN
         // ==========================================
 
-        'platform-business-management' => [
-            'title' => 'Business Management',
-            'permission' => 'manage system permissions',
-            'view' => 'platform_admin.business_account_management',
-        ],
-
         'platform-supplier-management' => [
             'title' => 'Supplier Management',
             'permission' => 'manage system permissions',

@@ -6,8 +6,9 @@
                         @class([
                             'sidebar-link',
                             'sidebar-link-active' =>
-                                request()->routeIs('role.module') &&
-                                request()->route('module') === 'platform-business-management',
+                                request()->routeIs('role.platform-business-management.index') ||
+                                (request()->routeIs('role.module') &&
+                                request()->route('module') === 'platform-business-management'),
                         ]) :title="sidebarCollapsed ? 'Business Account' : null">
                         <x-icon name="layers" class="h-[18px] w-[18px] shrink-0" />
                         <span :class="{ 'lg:hidden': sidebarCollapsed }">Business Account</span>

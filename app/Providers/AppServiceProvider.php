@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Contracts\ClientProfileInterface;
 use App\Contracts\ColorInterface;
+use App\Contracts\BusinessManagementInterface;
 use App\Contracts\CommonTableInterface;
 use App\Contracts\CustomerInterface;
 use App\Contracts\MasterDataCategoryInterface;
@@ -18,6 +19,7 @@ use App\Contracts\roleInterface;
 use App\Contracts\UserInterface;
 use App\Repositories\ClientProfileRepository;
 use App\Repositories\ColorRepository;
+use App\Repositories\BusinessManagementRepository;
 use App\Repositories\CommonTableRepository;
 use App\Repositories\CustomerRepository;
 use App\Repositories\MasterDataCategoryRepository;
@@ -58,6 +60,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(SupplierMarketplaceInterface::class, SupplierMarketplaceRepository::class);
         $this->app->bind(RfqInterface::class, RfqRepository::class);
         $this->app->bind(PurchaseOrderInterface::class, PurchaseOrderRepository::class);
+        $this->app->bind(BusinessManagementInterface::class, BusinessManagementRepository::class);
     }
 
     public function boot(): void
