@@ -11,7 +11,7 @@
 
         @can('view supplier marketplace')
             <a href="{{ $moduleLink('supplier-marketplace') }}" @click="sidebarOpen = false"
-                class="sidebar-link {{ request()->routeIs('role.module') && request()->route('module') === 'supplier-marketplace' ? 'active' : '' }}">
+                class="sidebar-link {{ request()->routeIs('supplier.marketplace.index') || (request()->routeIs('role.module') && request()->route('module') === 'supplier-marketplace') ? 'active' : '' }}">
                 <x-icon name="layers" class="h-[18px] w-[18px] shrink-0" />
                 <span :class="{ 'lg:hidden': sidebarCollapsed }">
                     {{ __('Supplier Marketplace') }}

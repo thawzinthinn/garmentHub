@@ -9,7 +9,8 @@ class SupplierMaterialListingPolicy
 {
     public function viewAny(User $user): bool
     {
-        return $user->can('manage material listings');
+        return $user->can('manage material listings')
+            || $user->can('view supplier marketplace');
     }
 
     public function view(User $user, SupplierMaterialListing $listing): bool

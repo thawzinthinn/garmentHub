@@ -84,13 +84,6 @@ class DashboardController
             default => null,
         };
 
-        // Business Owner Supplier Marketplace.
-        if ($module === 'supplier-marketplace' && $isBusinessOwner) {
-            $moduleView = 'business_owner.supplier_marketplace';
-
-            $viewData += $this->dashboard->marketplaceData((int) request()->user()->getKey());
-        }
-
         // Business Owner Purchase Orders and Purchase History.
         if (
             in_array($module, ['purchase-orders', 'purchase-history'], true)

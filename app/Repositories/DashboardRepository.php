@@ -33,23 +33,6 @@ class DashboardRepository
             ->latest('notifications.created_at')->limit(6)->get();
     }
 
-    public function marketplaceData(int $ownerId): array
-    {
-        $listings = \App\Models\SupplierMaterialListing::query()
-            ->with(['supplierProfile.user.media', 'material.category', 'material.measurementUnit', 'media', 'colors'])
-            ->latest()->get();
-
-        return [
-            'listings' => $listings,
-            'suppliers' => $listings->pluck('supplierProfile')->filter()->unique('id')->values(),
-            'categories' => $listings->pluck('material.category')->filter()->unique('id')->values(),
-            'businesses' => DB::table('businesses')->where('owner_user_id', $ownerId)
-                ->orderBy('business_name')->get(['id', 'business_name']),
-        ];
-    }
-
-
-
     public function paymentPreferenceLabel(?string $preference): string
     {
         return match ($preference) {

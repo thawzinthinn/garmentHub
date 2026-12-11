@@ -32,7 +32,7 @@ class SupplierMarketplaceController extends Controller
             ->unique('id')
             ->values();
 
-        return view('business_owner.supplier_marketplace', compact(
+        return view('supplier.marketplace.index', compact(
             'listings',
             'suppliers',
             'categories'

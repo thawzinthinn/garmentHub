@@ -4,6 +4,7 @@
         ? '#'
         : match ($module) {
             'rfqs' => route('rfqs.index', ['roleSlug' => $activeRoleSlug]),
+            'supplier-marketplace' => route('supplier.marketplace.index', ['roleSlug' => $activeRoleSlug]),
             'supplier-material-requests' => route('supplier.material_requests.index', ['roleSlug' => $activeRoleSlug]),
             default => route('role.module', ['roleSlug' => $activeRoleSlug, 'module' => $module]),
         };

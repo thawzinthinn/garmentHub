@@ -54,12 +54,6 @@ return [
         // BUSINESS OWNER - PROCUREMENT & SUPPLIERS
         // ==========================================
 
-        'supplier-marketplace' => [
-            'title' => 'Supplier Marketplace',
-            'permission' => 'view supplier marketplace',
-            'view' => 'business_owner.supplier_marketplace',
-        ],
-
         'quotations' => [
             'title' => 'Quotations',
             'permission' => 'view quotations',
