@@ -13,9 +13,8 @@
             'cancelled' => 'bg-rose-50 text-rose-700 ring-rose-200',
             'refunded' => 'bg-slate-100 text-slate-700 ring-slate-200',
         ];
-        $purchaseOrdersUrl = route('role.module', [
+        $purchaseOrdersUrl = route('purchase-orders.index', [
             'roleSlug' => $roleSlug,
-            'module' => 'purchase-orders',
         ]);
         $rfqsUrl = route('rfqs.index', [
             'roleSlug' => $roleSlug,

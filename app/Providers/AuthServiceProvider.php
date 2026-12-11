@@ -9,6 +9,7 @@ use App\Models\MasterDataCategory;
 use App\Models\MasterDataItem;
 use App\Models\Organization;
 use App\Models\Permission;
+use App\Models\PurchaseOrder;
 use App\Models\Rfq;
 use App\Models\RfqRecipient;
 use App\Models\Role;
@@ -21,6 +22,7 @@ use App\Policies\MasterDataCategoryPolicy;
 use App\Policies\MasterDataItemPolicy;
 use App\Policies\OrganizationPolicy;
 use App\Policies\PermissionPolicy;
+use App\Policies\PurchaseOrderPolicy;
 use App\Policies\RfqPolicy;
 use App\Policies\RfqRecipientPolicy;
 use App\Policies\RolePolicy;
@@ -44,6 +46,7 @@ class AuthServiceProvider extends ServiceProvider
         MasterDataItem::class => MasterDataItemPolicy::class,
         Rfq::class => RfqPolicy::class,
         RfqRecipient::class => RfqRecipientPolicy::class,
+        PurchaseOrder::class => PurchaseOrderPolicy::class,
         SupplierMaterialListing::class => SupplierMaterialListingPolicy::class,
     ];
 

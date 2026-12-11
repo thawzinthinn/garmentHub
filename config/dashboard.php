@@ -60,18 +60,6 @@ return [
             'view' => 'dashboards.module',
         ],
 
-        'purchase-orders' => [
-            'title' => 'Purchase Orders',
-            'permission' => 'view purchase orders',
-            'view' => 'supplier.purchase_orders',
-        ],
-
-        'purchase-history' => [
-            'title' => 'Purchase History',
-            'permission' => 'view purchase history',
-            'view' => 'business_owner.purchase_history',
-        ],
-
 
         // ==========================================
         // BUSINESS OWNER - SALES & CUSTOMERS

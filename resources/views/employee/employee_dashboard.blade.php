@@ -281,7 +281,7 @@
             @endcan
 
             @can('view purchase orders')
-                <a href="{{ $moduleUrl('purchase-orders') }}"
+                <a href="{{ $moduleUrl('inventory-purchase-orders') }}"
                     class="group flex items-center gap-3 rounded-xl border border-slate-200 p-4 transition hover:border-violet-200 hover:bg-violet-50/50">
                     <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-violet-50">
                         <x-icon name="shopping-cart" class="h-5 w-5 text-violet-600" />

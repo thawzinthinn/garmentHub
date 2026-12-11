@@ -12,6 +12,7 @@ use App\Contracts\MediaInterface;
 use App\Contracts\messageInterface;
 use App\Contracts\OrganizationInterface;
 use App\Contracts\permissionInterface;
+use App\Contracts\PurchaseOrderInterface;
 use App\Contracts\RfqInterface;
 use App\Contracts\roleInterface;
 use App\Contracts\UserInterface;
@@ -24,6 +25,7 @@ use App\Repositories\MasterDataItemRepository;
 use App\Repositories\MediaRepository;
 use App\Repositories\messageRepository;
 use App\Repositories\OrganizationRepository;
+use App\Repositories\PurchaseOrderRepository;
 use App\Repositories\permissionRepository;
 use App\Repositories\RfqRepository;
 use App\Repositories\UserRepository;
@@ -55,6 +57,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(SupplierMaterialListingInterface::class,SupplierMaterialListingRepository::class);
         $this->app->bind(SupplierMarketplaceInterface::class, SupplierMarketplaceRepository::class);
         $this->app->bind(RfqInterface::class, RfqRepository::class);
+        $this->app->bind(PurchaseOrderInterface::class, PurchaseOrderRepository::class);
     }
 
     public function boot(): void

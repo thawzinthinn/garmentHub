@@ -84,23 +84,6 @@ class DashboardController
             default => null,
         };
 
-        // Business Owner Purchase Orders and Purchase History.
-        if (
-            in_array($module, ['purchase-orders', 'purchase-history'], true)
-            && $isBusinessOwner
-        ) {
-            $viewData += $this->dashboard->businessOwnerPurchaseOrderData(
-                request(),
-                (int) request()->user()->getKey()
-            );
-
-            if ($module === 'purchase-history') {
-                $moduleView = 'business_owner.purchase_history';
-            } else {
-                $moduleView = 'business_owner.purchase_orders';
-            }
-        }
-
         // Business Owner Join Requests.
         if ($module === 'access-requests' && $isBusinessOwner) {
             $moduleView = 'business_owner.join_requests';

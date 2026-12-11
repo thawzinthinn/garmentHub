@@ -37,8 +37,8 @@
                         <a href="{{ $moduleLink('purchase-orders') }}" @click="sidebarOpen = false" @class([
                             'sidebar-link',
                             'sidebar-link-active' =>
-                                request()->routeIs('role.module') &&
-                                request()->route('module') === 'purchase-orders',
+                                request()->routeIs('purchase-orders.index') ||
+                                (request()->routeIs('role.module') && request()->route('module') === 'purchase-orders'),
                         ])
                             :title="sidebarCollapsed ? 'Purchase Orders' : null">
                             <x-icon name="layout-dashboard" class="h-[18px] w-[18px] shrink-0" />

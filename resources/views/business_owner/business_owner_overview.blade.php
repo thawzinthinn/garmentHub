@@ -158,7 +158,7 @@
                 </div>
             </div>
 
-            <a href="{{ url('/business-owner/purchase-orders') }}"
+            <a href="{{ route('purchase-orders.index') }}"
                 class="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-violet-700 hover:text-violet-900">
                 View purchase orders
                 <x-icon name="arrow-up-right" class="h-4 w-4" />

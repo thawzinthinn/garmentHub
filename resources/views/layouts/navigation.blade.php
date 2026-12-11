@@ -6,6 +6,8 @@
             'rfqs' => route('rfqs.index', ['roleSlug' => $activeRoleSlug]),
             'supplier-marketplace' => route('supplier.marketplace.index', ['roleSlug' => $activeRoleSlug]),
             'supplier-material-requests' => route('supplier.material_requests.index', ['roleSlug' => $activeRoleSlug]),
+            'purchase-orders' => route('purchase-orders.index', ['roleSlug' => $activeRoleSlug]),
+            'purchase-history' => route('purchase-history.index', ['roleSlug' => $activeRoleSlug]),
             default => route('role.module', ['roleSlug' => $activeRoleSlug, 'module' => $module]),
         };
 @endphp

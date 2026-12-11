@@ -31,7 +31,7 @@
 
         @can('view purchase orders')
             <a href="{{ $moduleLink('purchase-orders') }}" @click="sidebarOpen = false"
-                class="sidebar-link {{ request()->routeIs('role.module') && request()->route('module') === 'purchase-orders' ? 'active' : '' }}">
+                class="sidebar-link {{ request()->routeIs('purchase-orders.index') ? 'active' : '' }}">
                 <x-icon name="layout-dashboard" class="h-[18px] w-[18px] shrink-0" />
                 <span :class="{ 'lg:hidden': sidebarCollapsed }">
                     {{ __('Purchase Orders') }}
@@ -41,7 +41,7 @@
 
         @can('view purchase history')
             <a href="{{ $moduleLink('purchase-history') }}" @click="sidebarOpen = false"
-                class="sidebar-link {{ request()->routeIs('role.module') && request()->route('module') === 'purchase-history' ? 'active' : '' }}">
+                class="sidebar-link {{ request()->routeIs('purchase-history.index') ? 'active' : '' }}">
                 <x-icon name="clock-3" class="h-[18px] w-[18px] shrink-0" />
                 <span :class="{ 'lg:hidden': sidebarCollapsed }">
                     {{ __('Purchase History') }}

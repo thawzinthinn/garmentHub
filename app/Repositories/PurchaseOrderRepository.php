@@ -1,0 +1,153 @@
+<?php
+
+namespace App\Repositories;
+
+use App\Contracts\PurchaseOrderInterface;
+use App\Models\Business;
+use Illuminate\Database\Query\Builder;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+
+class PurchaseOrderRepository extends BaseRepository implements PurchaseOrderInterface
+{
+    public function __construct()
+    {
+        parent::__construct('PurchaseOrder');
+    }
+
+    public function allByRole(string $role)
+    {
+        abort_unless($role !== 'guest', 403);
+
+        return $this->query()
+            ->whereIn('business_id', Business::query()
+                ->where('owner_user_id', request()->user()->getKey())
+                ->select('id'))
+            ->orderByDesc('order_date')
+            ->paginate(15);
+    }
+
+    public function businessOwnerPurchaseOrderData(Request $request, int $ownerUserId): array
+    {
+        $baseQuery = $this->businessOwnerPurchaseOrderQuery($ownerUserId);
+
+        $statusOptions = DB::table('master_data_items as statuses')
+            ->join('master_data_categories as categories', 'categories.id', '=', 'statuses.master_data_category_id')
+            ->where('categories.key', 'order-status')
+            ->where('statuses.is_active', true)
+            ->orderBy('statuses.sort_order')
+            ->get(['statuses.key', 'statuses.value']);
+
+        $statusFilter = $request->query('status', 'all');
+        if (!is_string($statusFilter)) {
+            $statusFilter = 'all';
+        } elseif ($statusFilter !== 'all' && !$statusOptions->contains('key', $statusFilter)) {
+            $statusFilter = 'all';
+        }
+
+        $search = $request->query('search', '');
+        $search = is_string($search) ? Str::substr(trim($search), 0, 100) : '';
+
+        $filteredQuery = clone $baseQuery;
+        if ($statusFilter !== 'all') {
+            $filteredQuery->where('statuses.key', $statusFilter);
+        }
+        if ($search !== '') {
+            $filteredQuery->where(function (Builder $query) use ($search): void {
+                $like = "%{$search}%";
+                $query->where('purchase_orders.po_number', 'like', $like)
+                    ->orWhere('businesses.business_name', 'like', $like)
+                    ->orWhere('suppliers.supplier_name', 'like', $like);
+            });
+        }
+
+        $orders = $filteredQuery
+            ->orderByDesc('purchase_orders.order_date')
+            ->orderByDesc('purchase_orders.id')
+            ->paginate(15)
+            ->withQueryString();
+
+        $orderIds = collect($orders->items())->pluck('id');
+        $itemsByOrder = collect();
+        $paymentsByOrder = collect();
+
+        if ($orderIds->isNotEmpty()) {
+            $itemsByOrder = DB::table('purchase_order_items as lines')
+                ->join('purchase_orders as purchase_orders', 'purchase_orders.id', '=', 'lines.purchase_order_id')
+                ->join('businesses as businesses', 'businesses.id', '=', 'purchase_orders.business_id')
+                ->join('raw_materials as materials', 'materials.id', '=', 'lines.raw_material_id')
+                ->join('measurement_units as units', 'units.id', '=', 'lines.measurement_unit_id')
+                ->where('businesses.owner_user_id', $ownerUserId)
+                ->whereIn('lines.purchase_order_id', $orderIds)
+                ->get([
+                    'lines.purchase_order_id', 'materials.material_name',
+                    'lines.ordered_quantity', 'units.unit_symbol',
+                    'lines.unit_price', 'lines.line_total',
+                ])
+                ->groupBy('purchase_order_id');
+
+            $paymentsByOrder = DB::table('supplier_payment_requests as requests')
+                ->join('purchase_orders as purchase_orders', 'purchase_orders.id', '=', 'requests.purchase_order_id')
+                ->join('businesses as businesses', 'businesses.id', '=', 'purchase_orders.business_id')
+                ->leftJoin('master_data_items as request_statuses', 'request_statuses.id', '=', 'requests.request_status_id')
+                ->leftJoin('master_data_items as request_types', 'request_types.id', '=', 'requests.request_type_id')
+                ->leftJoin('supplier_payment_records as records', 'records.supplier_payment_request_id', '=', 'requests.id')
+                ->leftJoin('master_data_items as methods', 'methods.id', '=', 'records.payment_method_id')
+                ->leftJoin('master_data_items as confirmation_statuses', 'confirmation_statuses.id', '=', 'records.confirmation_status_id')
+                ->where('businesses.owner_user_id', $ownerUserId)
+                ->whereIn('requests.purchase_order_id', $orderIds)
+                ->orderByDesc('records.paid_at')
+                ->orderByDesc('requests.created_at')
+                ->get([
+                    'requests.purchase_order_id', 'requests.id as payment_request_id',
+                    'requests.requested_amount', 'requests.due_date',
+                    'requests.description as request_description', 'request_statuses.value as request_status',
+                    'request_types.value as request_type', 'records.id as payment_record_id',
+                    'records.amount as paid_amount', 'records.payment_reference', 'records.paid_at',
+                    'records.confirmed_at', 'records.notes as payment_notes', 'methods.value as payment_method',
+                    'confirmation_statuses.value as confirmation_status',
+                ])
+                ->groupBy('purchase_order_id');
+        }
+
+        foreach ($orders as $order) {
+            $order->items = $itemsByOrder->get($order->id, collect())->values();
+            $order->payment_history = $paymentsByOrder->get($order->id, collect())->values();
+        }
+
+        $summaryQuery = $this->businessOwnerPurchaseOrderQuery($ownerUserId);
+        $summary = [
+            'total' => (clone $summaryQuery)->count('purchase_orders.id'),
+            'pending' => (clone $summaryQuery)->where('statuses.key', 'pending')->count('purchase_orders.id'),
+            'in_progress' => (clone $summaryQuery)->whereIn('statuses.key', ['confirmed', 'processing', 'shipped'])->count('purchase_orders.id'),
+            'total_value' => (float) (clone $summaryQuery)->sum('purchase_orders.total_amount'),
+        ];
+
+        return [
+            'orders' => $orders,
+            'summary' => $summary,
+            'statusOptions' => $statusOptions,
+            'statusFilter' => $statusFilter,
+            'search' => $search,
+            'ownedBusinessCount' => DB::table('businesses')->where('owner_user_id', $ownerUserId)->count(),
+        ];
+    }
+
+    private function businessOwnerPurchaseOrderQuery(int $ownerUserId): Builder
+    {
+        return DB::table('purchase_orders as purchase_orders')
+            ->join('businesses as businesses', 'businesses.id', '=', 'purchase_orders.business_id')
+            ->join('supplier_profiles as suppliers', 'suppliers.id', '=', 'purchase_orders.supplier_profile_id')
+            ->leftJoin('users as supplier_users', 'supplier_users.id', '=', 'suppliers.user_id')
+            ->leftJoin('master_data_items as statuses', 'statuses.id', '=', 'purchase_orders.order_status_id')
+            ->where('businesses.owner_user_id', $ownerUserId)
+            ->select([
+                'purchase_orders.id', 'purchase_orders.business_id', 'purchase_orders.po_number',
+                'purchase_orders.order_date', 'purchase_orders.expected_delivery_date',
+                'purchase_orders.total_amount', 'purchase_orders.notes', 'businesses.business_name',
+                'suppliers.supplier_name', 'supplier_users.email as supplier_email',
+                'statuses.key as status_key', 'statuses.value as status_label',
+            ]);
+    }
+}
