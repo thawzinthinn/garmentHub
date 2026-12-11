@@ -25,12 +25,6 @@ return [
         // PLATFORM ADMIN
         // ==========================================
 
-        'platform-supplier-management' => [
-            'title' => 'Supplier Management',
-            'permission' => 'manage system permissions',
-            'view' => 'platform_admin.supplier_account_management',
-        ],
-
         'marketplace-monitoring' => [
             'title' => 'Marketplace Monitoring',
             'permission' => 'manage system permissions',

@@ -17,8 +17,9 @@
                         @class([
                             'sidebar-link',
                             'sidebar-link-active' =>
-                                request()->routeIs('role.module') &&
-                                request()->route('module') === 'platform-supplier-management',
+                                request()->routeIs('role.platform-supplier-management.index') ||
+                                (request()->routeIs('role.module') &&
+                                request()->route('module') === 'platform-supplier-management'),
                         ]) :title="sidebarCollapsed ? 'Supplier Account' : null">
                         <x-icon name="folder" class="h-[18px] w-[18px] shrink-0" />
                         <span :class="{ 'lg:hidden': sidebarCollapsed }">Supplier Account</span>

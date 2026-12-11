@@ -36,7 +36,9 @@ use App\Services\configFiles;
 use Illuminate\Support\ServiceProvider;
 use App\Contracts\SupplierMaterialListingInterface;
 use App\Contracts\SupplierMarketplaceInterface;
+use App\Contracts\SupplierManagementInterface;
 use App\Repositories\SupplierMarketplaceRepository;
+use App\Repositories\SupplierManagementRepository;
 use App\Repositories\SupplierMaterialListingRepository;
 
 class AppServiceProvider extends ServiceProvider
@@ -61,6 +63,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(RfqInterface::class, RfqRepository::class);
         $this->app->bind(PurchaseOrderInterface::class, PurchaseOrderRepository::class);
         $this->app->bind(BusinessManagementInterface::class, BusinessManagementRepository::class);
+        $this->app->bind(SupplierManagementInterface::class, SupplierManagementRepository::class);
     }
 
     public function boot(): void

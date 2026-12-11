@@ -9,6 +9,7 @@
             'purchase-orders' => route('purchase-orders.index', ['roleSlug' => $activeRoleSlug]),
             'purchase-history' => route('purchase-history.index', ['roleSlug' => $activeRoleSlug]),
             'platform-business-management' => route('role.platform-business-management.index', ['roleSlug' => $activeRoleSlug]),
+            'platform-supplier-management' => route('role.platform-supplier-management.index', ['roleSlug' => $activeRoleSlug]),
             default => route('role.module', ['roleSlug' => $activeRoleSlug, 'module' => $module]),
         };
 @endphp
