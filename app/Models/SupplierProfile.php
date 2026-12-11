@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class SupplierProfile extends BaseModel
@@ -26,5 +27,10 @@ class SupplierProfile extends BaseModel
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function paymentProfile(): HasOne
+    {
+        return $this->hasOne(SupplierPaymentProfile::class, 'supplier_profile_id');
     }
 }

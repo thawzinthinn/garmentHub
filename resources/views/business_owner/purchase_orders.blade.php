@@ -17,9 +17,8 @@
             'roleSlug' => $roleSlug,
             'module' => 'purchase-orders',
         ]);
-        $rfqsUrl = route('role.module', [
+        $rfqsUrl = route('rfqs.index', [
             'roleSlug' => $roleSlug,
-            'module' => 'rfqs',
         ]);
     @endphp
 

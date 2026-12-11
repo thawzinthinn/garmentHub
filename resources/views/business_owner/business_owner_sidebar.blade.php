@@ -21,7 +21,7 @@
 
         @can('view rfqs')
             <a href="{{ $moduleLink('rfqs') }}" @click="sidebarOpen = false"
-                class="sidebar-link {{ request()->routeIs('role.module') && request()->route('module') === 'rfqs' ? 'active' : '' }}">
+                class="sidebar-link {{ request()->routeIs('rfqs.index') || (request()->routeIs('role.module') && request()->route('module') === 'rfqs') ? 'active' : '' }}">
                 <x-icon name="mail" class="h-[18px] w-[18px] shrink-0" />
                 <span :class="{ 'lg:hidden': sidebarCollapsed }">
                     {{ __('My RFQs') }}

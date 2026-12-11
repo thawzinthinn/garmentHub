@@ -160,7 +160,6 @@ Route::middleware(['auth', 'resolve.role.dashboard', 'share.active.role'])
             ->middleware('verified')
             ->name('dashboard');
 
-
         // Profile
         Route::get('/profile', [ProfileController::class, 'edit'])
             ->name('profile');
@@ -347,7 +346,6 @@ Route::middleware(['auth', 'resolve.role.dashboard', 'share.active.role'])
                 'reports-activity-logs',
 
                 'supplier-marketplace',
-                'rfqs',
                 'quotations',
                 'purchase-orders',
                 'purchase-history',
@@ -392,6 +390,14 @@ Route::middleware(['auth', 'resolve.role.dashboard', 'share.active.role'])
             ->name('module');
 
     }); // Closes the role-based dashboard route group
+
+Route::middleware(['auth', 'resolve.role.dashboard', 'share.active.role'])
+    ->prefix('{roleSlug}')
+    ->where(['roleSlug' => '[A-Za-z0-9][A-Za-z0-9-]*'])
+    ->group(function (): void {
+        Route::get('/rfqs', [RfqController::class, 'index'])
+            ->name('rfqs.index');
+    });
 
 
 /*

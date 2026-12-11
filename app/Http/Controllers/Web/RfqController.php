@@ -6,15 +6,17 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\RecordRfqPaymentRequest;
 use App\Http\Requests\ReviewSupplierPaymentRequest;
 use App\Models\Rfq;
-use App\Services\Rfqs;
 use App\Services\RfqPaymentService;
+use App\Services\Rfqs;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class RfqController extends Controller
 {
-    public function __construct(Rfqs $rfqs, private readonly RfqPaymentService $paymentService)
-    {
+    public function __construct(
+        Rfqs $rfqs,
+        private readonly RfqPaymentService $paymentService
+    ) {
         parent::__construct($rfqs);
     }
 

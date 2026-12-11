@@ -84,15 +84,6 @@ class DashboardController
             default => null,
         };
 
-        // Business Owner RFQs.
-        if ($module === 'rfqs' && $isBusinessOwner) {
-            $moduleView = 'business_owner.rfqs';
-
-            $viewData += $this->dashboard->businessOwnerRfqData(
-                (int) request()->user()->getKey()
-            );
-        }
-
         // Supplier incoming RFQ requests.
         if ($module === 'supplier-material-requests') {
             $supplierRfqData = $this->dashboard->supplierRfqData(

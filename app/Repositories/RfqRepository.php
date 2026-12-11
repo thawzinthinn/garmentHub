@@ -4,15 +4,113 @@ namespace App\Repositories;
 
 use App\Contracts\RfqInterface;
 use App\Models\Business;
+use App\Models\Rfq;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 
 class RfqRepository extends BaseRepository implements RfqInterface
 {
     public function __construct()
     {
         parent::__construct('Rfq');
+    }
+
+    public function businessOwnerRfqData(int $ownerUserId): array
+    {
+        $rfqs = Rfq::query()
+            ->where('created_by', $ownerUserId)
+            ->with($this->getEagerLoads())
+            ->orderByDesc('request_date')
+            ->orderByDesc('id')
+            ->get();
+
+        $ownerRfqs = $rfqs->map(function (Rfq $rfq): array {
+            $firstItem = $rfq->lineItems->first();
+            $recipientRows = $rfq->recipientRows;
+
+            $quotes = $recipientRows
+                ->filter(fn ($recipient) => $recipient->quotation !== null)
+                ->map(function ($recipient): array {
+                    $quotation = $recipient->quotation;
+                    $supplier = $recipient->supplierProfile;
+                    $profile = $supplier?->paymentProfile;
+                    $details = $profile?->details ?: $quotation->payment_details ?: [];
+
+                    foreach (['kpay', 'wavepay', 'other'] as $wallet) {
+                        $path = $details[$wallet]['qr_file'] ?? null;
+                        if ($path && !str_starts_with($path, 'http')) {
+                            $details[$wallet]['qr_url'] = Storage::disk('public')->url($path);
+                        }
+                    }
+
+                    return [
+                        'id' => $quotation->id,
+                        'number' => $quotation->quotation_number,
+                        'supplier' => $supplier?->supplier_name,
+                        'methods' => $profile?->methods ?: $quotation->payment_methods ?: [],
+                        'details' => $details,
+                        'status' => $quotation->paymentTransactions
+                            ->contains(fn ($payment) => $payment->status === 'paid')
+                                ? 'Paid'
+                                : null,
+                    ];
+                })
+                ->values();
+
+            $status = $rfq->status?->value ?: 'Submitted';
+
+            if ($quotes->contains(fn (array $quote) => $quote['status'] === 'Paid')) {
+                $status = 'Paid';
+            } elseif ($quotes->isNotEmpty() && $status !== 'Closed') {
+                $status = 'Quotation Received';
+            } elseif ($quotes->isEmpty() && stripos($status, 'closed') !== false) {
+                $status = 'Closed';
+            } elseif ($quotes->isEmpty()) {
+                $status = 'Awaiting Quotations';
+            }
+
+            return [
+                'id' => $rfq->id,
+                'ref' => $rfq->rfq_number,
+                'supplier' => $recipientRows
+                    ->pluck('supplierProfile.supplier_name')
+                    ->filter()
+                    ->join(', ') ?: 'No supplier selected',
+                'date' => $rfq->request_date?->format('Y-m-d'),
+                'deadline' => $rfq->required_date?->format('Y-m-d') ?? $rfq->required_date,
+                'item' => $firstItem?->material?->material_name ?? 'Multiple materials',
+                'category' => 'Materials',
+                'quantity' => $firstItem ? (float) $firstItem->requested_quantity : 0,
+                'unit' => $firstItem?->measurementUnit?->unit_symbol
+                    ?: $firstItem?->measurementUnit?->unit_name
+                    ?: '',
+                'description' => $firstItem?->material?->description ?? '',
+                'specifications' => $firstItem?->specifications ?? '',
+                'delivery_date' => $rfq->required_date?->format('Y-m-d') ?? $rfq->required_date,
+                'delivery_address' => $rfq->delivery_address,
+                'payment_preference' => $this->paymentPreferenceLabel($rfq->payment_preference),
+                'notes' => $rfq->notes,
+                'quotation_count' => $quotes->count(),
+                'quotations' => $quotes,
+                'status' => $status,
+            ];
+        });
+
+        return ['ownerRfqs' => $ownerRfqs->values()];
+    }
+
+    private function paymentPreferenceLabel(?string $preference): string
+    {
+        return match ($preference) {
+            'payment_on_delivery' => 'Payment on Delivery',
+            'full_advance' => 'Full Advance',
+            'partial_advance' => '50% Advance, 50% on Delivery',
+            'credit' => 'Credit',
+            'custom' => 'Custom',
+            default => $preference ?? '',
+        };
     }
 
     public function forCurrentOwner(): Builder
@@ -26,7 +124,7 @@ class RfqRepository extends BaseRepository implements RfqInterface
                     ->orWhereHas('business', fn (Builder $businessQuery) => $businessQuery
                         ->where('owner_user_id', $ownerUserId));
             })
-            ->with(['business', 'creator', 'status', 'items', 'recipients']);
+            ->with($this->getEagerLoads());
     }
 
     public function allByRole(string $role)

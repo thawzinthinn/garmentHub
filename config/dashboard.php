@@ -66,12 +66,6 @@ return [
             'view' => 'business_owner.supplier_marketplace',
         ],
 
-        'rfqs' => [
-            'title' => 'My RFQs',
-            'permission' => 'view rfqs',
-            'view' => 'business_owner.rfqs',
-        ],
-
         'quotations' => [
             'title' => 'Quotations',
             'permission' => 'view quotations',

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Rfq extends BaseModel
 {
@@ -71,5 +72,15 @@ class Rfq extends BaseModel
             'sent_at',
             'responded_at',
         ])->withTimestamps();
+    }
+
+    public function lineItems(): HasMany
+    {
+        return $this->hasMany(RfqItem::class, 'rfq_id');
+    }
+
+    public function recipientRows(): HasMany
+    {
+        return $this->hasMany(RfqRecipient::class, 'rfq_id');
     }
 }

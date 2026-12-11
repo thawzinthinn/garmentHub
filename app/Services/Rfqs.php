@@ -22,6 +22,14 @@ class Rfqs extends Common
         $this->rfqRepository = $rfqRepository;
     }
 
+    public function getIndexData(): array
+    {
+        return [
+            ...$this->rfqRepository->businessOwnerRfqData((int) Auth::id()),
+            'roleSlug' => (string) request()->route('roleSlug'),
+        ];
+    }
+
     public function create(array $data): Model
     {
         $items = Arr::pull($data, 'items', []);

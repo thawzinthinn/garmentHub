@@ -1,7 +1,9 @@
 @php
     $activeRoleSlug = ($activeRole ?? null) && isset($roleSlugs[$activeRole->id]) ? $roleSlugs[$activeRole->id] : null;
     $moduleLink = fn(string $module) => $activeRoleSlug
-        ? route('role.module', ['roleSlug' => $activeRoleSlug, 'module' => $module])
+        ? ($module === 'rfqs'
+            ? route('rfqs.index', ['roleSlug' => $activeRoleSlug])
+            : route('role.module', ['roleSlug' => $activeRoleSlug, 'module' => $module]))
         : '#';
 @endphp
 

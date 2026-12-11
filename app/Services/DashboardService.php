@@ -26,7 +26,6 @@ class DashboardService
 
     public function businessOwnerPurchaseOrderOverview(int $userId): array { return $this->repository->businessOwnerPurchaseOrderOverview($userId); }
     public function businessOwnerPurchaseOrderData(\Illuminate\Http\Request $request, int $userId): array { return $this->repository->businessOwnerPurchaseOrderData($request, $userId); }
-    public function businessOwnerRfqData(int $userId): array { return $this->repository->businessOwnerRfqData($userId); }
     public function supplierRfqData(int $userId): array { return $this->repository->supplierRfqData($userId); }
     public function marketplaceData(int $ownerId): array { return $this->repository->marketplaceData($ownerId); }
     public function businessManagementData(): array { return $this->repository->businessManagementData(); }
