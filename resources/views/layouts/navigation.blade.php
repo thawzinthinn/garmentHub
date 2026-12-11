@@ -11,6 +11,7 @@
             'platform-business-management' => route('role.platform-business-management.index', ['roleSlug' => $activeRoleSlug]),
             'platform-supplier-management' => route('role.platform-supplier-management.index', ['roleSlug' => $activeRoleSlug]),
             'marketplace-monitoring' => route('role.marketplace-monitoring.index', ['roleSlug' => $activeRoleSlug]),
+            'reports-activity-logs' => route('role.reports-activity-logs.index', ['roleSlug' => $activeRoleSlug]),
             default => route('role.module', ['roleSlug' => $activeRoleSlug, 'module' => $module]),
         };
 @endphp

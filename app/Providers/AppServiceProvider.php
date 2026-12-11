@@ -10,6 +10,7 @@ use App\Contracts\CustomerInterface;
 use App\Contracts\MasterDataCategoryInterface;
 use App\Contracts\MasterDataItemInterface;
 use App\Contracts\MarketplaceMonitoringInterface;
+use App\Contracts\ReportsAnalyticsInterface;
 use App\Contracts\MediaInterface;
 use App\Contracts\messageInterface;
 use App\Contracts\OrganizationInterface;
@@ -26,6 +27,7 @@ use App\Repositories\CustomerRepository;
 use App\Repositories\MasterDataCategoryRepository;
 use App\Repositories\MasterDataItemRepository;
 use App\Repositories\MarketplaceMonitoringRepository;
+use App\Repositories\ReportsAnalyticsRepository;
 use App\Repositories\MediaRepository;
 use App\Repositories\messageRepository;
 use App\Repositories\OrganizationRepository;
@@ -67,6 +69,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(BusinessManagementInterface::class, BusinessManagementRepository::class);
         $this->app->bind(SupplierManagementInterface::class, SupplierManagementRepository::class);
         $this->app->bind(MarketplaceMonitoringInterface::class, MarketplaceMonitoringRepository::class);
+        $this->app->bind(ReportsAnalyticsInterface::class, ReportsAnalyticsRepository::class);
     }
 
     public function boot(): void

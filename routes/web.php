@@ -23,6 +23,7 @@ use App\Http\Controllers\Web\PurchaseOrderController;
 use App\Http\Controllers\Web\PlatformBusinessManagementController;
 use App\Http\Controllers\Web\PlatformSupplierManagementController;
 use App\Http\Controllers\Web\MarketplaceMonitoringController;
+use App\Http\Controllers\Web\ReportsAnalyticsController;
 use App\Http\Controllers\Web\SupplierQuotationController;
 use App\Http\Controllers\Web\SupplierMarketplaceController;
 use App\Support\AdminDashboardAccess;
@@ -180,6 +181,11 @@ Route::middleware(['auth', 'resolve.role.dashboard', 'share.active.role'])
             MarketplaceMonitoringController::class,
             'index',
         ])->name('marketplace-monitoring.index');
+
+        Route::get('/reports-activity-logs', [
+            ReportsAnalyticsController::class,
+            'index',
+        ])->name('reports-activity-logs.index');
 
         // Profile
         Route::get('/profile', [ProfileController::class, 'edit'])
@@ -359,8 +365,6 @@ Route::middleware(['auth', 'resolve.role.dashboard', 'share.active.role'])
             ->whereIn('module', [
                 'supplier-material-listings',
                 'shipments-delivery',
-
-                'reports-activity-logs',
 
                 'quotations',
 

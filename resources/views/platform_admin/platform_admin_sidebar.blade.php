@@ -38,9 +38,7 @@
                     <a href="{{ $moduleLink('reports-activity-logs') }}" @click="sidebarOpen = false"
                         @class([
                             'sidebar-link',
-                            'sidebar-link-active' =>
-                                request()->routeIs('role.module') &&
-                                request()->route('module') === 'reports-activity-logs',
+                            'sidebar-link-active' => request()->routeIs('role.reports-activity-logs.index'),
                         ]) :title="sidebarCollapsed ? 'Reports & Analytics' : null">
                         <x-icon name="activity" class="h-[18px] w-[18px] shrink-0" />
                         <span :class="{ 'lg:hidden': sidebarCollapsed }">Reports &amp; Analytics</span>

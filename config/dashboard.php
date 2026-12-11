@@ -25,12 +25,6 @@ return [
         // PLATFORM ADMIN
         // ==========================================
 
-        'reports-activity-logs' => [
-            'title' => 'Reports & Analytics',
-            'permission' => 'manage system permissions',
-            'view' => 'platform_admin.reports_analytics',
-        ],
-
 
         // ==========================================
         // BUSINESS OWNER - PROCUREMENT & SUPPLIERS
