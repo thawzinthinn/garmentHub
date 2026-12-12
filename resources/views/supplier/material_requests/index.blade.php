@@ -233,7 +233,6 @@
         rejectOpen: false,
     
         quotation: {
-            unit_price: '',
             delivery_days: 7,
             valid_until: '',
             payment_terms: 'Partial Advance',
@@ -303,6 +302,10 @@
         },
     
         formatMoney(amount) {
+            if (amount === null || amount === undefined || amount === '') {
+                return 'Price unavailable';
+            }
+
             return 'MMK ' + Number(amount || 0).toLocaleString('en-US');
         },
     
@@ -372,10 +375,18 @@
             this.rejectOpen = false;
             this.selectedRequest = null;
         },
+
+        hasListedPrice(request) {
+            return Number.isFinite(Number(request?.unit_price)) && Number(request.unit_price) > 0;
+        },
     
         openQuotation(request) {
             if (request.status !== 'New') {
                 this.showToast('A quotation has already been submitted or this request is closed.');
+                return;
+            }
+            if (!this.hasListedPrice(request)) {
+                this.showToast('This material has no supplier listing price.');
                 return;
             }
             if (!this.paymentProfileSaved || !this.paymentProfile.methods.length) {
@@ -389,7 +400,6 @@
             this.selectedRequest = request;
     
             this.quotation = {
-                unit_price: '',
                 delivery_days: 7,
                 valid_until: '',
                 payment_terms: 'Partial Advance',
@@ -491,11 +501,6 @@
             }
         },
     
-        calculateTotal(request) {
-            return Number(request?.quantity || 0) *
-                Number(this.quotation.unit_price || 0);
-        },
-    
         async submitQuotation() {
             const request = this.selectedRequest;
     
@@ -506,13 +511,8 @@
                 return;
             }
     
-            const unitPrice = Number(this.quotation.unit_price);
+            const unitPrice = Number(request.unit_price);
             const deliveryDays = Number(this.quotation.delivery_days);
-    
-            if (!Number.isFinite(unitPrice) || unitPrice <= 0) {
-                this.showToast('Please enter a valid unit price.');
-                return;
-            }
     
             if (!Number.isInteger(deliveryDays) || deliveryDays < 1) {
                 this.showToast('Please enter a valid delivery period.');
@@ -594,7 +594,6 @@
                         rfq_id: request.rfq_id,
                         rfq_item_id: request.rfq_item_id,
                         rfq_recipient_id: request.rfq_recipient_id,
-                        unit_price: unitPrice,
                         offered_quantity: Number(request.quantity),
                         measurement_unit_id: request.measurement_unit_id,
                         delivery_days: deliveryDays,
@@ -624,7 +623,8 @@
                     quantity: request.quantity,
                     unit: request.unit,
                     unit_price: unitPrice,
-                    total: this.calculateTotal(request),
+                    total: Number(result.data?.line_total ?? 0),
+                    quotation_total: Number(result.data?.total_amount ?? 0),
                     delivery_days: deliveryDays,
                     valid_until: this.quotation.valid_until,
                     payment_terms: this.quotation.payment_terms,
@@ -1079,11 +1079,15 @@
                                             View
                                         </button>
 
-                                        <button type="button" x-show="request.status === 'New'"
+                                        <button type="button" x-show="request.status === 'New' && hasListedPrice(request)"
                                             @click="openQuotation(request)"
                                             class="rounded-lg bg-violet-600 px-3 py-2 text-xs font-semibold text-white hover:bg-violet-700">
                                             Quote
                                         </button>
+                                        <span x-show="request.status === 'New' && !hasListedPrice(request)"
+                                            class="text-xs text-amber-700">
+                                            Supplier listing has no price
+                                        </span>
                                     </div>
                                 </td>
                             </tr>
@@ -1527,19 +1531,18 @@
                         <div class="grid gap-4 sm:grid-cols-2">
                             <div>
                                 <label class="mb-2 block text-sm font-medium text-slate-700">
-                                    Unit Price (MMK) *
+                                    Supplier Listed Unit Price
                                 </label>
-                                <input type="number" min="1" step="0.01" x-model="quotation.unit_price"
-                                    placeholder="Enter price per unit"
-                                    class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-100">
+                                <div class="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-bold text-slate-800"
+                                    x-text="formatMoney(selectedRequest?.unit_price)"></div>
                             </div>
 
                             <div>
                                 <label class="mb-2 block text-sm font-medium text-slate-700">
-                                    Estimated Total
+                                    RFQ Total Amount
                                 </label>
                                 <div class="rounded-xl border border-violet-200 bg-violet-50 px-4 py-3 text-sm font-bold text-violet-800"
-                                    x-text="formatMoney(calculateTotal(selectedRequest))"></div>
+                                    x-text="formatMoney(selectedRequest?.rfq_total_amount)"></div>
                             </div>
                         </div>
 

@@ -43,6 +43,7 @@ class SupplierMaterialRequestRepository extends BaseRepository
                 '=',
                 'rfqs.business_id'
             )
+            ->leftJoin('users as business_owners', 'business_owners.id', '=', 'rfqs.created_by')
             ->leftJoin(
                 'rfq_items as items',
                 'items.rfq_id',
@@ -84,6 +85,10 @@ class SupplierMaterialRequestRepository extends BaseRepository
                 $join->on('quote_items.quotation_id', '=', 'quotations.id')
                     ->on('quote_items.rfq_item_id', '=', 'items.id');
             })
+            ->leftJoin('supplier_material_listings as supplier_listings', function ($join): void {
+                $join->on('supplier_listings.supplier_profile_id', '=', 'recipients.supplier_profile_id')
+                    ->on('supplier_listings.material_catalog_id', '=', 'items.material_catalog_id');
+            })
             ->where('recipients.supplier_profile_id', $supplierProfileId)
             ->orderByDesc('recipients.sent_at')
             ->get([
@@ -95,22 +100,29 @@ class SupplierMaterialRequestRepository extends BaseRepository
                 'rfqs.request_date',
                 'rfqs.quotation_deadline',
                 'rfqs.required_date',
+                'rfqs.total_amount as rfq_total_amount',
                 'rfqs.delivery_address',
                 'rfqs.payment_preference',
                 'rfqs.notes',
                 'recipients.responded_at',
                 'items.id as rfq_item_id',
                 'businesses.business_name',
+                'business_owners.first_name as owner_first_name',
+                'business_owners.middle_name as owner_middle_name',
+                'business_owners.last_name as owner_last_name',
                 'suppliers.supplier_name',
                 'materials.material_name',
                 'materials.description',
                 'items.requested_quantity',
+                'items.unit_price as rfq_item_unit_price',
+                'supplier_listings.unit_price as current_listing_unit_price',
                 'items.specifications',
                 'units.id as measurement_unit_id',
                 'units.unit_name',
                 'units.unit_symbol',
                 'quotations.id as quotation_id',
                 'quotations.quotation_number',
+                'quotations.total_amount as quotation_total_amount',
                 'quotations.valid_until',
                 'quotations.submitted_at',
                 'quotations.delivery_days',
@@ -124,6 +136,7 @@ class SupplierMaterialRequestRepository extends BaseRepository
                 'payment_transactions.status as payment_record_status',
                 'quote_items.unit_price',
                 'quote_items.offered_quantity',
+                'quote_items.total_amount as line_total',
             ]);
 
         $incoming = $rows->map(fn(object $rfq): array => [
@@ -133,7 +146,7 @@ class SupplierMaterialRequestRepository extends BaseRepository
                 'rfq_item_id' => $rfq->rfq_item_id,
                 'measurement_unit_id' => $rfq->measurement_unit_id,
                 'ref' => $rfq->rfq_number,
-                'business' => $rfq->business_name ?: 'Business owner',
+                'business' => $this->buyerDisplayName($rfq),
                 'date' => $rfq->request_date
                     ? substr((string) $rfq->request_date, 0, 10)
                     : null,
@@ -141,6 +154,14 @@ class SupplierMaterialRequestRepository extends BaseRepository
                 'item' => $rfq->material_name ?: 'Material request',
                 'category' => 'Materials',
                 'quantity' => (float) ($rfq->requested_quantity ?? 0),
+                'rfq_total_amount' => $rfq->rfq_total_amount === null
+                    ? null
+                    : (float) $rfq->rfq_total_amount,
+                'unit_price' => $rfq->rfq_item_unit_price !== null
+                    ? (float) $rfq->rfq_item_unit_price
+                    : ($rfq->current_listing_unit_price === null
+                        ? null
+                        : (float) $rfq->current_listing_unit_price),
                 'unit' => $rfq->unit_symbol ?: $rfq->unit_name ?: '',
                 'description' => $rfq->description ?? '',
                 'specifications' => $rfq->specifications ?? '',
@@ -176,13 +197,17 @@ class SupplierMaterialRequestRepository extends BaseRepository
                 return [
                     'id' => $rfq->quotation_id ?? $rfq->rfq_recipient_id,
                     'rfq_ref' => $rfq->rfq_number,
-                    'business' => $rfq->business_name ?: 'Business owner',
+                    'business' => $this->buyerDisplayName($rfq),
                     'item' => $rfq->material_name ?: 'Material request',
                     'quantity' => (float) ($rfq->offered_quantity ?? $rfq->requested_quantity ?? 0),
                     'unit' => $rfq->unit_symbol ?: $rfq->unit_name ?: '',
                     'unit_price' => (float) ($rfq->unit_price ?? 0),
-                    'total' => (float) ($rfq->unit_price ?? 0)
-                        * (float) ($rfq->offered_quantity ?? 0),
+                    'total' => $rfq->line_total !== null
+                        ? (float) $rfq->line_total
+                        : (float) ($rfq->unit_price ?? 0) * (float) ($rfq->offered_quantity ?? 0),
+                    'quotation_total' => $rfq->quotation_total_amount === null
+                        ? null
+                        : (float) $rfq->quotation_total_amount,
                     'delivery_days' => (int) ($rfq->delivery_days ?? 0),
                     'valid_until' => $rfq->valid_until,
                     'payment_terms' => $rfq->payment_terms ?? 'Not applicable',
@@ -250,5 +275,22 @@ class SupplierMaterialRequestRepository extends BaseRepository
         return $supplierProfileId
             ? $this->query()->where('supplier_profile_id', $supplierProfileId)->get()
             : collect();
+    }
+
+    private function buyerDisplayName(object $rfq): string
+    {
+        $businessName = trim((string) ($rfq->business_name ?? ''));
+
+        if ($businessName !== '') {
+            return $businessName;
+        }
+
+        $ownerName = trim(implode(' ', array_filter([
+            $rfq->owner_first_name ?? null,
+            $rfq->owner_middle_name ?? null,
+            $rfq->owner_last_name ?? null,
+        ])));
+
+        return $ownerName !== '' ? $ownerName : 'Business owner';
     }
 }

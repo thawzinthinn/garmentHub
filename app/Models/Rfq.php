@@ -18,6 +18,7 @@ class Rfq extends BaseModel
         'request_date',
         'quotation_deadline',
         'required_date',
+        'total_amount',
         'delivery_address',
         'payment_preference',
         'notes',
@@ -27,6 +28,7 @@ class Rfq extends BaseModel
         'request_date' => 'datetime',
         'quotation_deadline' => 'date',
         'required_date' => 'date',
+        'total_amount' => 'decimal:2',
     ];
 
     public function business(): BelongsTo

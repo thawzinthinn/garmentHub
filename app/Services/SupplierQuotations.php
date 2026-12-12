@@ -26,6 +26,11 @@ class SupplierQuotations
             abort_unless((int) $item->measurement_unit_id === (int) $data['measurement_unit_id'], 422, 'The quotation unit must match the requested unit.');
             abort_unless($this->quotations->canQuoteMaterial($supplierId, (int) $item->material_catalog_id), 403, 'You cannot quote this material.');
 
+            $unitPrice = $item->unit_price !== null
+                ? (float) $item->unit_price
+                : $this->quotations->listingUnitPrice($supplierId, (int) $item->material_catalog_id);
+            abort_unless($unitPrice !== null && $unitPrice > 0, 422, 'This material has no supplier listing price.');
+
             $pendingStatusId = $this->quotations->statusId('pending');
             $existing = $this->quotations->quotation((int) $recipient->id, true);
             abort_unless(!$existing || (int) $existing->quotation_status_id === $pendingStatusId, 409, 'This quotation is no longer open for updates.');
@@ -35,10 +40,18 @@ class SupplierQuotations
                 'quotation_number' => 'QUO-' . now()->format('YmdHis') . '-' . Str::upper(Str::random(5)),
             ];
             $quotationId = $this->quotations->saveQuotation($existing ? (int) $existing->id : null, $quotationData, (int) $recipient->id);
-            $this->quotations->saveItem($quotationId, $data);
+            $quotationItemData = array_merge($data, [
+                'unit_price' => $unitPrice,
+                'offered_quantity' => (float) $item->requested_quantity,
+            ]);
+            $totals = $this->quotations->saveItem($quotationId, $quotationItemData);
             $this->quotations->markResponded((int) $recipient->id);
 
-            return ['id' => $quotationId, 'quotation_number' => $this->quotations->quotationNumber($quotationId)];
+            return [
+                'id' => $quotationId,
+                'quotation_number' => $this->quotations->quotationNumber($quotationId),
+                ...$totals,
+            ];
         });
     }
 

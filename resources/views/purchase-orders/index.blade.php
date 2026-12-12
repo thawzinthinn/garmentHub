@@ -57,11 +57,6 @@
                     {{ __('Track supplier orders, delivery dates, order value, and payment confirmations for your businesses.') }}
                 </p>
             </div>
-            <a href="{{ $rfqsUrl }}"
-                class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-violet-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2">
-                <x-icon name="plus" class="h-4 w-4" />
-                {{ __('Review supplier quotes') }}
-            </a>
         </header>
 
         @if ($ownedBusinessCount === 0)

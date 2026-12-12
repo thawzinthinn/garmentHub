@@ -42,7 +42,6 @@ class RfqsRequest extends FormRequest
                 'exists:supplier_material_listings,id',
             ],
             'items.*.requested_quantity' => ['required', 'numeric', 'gt:0'],
-            'items.*.measurement_unit_id' => ['required', 'integer', 'exists:measurement_units,id'],
             'items.*.specifications' => ['nullable', 'string'],
         ];
     }

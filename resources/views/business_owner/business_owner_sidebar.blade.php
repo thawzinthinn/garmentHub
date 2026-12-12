@@ -39,16 +39,6 @@
             </a>
         @endcan
 
-        @can('view purchase history')
-            <a href="{{ $moduleLink('purchase-history') }}" @click="sidebarOpen = false"
-                class="sidebar-link {{ request()->routeIs('purchase-history.index') ? 'active' : '' }}">
-                <x-icon name="clock-3" class="h-[18px] w-[18px] shrink-0" />
-                <span :class="{ 'lg:hidden': sidebarCollapsed }">
-                    {{ __('Purchase History') }}
-                </span>
-            </a>
-        @endcan
-
     </nav>
 @endcanany
 

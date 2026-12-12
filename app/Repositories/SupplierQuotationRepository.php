@@ -49,6 +49,16 @@ class SupplierQuotationRepository
         return DB::table('supplier_material_listings')->where('supplier_profile_id', $supplierId)->where('material_catalog_id', $catalogId)->exists();
     }
 
+    public function listingUnitPrice(int $supplierId, int $catalogId): ?float
+    {
+        $price = DB::table('supplier_material_listings')
+            ->where('supplier_profile_id', $supplierId)
+            ->where('material_catalog_id', $catalogId)
+            ->value('unit_price');
+
+        return $price === null ? null : (float) $price;
+    }
+
     public function statusId(string $key): int
     {
         $id = DB::table('master_data_items as items')
@@ -87,15 +97,32 @@ class SupplierQuotationRepository
         ]);
     }
 
-    public function saveItem(int $quotationId, array $data): void
+    public function saveItem(int $quotationId, array $data): array
     {
         $now = now();
+        $lineTotal = round((float) $data['unit_price'] * (float) $data['offered_quantity'], 2);
+
         DB::table('quotation_items')->updateOrInsert(
             ['quotation_id' => $quotationId, 'rfq_item_id' => $data['rfq_item_id']],
             ['unit_price' => $data['unit_price'], 'offered_quantity' => $data['offered_quantity'],
+                'total_amount' => $lineTotal,
                 'measurement_unit_id' => $data['measurement_unit_id'], 'notes' => $data['notes'] ?? null,
                 'updated_at' => $now, 'created_at' => $now]
         );
+
+        $quotationTotal = (float) DB::table('quotation_items')
+            ->where('quotation_id', $quotationId)
+            ->sum('total_amount');
+
+        DB::table('quotations')->where('id', $quotationId)->update([
+            'total_amount' => round($quotationTotal, 2),
+            'updated_at' => $now,
+        ]);
+
+        return [
+            'line_total' => $lineTotal,
+            'total_amount' => round($quotationTotal, 2),
+        ];
     }
 
     public function markResponded(int $recipientId): void

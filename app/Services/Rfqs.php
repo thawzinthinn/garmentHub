@@ -84,6 +84,25 @@ class Rfqs extends Common
             abort_if($hasPurchaseOrder, 409, 'This RFQ cannot be deleted because it has a purchase order.');
 
             $recipientIds = DB::table('rfq_recipients')->where('rfq_id', $rfq->id)->pluck('id');
+            $hasSupplierQuotation = DB::table('quotations')
+                ->whereIn('rfq_recipient_id', $recipientIds)
+                ->exists();
+            abort_if(
+                $hasSupplierQuotation,
+                409,
+                'This RFQ cannot be deleted after a supplier submits a quotation.'
+            );
+
+            $hasConfirmedPayment = DB::table('rfq_payment_transactions')
+                ->where('rfq_id', $rfq->id)
+                ->where('status', 'paid')
+                ->exists();
+            abort_if(
+                $hasConfirmedPayment,
+                409,
+                'This RFQ cannot be deleted after its payment has been confirmed.'
+            );
+
             $quotationIds = DB::table('quotations')->whereIn('rfq_recipient_id', $recipientIds)->pluck('id');
             $itemIds = DB::table('rfq_items')->where('rfq_id', $rfq->id)->pluck('id');
 
@@ -105,6 +124,7 @@ class Rfqs extends Common
             ->unique()
             ->values();
         $listings = SupplierMaterialListing::query()
+            ->with('material')
             ->whereIn('id', $listingIds)
             ->get()
             ->keyBy('id');
@@ -113,15 +133,27 @@ class Rfqs extends Common
 
         $itemSyncData = [];
         $recipientSyncData = [];
+        $estimatedTotal = 0.0;
+        $hasPricesForEveryItem = true;
         $pendingResponseStatusId = $this->pendingStatusId('status');
         $existingRecipients = $rfq->recipients()->get()->keyBy('id');
 
         foreach ($items as $item) {
             $listing = $listings->get((int) $item['listing_id']);
             $materialCatalogId = (int) $listing->getAttribute('material_catalog_id');
+            $measurementUnitId = (int) ($listing->material?->measurement_unit_id ?? 0);
+            abort_unless($measurementUnitId > 0, 422, 'A selected material has no measurement unit configured.');
+
+            if ($listing->unit_price === null) {
+                $hasPricesForEveryItem = false;
+            } else {
+                $estimatedTotal += (float) $item['requested_quantity'] * (float) $listing->unit_price;
+            }
+
             $itemSyncData[$materialCatalogId] = [
                 'requested_quantity' => $item['requested_quantity'],
-                'measurement_unit_id' => $item['measurement_unit_id'],
+                'measurement_unit_id' => $measurementUnitId,
+                'unit_price' => $listing->unit_price,
                 'specifications' => $item['specifications'] ?? null,
             ];
 
@@ -137,6 +169,9 @@ class Rfqs extends Common
 
         $rfq->items()->sync($itemSyncData);
         $rfq->recipients()->sync($recipientSyncData);
+        $rfq->update([
+            'total_amount' => $hasPricesForEveryItem ? round($estimatedTotal, 2) : null,
+        ]);
     }
 
     private function pendingStatusId(string $categoryKey): int

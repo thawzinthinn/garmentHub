@@ -815,7 +815,7 @@
                                                     </button>
                                                 </div>
 
-                                                <!-- PER-MATERIAL QUANTITY AND UNIT -->
+                                                <!-- QUANTITY AND SUPPLIER-DEFINED UNIT -->
                                                 <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
                                                     <label class="block text-xs font-semibold text-slate-700">
                                                         Quantity
@@ -825,17 +825,11 @@
                                                             class="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm font-medium text-slate-800 outline-none transition placeholder:font-normal placeholder:text-slate-400 focus:border-purple-500 focus:ring-2 focus:ring-purple-100">
                                                     </label>
 
-                                                    <label class="block text-xs font-semibold text-slate-700">
+                                                    <div class="block text-xs font-semibold text-slate-700">
                                                         Measurement Unit
-                                                        <select x-model="item.requested_unit_id" required
-                                                            class="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm font-medium text-slate-800 outline-none transition focus:border-purple-500 focus:ring-2 focus:ring-purple-100">
-                                                            <option value="">Select a unit</option>
-                                                            <template x-for="unit in units" :key="unit.id">
-                                                                <option :value="String(unit.id)" x-text="unit.name">
-                                                                </option>
-                                                            </template>
-                                                        </select>
-                                                    </label>
+                                                        <p class="mt-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-medium text-slate-800"
+                                                            x-text="item.unit || 'Unit not set on supplier listing'"></p>
+                                                    </div>
                                                 </div>
                                             </div>
                                         </template>
@@ -1002,20 +996,6 @@
                 rfqSubmitUrl: @js(route('rfqs.store')),
                 csrfToken: @js(csrf_token()),
 
-                units: @js(
-    $listings
-        ->pluck('material.measurementUnit')
-        ->filter()
-        ->unique('id')
-        ->map(
-            fn($unit) => [
-                'id' => (int) $unit->id,
-                'name' => $unit->unit_name,
-            ],
-        )
-        ->values(),
-),
-
                 currentPage: 1,
                 perPage: 6,
                 cart: [],
@@ -1066,7 +1046,6 @@
 
             return [
                 'id' => $listing->id,
-                'measurement_unit_id' => (int) ($material?->measurement_unit_id ?? 0),
                 'name' => $material?->material_name ?? 'Unnamed Material',
                 'category' => $material?->category?->category_name ?? 'Other',
                 'colors' => $listing->colors
@@ -1265,7 +1244,6 @@
                                 ...this.materials.find(material => material.id === item.id),
                                 ...item,
                                 requested_quantity: item.requested_quantity ?? '',
-                                requested_unit_id: item.requested_unit_id || item.measurement_unit_id || ''
                             }));
                     } catch (error) {
                         console.error('Unable to restore the saved RFQ cart.', error);
@@ -1302,7 +1280,6 @@
                         this.cart.push({
                             ...material,
                             requested_quantity: '',
-                            requested_unit_id: material.measurement_unit_id || ''
                         });
 
                         this.persistCart();
@@ -1333,7 +1310,6 @@
                     this.cart = this.cart.map(item => ({
                         ...item,
                         requested_quantity: item.requested_quantity ?? '',
-                        requested_unit_id: item.requested_unit_id || item.measurement_unit_id || ''
                     }));
 
                     // Ensure every current supplier has its own details object.
@@ -1392,8 +1368,7 @@
 
                         const invalidItem = group.items.find(item =>
                             !Number.isFinite(Number(item.requested_quantity)) ||
-                            Number(item.requested_quantity) <= 0 ||
-                            !item.requested_unit_id
+                            Number(item.requested_quantity) <= 0
                         );
 
                         if (invalidItem) {
@@ -1426,8 +1401,7 @@
                                 // The backend should determine the supplier from these listing IDs.
                                 items: group.items.map(item => ({
                                     listing_id: Number(item.id),
-                                    requested_quantity: Number(item.requested_quantity),
-                                    measurement_unit_id: Number(item.requested_unit_id)
+                                    requested_quantity: Number(item.requested_quantity)
                                 }))
                             };
 

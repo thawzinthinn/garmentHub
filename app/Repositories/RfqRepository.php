@@ -49,6 +49,9 @@ class RfqRepository extends BaseRepository implements RfqInterface
                         'id' => $quotation->id,
                         'number' => $quotation->quotation_number,
                         'supplier' => $supplier?->supplier_name,
+                        'total_amount' => $quotation->total_amount === null
+                            ? null
+                            : (float) $quotation->total_amount,
                         'methods' => $profile?->methods ?: $quotation->payment_methods ?: [],
                         'details' => $details,
                         'status' => $quotation->paymentTransactions
@@ -79,7 +82,8 @@ class RfqRepository extends BaseRepository implements RfqInterface
                     ->filter()
                     ->join(', ') ?: 'No supplier selected',
                 'date' => $rfq->request_date?->format('Y-m-d'),
-                'deadline' => $rfq->required_date?->format('Y-m-d') ?? $rfq->required_date,
+                'deadline' => $rfq->quotation_deadline?->format('Y-m-d') ?? $rfq->quotation_deadline,
+                'total_amount' => $rfq->total_amount === null ? null : (float) $rfq->total_amount,
                 'item' => $firstItem?->material?->material_name ?? 'Multiple materials',
                 'category' => 'Materials',
                 'quantity' => $firstItem ? (float) $firstItem->requested_quantity : 0,

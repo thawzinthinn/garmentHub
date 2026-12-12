@@ -139,13 +139,14 @@
 
             {{-- Compact Table --}}
             <div class="overflow-x-auto">
-                <table class="w-full min-w-[1100px] text-left text-xs">
+                <table class="w-full min-w-[1220px] text-left text-xs">
 
                     <thead class="bg-slate-50 text-[10px] font-bold uppercase tracking-wider text-slate-500">
                         <tr>
                             <th class="px-3 py-3">{{ __('RFQ / Material') }}</th>
                             <th class="px-3 py-3">{{ __('Supplier') }}</th>
                             <th class="px-3 py-3">{{ __('Quantity') }}</th>
+                            <th class="px-3 py-3">{{ __('Estimated Total (MMK)') }}</th>
                             <th class="px-3 py-3">{{ __('Deadline') }}</th>
                             <th class="px-3 py-3">{{ __('Delivery Address') }}</th>
                             <th class="px-3 py-3">{{ __('Payment') }}</th>
@@ -180,6 +181,10 @@
                                         x-text="formatQuantity(rfq.quantity, rfq.unit)">
                                     </span>
                                 </td>
+
+                                {{-- Estimated total based on supplier listing prices at request time --}}
+                                <td class="whitespace-nowrap px-3 py-3 font-semibold text-slate-700"
+                                    x-text="formatMoney(rfq.total_amount)"></td>
 
                                 {{-- Deadline --}}
                                 <td class="px-3 py-3">
@@ -240,7 +245,7 @@
 
                         {{-- Empty State --}}
                         <tr x-show="filteredRfqs.length === 0">
-                            <td colspan="8" class="px-4 py-12 text-center">
+                            <td colspan="9" class="px-4 py-12 text-center">
                                 <div
                                     class="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-violet-50 text-violet-600">
                                     <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -367,6 +372,13 @@
                                     <p class="mt-2 text-lg font-bold text-violet-700"
                                         x-text="formatQuantity(selectedRfq.quantity, selectedRfq.unit)"></p>
                                 </div>
+                                <div class="rounded-xl border border-slate-200 bg-violet-50 p-4 sm:col-span-2">
+                                    <div class="flex items-center gap-2 text-xs font-medium text-violet-700">
+                                        {{ __('Estimated Total Amount') }}
+                                    </div>
+                                    <p class="mt-2 text-lg font-bold text-violet-800"
+                                        x-text="formatMoney(selectedRfq.total_amount)"></p>
+                                </div>
                             </div>
                         </div>
 
@@ -449,6 +461,8 @@
                                         <p class="font-semibold text-slate-900" x-text="quote.supplier"></p>
                                         <p class="text-xs text-slate-500" x-text="quote.number"></p>
                                     </div>
+                                    <p class="text-sm font-bold text-violet-800"
+                                        x-text="formatMoney(quote.total_amount)"></p>
                                     <p class="text-sm font-medium text-violet-800"
                                         x-text="(quote.methods || []).join(', ') || 'No payment methods saved'"></p>
                                     <template x-if="quote.methods?.includes('Bank Transfer') && quote.details?.bank">
@@ -492,7 +506,8 @@
                         class="flex flex-col-reverse gap-3 border-t border-slate-100 bg-slate-50 px-6 py-4 sm:flex-row sm:justify-between">
 
                         {{-- Delete RFQ Button --}}
-                        <button type="button" @click="deleteRfq(selectedRfq)"
+                        <button type="button" x-show="canDeleteRfq(selectedRfq)" x-cloak
+                            @click="deleteRfq(selectedRfq)"
                             class="inline-flex items-center justify-center gap-2 rounded-xl border border-red-200 bg-white px-5 py-2.5 text-sm font-semibold text-red-600 transition hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2">
 
                             <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -901,6 +916,16 @@
             formatQuantity(quantity, unit) {
                 return Number(quantity || 0).toLocaleString('en-US') + ' ' + (unit || '');
             },
+            formatMoney(amount) {
+                if (amount === null || amount === undefined || amount === '') {
+                    return 'Supplier pricing unavailable';
+                }
+
+                return 'MMK ' + Number(amount).toLocaleString('en-US', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                });
+            },
             statusClass(status) {
                 const classes = {
                     'Awaiting Quotations': 'bg-amber-50 text-amber-700 ring-amber-200',
@@ -909,6 +934,11 @@
                 };
 
                 return classes[status] || 'bg-slate-100 text-slate-600 ring-slate-200';
+            },
+            canDeleteRfq(rfq) {
+                return Number(rfq?.quotation_count || 0) === 0 &&
+                    !(rfq?.quotations || []).length &&
+                    rfq?.status !== 'Paid';
             },
             resetFilters() {
                 this.search = '';

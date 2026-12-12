@@ -18,7 +18,6 @@ class StoreSupplierQuotationRequest extends FormRequest
             'rfq_id' => ['required', 'integer', 'exists:rfqs,id'],
             'rfq_item_id' => ['required', 'integer', 'exists:rfq_items,id'],
             'rfq_recipient_id' => ['required', 'integer', 'exists:rfq_recipients,id'],
-            'unit_price' => ['required', 'numeric', 'gt:0'],
             'offered_quantity' => ['required', 'numeric', 'gt:0'],
             'measurement_unit_id' => ['required', 'integer', 'exists:measurement_units,id'],
             'delivery_days' => ['required', 'integer', 'min:1', 'max:3650'],

@@ -12,6 +12,7 @@ class Quotation extends BaseModel
     protected $casts = [
         'payment_methods' => 'array',
         'payment_details' => 'array',
+        'total_amount' => 'decimal:2',
     ];
 
     public function recipient(): BelongsTo
