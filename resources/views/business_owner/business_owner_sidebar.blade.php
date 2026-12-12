@@ -34,7 +34,7 @@
                 class="sidebar-link {{ request()->routeIs('purchase-orders.index') ? 'active' : '' }}">
                 <x-icon name="layout-dashboard" class="h-[18px] w-[18px] shrink-0" />
                 <span :class="{ 'lg:hidden': sidebarCollapsed }">
-                    {{ __('Purchase Orders') }}
+                    {{ __('Payment History') }}
                 </span>
             </a>
         @endcan

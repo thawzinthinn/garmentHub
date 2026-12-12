@@ -71,6 +71,7 @@ class PurchaseOrderRepository extends BaseRepository implements PurchaseOrderInt
         $orderIds = collect($orders->items())->pluck('id');
         $itemsByOrder = collect();
         $paymentsByOrder = collect();
+        $rfqPaymentsByOrder = collect();
 
         if ($orderIds->isNotEmpty()) {
             $itemsByOrder = DB::table('purchase_order_items as lines')
@@ -109,19 +110,52 @@ class PurchaseOrderRepository extends BaseRepository implements PurchaseOrderInt
                     'confirmation_statuses.value as confirmation_status',
                 ])
                 ->groupBy('purchase_order_id');
+
+            $rfqPaymentsByOrder = DB::table('rfq_payment_transactions as payments')
+                ->join('purchase_orders as purchase_orders', 'purchase_orders.quotation_id', '=', 'payments.quotation_id')
+                ->join('businesses as businesses', 'businesses.id', '=', 'purchase_orders.business_id')
+                ->join('quotations as quotations', 'quotations.id', '=', 'payments.quotation_id')
+                ->where('businesses.owner_user_id', $ownerUserId)
+                ->whereIn('purchase_orders.id', $orderIds)
+                ->orderByDesc('payments.paid_at')
+                ->get([
+                    'purchase_orders.id as purchase_order_id',
+                    'payments.id as payment_record_id', 'payments.amount as paid_amount',
+                    'payments.payment_method', 'payments.transaction_reference as payment_reference',
+                    'payments.paid_at', 'payments.reviewed_at as confirmed_at',
+                    'payments.supplier_response as payment_notes', 'payments.status',
+                    'quotations.total_amount as requested_amount',
+                ])
+                ->map(function (object $payment): object {
+                    $payment->confirmation_status = match ($payment->status) {
+                        'paid' => 'Confirmed', 'failed' => 'Rejected', default => 'Under Review',
+                    };
+                    $payment->request_type = 'Buyer payment';
+                    return $payment;
+                })
+                ->groupBy('purchase_order_id');
         }
 
         foreach ($orders as $order) {
             $order->items = $itemsByOrder->get($order->id, collect())->values();
             $order->payment_history = $paymentsByOrder->get($order->id, collect())->values();
+
+            $order->payment_history = $order->payment_history
+                ->concat($rfqPaymentsByOrder->get($order->id, collect()))
+                ->sortByDesc('paid_at')
+                ->values();
         }
 
-        $summaryQuery = $this->businessOwnerPurchaseOrderQuery($ownerUserId);
+        $buyerPaymentHistory = $this->businessOwnerRfqPaymentHistory($ownerUserId);
         $summary = [
-            'total' => (clone $summaryQuery)->count('purchase_orders.id'),
-            'pending' => (clone $summaryQuery)->where('statuses.key', 'pending')->count('purchase_orders.id'),
-            'in_progress' => (clone $summaryQuery)->whereIn('statuses.key', ['confirmed', 'processing', 'shipped'])->count('purchase_orders.id'),
-            'total_value' => (float) (clone $summaryQuery)->sum('purchase_orders.total_amount'),
+            'records' => $buyerPaymentHistory->count(),
+            'pending' => $buyerPaymentHistory->where('transaction_status', 'pending')->count(),
+            'verified_amount' => (float) $buyerPaymentHistory
+                ->where('transaction_status', 'paid')
+                ->sum(fn (object $payment): float => (float) $payment->amount),
+            'remaining_amount' => (float) $buyerPaymentHistory
+                ->unique('quotation_id')
+                ->sum(fn (object $payment): float => (float) $payment->remaining_amount),
         ];
 
         return [
@@ -131,7 +165,56 @@ class PurchaseOrderRepository extends BaseRepository implements PurchaseOrderInt
             'statusFilter' => $statusFilter,
             'search' => $search,
             'ownedBusinessCount' => DB::table('businesses')->where('owner_user_id', $ownerUserId)->count(),
+            'buyerPaymentHistory' => $buyerPaymentHistory,
         ];
+    }
+
+    private function businessOwnerRfqPaymentHistory(int $ownerUserId)
+    {
+        return DB::table('rfq_payment_transactions as payments')
+            ->join('rfqs as rfqs', 'rfqs.id', '=', 'payments.rfq_id')
+            ->join('quotations as quotations', 'quotations.id', '=', 'payments.quotation_id')
+            ->join('rfq_recipients as recipients', 'recipients.id', '=', 'quotations.rfq_recipient_id')
+            ->join('supplier_profiles as suppliers', 'suppliers.id', '=', 'payments.supplier_profile_id')
+            ->where('rfqs.created_by', $ownerUserId)
+            ->orderByDesc('payments.created_at')
+            ->select([
+                'payments.id', 'payments.quotation_id', 'payments.amount',
+                'payments.payment_method', 'payments.transaction_reference', 'payments.paid_at',
+                'payments.screenshot_path', 'payments.status as transaction_status',
+                'payments.supplier_response', 'payments.reviewed_at',
+                'rfqs.rfq_number',
+                'suppliers.supplier_name', 'quotations.total_amount as quotation_total',
+            ])
+            ->selectSub(DB::table('rfq_items as items')
+                ->join('material_catalog as materials', 'materials.id', '=', 'items.material_catalog_id')
+                ->select('materials.material_name')
+                ->whereColumn('items.rfq_id', 'rfqs.id')
+                ->limit(1), 'material_name')
+            ->selectSub(DB::table('rfq_payment_transactions as totals')
+                ->selectRaw("SUM(CASE WHEN status = 'paid' THEN amount ELSE 0 END)")
+                ->whereColumn('totals.quotation_id', 'payments.quotation_id'), 'paid_total')
+            ->selectSub(DB::table('rfq_payment_transactions as totals')
+                ->selectRaw("SUM(CASE WHEN status = 'pending' THEN amount ELSE 0 END)")
+                ->whereColumn('totals.quotation_id', 'payments.quotation_id'), 'pending_total')
+            ->get()
+            ->map(function (object $payment): object {
+                $total = (float) ($payment->quotation_total ?? 0);
+                $payment->paid_total = (float) ($payment->paid_total ?? 0);
+                $payment->pending_total = (float) ($payment->pending_total ?? 0);
+                $payment->remaining_amount = max(0, $total - $payment->paid_total);
+                $payment->payment_status = $total > 0 && $payment->remaining_amount <= 0.009
+                    ? 'Paid'
+                    : ($payment->paid_total > 0
+                        ? 'Partially Paid'
+                        : ($payment->pending_total > 0 ? 'Payment Under Review' : 'Unpaid'));
+                $payment->material_name = $payment->material_name ?? '—';
+                $payment->screenshot_url = \Illuminate\Support\Facades\Storage::disk('public')->url($payment->screenshot_path);
+                $payment->transaction_status_label = match ($payment->transaction_status) {
+                    'paid' => 'Confirmed', 'failed' => 'Rejected', default => 'Under Review',
+                };
+                return $payment;
+            });
     }
 
     public function supplierPurchaseOrderData(Request $request, int $supplierUserId): array

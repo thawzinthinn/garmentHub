@@ -40,9 +40,9 @@
                                 request()->routeIs('purchase-orders.index') ||
                                 (request()->routeIs('role.module') && request()->route('module') === 'purchase-orders'),
                         ])
-                            :title="sidebarCollapsed ? 'Purchase Orders' : null">
+                            :title="sidebarCollapsed ? 'Payment History' : null">
                             <x-icon name="layout-dashboard" class="h-[18px] w-[18px] shrink-0" />
-                            <span :class="{ 'lg:hidden': sidebarCollapsed }">Purchase Orders</span>
+                            <span :class="{ 'lg:hidden': sidebarCollapsed }">Payment History</span>
                         </a>
                     @endcan
                     @can('view shipments and delivery')
