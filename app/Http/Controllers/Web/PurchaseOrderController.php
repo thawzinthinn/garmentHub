@@ -22,7 +22,7 @@ class PurchaseOrderController extends Controller
         abort_unless(request()->user()->can($permission), 403);
 
         if ($role === 'supplier' && request()->routeIs('purchase-orders.index')) {
-            return view('supplier.purchase_orders');
+            return view('supplier.purchase_orders', $this->service->getSupplierIndexData());
         }
 
         abort_unless($role === 'business-owner', 403);

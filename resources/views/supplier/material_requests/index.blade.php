@@ -210,7 +210,6 @@
     <div class="min-h-screen space-y-6 bg-slate-50 p-4 sm:p-6" x-data="{
         requests: @js($incomingRfqRequests ?? []),
         history: @js($quotationHistory ?? []),
-        supplierPayments: @js($supplierPayments ?? []),
         paymentProfile: @js($supplierPaymentProfile),
         paymentProfileSaved: true,
         quotationSubmitUrl: @js(route('supplier.quotations.store')),
@@ -308,6 +307,16 @@
 
             return 'MMK ' + Number(amount || 0).toLocaleString('en-US');
         },
+
+        requestTotalAmount(request) {
+            if (request?.rfq_total_amount !== null && request?.rfq_total_amount !== undefined) {
+                return Number(request.rfq_total_amount);
+            }
+            if (request?.unit_price !== null && request?.unit_price !== undefined) {
+                return Number(request.quantity || 0) * Number(request.unit_price);
+            }
+            return null;
+        },
     
         formatDate(date) {
             if (!date) return 'Not specified';
@@ -327,6 +336,10 @@
             const classes = {
                 'New': 'bg-blue-50 text-blue-700 ring-blue-200',
                 'Quotation Submitted': 'bg-violet-50 text-violet-700 ring-violet-200',
+                'Partially Paid': 'bg-amber-50 text-amber-700 ring-amber-200',
+                'Payment Under Review': 'bg-blue-50 text-blue-700 ring-blue-200',
+                'Paid': 'bg-green-50 text-green-700 ring-green-200',
+                'Accepted': 'bg-green-50 text-green-700 ring-green-200',
                 'Closed': 'bg-slate-100 text-slate-600 ring-slate-200',
                 'Submitted': 'bg-violet-50 text-violet-700 ring-violet-200',
                 'Accepted': 'bg-green-50 text-green-700 ring-green-200',
@@ -343,22 +356,6 @@
             this.search = '';
             this.statusFilter = 'All Statuses';
         },
-        async reviewBuyerPayment(payment, decision) {
-            try {
-                const response = await fetch(this.paymentReviewUrlTemplate.replace('__ID__', encodeURIComponent(payment.id)), {
-                    method: 'POST', credentials: 'same-origin',
-                    headers: { 'Accept': 'application/json', 'Content-Type': 'application/json', 'X-CSRF-TOKEN': this.csrfToken, 'X-Requested-With': 'XMLHttpRequest' },
-                    body: JSON.stringify({ decision }),
-                });
-                const result = await response.json();
-                if (!response.ok) throw new Error(result.message || 'Could not update payment status.');
-                payment.status = decision;
-                this.showToast(result.message || 'Payment status updated.');
-            } catch (error) {
-                this.showToast(error.message || 'Could not update payment status.');
-            }
-        },
-    
         resetFilters() {
             this.search = '';
             this.statusFilter = 'All Statuses';
@@ -922,46 +919,12 @@
                         :class="paymentProfileSaved ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700'"
                         x-text="paymentProfileSaved ? 'Ready' : 'Unsaved'"></span>
                 </button>
-                <button type="button" @click="setTab('payments')"
-                    class="whitespace-nowrap border-b-2 px-1 pb-3 text-sm font-semibold transition"
-                    :class="activeTab === 'payments' ? 'border-violet-600 text-violet-700' : 'border-transparent text-slate-500 hover:text-slate-800'">
-                    Buyer Payments
-                    <span class="ml-1 rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-700" x-text="supplierPayments.filter(payment => payment.status === 'pending').length"></span>
-                </button>
             </div>
             <button type="button" @click="setTab('payment-profile')"
                 class="mb-2 shrink-0 rounded-lg bg-violet-600 px-4 py-2 text-sm font-semibold text-white hover:bg-violet-700">
                 Add Payment Profile
             </button>
         </div>
-
-        <section x-show="activeTab === 'payments'" style="display:none" class="space-y-4 rounded-2xl border border-slate-200 bg-white p-5">
-            <div>
-                <h2 class="text-lg font-bold text-slate-900">Buyer Payment Confirmations</h2>
-                <p class="mt-1 text-sm text-slate-500">Review the transaction details and screenshot submitted by the business owner.</p>
-            </div>
-            <template x-for="payment in supplierPayments" :key="payment.id">
-                <article class="rounded-xl border border-slate-200 p-4">
-                    <div class="grid gap-3 sm:grid-cols-2">
-                        <p class="text-sm"><strong>RFQ:</strong> <span x-text="payment.rfq"></span></p>
-                        <p class="text-sm"><strong>Material:</strong> <span x-text="payment.item"></span></p>
-                        <p class="text-sm"><strong>Amount:</strong> <span x-text="'MMK ' + Number(payment.amount).toLocaleString()"></span></p>
-                        <p class="text-sm"><strong>Method:</strong> <span x-text="payment.method"></span></p>
-                        <p class="text-sm"><strong>Date:</strong> <span x-text="payment.paid_at"></span></p>
-                        <p class="text-sm"><strong>Reference:</strong> <span x-text="payment.reference || '—'"></span></p>
-                    </div>
-                    <a :href="payment.screenshot_url" target="_blank" class="mt-3 inline-block text-sm font-semibold text-violet-700">View transaction screenshot</a>
-                    <p class="mt-2 text-sm font-semibold" :class="payment.status === 'paid' ? 'text-green-700' : (payment.status === 'failed' ? 'text-red-700' : 'text-amber-700')" x-text="'Status: ' + payment.status"></p>
-                    <template x-if="payment.status === 'pending'">
-                        <div class="mt-4 flex gap-2">
-                            <button type="button" @click="reviewBuyerPayment(payment, 'paid')" class="rounded-lg bg-green-600 px-4 py-2 text-sm font-semibold text-white">Approve — Payment Successful</button>
-                            <button type="button" @click="reviewBuyerPayment(payment, 'failed')" class="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white">Reject — Payment Failed</button>
-                        </div>
-                    </template>
-                </article>
-            </template>
-            <p x-show="!supplierPayments.length" class="rounded-xl border border-dashed p-8 text-center text-sm text-slate-500">No buyer payment confirmations yet.</p>
-        </section>
 
         <!-- SEARCH AND FILTER -->
         <div x-show="activeTab !== 'payment-profile'" class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
@@ -987,6 +950,9 @@
                             <optgroup label="Request Status">
                                 <option value="New">New</option>
                                 <option value="Quotation Submitted">Quotation Submitted</option>
+                                <option value="Partially Paid">Partially Paid</option>
+                                <option value="Payment Under Review">Payment Under Review</option>
+                                <option value="Paid">Paid</option>
                                 <option value="Closed">Closed</option>
                             </optgroup>
                         </template>
@@ -1028,13 +994,14 @@
             </div>
 
             <div class="overflow-x-auto">
-                <table class="w-full min-w-[950px] text-left text-sm">
+                <table class="w-full min-w-[1100px] text-left text-sm">
                     <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
                         <tr>
                             <th class="px-5 py-4 font-semibold">RFQ Reference</th>
                             <th class="px-5 py-4 font-semibold">Buyer Business</th>
                             <th class="px-5 py-4 font-semibold">Material</th>
                             <th class="px-5 py-4 font-semibold">Quantity</th>
+                            <th class="px-5 py-4 font-semibold">Total / Balance</th>
                             <th class="px-5 py-4 font-semibold">Deadline</th>
                             <th class="px-5 py-4 font-semibold">Status</th>
                             <th class="px-5 py-4 text-right font-semibold">Action</th>
@@ -1061,6 +1028,20 @@
                                 <td class="whitespace-nowrap px-5 py-4 font-medium text-slate-700">
                                     <span x-text="Number(request.quantity).toLocaleString('en-US')"></span>
                                     <span x-text="request.unit"></span>
+                                </td>
+
+                                <td class="whitespace-nowrap px-5 py-4">
+                                    <p class="font-semibold text-slate-900"
+                                        x-text="formatMoney(request.quotation_total_amount ?? requestTotalAmount(request))"></p>
+                                    <p x-show="request.quotation_total_amount !== null" class="mt-1 text-xs text-slate-500">
+                                        Paid <span x-text="formatMoney(request.paid_amount)"></span>
+                                    </p>
+                                    <p x-show="request.pending_amount > 0" class="text-xs text-amber-700">
+                                        Pending verification <span x-text="formatMoney(request.pending_amount)"></span>
+                                    </p>
+                                    <p x-show="request.quotation_total_amount !== null" class="text-xs font-semibold text-violet-700">
+                                        Left <span x-text="formatMoney(request.remaining_amount)"></span>
+                                    </p>
                                 </td>
 
                                 <td class="whitespace-nowrap px-5 py-4 text-slate-600"
@@ -1094,7 +1075,7 @@
                         </template>
 
                         <tr x-show="filteredRequests.length === 0">
-                            <td colspan="7" class="px-5 py-14 text-center">
+                            <td colspan="8" class="px-5 py-14 text-center">
                                 <p class="font-semibold text-slate-700">No material requests found</p>
                                 <p class="mt-1 text-sm text-slate-500">Try changing your search or filters.</p>
                                 <button type="button" @click="resetFilters()"
@@ -1388,6 +1369,18 @@
                                     <span x-text="Number(selectedRequest?.quantity || 0).toLocaleString('en-US')"></span>
                                     <span x-text="selectedRequest?.unit"></span>
                                 </p>
+                            </div>
+
+                            <div>
+                                <p class="text-xs text-slate-500">Total Amount</p>
+                                <p class="mt-1 text-sm font-bold text-violet-800"
+                                    x-text="formatMoney(selectedRequest?.quotation_total_amount ?? requestTotalAmount(selectedRequest))"></p>
+                                <p class="mt-1 text-xs text-slate-500"
+                                    x-text="'Paid ' + formatMoney(selectedRequest?.paid_amount)"></p>
+                                <p x-show="selectedRequest?.pending_amount > 0" class="text-xs text-amber-700"
+                                    x-text="'Pending verification ' + formatMoney(selectedRequest?.pending_amount)"></p>
+                                <p class="text-xs font-semibold text-violet-700"
+                                    x-text="'Left to pay ' + formatMoney(selectedRequest?.remaining_amount)"></p>
                             </div>
 
                             <div>

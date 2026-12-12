@@ -8,7 +8,8 @@ class ReviewSupplierPaymentRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->can('view material requests') ?? false;
+        return (bool) ($this->user()?->can('view purchase orders')
+            || $this->user()?->can('view material requests'));
     }
 
     public function rules(): array

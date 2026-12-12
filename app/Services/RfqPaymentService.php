@@ -4,7 +4,8 @@ namespace App\Services;
 
 use App\Repositories\RfqPaymentRepository;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class RfqPaymentService
 {
@@ -14,19 +15,32 @@ class RfqPaymentService
 
     public function record(int $rfqId, int $quotationId, int $userId, array $data, UploadedFile $screenshot): int
     {
-        $quotation = $this->payments->quotationForRfq($rfqId, $quotationId);
-        abort_unless($quotation, 422, 'Quotation does not belong to this RFQ.');
-        $path = $screenshot->store("rfq-payment-proofs/{$rfqId}", 'public');
+        return DB::transaction(function () use ($rfqId, $quotationId, $userId, $data, $screenshot): int {
+            $quotation = $this->payments->quotationForRfq($rfqId, $quotationId, true);
+            abort_unless($quotation, 422, 'Quotation does not belong to this RFQ.');
 
-        return $this->payments->create([
-            'rfq_id' => $rfqId, 'quotation_id' => $quotationId,
-            'supplier_profile_id' => $quotation->supplier_profile_id,
-            'created_by' => $userId, 'amount' => $data['amount'],
-            'payment_method' => $data['payment_method'],
-            'transaction_reference' => $data['transaction_reference'] ?? null,
-            'paid_at' => $data['paid_at'], 'screenshot_path' => $path,
-            'created_at' => now(), 'updated_at' => now(),
-        ]);
+            $total = (float) ($quotation->total_amount ?? 0);
+            $reserved = $this->payments->reservedPaymentAmount($quotationId);
+            $available = max(0, $total - $reserved);
+            if ((float) $data['amount'] > $available + 0.009) {
+                throw ValidationException::withMessages([
+                    'amount' => __('Payment exceeds the remaining amount of :amount.', [
+                        'amount' => number_format($available, 2),
+                    ]),
+                ]);
+            }
+
+            $path = $screenshot->store("rfq-payment-proofs/{$rfqId}", 'public');
+            return $this->payments->create([
+                'rfq_id' => $rfqId, 'quotation_id' => $quotationId,
+                'supplier_profile_id' => $quotation->supplier_profile_id,
+                'created_by' => $userId, 'amount' => $data['amount'],
+                'payment_method' => $data['payment_method'],
+                'transaction_reference' => $data['transaction_reference'] ?? null,
+                'paid_at' => $data['paid_at'], 'screenshot_path' => $path,
+                'created_at' => now(), 'updated_at' => now(),
+            ]);
+        });
     }
 
     public function review(int $paymentId, int $userId, string $status, ?string $response): void

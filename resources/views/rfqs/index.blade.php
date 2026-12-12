@@ -104,6 +104,9 @@
                     <option value="All Statuses">{{ __('All Statuses') }}</option>
                     <option value="Awaiting Quotations">{{ __('Awaiting Quotations') }}</option>
                     <option value="Quotation Received">{{ __('Quotation Received') }}</option>
+                    <option value="Partially Paid">{{ __('Partially Paid') }}</option>
+                    <option value="Payment Under Review">{{ __('Payment Under Review') }}</option>
+                    <option value="Paid">{{ __('Paid') }}</option>
                     <option value="Closed">{{ __('Closed') }}</option>
                 </select>
 
@@ -184,7 +187,12 @@
 
                                 {{-- Estimated total based on supplier listing prices at request time --}}
                                 <td class="whitespace-nowrap px-3 py-3 font-semibold text-slate-700"
-                                    x-text="formatMoney(rfq.total_amount)"></td>
+                                    >
+                                    <p x-text="formatMoney(rfq.quotation_total_amount || rfq.total_amount)"></p>
+                                    <p x-show="rfq.quotation_total_amount > 0"
+                                        class="mt-1 text-[10px] font-medium text-violet-700"
+                                        x-text="'Left: ' + formatMoney(rfq.remaining_amount)"></p>
+                                </td>
 
                                 {{-- Deadline --}}
                                 <td class="px-3 py-3">
@@ -223,7 +231,7 @@
 
                                 {{-- Action --}}
                                 <td class="px-3 py-3 text-right">
-                                    <button type="button" x-show="rfq.status === 'Quotation Received'"
+                                    <button type="button" x-show="canMakePayment(rfq)"
                                         @click="openDetails(rfq)"
                                         class="mr-1 inline-flex items-center rounded-lg bg-green-600 px-2.5 py-1.5 text-[11px] font-semibold text-white hover:bg-green-700">
                                         {{ __('Make Payment') }}
@@ -448,7 +456,7 @@
                             </div>
                         </div>
 
-                        <section x-show="selectedRfq.status === 'Quotation Received'" class="space-y-3">
+                        <section x-show="selectedRfq.quotations?.length" class="space-y-3">
                             <div>
                                 <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">
                                     {{ __('Supplier Payment Profile') }}</h3>
@@ -463,6 +471,13 @@
                                     </div>
                                     <p class="text-sm font-bold text-violet-800"
                                         x-text="formatMoney(quote.total_amount)"></p>
+                                    <div class="grid gap-2 rounded-lg bg-white p-3 text-sm sm:grid-cols-3">
+                                        <p><span class="text-slate-500">Paid:</span> <strong x-text="formatMoney(quote.paid_amount)"></strong></p>
+                                        <p><span class="text-slate-500">Remaining:</span> <strong class="text-violet-700" x-text="formatMoney(quote.remaining_amount)"></strong></p>
+                                        <p><span class="text-slate-500">Status:</span> <strong x-text="quote.payment_status"></strong></p>
+                                    </div>
+                                    <p x-show="quote.pending_amount > 0" class="text-xs text-amber-700"
+                                        x-text="formatMoney(quote.pending_amount) + ' pending supplier verification'"></p>
                                     <p class="text-sm font-medium text-violet-800"
                                         x-text="(quote.methods || []).join(', ') || 'No payment methods saved'"></p>
                                     <template x-if="quote.methods?.includes('Bank Transfer') && quote.details?.bank">
@@ -520,7 +535,7 @@
 
                         {{-- Close Button --}}
                         <div class="flex justify-end gap-2">
-                            <button type="button" x-show="selectedRfq.status === 'Quotation Received'"
+                            <button type="button" x-show="canMakePayment(selectedRfq)"
                                 @click="openPaymentModal()"
                                 class="rounded-xl bg-green-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-green-700">
                                 {{ __('Make Payment') }}
@@ -591,6 +606,14 @@
                             <p class="text-xs font-medium text-slate-500">{{ __('Material / Item') }}</p>
                             <p class="mt-1 text-sm font-semibold text-slate-900" x-text="selectedRfq?.item || '—'"></p>
                         </div>
+                        <div>
+                            <p class="text-xs font-medium text-slate-500">{{ __('Quotation Total') }}</p>
+                            <p class="mt-1 text-sm font-semibold text-slate-900" x-text="formatMoney(selectedPaymentQuotation?.total_amount)"></p>
+                        </div>
+                        <div>
+                            <p class="text-xs font-medium text-slate-500">{{ __('Remaining Balance') }}</p>
+                            <p class="mt-1 text-sm font-bold text-violet-700" x-text="formatMoney(selectedPaymentQuotation?.remaining_amount)"></p>
+                        </div>
                     </div>
                 </div>
 
@@ -599,9 +622,18 @@
                     <div class="grid gap-4 sm:grid-cols-2">
                         <label class="text-sm font-semibold text-slate-700">
                             {{ __('Amount paid') }} <span class="text-red-500">*</span>
-                            <input type="number" min="0.01" step="0.01" required x-model="paymentRecord.amount"
+                            <input type="number" min="0.01" step="0.01" required
+                                :max="availablePaymentAmount(selectedPaymentQuotation)"
+                                x-model="paymentRecord.amount"
                                 placeholder="0.00"
                                 class="mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 font-normal outline-none transition focus:border-green-500 focus:ring-2 focus:ring-green-100">
+                            <span class="mt-1 block text-xs font-normal text-slate-500">
+                                Remaining balance: <span class="font-semibold text-slate-700" x-text="formatMoney(selectedPaymentQuotation?.remaining_amount)"></span>
+                            </span>
+                            <span x-show="selectedPaymentQuotation?.pending_amount > 0"
+                                class="block text-xs font-normal text-amber-700">
+                                Pending supplier verification: <span x-text="formatMoney(selectedPaymentQuotation?.pending_amount)"></span>
+                            </span>
                         </label>
 
                         <label class="text-sm font-semibold text-slate-700">
@@ -609,7 +641,7 @@
                             <select required x-model="paymentRecord.method"
                                 class="mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 font-normal outline-none transition focus:border-green-500 focus:ring-2 focus:ring-green-100">
                                 <option value="">{{ __('Select method') }}</option>
-                                <template x-for="method in (selectedRfq?.quotations?.[0]?.methods || [])"
+                                <template x-for="method in (selectedPaymentQuotation?.methods || [])"
                                     :key="method">
                                     <option :value="method" x-text="method"></option>
                                 </template>
@@ -854,6 +886,7 @@
             composerOpen: false,
             detailsOpen: false,
             selectedRfq: null,
+            selectedPaymentQuotation: null,
             paymentModalOpen: false,
             paymentRecordUrlTemplate: @js(route('rfqs.payment-records.store', ['id' => '__ID__'])),
             paymentSubmitting: false,
@@ -930,6 +963,9 @@
                 const classes = {
                     'Awaiting Quotations': 'bg-amber-50 text-amber-700 ring-amber-200',
                     'Quotation Received': 'bg-violet-50 text-violet-700 ring-violet-200',
+                    'Partially Paid': 'bg-amber-50 text-amber-700 ring-amber-200',
+                    'Payment Under Review': 'bg-blue-50 text-blue-700 ring-blue-200',
+                    'Paid': 'bg-green-50 text-green-700 ring-green-200',
                     'Closed': 'bg-slate-100 text-slate-600 ring-slate-200'
                 };
 
@@ -939,6 +975,16 @@
                 return Number(rfq?.quotation_count || 0) === 0 &&
                     !(rfq?.quotations || []).length &&
                     rfq?.status !== 'Paid';
+            },
+            availablePaymentAmount(quotation) {
+                return Math.max(0, Number(quotation?.total_amount || 0)
+                    - Number(quotation?.paid_amount || 0)
+                    - Number(quotation?.pending_amount || 0));
+            },
+            canMakePayment(rfq) {
+                return (rfq?.quotations || []).some(quotation =>
+                    this.availablePaymentAmount(quotation) > 0.009
+                );
             },
             resetFilters() {
                 this.search = '';
@@ -974,10 +1020,15 @@
                 this.detailsOpen = true;
             },
             openPaymentModal() {
-                if (!this.selectedRfq || this.selectedRfq.status !== 'Quotation Received') {
+                if (!this.selectedRfq || !this.canMakePayment(this.selectedRfq)) {
                     this.showToast('A quotation must be received before making payment.');
                     return;
                 }
+
+                this.selectedPaymentQuotation = this.selectedRfq.quotations.find(quotation =>
+                    this.availablePaymentAmount(quotation) > 0.009
+                );
+                this.paymentRecord.method = this.selectedPaymentQuotation?.methods?.[0] || '';
 
                 this.paymentModalOpen = true;
             },
@@ -998,9 +1049,13 @@
                     this.showToast('Upload the transaction screenshot.');
                     return;
                 }
-                const quotation = this.selectedRfq.quotations?.[0];
+                const quotation = this.selectedPaymentQuotation;
                 if (!quotation?.id) {
                     this.showToast('No supplier quotation is attached to this RFQ.');
+                    return;
+                }
+                if (Number(this.paymentRecord.amount) > this.availablePaymentAmount(quotation) + 0.009) {
+                    this.showToast('Payment exceeds the remaining balance.');
                     return;
                 }
                 if (this.paymentSubmitting) return;
@@ -1028,6 +1083,14 @@
                         throw new Error(message || result.message || 'Unable to save payment record.');
                     }
                     this.showToast(result.message || 'Payment record saved.');
+                    quotation.pending_amount = Number(quotation.pending_amount || 0) + Number(this.paymentRecord.amount);
+                    if (quotation.paid_amount > 0) {
+                        quotation.payment_status = 'Partially Paid';
+                        this.selectedRfq.status = 'Partially Paid';
+                    } else {
+                        quotation.payment_status = 'Payment Under Review';
+                        this.selectedRfq.status = 'Payment Under Review';
+                    }
                     this.paymentModalOpen = false;
                 } catch (error) {
                     this.showToast(error.message || 'Unable to save payment record.');

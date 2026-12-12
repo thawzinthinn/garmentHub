@@ -80,7 +80,17 @@ class SupplierMaterialRequestRepository extends BaseRepository
                 '=',
                 'quotations.quotation_status_id'
             )
-            ->leftJoin('rfq_payment_transactions as payment_transactions', 'payment_transactions.quotation_id', '=', 'quotations.id')
+            ->leftJoinSub(
+                DB::table('rfq_payment_transactions')
+                    ->select('quotation_id')
+                    ->selectRaw("SUM(CASE WHEN status = 'paid' THEN amount ELSE 0 END) as paid_amount")
+                    ->selectRaw("SUM(CASE WHEN status = 'pending' THEN amount ELSE 0 END) as pending_amount")
+                    ->groupBy('quotation_id'),
+                'payment_totals',
+                'payment_totals.quotation_id',
+                '=',
+                'quotations.id'
+            )
             ->leftJoin('quotation_items as quote_items', function ($join): void {
                 $join->on('quote_items.quotation_id', '=', 'quotations.id')
                     ->on('quote_items.rfq_item_id', '=', 'items.id');
@@ -133,16 +143,41 @@ class SupplierMaterialRequestRepository extends BaseRepository
                 'quotations.payment_details',
                 'quotations.notes as quotation_notes',
                 'quotation_statuses.key as quotation_status_key',
-                'payment_transactions.status as payment_record_status',
+                'payment_totals.paid_amount as payment_paid_amount',
+                'payment_totals.pending_amount as payment_pending_amount',
                 'quote_items.unit_price',
                 'quote_items.offered_quantity',
                 'quote_items.total_amount as line_total',
             ]);
 
-        $incoming = $rows->map(fn(object $rfq): array => [
+        $incoming = $rows->map(function (object $rfq): array {
+            $quotationTotal = (float) ($rfq->quotation_total_amount ?? 0);
+            $paidAmount = (float) ($rfq->payment_paid_amount ?? 0);
+            $pendingAmount = (float) ($rfq->payment_pending_amount ?? 0);
+            $remainingAmount = max(0, $quotationTotal - $paidAmount);
+            $paymentStatus = $quotationTotal > 0 && $remainingAmount <= 0.009
+                ? 'Paid'
+                : ($paidAmount > 0
+                    ? 'Partially Paid'
+                    : ($pendingAmount > 0 ? 'Payment Under Review' : 'Unpaid'));
+
+            $status = match ($paymentStatus) {
+                'Paid', 'Partially Paid', 'Payment Under Review' => $paymentStatus,
+                default => $rfq->unit_price !== null
+                    ? match ($rfq->quotation_status_key) {
+                        'pending' => 'Quotation Submitted',
+                        'approved' => 'Accepted',
+                        'rejected' => 'Declined',
+                        default => 'New',
+                    }
+                    : ($rfq->response_status_key === 'rejected' ? 'Rejected by Supplier' : 'New'),
+            };
+
+            return [
                 'id' => $rfq->id,
                 'rfq_id' => $rfq->id,
                 'rfq_recipient_id' => $rfq->rfq_recipient_id,
+                'quotation_id' => $rfq->quotation_id,
                 'rfq_item_id' => $rfq->rfq_item_id,
                 'measurement_unit_id' => $rfq->measurement_unit_id,
                 'ref' => $rfq->rfq_number,
@@ -157,6 +192,19 @@ class SupplierMaterialRequestRepository extends BaseRepository
                 'rfq_total_amount' => $rfq->rfq_total_amount === null
                     ? null
                     : (float) $rfq->rfq_total_amount,
+                'quotation_total_amount' => $rfq->quotation_total_amount === null
+                    ? null
+                    : $quotationTotal,
+                'paid_amount' => $paidAmount,
+                'pending_amount' => $pendingAmount,
+                'remaining_amount' => $quotationTotal > 0 ? $remainingAmount : null,
+                'payment_status' => $paymentStatus,
+                'quotation_status' => match ($rfq->quotation_status_key) {
+                    'pending' => 'Quotation Submitted',
+                    'approved' => 'Accepted',
+                    'rejected' => 'Declined',
+                    default => 'New',
+                },
                 'unit_price' => $rfq->rfq_item_unit_price !== null
                     ? (float) $rfq->rfq_item_unit_price
                     : ($rfq->current_listing_unit_price === null
@@ -171,27 +219,26 @@ class SupplierMaterialRequestRepository extends BaseRepository
                     $rfq->payment_preference
                 ),
                 'notes' => $rfq->notes ?? '',
-                'status' => $rfq->payment_record_status === 'paid' ? 'Paid' : ($rfq->unit_price !== null
-                    ? match ($rfq->quotation_status_key) {
-                        'pending' => 'Quotation Submitted',
-                        'approved' => 'Accepted',
-                        'rejected' => 'Declined',
-                        default => 'New',
-                    }
-                    : ($rfq->response_status_key === 'rejected'
-                        ? 'Rejected by Supplier'
-                        : 'New')),
-            ]);
+                'status' => $status,
+            ];
+        });
 
         $history = $rows
             ->filter(fn(object $rfq): bool => $rfq->unit_price !== null
                 || $rfq->response_status_key === 'rejected')
             ->map(function (object $rfq): array {
-                $status = $rfq->payment_record_status === 'paid' ? 'Paid' : match ($rfq->quotation_status_key) {
-                    'pending' => 'Submitted',
-                    'approved' => 'Accepted',
-                    'rejected' => 'Declined',
-                    default => 'Rejected by Supplier',
+                $quotationTotal = (float) ($rfq->quotation_total_amount ?? 0);
+                $paidAmount = (float) ($rfq->payment_paid_amount ?? 0);
+                $pendingAmount = (float) ($rfq->payment_pending_amount ?? 0);
+                $remainingAmount = max(0, $quotationTotal - $paidAmount);
+                $paymentStatus = $quotationTotal > 0 && $remainingAmount <= 0.009
+                    ? 'Paid'
+                    : ($paidAmount > 0
+                        ? 'Partially Paid'
+                        : ($pendingAmount > 0 ? 'Payment Under Review' : null));
+                $status = $paymentStatus ?? match ($rfq->quotation_status_key) {
+                    'pending' => 'Submitted', 'approved' => 'Accepted',
+                    'rejected' => 'Declined', default => 'Rejected by Supplier',
                 };
 
                 return [
@@ -208,6 +255,10 @@ class SupplierMaterialRequestRepository extends BaseRepository
                     'quotation_total' => $rfq->quotation_total_amount === null
                         ? null
                         : (float) $rfq->quotation_total_amount,
+                    'paid_amount' => $paidAmount,
+                    'pending_amount' => $pendingAmount,
+                    'remaining_amount' => $remainingAmount,
+                    'payment_status' => $paymentStatus ?? 'Unpaid',
                     'delivery_days' => (int) ($rfq->delivery_days ?? 0),
                     'valid_until' => $rfq->valid_until,
                     'payment_terms' => $rfq->payment_terms ?? 'Not applicable',
@@ -232,19 +283,55 @@ class SupplierMaterialRequestRepository extends BaseRepository
 
         $payments = DB::table('rfq_payment_transactions as payments')
             ->join('rfqs', 'rfqs.id', '=', 'payments.rfq_id')
-            ->leftJoin('rfq_items as items', 'items.rfq_id', '=', 'rfqs.id')
-            ->leftJoin('material_catalog as materials', 'materials.id', '=', 'items.material_catalog_id')
+            ->leftJoin('quotations', 'quotations.id', '=', 'payments.quotation_id')
+            ->leftJoinSub(
+                DB::table('rfq_payment_transactions')
+                    ->select('quotation_id')
+                    ->selectRaw("SUM(CASE WHEN status = 'paid' THEN amount ELSE 0 END) as paid_amount")
+                    ->selectRaw("SUM(CASE WHEN status = 'pending' THEN amount ELSE 0 END) as pending_amount")
+                    ->groupBy('quotation_id'),
+                'payment_totals',
+                'payment_totals.quotation_id',
+                '=',
+                'payments.quotation_id'
+            )
             ->where('payments.supplier_profile_id', $supplierProfileId)
             ->orderByDesc('payments.created_at')
-            ->get(['payments.id', 'payments.amount', 'payments.payment_method', 'payments.transaction_reference', 'payments.paid_at', 'payments.screenshot_path', 'payments.status', 'payments.supplier_response', 'rfqs.rfq_number', 'materials.material_name'])
-            ->map(fn ($payment) => [
-                'id' => $payment->id, 'amount' => $payment->amount,
+            ->select([
+                'payments.id', 'payments.quotation_id', 'payments.amount', 'payments.payment_method',
+                'payments.transaction_reference', 'payments.paid_at', 'payments.screenshot_path',
+                'payments.status', 'payments.supplier_response', 'rfqs.rfq_number',
+                'quotations.total_amount as quotation_total',
+                'payment_totals.paid_amount', 'payment_totals.pending_amount',
+            ])
+            ->selectSub(DB::table('rfq_items as items')
+                ->join('material_catalog as materials', 'materials.id', '=', 'items.material_catalog_id')
+                ->select('materials.material_name')
+                ->whereColumn('items.rfq_id', 'rfqs.id')
+                ->limit(1), 'material_name')
+            ->get()
+            ->map(function ($payment): array {
+                $paidAmount = (float) ($payment->paid_amount ?? 0);
+                $pendingAmount = (float) ($payment->pending_amount ?? 0);
+                $total = (float) ($payment->quotation_total ?? 0);
+                $remaining = max(0, $total - $paidAmount);
+                $overallStatus = $total > 0 && $remaining <= 0.009
+                    ? 'Paid'
+                    : ($paidAmount > 0 ? 'Partially Paid' : ($pendingAmount > 0 ? 'Payment Under Review' : 'Unpaid'));
+
+                return [
+                'id' => $payment->id, 'quotation_id' => $payment->quotation_id,
+                'amount' => (float) $payment->amount,
+                'quotation_total' => $total, 'paid_amount' => $paidAmount,
+                'pending_amount' => $pendingAmount,
+                'remaining_amount' => $remaining, 'payment_status' => $overallStatus,
                 'method' => $payment->payment_method, 'reference' => $payment->transaction_reference,
                 'paid_at' => $payment->paid_at, 'rfq' => $payment->rfq_number,
                 'item' => $payment->material_name, 'status' => $payment->status,
                 'response' => $payment->supplier_response,
                 'screenshot_url' => \Illuminate\Support\Facades\Storage::disk('public')->url($payment->screenshot_path),
-            ])->values()->all();
+                ];
+            })->values()->all();
 
         return [
             'incoming' => $incoming->values()->all(),

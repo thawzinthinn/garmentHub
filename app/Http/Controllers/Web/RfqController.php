@@ -48,10 +48,13 @@ class RfqController extends Controller
         return response()->json(['message' => __('Payment record saved.'), 'id' => $transactionId]);
     }
 
-    public function reviewPayment(ReviewSupplierPaymentRequest $request, int $id): JsonResponse
+    public function reviewPayment(ReviewSupplierPaymentRequest $request, int $id)
     {
         $data = $request->validated();
         $this->paymentService->review($id, (int) $request->user()->id, $data['decision'], $data['response'] ?? null);
+        if (!$request->expectsJson()) {
+            return back()->with('status', __('Payment record reviewed.'));
+        }
         return response()->json(['message' => __('Payment record reviewed.'), 'status' => $data['decision']]);
     }
 }

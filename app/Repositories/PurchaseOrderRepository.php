@@ -134,6 +134,113 @@ class PurchaseOrderRepository extends BaseRepository implements PurchaseOrderInt
         ];
     }
 
+    public function supplierPurchaseOrderData(Request $request, int $supplierUserId): array
+    {
+        $supplierProfileId = DB::table('supplier_profiles')->where('user_id', $supplierUserId)->value('id');
+        $buyerPaymentConfirmations = $supplierProfileId === null ? collect() : DB::table('rfq_payment_transactions as payments')
+            ->join('rfqs as rfqs', 'rfqs.id', '=', 'payments.rfq_id')
+            ->leftJoin('businesses as buyer_businesses', 'buyer_businesses.id', '=', 'rfqs.business_id')
+            ->leftJoin('users as buyer_users', 'buyer_users.id', '=', 'rfqs.created_by')
+            ->where('payments.supplier_profile_id', $supplierProfileId)
+            ->orderByDesc('payments.created_at')
+            ->select([
+                'payments.id', 'rfqs.rfq_number', 'buyer_businesses.business_name',
+                'buyer_users.first_name', 'buyer_users.middle_name', 'buyer_users.last_name',
+                'payments.amount', 'payments.payment_method', 'payments.paid_at',
+                'payments.transaction_reference', 'payments.screenshot_path',
+                'payments.status', 'payments.supplier_response', 'payments.reviewed_at',
+            ])
+            ->selectSub(DB::table('rfq_items as items')
+                ->join('material_catalog as materials', 'materials.id', '=', 'items.material_catalog_id')
+                ->select('materials.material_name')
+                ->whereColumn('items.rfq_id', 'payments.rfq_id')
+                ->limit(1), 'material_name')
+            ->get()->map(function ($payment): object {
+                $payment->buyer_name = trim(implode(' ', array_filter([
+                    $payment->first_name,
+                    $payment->middle_name,
+                    $payment->last_name,
+                ])));
+                $payment->material_name = $payment->material_name ?? '—';
+                $payment->screenshot_url = \Illuminate\Support\Facades\Storage::disk('public')->url($payment->screenshot_path);
+                return $payment;
+            });
+
+        $orders = DB::table('purchase_orders as po')
+            ->join('supplier_profiles as suppliers', 'suppliers.id', '=', 'po.supplier_profile_id')
+            ->join('businesses as businesses', 'businesses.id', '=', 'po.business_id')
+            ->join('master_data_items as statuses', 'statuses.id', '=', 'po.order_status_id')
+            ->leftJoin('quotations as quotations', 'quotations.id', '=', 'po.quotation_id')
+            ->leftJoin('rfq_recipients as recipients', 'recipients.id', '=', 'quotations.rfq_recipient_id')
+            ->leftJoin('rfqs as rfqs', 'rfqs.id', '=', 'recipients.rfq_id')
+            ->where('suppliers.user_id', $supplierUserId)
+            ->orderByDesc('po.order_date')
+            ->orderByDesc('po.id')
+            ->get([
+                'po.id', 'po.po_number', 'po.quotation_id', 'po.order_date',
+                'po.expected_delivery_date', 'po.total_amount', 'po.notes',
+                'businesses.business_name', 'suppliers.supplier_name',
+                'rfqs.rfq_number', 'rfqs.delivery_address', 'rfqs.payment_preference',
+                'statuses.key as status_key', 'statuses.value as status_label',
+            ]);
+
+        $orderIds = $orders->pluck('id');
+        $itemsByOrder = $orderIds->isEmpty() ? collect() : DB::table('purchase_order_items as lines')
+            ->join('raw_materials as materials', 'materials.id', '=', 'lines.raw_material_id')
+            ->join('measurement_units as units', 'units.id', '=', 'lines.measurement_unit_id')
+            ->whereIn('lines.purchase_order_id', $orderIds)
+            ->get([
+                'lines.purchase_order_id', 'materials.material_name',
+                'lines.ordered_quantity', 'units.unit_symbol', 'lines.unit_price', 'lines.line_total',
+            ])->groupBy('purchase_order_id');
+
+        $paymentsByOrder = $orderIds->isEmpty() ? collect() : DB::table('rfq_payment_transactions as payments')
+            ->join('purchase_orders as po', 'po.quotation_id', '=', 'payments.quotation_id')
+            ->join('supplier_profiles as suppliers', 'suppliers.id', '=', 'po.supplier_profile_id')
+            ->where('suppliers.user_id', $supplierUserId)
+            ->whereIn('po.id', $orderIds)
+            ->orderByDesc('payments.created_at')
+            ->get([
+                'po.id as purchase_order_id', 'payments.id', 'payments.amount',
+                'payments.payment_method', 'payments.transaction_reference', 'payments.paid_at',
+                'payments.screenshot_path', 'payments.status', 'payments.supplier_response',
+                'payments.reviewed_at',
+            ])->groupBy('purchase_order_id');
+
+        foreach ($orders as $order) {
+            $order->items = $itemsByOrder->get($order->id, collect())->values();
+            $order->ref = $order->po_number;
+            $order->rfq_ref = $order->rfq_number ?? '—';
+            $order->business = $order->business_name;
+            $order->date = $order->order_date;
+            $order->amount = (float) $order->total_amount;
+            $order->status = match ($order->status_key) {
+                'pending' => 'Awaiting Confirmation', 'confirmed' => 'Confirmed',
+                'processing' => 'Processing', 'shipped' => 'Shipped',
+                'completed' => 'Delivered', 'cancelled' => 'Rejected',
+                default => $order->status_label,
+            };
+            $order->item = $order->items->pluck('material_name')->implode(', ');
+            $order->payment_terms = $order->payment_preference;
+            $order->payment_history = $paymentsByOrder->get($order->id, collect())->map(fn ($payment) => [
+                'id' => $payment->id,
+                'amount' => $payment->amount,
+                'method' => $payment->payment_method,
+                'reference' => $payment->transaction_reference,
+                'date' => $payment->paid_at,
+                'receipt' => \Illuminate\Support\Facades\Storage::disk('public')->url($payment->screenshot_path),
+                'status' => match ($payment->status) { 'paid' => 'Verified', 'failed' => 'Rejected', default => 'Under Review' },
+                'supplier_note' => $payment->supplier_response,
+                'verified_at' => $payment->reviewed_at,
+            ])->values();
+        }
+
+        return [
+            'orders' => $orders,
+            'buyerPaymentConfirmations' => $buyerPaymentConfirmations,
+        ];
+    }
+
     private function businessOwnerPurchaseOrderQuery(int $ownerUserId): Builder
     {
         return DB::table('purchase_orders as purchase_orders')

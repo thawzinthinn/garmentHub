@@ -25,4 +25,12 @@ class PurchaseOrders extends Common
             'roleSlug' => (string) request()->route('roleSlug'),
         ];
     }
+
+    public function getSupplierIndexData(): array
+    {
+        return [
+            ...$this->purchaseOrders->supplierPurchaseOrderData(request(), (int) Auth::id()),
+            'roleSlug' => (string) request()->route('roleSlug'),
+        ];
+    }
 }

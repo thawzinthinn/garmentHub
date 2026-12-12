@@ -6,12 +6,25 @@ use Illuminate\Support\Facades\DB;
 
 class RfqPaymentRepository
 {
-    public function quotationForRfq(int $rfqId, int $quotationId): ?object
+    public function quotationForRfq(int $rfqId, int $quotationId, bool $lock = false): ?object
     {
-        return DB::table('quotations as q')
+        $query = DB::table('quotations as q')
             ->join('rfq_recipients as recipients', 'recipients.id', '=', 'q.rfq_recipient_id')
-            ->where('q.id', $quotationId)->where('recipients.rfq_id', $rfqId)
-            ->first(['q.id', 'recipients.supplier_profile_id']);
+            ->where('q.id', $quotationId)->where('recipients.rfq_id', $rfqId);
+
+        if ($lock) {
+            $query->lockForUpdate();
+        }
+
+        return $query->first(['q.id', 'q.total_amount', 'recipients.supplier_profile_id']);
+    }
+
+    public function reservedPaymentAmount(int $quotationId): float
+    {
+        return (float) DB::table('rfq_payment_transactions')
+            ->where('quotation_id', $quotationId)
+            ->whereIn('status', ['pending', 'paid'])
+            ->sum('amount');
     }
 
     public function create(array $data): int

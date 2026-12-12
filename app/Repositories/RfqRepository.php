@@ -45,6 +45,20 @@ class RfqRepository extends BaseRepository implements RfqInterface
                         }
                     }
 
+                    $paidAmount = (float) $quotation->paymentTransactions
+                        ->where('status', 'paid')
+                        ->sum(fn ($payment) => (float) $payment->amount);
+                    $pendingAmount = (float) $quotation->paymentTransactions
+                        ->where('status', 'pending')
+                        ->sum(fn ($payment) => (float) $payment->amount);
+                    $totalAmount = (float) ($quotation->total_amount ?? 0);
+                    $remainingAmount = max(0, $totalAmount - $paidAmount);
+                    $paymentStatus = $totalAmount > 0 && $remainingAmount <= 0.009
+                        ? 'Paid'
+                        : ($paidAmount > 0
+                            ? 'Partially Paid'
+                            : ($pendingAmount > 0 ? 'Payment Under Review' : 'Unpaid'));
+
                     return [
                         'id' => $quotation->id,
                         'number' => $quotation->quotation_number,
@@ -52,20 +66,25 @@ class RfqRepository extends BaseRepository implements RfqInterface
                         'total_amount' => $quotation->total_amount === null
                             ? null
                             : (float) $quotation->total_amount,
+                        'paid_amount' => $paidAmount,
+                        'pending_amount' => $pendingAmount,
+                        'remaining_amount' => $remainingAmount,
+                        'payment_status' => $paymentStatus,
                         'methods' => $profile?->methods ?: $quotation->payment_methods ?: [],
                         'details' => $details,
-                        'status' => $quotation->paymentTransactions
-                            ->contains(fn ($payment) => $payment->status === 'paid')
-                                ? 'Paid'
-                                : null,
+                        'status' => $paymentStatus,
                     ];
                 })
                 ->values();
 
             $status = $rfq->status?->value ?: 'Submitted';
 
-            if ($quotes->contains(fn (array $quote) => $quote['status'] === 'Paid')) {
+            if ($quotes->isNotEmpty() && $quotes->every(fn (array $quote) => $quote['payment_status'] === 'Paid')) {
                 $status = 'Paid';
+            } elseif ($quotes->contains(fn (array $quote) => $quote['payment_status'] === 'Partially Paid')) {
+                $status = 'Partially Paid';
+            } elseif ($quotes->contains(fn (array $quote) => $quote['payment_status'] === 'Payment Under Review')) {
+                $status = 'Payment Under Review';
             } elseif ($quotes->isNotEmpty() && $status !== 'Closed') {
                 $status = 'Quotation Received';
             } elseif ($quotes->isEmpty() && stripos($status, 'closed') !== false) {
@@ -84,6 +103,10 @@ class RfqRepository extends BaseRepository implements RfqInterface
                 'date' => $rfq->request_date?->format('Y-m-d'),
                 'deadline' => $rfq->quotation_deadline?->format('Y-m-d') ?? $rfq->quotation_deadline,
                 'total_amount' => $rfq->total_amount === null ? null : (float) $rfq->total_amount,
+                'quotation_total_amount' => (float) $quotes->sum(fn (array $quote) => (float) ($quote['total_amount'] ?? 0)),
+                'paid_amount' => (float) $quotes->sum('paid_amount'),
+                'remaining_amount' => (float) $quotes->sum('remaining_amount'),
+                'pending_amount' => (float) $quotes->sum('pending_amount'),
                 'item' => $firstItem?->material?->material_name ?? 'Multiple materials',
                 'category' => 'Materials',
                 'quantity' => $firstItem ? (float) $firstItem->requested_quantity : 0,

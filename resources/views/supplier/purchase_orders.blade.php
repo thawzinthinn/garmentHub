@@ -2,19 +2,19 @@
 
 @section('content')
     @php
-        /*
-        |--------------------------------------------------------------------------
-        | DEMO PURCHASE ORDER DATA
-        |--------------------------------------------------------------------------
-        | Front-end demonstration only. Replace this array with database records
-        | when the Laravel controllers and models are connected.
-        */
-        $orders = [];
+        $orders = collect($orders ?? [])->map(function ($order) {
+            $order->rfq_ref = $order->rfq_ref ?? '—';
+            $order->delivery_address = $order->delivery_address ?? '';
+            $order->payment_history = $order->payment_history ?? collect();
+            $order->items = $order->items ?? collect();
+            return $order;
+        })->values()->all();
     @endphp
 
     <div class="min-h-screen space-y-6 bg-slate-50 p-4 sm:p-6" x-data="{
         orders: @js($orders),
-        activeTab: 'orders',
+        buyerPaymentConfirmations: @js($buyerPaymentConfirmations ?? []),
+        activeTab: 'payment-history',
         search: '',
         statusFilter: 'All Order Statuses',
         paymentHistorySearch: '',
@@ -49,6 +49,7 @@
         toast: '',
         toastVisible: false,
         toastTimer: null,
+        paymentReviewUrl: @js(route('supplier.payment-records.review', ['id' => '__ID__'])),
         statuses: ['Awaiting Confirmation', 'Confirmed', 'Processing', 'Ready to Ship', 'Shipped', 'Delivered', 'Rejected'],
     
         get filteredOrders() {
@@ -83,11 +84,12 @@
             return this.orders.filter(order => order.status === 'Rejected').length;
         },
         get pendingVerificationCount() {
-            return this.orders.reduce((total, order) =>
-                total + (order.payment_history || []).filter(payment => payment.status === 'Under Review').length, 0);
+            return this.buyerPaymentConfirmations.filter(payment => payment.status === 'pending').length;
         },
         get totalVerifiedPayments() {
-            return this.orders.reduce((total, order) => total + this.getPaidAmount(order), 0);
+            return this.buyerPaymentConfirmations
+                .filter(payment => payment.status === 'paid')
+                .reduce((total, payment) => total + Number(payment.amount || 0), 0);
         },
         get paymentInstructionHistory() {
             return this.orders.flatMap(order =>
@@ -108,14 +110,29 @@
                 .some(value => (value || '').toLowerCase().includes(keyword)));
         },
         get paymentHistory() {
-            return this.orders.flatMap(order =>
+            const orderPayments = this.orders.flatMap(order =>
                 (order.payment_history || []).map(payment => ({
                     ...payment,
                     order_ref: order.ref,
                     rfq_ref: order.rfq_ref,
                     business: order.business
                 }))
-            ).sort((a, b) => b.date.localeCompare(a.date));
+            );
+            const buyerPayments = this.buyerPaymentConfirmations.map(payment => ({
+                ...payment,
+                order_ref: payment.rfq_number,
+                rfq_ref: payment.rfq_number,
+                business: payment.business_name || payment.buyer_name || '—',
+                date: payment.paid_at,
+                method: payment.payment_method,
+                reference: payment.transaction_reference,
+                receipt: payment.screenshot_url,
+                status: payment.status === 'paid' ? 'Verified' :
+                    (payment.status === 'failed' ? 'Rejected' : 'Under Review'),
+                verified_at: payment.reviewed_at
+            }));
+            return [...buyerPayments, ...orderPayments].sort((a, b) =>
+                String(b.date || '').localeCompare(String(a.date || '')));
         },
         get filteredPaymentHistory() {
             const keyword = this.paymentHistorySearch.toLowerCase().trim();
@@ -410,7 +427,7 @@
             this.verification = { status: 'Verified', note: '' };
             this.verificationModalOpen = true;
         },
-        completeVerification() {
+        async completeVerification() {
             if (!this.selectedPayment || !this.selectedOrder) return;
             if (this.selectedPayment.status !== 'Under Review') {
                 this.verificationModalOpen = false;
@@ -421,12 +438,26 @@
                 this.showToast('Please enter a reason for rejecting this payment.');
                 return;
             }
-            this.selectedPayment.status = this.verification.status;
-            this.selectedPayment.verified_at = new Date().toISOString().slice(0, 10);
-            this.selectedPayment.supplier_note = this.verification.note.trim() ||
-                (this.verification.status === 'Verified' ?
-                    'Payment verified by supplier.' :
-                    'Payment rejected by supplier.');
+            const decision = this.verification.status === 'Verified' ? 'paid' : 'failed';
+            try {
+                const response = await fetch(this.paymentReviewUrl.replace('__ID__', encodeURIComponent(this.selectedPayment.id)), {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]')?.content || ''
+                    },
+                    body: JSON.stringify({ decision, response: this.verification.note.trim() })
+                });
+                if (!response.ok) throw new Error('Payment review failed.');
+                this.selectedPayment.status = this.verification.status;
+                this.selectedPayment.verified_at = new Date().toISOString().slice(0, 10);
+                this.selectedPayment.supplier_note = this.verification.note.trim() ||
+                    (decision === 'paid' ? 'Payment verified by supplier.' : 'Payment rejected by supplier.');
+            } catch (error) {
+                this.showToast('Could not save the payment review. Please try again.');
+                return;
+            }
             this.verificationModalOpen = false;
             this.showToast(this.verification.status === 'Verified' ?
                 'Payment verified successfully.' :
@@ -444,9 +475,9 @@
         <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <div>
                 <p class="text-sm font-semibold text-violet-600">Supplier Workspace</p>
-                <h1 class="mt-1 text-2xl font-bold tracking-tight text-slate-900">Purchase Orders</h1>
+                <h1 class="mt-1 text-2xl font-bold tracking-tight text-slate-900">Payment History</h1>
                 <p class="mt-1 text-sm text-slate-500">
-                    Manage accepted orders, payment instructions and buyer payment confirmations.
+                    Review buyer payment confirmations and your verification decisions.
                 </p>
             </div>
             <div
@@ -459,62 +490,8 @@
             </div>
         </div>
 
-        <!-- WORKSPACE NAVIGATION -->
-        <div class="flex flex-wrap gap-2 rounded-2xl border border-slate-200 bg-white p-2 shadow-sm">
-            <button type="button" @click="activeTab = 'orders'"
-                :class="activeTab === 'orders' ? 'bg-violet-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-50'"
-                class="rounded-xl px-5 py-3 text-sm font-semibold transition">Purchase Orders</button>
-            <button type="button" @click="activeTab = 'instructions'"
-                :class="activeTab === 'instructions' ? 'bg-violet-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-50'"
-                class="rounded-xl px-5 py-3 text-sm font-semibold transition">
-                Payment Instructions
-                <span class="ml-1 rounded-full bg-white/20 px-2 py-0.5 text-xs"
-                    x-text="orders.filter(order => order.payment_instructions_status === 'Sent').length"></span>
-            </button>
-            <button type="button" @click="activeTab = 'instruction-history'"
-                :class="activeTab === 'instruction-history' ? 'bg-violet-600 text-white shadow-sm' :
-                    'text-slate-600 hover:bg-slate-50'"
-                class="rounded-xl px-5 py-3 text-sm font-semibold transition">Instruction History</button>
-            <button type="button" @click="activeTab = 'payment-history'"
-                :class="activeTab === 'payment-history' ? 'bg-violet-600 text-white shadow-sm' :
-                    'text-slate-600 hover:bg-slate-50'"
-                class="rounded-xl px-5 py-3 text-sm font-semibold transition">
-                Payment History
-                <span class="ml-1 rounded-full bg-white/20 px-2 py-0.5 text-xs" x-text="paymentHistory.length"></span>
-            </button>
-        </div>
-
         <!-- PURCHASE ORDERS TAB -->
         <div x-show="activeTab === 'orders'" x-cloak class="space-y-6">
-            <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                <button type="button" @click="statusFilter = 'All Order Statuses'"
-                    class="rounded-2xl border bg-white p-5 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
-                    :class="statusFilter === 'All Order Statuses' ? 'border-violet-400 ring-2 ring-violet-100' :
-                        'border-slate-200'">
-                    <p class="text-sm font-medium text-slate-500">Total Orders</p>
-                    <p class="mt-3 text-3xl font-bold text-slate-900" x-text="orders.length"></p>
-                    <p class="mt-2 text-xs text-violet-600">View all purchase orders</p>
-                </button>
-                <button type="button" @click="statusFilter = 'Awaiting Confirmation'"
-                    class="rounded-2xl border border-slate-200 bg-white p-5 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
-                    <p class="text-sm font-medium text-slate-500">Awaiting Confirmation</p>
-                    <p class="mt-3 text-3xl font-bold text-slate-900" x-text="awaitingCount"></p>
-                    <p class="mt-2 text-xs text-amber-600">Orders requiring your response</p>
-                </button>
-                <button type="button" @click="statusFilter = 'In Fulfillment'"
-                    class="rounded-2xl border border-slate-200 bg-white p-5 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
-                    <p class="text-sm font-medium text-slate-500">In Fulfillment</p>
-                    <p class="mt-3 text-3xl font-bold text-slate-900" x-text="processingCount"></p>
-                    <p class="mt-2 text-xs text-blue-600">Processing, ready to ship or shipped</p>
-                </button>
-                <button type="button" @click="statusFilter = 'Delivered'"
-                    class="rounded-2xl border border-slate-200 bg-white p-5 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
-                    <p class="text-sm font-medium text-slate-500">Delivered</p>
-                    <p class="mt-3 text-3xl font-bold text-slate-900" x-text="completedCount"></p>
-                    <p class="mt-2 text-xs text-green-600">Orders marked as delivered</p>
-                </button>
-            </div>
-
             <div class="grid gap-4 sm:grid-cols-2">
                 <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                     <p class="text-sm font-medium text-slate-500">Payments Awaiting Verification</p>
@@ -555,14 +532,13 @@
             <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
                 <div class="border-b border-slate-100 px-5 py-4">
                     <h2 class="font-semibold text-slate-900">Purchase Orders</h2>
-                    <p class="mt-1 text-sm text-slate-500">Review orders, configure payment instructions and verify buyer
-                        payments.</p>
+                    <p class="mt-1 text-sm text-slate-500">Purchase orders and buyer payment confirmations.</p>
                 </div>
                 <div class="overflow-x-auto">
                     <table class="w-full min-w-[1050px] text-left text-sm">
                         <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
                             <tr>
-                                <th class="px-5 py-4">Order Reference</th>
+                                <th class="px-5 py-4">Order / RFQ</th>
                                 <th class="px-5 py-4">Buyer Business</th>
                                 <th class="px-5 py-4">Order Date</th>
                                 <th class="px-5 py-4">Total Amount</th>
@@ -572,6 +548,45 @@
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100">
+                            <template x-for="payment in buyerPaymentConfirmations" :key="'buyer-payment-' + payment.id">
+                                <tr class="bg-violet-50/40 hover:bg-violet-50">
+                                    <td class="px-5 py-4">
+                                        <p class="font-semibold text-violet-700" x-text="payment.rfq_number"></p>
+                                        <p class="mt-1 text-xs text-slate-500" x-text="payment.material_name"></p>
+                                        <span class="mt-1 inline-flex rounded-full bg-violet-100 px-2 py-0.5 text-[10px] font-semibold text-violet-700">Buyer Payment</span>
+                                    </td>
+                                    <td class="px-5 py-4 font-medium text-slate-700" x-text="payment.business_name || payment.buyer_name || '—'"></td>
+                                    <td class="whitespace-nowrap px-5 py-4 text-slate-600" x-text="formatDate(payment.paid_at)"></td>
+                                    <td class="whitespace-nowrap px-5 py-4 font-semibold text-slate-800" x-text="formatMoney(payment.amount)"></td>
+                                    <td class="px-5 py-4">
+                                        <span class="inline-flex rounded-full px-3 py-1 text-xs font-semibold"
+                                            :class="payment.status === 'paid' ? 'bg-green-50 text-green-700' : (payment.status === 'failed' ? 'bg-red-50 text-red-700' : 'bg-amber-50 text-amber-700')"
+                                            x-text="payment.status"></span>
+                                    </td>
+                                    <td class="px-5 py-4 text-xs text-slate-600">
+                                        <p><span class="font-semibold">Method:</span> <span x-text="payment.payment_method"></span></p>
+                                        <p class="mt-1"><span class="font-semibold">Reference:</span> <span x-text="payment.transaction_reference || '—'"></span></p>
+                                        <a class="mt-1 inline-block font-semibold text-violet-700 hover:underline"
+                                            :href="payment.screenshot_url" target="_blank" rel="noopener">View screenshot</a>
+                                    </td>
+                                    <td class="px-5 py-4 text-right">
+                                        <div x-show="payment.status === 'pending'" class="flex flex-col items-end gap-2">
+                                            <form :action="paymentReviewUrl.replace('__ID__', encodeURIComponent(payment.id))" method="POST">
+                                                <input type="hidden" name="_token" value="{{ csrf_token() }}">
+                                                <input type="hidden" name="decision" value="paid">
+                                                <button class="rounded-lg bg-green-600 px-3 py-2 text-xs font-semibold text-white hover:bg-green-700">Verify</button>
+                                            </form>
+                                            <form :action="paymentReviewUrl.replace('__ID__', encodeURIComponent(payment.id))" method="POST">
+                                                <input type="hidden" name="_token" value="{{ csrf_token() }}">
+                                                <input type="hidden" name="decision" value="failed">
+                                                <input type="hidden" name="response" value="Payment rejected by supplier.">
+                                                <button class="rounded-lg border border-red-200 px-3 py-2 text-xs font-semibold text-red-700 hover:bg-red-50">Reject</button>
+                                            </form>
+                                        </div>
+                                        <span x-show="payment.status !== 'pending'" class="text-xs text-slate-400">Reviewed</span>
+                                    </td>
+                                </tr>
+                            </template>
                             <template x-for="order in filteredOrders" :key="order.ref">
                                 <tr class="hover:bg-slate-50">
                                     <td class="px-5 py-4">
@@ -701,8 +716,8 @@
                     <table class="w-full min-w-[900px] text-left text-sm">
                         <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
                             <tr>
-                                <th class="px-5 py-4">Purchase Order</th>
-                                <th class="px-5 py-4">Buyer Business</th>
+                                <th class="px-5 py-4">RFQ / Payment</th>
+                                <th class="px-5 py-4">Buyer Business / Name</th>
                                 <th class="px-5 py-4">Payment Methods</th>
                                 <th class="px-5 py-4">Order Amount</th>
                                 <th class="px-5 py-4">Date Sent</th>
@@ -757,11 +772,11 @@
 
         <!-- PAYMENT HISTORY TAB -->
         <div x-show="activeTab === 'payment-history'" x-cloak class="space-y-5">
-            <div>
+            {{-- <div>
                 <h2 class="text-xl font-bold text-slate-900">Payment History</h2>
                 <p class="mt-1 text-sm text-slate-500">Review buyer-submitted payment confirmations and your verification
                     decisions.</p>
-            </div>
+            </div> --}}
             <div class="grid gap-4 sm:grid-cols-3">
                 <div class="rounded-2xl border border-slate-200 bg-white p-5">
                     <p class="text-sm text-slate-500">Total Payment Records</p>
@@ -807,6 +822,8 @@
                                     <td class="px-5 py-4">
                                         <p class="font-medium text-slate-800" x-text="payment.method"></p>
                                         <p class="mt-1 text-xs text-slate-500" x-text="payment.reference"></p>
+                                        <a x-show="payment.receipt" class="mt-1 inline-block text-xs font-semibold text-violet-700 hover:underline"
+                                            :href="payment.receipt" target="_blank" rel="noopener">View screenshot</a>
                                     </td>
                                     <td class="whitespace-nowrap px-5 py-4 font-semibold text-slate-900"
                                         x-text="formatMoney(payment.amount)"></td>
@@ -816,11 +833,15 @@
                                     </td>
                                     <td class="px-5 py-4 text-right">
                                         <button type="button"
-                                            @click="openPaymentDetails(orders.find(order => order.ref === payment.order_ref), payment)"
+                                            @click="openPaymentDetails(null, payment)"
                                             class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">View</button>
-                                        <button type="button" x-show="payment.status === 'Under Review'"
-                                            @click="openVerification(orders.find(order => order.ref === payment.order_ref), payment)"
-                                            class="ml-1 rounded-lg bg-violet-600 px-3 py-2 text-xs font-semibold text-white hover:bg-violet-700">Review</button>
+                                        <form x-show="payment.status === 'Under Review'"
+                                            :action="paymentReviewUrl.replace('__ID__', encodeURIComponent(payment.id))"
+                                            method="POST" class="mt-2">
+                                            <input type="hidden" name="_token" value="{{ csrf_token() }}">
+                                            <input type="hidden" name="decision" value="paid">
+                                            <button class="rounded-lg bg-green-600 px-3 py-2 text-xs font-semibold text-white hover:bg-green-700">Verify</button>
+                                        </form>
                                     </td>
                                 </tr>
                             </template>

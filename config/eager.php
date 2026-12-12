@@ -91,7 +91,7 @@ return [
                 'recipientRows.supplierProfile.paymentProfile:id,supplier_profile_id,methods,details',
                 'recipientRows.responseStatus:id,value',
                 'recipientRows.quotation:id,rfq_recipient_id,quotation_number,payment_methods,payment_details,total_amount',
-                'recipientRows.quotation.paymentTransactions:id,quotation_id,status',
+                'recipientRows.quotation.paymentTransactions:id,quotation_id,amount,status',
         ],
     ],
     App\Models\SupplierMaterialListing::class => [
