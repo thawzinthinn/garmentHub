@@ -31,6 +31,8 @@ class SupplierProfile extends BaseModel
 
     public function paymentProfile(): HasOne
     {
-        return $this->hasOne(SupplierPaymentProfile::class, 'supplier_profile_id');
+        return $this->hasOne(SupplierPaymentProfile::class, 'supplier_profile_id')
+            ->latestOfMany()
+            ->select('supplier_payment_profiles.*');
     }
 }

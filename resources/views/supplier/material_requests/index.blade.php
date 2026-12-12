@@ -182,46 +182,18 @@
             ],
         ];
 
-        $supplierPaymentProfile = [
-            'methods' => ['KBZPay', 'WavePay', 'Bank Transfer'],
-            'bank' => [
-                'bank_name' => 'KBZ Bank',
-                'account_name' => 'ABC Textile Supplier',
-                'account_number' => '1234567890',
-            ],
-            'kpay' => [
-                'account_name' => 'ABC Textile Supplier',
-                'phone' => '09-777123456',
-                'qr_file' => 'supplier-kpay-qr.png',
-            ],
-            'wavepay' => [
-                'account_name' => 'ABC Textile Supplier',
-                'phone' => '09-777123456',
-                'qr_file' => 'supplier-wavepay-qr.png',
-                'qr_url' => '',
-            ],
-            'other' => [
-                'method_name' => '',
-                'account_name' => '',
-                'account_id' => '',
-                'qr_file' => '',
-                'qr_url' => '',
-            ],
-        ];
     @endphp
 
     <div class="space-y-5 pb-8" x-data="{
         requests: @js($incomingRfqRequests ?? []),
         history: @js($quotationHistory ?? []),
-        paymentProfile: @js($supplierPaymentProfile),
-        paymentProfileSaved: true,
+        supplierPaymentProfiles: @js($supplierPaymentProfiles ?? []),
+        paymentProfileUrl: @js(route('supplier.payment_profiles.index', ['roleSlug' => request()->route('roleSlug')])),
         quotationSubmitUrl: @js(route('supplier.quotations.store')),
-        paymentProfileSaveUrl: @js(route('supplier.payment-profile.save')),
         paymentReviewUrlTemplate: @js(route('supplier.payment-records.review', ['id' => '__ID__'])),
         declineUrlTemplate: @js(route('supplier.rfqs.decline', ['rfqRecipient' => '__ID__'])),
         csrfToken: @js(csrf_token()),
         quoteSubmitting: false,
-        paymentProfileSaving: false,
     
         activeTab: 'incoming',
     
@@ -241,8 +213,7 @@
             advance_percentage: 50,
             credit_days: 15,
             custom_terms: '',
-            payment_methods: [],
-            payment_note: '',
+            payment_profile_ids: [],
             notes: ''
         },
     
@@ -389,11 +360,11 @@
                 this.showToast('This material has no supplier listing price.');
                 return;
             }
-            if (!this.paymentProfileSaved || !this.paymentProfile.methods.length) {
-                this.showToast('Save at least one payment method in your supplier payment profile first.');
+            if (!this.supplierPaymentProfiles.length) {
+                this.showToast('Create a payment account before submitting a quotation.');
                 this.detailsOpen = false;
                 this.selectedRequest = null;
-                this.activeTab = 'payment-profile';
+                window.location.href = this.paymentProfileUrl;
                 return;
             }
     
@@ -406,101 +377,24 @@
                 advance_percentage: 50,
                 credit_days: 15,
                 custom_terms: '',
-                payment_methods: [...this.paymentProfile.methods],
-                payment_note: '',
+                payment_profile_ids: [],
                 notes: ''
             };
     
             this.quotationOpen = true;
         },
-        paymentDetailsFor(methods) {
-            const details = {};
-            if (methods.includes('Bank Transfer')) details['Bank Transfer'] = { ...this.paymentProfile.bank };
-            if (methods.includes('KBZPay')) details.KBZPay = { ...this.paymentProfile.kpay };
-            if (methods.includes('WavePay')) details.WavePay = { ...this.paymentProfile.wavepay };
-            if (methods.includes('Other Mobile Wallet')) details['Other Mobile Wallet'] = { ...this.paymentProfile.other };
-            return details;
+        paymentDetailsFor(profileIds) {
+            return Object.fromEntries(this.supplierPaymentProfiles
+                .filter(payment => profileIds.includes(Number(payment.id)))
+                .map(payment => [String(payment.id), {
+                    payment_profile_id: payment.id,
+                    payment_name: payment.payment_name,
+                    account_holder_name: payment.account_holder_name,
+                    account_number: payment.account_number,
+                    qr_file: payment.image_path,
+                    qr_url: payment.image_url,
+                }]));
         },
-        selectProfileQr(method, event) {
-            const file = event.target.files?.[0];
-            if (!file) return;
-            if (!['image/png', 'image/jpeg'].includes(file.type)) {
-                event.target.value = '';
-                this.showToast('Choose a PNG or JPEG QR image.');
-                return;
-            }
-            this.paymentProfile[method].qr_file = file.name;
-            this.paymentProfile[method].qr_url = URL.createObjectURL(file);
-            this.paymentProfileSaved = false;
-        },
-        async savePaymentProfile() {
-            const methods = this.paymentProfile.methods;
-            if (!methods.length) {
-                this.showToast('Select at least one payment method to offer.');
-                return;
-            }
-            if (methods.includes('Bank Transfer') &&
-                (!this.paymentProfile.bank.bank_name.trim() ||
-                    !this.paymentProfile.bank.account_name.trim() ||
-                    !this.paymentProfile.bank.account_number.trim())) {
-                this.showToast('Complete the bank name, account holder and account number.');
-                return;
-            }
-            if (methods.includes('KBZPay') &&
-                (!this.paymentProfile.kpay.account_name.trim() ||
-                    !this.paymentProfile.kpay.phone.trim() ||
-                    !this.paymentProfile.kpay.qr_file)) {
-                this.showToast('Complete the KBZPay account name, phone and QR code.');
-                return;
-            }
-            if (methods.includes('WavePay') &&
-                (!this.paymentProfile.wavepay.account_name.trim() ||
-                    !this.paymentProfile.wavepay.phone.trim() ||
-                    !this.paymentProfile.wavepay.qr_file)) {
-                this.showToast('Complete the WavePay account name, phone and QR code.');
-                return;
-            }
-            if (methods.includes('Other Mobile Wallet') &&
-                (!this.paymentProfile.other.method_name.trim() ||
-                    !this.paymentProfile.other.account_name.trim() ||
-                    !this.paymentProfile.other.account_id.trim() ||
-                    !this.paymentProfile.other.qr_file)) {
-                this.showToast('Complete the other wallet details and upload its QR code.');
-                return;
-            }
-            this.paymentProfileSaving = true;
-            const formData = new FormData();
-            formData.append('methods', JSON.stringify(methods));
-            formData.append('details', JSON.stringify({
-                bank: this.paymentProfile.bank,
-                kpay: this.paymentProfile.kpay,
-                wavepay: this.paymentProfile.wavepay,
-                other: this.paymentProfile.other,
-            }));
-            for (const method of ['kpay', 'wavepay', 'other']) {
-                const input = document.querySelector('input[data-payment-qr=' + method + ']');
-                if (input?.files?.[0]) formData.append(`qr_files[${method}]`, input.files[0]);
-            }
-            try {
-                const response = await fetch(this.paymentProfileSaveUrl, {
-                    method: 'POST', credentials: 'same-origin',
-                    headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': this.csrfToken, 'X-Requested-With': 'XMLHttpRequest' },
-                    body: formData,
-                });
-                const result = await response.json();
-                if (!response.ok) {
-                    const validationMessage = Object.values(result.errors || {}).flat()[0];
-                    throw new Error(validationMessage || result.message || 'Unable to save payment profile.');
-                }
-                this.paymentProfileSaved = true;
-                this.showToast(result.message || 'Payment profile saved.');
-            } catch (error) {
-                this.showToast(error.message || 'Unable to save payment profile.');
-            } finally {
-                this.paymentProfileSaving = false;
-            }
-        },
-    
         async submitQuotation() {
             const request = this.selectedRequest;
     
@@ -529,7 +423,7 @@
                 return;
             }
     
-            let paymentNote = this.quotation.payment_note.trim();
+            let paymentNote = '';
     
             if (this.quotation.payment_terms === 'Partial Advance') {
                 const percentage = Number(this.quotation.advance_percentage);
@@ -540,8 +434,7 @@
                 }
     
                 paymentNote = percentage + '% advance and ' +
-                    (100 - percentage) + '% remaining payment.' +
-                    (paymentNote ? ' ' + paymentNote : '');
+                    (100 - percentage) + '% remaining payment.';
             }
     
             if (this.quotation.payment_terms === 'Credit') {
@@ -552,8 +445,7 @@
                     return;
                 }
     
-                paymentNote = 'Payment due within ' + days + ' days after delivery.' +
-                    (paymentNote ? ' ' + paymentNote : '');
+                paymentNote = 'Payment due within ' + days + ' days after delivery.';
             }
     
             if (
@@ -568,13 +460,15 @@
                 paymentNote = this.quotation.custom_terms.trim();
             }
     
-            const paymentMethods = this.quotation.payment_methods.filter(method =>
-                this.paymentProfile.methods.includes(method)
+            const paymentProfileIds = this.quotation.payment_profile_ids.map(Number);
+            const selectedPaymentProfiles = this.supplierPaymentProfiles.filter(payment =>
+                paymentProfileIds.includes(Number(payment.id))
             );
-            if (!this.paymentProfileSaved || !paymentMethods.length) {
-                this.showToast('Save your payment profile and select at least one method for this quotation.');
+            if (!selectedPaymentProfiles.length) {
+                this.showToast('Select at least one payment account for this quotation.');
                 return;
             }
+            const paymentMethods = selectedPaymentProfiles.map(payment => payment.payment_name);
 
             if (this.quoteSubmitting) return;
 
@@ -603,8 +497,7 @@
                             Number(this.quotation.advance_percentage) :
                             (this.quotation.payment_terms === 'Full Advance' ? 100 : null),
                         payment_note: paymentNote,
-                        payment_methods: paymentMethods,
-                        payment_details: this.paymentDetailsFor(paymentMethods),
+                        payment_profile_ids: paymentProfileIds,
                         notes: this.quotation.notes.trim()
                     })
                 });
@@ -633,7 +526,7 @@
                         (this.quotation.payment_terms === 'Full Advance' ? 100 : 0),
                     payment_note: paymentNote,
                     payment_methods: paymentMethods,
-                    payment_details: this.paymentDetailsFor(paymentMethods),
+                    payment_details: this.paymentDetailsFor(paymentProfileIds),
                     notes: this.quotation.notes.trim(),
                     submitted_at: new Date().toISOString().slice(0, 10),
                     status: 'Submitted',
@@ -767,11 +660,11 @@
                     </p>
                 </div>
             </div>
-            <button type="button" @click="setTab('payment-profile')"
+            <a href="{{ route('supplier.payment_profiles.index', ['roleSlug' => request()->route('roleSlug')]) }}"
                 class="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm hover:border-violet-200 hover:bg-violet-50 hover:text-violet-700">
                 <x-icon name="activity" class="h-4 w-4" />
                 Payment profile
-            </button>
+            </a>
         </div>
 
         <!-- SUMMARY CARDS -->
@@ -852,22 +745,10 @@
                     :class="activeTab === 'history' ? 'bg-violet-50 text-violet-700' : 'bg-white text-slate-500'"
                     x-text="history.length"></span>
             </button>
-
-            <button type="button" @click="setTab('payment-profile')"
-                class="flex min-w-max flex-1 items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition"
-                :class="activeTab === 'payment-profile'
-                    ? 'bg-white text-violet-700 shadow-sm'
-                    : 'text-slate-500 hover:text-slate-800'">
-                <x-icon name="activity" class="h-4 w-4" />
-                Payment Profile
-                <span class="rounded-md px-1.5 py-0.5 text-xs"
-                    :class="paymentProfileSaved ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'"
-                    x-text="paymentProfileSaved ? 'Ready' : 'Unsaved'"></span>
-            </button>
         </div>
 
         <!-- SEARCH AND FILTER -->
-        <div x-show="activeTab !== 'payment-profile'" class="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
+        <div class="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
             <div class="flex flex-col gap-3 lg:flex-row">
                 <div class="relative flex-1">
                     <svg class="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" fill="none"
@@ -1007,6 +888,15 @@
                                 <td class="px-5 py-4">
                                     <p class="font-medium text-slate-800" x-text="request.item"></p>
                                     <p class="mt-1 text-xs text-slate-400" x-text="request.category"></p>
+                                    <div class="mt-2 flex flex-wrap gap-1.5">
+                                        <template x-for="color in (request.colors || [])" :key="color.id">
+                                            <span class="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2 py-1 text-[11px] text-slate-600">
+                                                <span class="h-3 w-3 rounded-full border border-slate-300" :style="'background-color: ' + color.code"></span>
+                                                <span x-text="color.name"></span>
+                                            </span>
+                                        </template>
+                                        <span x-show="!request.colors?.length" class="text-xs text-slate-400">No colors listed</span>
+                                    </div>
                                 </td>
 
                                 <td class="whitespace-nowrap px-5 py-4 font-medium text-slate-700">
@@ -1099,6 +989,15 @@
                                 <p class="text-xs font-semibold text-violet-700" x-text="item.rfq_ref"></p>
                                 <h3 class="mt-1 font-semibold text-slate-900" x-text="item.item"></h3>
                                 <p class="mt-1 text-xs text-slate-500" x-text="item.business"></p>
+                                <div class="mt-2 flex flex-wrap gap-1.5">
+                                    <template x-for="color in (item.colors || [])" :key="color.id">
+                                        <span class="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2 py-1 text-[11px] text-slate-600">
+                                            <span class="h-3 w-3 rounded-full border border-slate-300" :style="'background-color: ' + color.code"></span>
+                                            <span x-text="color.name"></span>
+                                        </span>
+                                    </template>
+                                    <span x-show="!item.colors?.length" class="text-xs text-slate-400">No colors listed</span>
+                                </div>
                             </div>
                             <span class="inline-flex whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-semibold ring-1 ring-inset"
                                 :class="statusClass(item.status)" x-text="item.status"></span>
@@ -1149,7 +1048,18 @@
 
                                 <td class="px-5 py-4 font-medium text-slate-800" x-text="item.business"></td>
 
-                                <td class="px-5 py-4 font-medium text-slate-800" x-text="item.item"></td>
+                                <td class="px-5 py-4 font-medium text-slate-800">
+                                    <p x-text="item.item"></p>
+                                    <div class="mt-2 flex flex-wrap gap-1.5">
+                                        <template x-for="color in (item.colors || [])" :key="color.id">
+                                            <span class="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2 py-1 text-[11px] text-slate-600">
+                                                <span class="h-3 w-3 rounded-full border border-slate-300" :style="'background-color: ' + color.code"></span>
+                                                <span x-text="color.name"></span>
+                                            </span>
+                                        </template>
+                                        <span x-show="!item.colors?.length" class="text-xs text-slate-400">No colors listed</span>
+                                    </div>
+                                </td>
 
                                 <td class="whitespace-nowrap px-5 py-4 text-slate-700"
                                     x-text="formatMoney(item.unit_price)"></td>
@@ -1197,155 +1107,26 @@
             </div>
         </div>
 
-        <!-- SUPPLIER PAYMENT PROFILE -->
-        <section x-show="activeTab === 'payment-profile'" style="display: none;"
-            class="space-y-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
-            @input="paymentProfileSaved = false" @change="paymentProfileSaved = false">
-            <div class="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                    <h2 class="text-lg font-bold text-slate-900">Saved Supplier Payment Profile</h2>
-                    <p class="mt-1 max-w-2xl text-sm leading-6 text-slate-500">
-                        Save your receiving details once. They will be attached to each RFQ quotation you respond to,
-                        so the Business Owner sees your payment methods, account details and QR code with your quoted price.
-                    </p>
-                </div>
-                <span class="rounded-full px-3 py-1 text-xs font-semibold"
-                    :class="paymentProfileSaved ? 'bg-green-50 text-green-700' : 'bg-amber-50 text-amber-700'"
-                    x-text="paymentProfileSaved ? 'Saved for RFQ responses' : 'Changes not saved'"></span>
-            </div>
-
-            <div class="rounded-xl border border-blue-100 bg-blue-50 p-4 text-sm leading-6 text-blue-900">
-                These are supplier receiving details. Business Owners only select a method and view your saved payment
-                information; they do not have to enter your bank, wallet or QR details again.
-            </div>
-
-            <div>
-                <h3 class="mb-3 text-sm font-semibold text-slate-800">Payment methods you accept</h3>
-                <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                    <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 p-3">
-                        <input type="checkbox" value="KBZPay" x-model="paymentProfile.methods"
-                            class="rounded border-slate-300 text-violet-600 focus:ring-violet-500">
-                        <span class="text-sm font-medium text-slate-700">KPay / KBZPay</span>
-                    </label>
-                    <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 p-3">
-                        <input type="checkbox" value="WavePay" x-model="paymentProfile.methods"
-                            class="rounded border-slate-300 text-violet-600 focus:ring-violet-500">
-                        <span class="text-sm font-medium text-slate-700">WavePay</span>
-                    </label>
-                    <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 p-3">
-                        <input type="checkbox" value="Bank Transfer" x-model="paymentProfile.methods"
-                            class="rounded border-slate-300 text-violet-600 focus:ring-violet-500">
-                        <span class="text-sm font-medium text-slate-700">Bank Transfer</span>
-                    </label>
-                    <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 p-3">
-                        <input type="checkbox" value="Other Mobile Wallet" x-model="paymentProfile.methods"
-                            class="rounded border-slate-300 text-violet-600 focus:ring-violet-500">
-                        <span class="text-sm font-medium text-slate-700">Other Wallet</span>
-                    </label>
-                </div>
-            </div>
-
-            <div x-show="paymentProfile.methods.includes('Bank Transfer')"
-                class="space-y-3 rounded-xl border border-slate-200 p-4">
-                <h3 class="text-sm font-semibold text-slate-900">Bank Transfer Details</h3>
-                <div class="grid gap-3 sm:grid-cols-3">
-                    <input type="text" x-model="paymentProfile.bank.bank_name" placeholder="Bank name"
-                        class="rounded-lg border border-slate-200 px-3 py-2.5 text-sm">
-                    <input type="text" x-model="paymentProfile.bank.account_name" placeholder="Account holder name"
-                        class="rounded-lg border border-slate-200 px-3 py-2.5 text-sm">
-                    <input type="text" x-model="paymentProfile.bank.account_number" placeholder="Account number"
-                        class="rounded-lg border border-slate-200 px-3 py-2.5 text-sm">
-                </div>
-            </div>
-
-            <div x-show="paymentProfile.methods.includes('KBZPay')"
-                class="space-y-3 rounded-xl border border-slate-200 p-4">
-                <h3 class="text-sm font-semibold text-slate-900">KPay / KBZPay Details</h3>
-                <div class="grid gap-3 sm:grid-cols-2">
-                    <input type="text" x-model="paymentProfile.kpay.account_name" placeholder="Wallet owner name"
-                        class="rounded-lg border border-slate-200 px-3 py-2.5 text-sm">
-                    <input type="tel" x-model="paymentProfile.kpay.phone" placeholder="KPay phone number"
-                        class="rounded-lg border border-slate-200 px-3 py-2.5 text-sm">
-                </div>
-                <label class="block text-sm font-medium text-slate-700">KPay QR code image</label>
-                <input type="file" data-payment-qr="kpay" accept="image/png,image/jpeg"
-                    @change="selectProfileQr('kpay', $event)"
-                    class="block w-full text-sm text-slate-600">
-                <p class="text-xs text-slate-500" x-text="paymentProfile.kpay.qr_file || 'No KPay QR selected'"></p>
-                <img x-show="paymentProfile.kpay.qr_url" :src="paymentProfile.kpay.qr_url"
-                    alt="Saved KPay QR code"
-                    class="h-36 w-36 rounded-lg border border-slate-200 bg-white object-contain p-2">
-            </div>
-
-            <div x-show="paymentProfile.methods.includes('WavePay')"
-                class="space-y-3 rounded-xl border border-slate-200 p-4">
-                <h3 class="text-sm font-semibold text-slate-900">WavePay Details</h3>
-                <div class="grid gap-3 sm:grid-cols-2">
-                    <input type="text" x-model="paymentProfile.wavepay.account_name" placeholder="Wallet owner name"
-                        class="rounded-lg border border-slate-200 px-3 py-2.5 text-sm">
-                    <input type="tel" x-model="paymentProfile.wavepay.phone" placeholder="WavePay phone number"
-                        class="rounded-lg border border-slate-200 px-3 py-2.5 text-sm">
-                </div>
-                <label class="block text-sm font-medium text-slate-700">WavePay QR code image</label>
-                <input type="file" data-payment-qr="wavepay" accept="image/png,image/jpeg"
-                    @change="selectProfileQr('wavepay', $event)"
-                    class="block w-full text-sm text-slate-600">
-                <p class="text-xs text-slate-500" x-text="paymentProfile.wavepay.qr_file || 'No WavePay QR selected'"></p>
-                <img x-show="paymentProfile.wavepay.qr_url" :src="paymentProfile.wavepay.qr_url"
-                    alt="Saved WavePay QR code"
-                    class="h-36 w-36 rounded-lg border border-slate-200 bg-white object-contain p-2">
-            </div>
-
-            <div x-show="paymentProfile.methods.includes('Other Mobile Wallet')"
-                class="space-y-3 rounded-xl border border-slate-200 p-4">
-                <h3 class="text-sm font-semibold text-slate-900">Other Mobile Wallet Details</h3>
-                <div class="grid gap-3 sm:grid-cols-3">
-                    <input type="text" x-model="paymentProfile.other.method_name" placeholder="Wallet name"
-                        class="rounded-lg border border-slate-200 px-3 py-2.5 text-sm">
-                    <input type="text" x-model="paymentProfile.other.account_name" placeholder="Wallet owner name"
-                        class="rounded-lg border border-slate-200 px-3 py-2.5 text-sm">
-                    <input type="text" x-model="paymentProfile.other.account_id" placeholder="Phone number or account ID"
-                        class="rounded-lg border border-slate-200 px-3 py-2.5 text-sm">
-                </div>
-                <label class="block text-sm font-medium text-slate-700">Other wallet QR code image</label>
-                <input type="file" data-payment-qr="other" accept="image/png,image/jpeg"
-                    @change="selectProfileQr('other', $event)"
-                    class="block w-full text-sm text-slate-600">
-                <p class="text-xs text-slate-500" x-text="paymentProfile.other.qr_file || 'No wallet QR selected'"></p>
-                <img x-show="paymentProfile.other.qr_url" :src="paymentProfile.other.qr_url"
-                    alt="Saved mobile wallet QR code"
-                    class="h-36 w-36 rounded-lg border border-slate-200 bg-white object-contain p-2">
-            </div>
-
-            <div class="flex flex-col gap-3 border-t border-slate-100 pt-4 sm:flex-row sm:items-center sm:justify-between">
-                <p class="text-xs text-slate-500">
-                    Saved payment methods and details are attached to your supplier account.
-                </p>
-                <button type="button" @click="savePaymentProfile()"
-                    class="rounded-xl bg-violet-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-violet-700">
-                    <span x-text="paymentProfileSaving ? 'Saving…' : 'Save Payment Profile'"></span>
-                </button>
-            </div>
-        </section>
-
         <!-- REQUEST DETAILS MODAL -->
         <div x-show="detailsOpen" x-transition.opacity @click.self="closeDetails()"
             @keydown.escape.window="if (detailsOpen && !quotationOpen && !rejectOpen) closeDetails()"
-            class="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/50 p-4" style="display: none;"
-            role="dialog" aria-modal="true">
+            class="fixed inset-0 z-40 flex items-end justify-center bg-slate-950/60 p-0 backdrop-blur-sm sm:items-center sm:p-4"
+            style="display: none;" role="dialog" aria-modal="true" aria-labelledby="request-details-title">
 
             <div x-show="detailsOpen" x-transition
-                class="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white shadow-2xl">
+                class="flex max-h-[94vh] w-full max-w-3xl flex-col overflow-hidden rounded-t-2xl bg-white shadow-2xl sm:max-h-[92vh] sm:rounded-2xl">
 
                 <div
-                    class="sticky top-0 z-10 flex items-center justify-between border-b border-slate-100 bg-white px-6 py-4">
-                    <div>
-                        <h2 class="text-lg font-bold text-slate-900">Material Request Details</h2>
-                        <p class="mt-1 text-sm text-violet-700" x-text="selectedRequest?.ref"></p>
+                    class="flex shrink-0 items-start justify-between gap-4 border-b border-slate-100 bg-gradient-to-r from-violet-50 via-white to-white px-5 py-4 sm:px-6">
+                    <div class="min-w-0">
+                        <p class="text-[11px] font-semibold uppercase tracking-wider text-violet-700">Buyer request</p>
+                        <h2 id="request-details-title" class="mt-1 text-lg font-bold text-slate-900">Material Request Details</h2>
+                        <p class="mt-1 truncate text-sm font-medium text-slate-600" x-text="selectedRequest?.ref"></p>
                     </div>
 
                     <button type="button" @click="closeDetails()"
-                        class="rounded-lg p-2 text-slate-400 hover:bg-slate-100" aria-label="Close">
+                        class="shrink-0 rounded-lg p-2 text-slate-400 transition hover:bg-white hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
+                        aria-label="Close">
                         <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M6 18L18 6M6 6l12 12" />
@@ -1353,12 +1134,12 @@
                     </button>
                 </div>
 
-                <div class="space-y-5 p-6" x-show="selectedRequest">
+                <div class="min-h-0 flex-1 space-y-6 overflow-y-auto p-5 sm:p-6" x-show="selectedRequest">
 
-                    <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3">
                         <div>
-                            <p class="text-xs text-slate-500">Buyer Business</p>
-                            <p class="mt-1 font-semibold text-slate-900" x-text="selectedRequest?.business"></p>
+                            <p class="text-xs font-medium text-slate-500">Buyer Business</p>
+                            <p class="mt-1 text-base font-semibold text-slate-900" x-text="selectedRequest?.business"></p>
                         </div>
 
                         <span class="rounded-full px-3 py-1 text-xs font-semibold ring-1 ring-inset"
@@ -1368,19 +1149,32 @@
                     <section>
                         <h3 class="mb-3 text-sm font-semibold text-slate-900">Requested Material</h3>
 
-                        <div class="grid gap-4 rounded-xl bg-slate-50 p-4 sm:grid-cols-2">
-                            <div>
+                        <div class="grid gap-3 rounded-2xl border border-slate-200 bg-white p-3 sm:grid-cols-2 sm:p-4">
+                            <div class="rounded-xl bg-slate-50 p-3">
                                 <p class="text-xs text-slate-500">Material Name</p>
                                 <p class="mt-1 text-sm font-semibold text-slate-900" x-text="selectedRequest?.item"></p>
                             </div>
 
-                            <div>
+                            <div class="rounded-xl bg-slate-50 p-3">
                                 <p class="text-xs text-slate-500">Category</p>
                                 <p class="mt-1 text-sm font-semibold text-slate-900" x-text="selectedRequest?.category">
                                 </p>
                             </div>
 
-                            <div>
+                            <div class="rounded-xl bg-slate-50 p-3 sm:col-span-2">
+                                <p class="text-xs text-slate-500">Supplier Available Colors</p>
+                                <div class="mt-2 flex flex-wrap gap-1.5">
+                                    <template x-for="color in (selectedRequest?.colors || [])" :key="color.id">
+                                        <span class="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-700">
+                                            <span class="h-3.5 w-3.5 rounded-full border border-slate-300" :style="'background-color: ' + color.code"></span>
+                                            <span x-text="color.name"></span>
+                                        </span>
+                                    </template>
+                                    <span x-show="!selectedRequest?.colors?.length" class="text-sm text-slate-400">No colors listed</span>
+                                </div>
+                            </div>
+
+                            <div class="rounded-xl bg-slate-50 p-3">
                                 <p class="text-xs text-slate-500">Quantity</p>
                                 <p class="mt-1 text-sm font-semibold text-slate-900">
                                     <span x-text="Number(selectedRequest?.quantity || 0).toLocaleString('en-US')"></span>
@@ -1388,7 +1182,7 @@
                                 </p>
                             </div>
 
-                            <div>
+                            <div class="rounded-xl bg-violet-50 p-3">
                                 <p class="text-xs text-slate-500">Total Amount</p>
                                 <p class="mt-1 text-sm font-bold text-violet-800"
                                     x-text="formatMoney(selectedRequest?.quotation_total_amount ?? requestTotalAmount(selectedRequest))"></p>
@@ -1400,33 +1194,27 @@
                                     x-text="'Left to pay ' + formatMoney(selectedRequest?.remaining_amount)"></p>
                             </div>
 
-                            <div>
+                            <div class="rounded-xl bg-slate-50 p-3">
                                 <p class="text-xs text-slate-500">Request Date</p>
                                 <p class="mt-1 text-sm font-semibold text-slate-900"
                                     x-text="formatDate(selectedRequest?.date)"></p>
                             </div>
 
-                            <div>
+                            <div class="rounded-xl bg-slate-50 p-3">
                                 <p class="text-xs text-slate-500">Quotation Deadline</p>
                                 <p class="mt-1 text-sm font-semibold text-slate-900"
                                     x-text="formatDate(selectedRequest?.deadline)"></p>
                             </div>
 
-                            <div>
+                            <div class="rounded-xl bg-slate-50 p-3">
                                 <p class="text-xs text-slate-500">Required Delivery Date</p>
                                 <p class="mt-1 text-sm font-semibold text-slate-900"
                                     x-text="formatDate(selectedRequest?.delivery_date)"></p>
                             </div>
 
-                            <div class="sm:col-span-2">
+                            <div x-show="selectedRequest?.description" class="rounded-xl bg-slate-50 p-3 sm:col-span-2">
                                 <p class="text-xs text-slate-500">Description</p>
                                 <p class="mt-1 text-sm leading-6 text-slate-700" x-text="selectedRequest?.description">
-                                </p>
-                            </div>
-
-                            <div class="sm:col-span-2">
-                                <p class="text-xs text-slate-500">Specifications</p>
-                                <p class="mt-1 text-sm leading-6 text-slate-700" x-text="selectedRequest?.specifications">
                                 </p>
                             </div>
                         </div>
@@ -1435,20 +1223,20 @@
                     <section>
                         <h3 class="mb-3 text-sm font-semibold text-slate-900">Delivery and Payment Preferences</h3>
 
-                        <div class="space-y-3 rounded-xl border border-slate-200 p-4">
-                            <div>
+                        <div class="grid gap-3 rounded-2xl border border-slate-200 bg-white p-3 sm:grid-cols-2 sm:p-4">
+                            <div class="rounded-xl bg-slate-50 p-3 sm:col-span-2">
                                 <p class="text-xs text-slate-500">Delivery Address</p>
                                 <p class="mt-1 text-sm leading-6 text-slate-800"
                                     x-text="selectedRequest?.delivery_address"></p>
                             </div>
 
-                            <div>
+                            <div class="rounded-xl bg-violet-50 p-3">
                                 <p class="text-xs text-slate-500">Preferred Payment Terms</p>
                                 <p class="mt-1 text-sm font-semibold text-slate-800"
                                     x-text="selectedRequest?.payment_preference"></p>
                             </div>
 
-                            <div>
+                            <div class="rounded-xl bg-slate-50 p-3 sm:col-span-2">
                                 <p class="text-xs text-slate-500">Buyer Notes</p>
                                 <p class="mt-1 text-sm leading-6 text-slate-700"
                                     x-text="selectedRequest?.notes || 'No additional notes.'"></p>
@@ -1475,7 +1263,7 @@
                 </div>
 
                 <div
-                    class="flex flex-col-reverse gap-3 border-t border-slate-100 bg-slate-50 px-6 py-4 sm:flex-row sm:justify-between">
+                    class="flex shrink-0 flex-col-reverse gap-3 border-t border-slate-100 bg-white px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
                     <button type="button" @click="closeDetails()"
                         class="rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-100">
                         Close
@@ -1499,21 +1287,23 @@
         <!-- SUBMIT QUOTATION MODAL -->
         <div x-show="quotationOpen" x-transition.opacity @click.self="quotationOpen = false"
             @keydown.escape.window="if (quotationOpen) quotationOpen = false"
-            class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4" style="display: none;"
-            role="dialog" aria-modal="true">
+            class="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/60 p-0 backdrop-blur-sm sm:items-center sm:p-4"
+            style="display: none;" role="dialog" aria-modal="true" aria-labelledby="submit-quotation-title">
 
             <div x-show="quotationOpen" x-transition
-                class="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white shadow-2xl">
+                class="flex max-h-[94vh] w-full max-w-3xl flex-col overflow-hidden rounded-t-2xl bg-white shadow-2xl sm:max-h-[92vh] sm:rounded-2xl">
 
                 <div
-                    class="sticky top-0 z-10 flex items-center justify-between border-b border-slate-100 bg-white px-6 py-4">
-                    <div>
-                        <h2 class="text-lg font-bold text-slate-900">Submit Quotation</h2>
-                        <p class="mt-1 text-sm text-violet-700" x-text="selectedRequest?.ref"></p>
+                    class="flex shrink-0 items-start justify-between gap-4 border-b border-slate-100 bg-gradient-to-r from-violet-50 via-white to-white px-5 py-4 sm:px-6">
+                    <div class="min-w-0">
+                        <p class="text-[11px] font-semibold uppercase tracking-wider text-violet-700">Supplier response</p>
+                        <h2 id="submit-quotation-title" class="mt-1 text-lg font-bold text-slate-900">Submit Quotation</h2>
+                        <p class="mt-1 truncate text-sm font-medium text-slate-600" x-text="selectedRequest?.ref"></p>
                     </div>
 
                     <button type="button" @click="quotationOpen = false"
-                        class="rounded-lg p-2 text-slate-400 hover:bg-slate-100">
+                        class="shrink-0 rounded-lg p-2 text-slate-400 transition hover:bg-white hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
+                        aria-label="Close">
                         <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M6 18L18 6M6 6l12 12" />
@@ -1521,42 +1311,59 @@
                     </button>
                 </div>
 
-                <div class="space-y-5 p-6">
+                <div class="min-h-0 flex-1 space-y-6 overflow-y-auto p-5 sm:p-6">
 
                     <!-- REQUEST SUMMARY -->
-                    <div class="rounded-xl bg-violet-50 p-4">
-                        <p class="text-xs font-semibold uppercase tracking-wide text-violet-700">Quotation For</p>
-                        <p class="mt-1 font-bold text-violet-950" x-text="selectedRequest?.item"></p>
-                        <p class="mt-1 text-sm text-violet-800">
-                            <span x-text="Number(selectedRequest?.quantity || 0).toLocaleString('en-US')"></span>
-                            <span x-text="selectedRequest?.unit"></span>
-                            · <span x-text="selectedRequest?.business"></span>
-                        </p>
+                    <div class="rounded-2xl border border-violet-100 bg-violet-50 p-4 sm:p-5">
+                        <p class="text-[11px] font-semibold uppercase tracking-wider text-violet-700">Quotation for</p>
+                        <div class="mt-2 flex flex-wrap items-end justify-between gap-3">
+                            <div>
+                                <p class="text-lg font-bold text-violet-950" x-text="selectedRequest?.item"></p>
+                                <p class="mt-1 text-sm text-violet-800" x-text="selectedRequest?.business"></p>
+                            </div>
+                            <span class="rounded-lg border border-violet-100 bg-white px-3 py-1.5 text-sm font-semibold text-violet-800">
+                                <span x-text="Number(selectedRequest?.quantity || 0).toLocaleString('en-US')"></span>
+                                <span x-text="selectedRequest?.unit"></span>
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="rounded-xl border border-slate-200 bg-white p-4">
+                        <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Supplier Available Colors</p>
+                        <div class="mt-2 flex flex-wrap gap-1.5">
+                            <template x-for="color in (selectedRequest?.colors || [])" :key="color.id">
+                                <span class="inline-flex items-center gap-1.5 rounded-full border border-violet-100 bg-white px-2.5 py-1.5 text-xs text-slate-700">
+                                    <span class="h-3.5 w-3.5 rounded-full border border-slate-300" :style="'background-color: ' + color.code"></span>
+                                    <span x-text="color.name"></span>
+                                </span>
+                            </template>
+                            <span x-show="!selectedRequest?.colors?.length" class="text-sm text-slate-400">No colors listed</span>
+                        </div>
                     </div>
 
                     <!-- PRICE -->
                     <section>
                         <h3 class="mb-3 text-sm font-semibold text-slate-900">Quotation Price</h3>
 
-                        <div class="grid gap-4 sm:grid-cols-2">
-                            <div>
+                        <div class="grid gap-3 sm:grid-cols-2">
+                            <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
                                 <label class="mb-2 block text-sm font-medium text-slate-700">
                                     Supplier Listed Unit Price
                                 </label>
-                                <div class="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-bold text-slate-800"
+                                <div class="mt-2 rounded-lg bg-white px-3 py-3 text-sm font-bold text-slate-800"
                                     x-text="formatMoney(selectedRequest?.unit_price)"></div>
                             </div>
 
-                            <div>
+                            <div class="rounded-xl border border-violet-100 bg-violet-50 p-4">
                                 <label class="mb-2 block text-sm font-medium text-slate-700">
                                     RFQ Total Amount
                                 </label>
-                                <div class="rounded-xl border border-violet-200 bg-violet-50 px-4 py-3 text-sm font-bold text-violet-800"
+                                <div class="mt-2 rounded-lg bg-white px-3 py-3 text-sm font-bold text-violet-800"
                                     x-text="formatMoney(selectedRequest?.rfq_total_amount)"></div>
                             </div>
                         </div>
 
-                        <p class="mt-2 text-xs text-slate-500">
+                        <p class="mt-3 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600">
                             Total quotation = requested quantity × unit price.
                         </p>
                     </section>
@@ -1646,48 +1453,42 @@
                                 class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-100"></textarea>
                         </div>
 
-                        <div class="mt-4">
-                            <label class="mb-2 block text-sm font-medium text-slate-700">
-                                Additional Payment Notes
-                            </label>
-
-                            <textarea rows="2" maxlength="1000" x-model="quotation.payment_note"
-                                placeholder="Additional payment information (optional)..."
-                                class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-100"></textarea>
-                        </div>
                     </section>
 
                     <!-- PAYMENT METHODS INCLUDED WITH THIS RFQ RESPONSE -->
                     <section class="rounded-xl border border-emerald-100 bg-emerald-50/60 p-4">
                         <div class="flex flex-wrap items-start justify-between gap-3">
                             <div>
-                                <h3 class="text-sm font-semibold text-slate-900">Payment Methods for This Quotation</h3>
+                                <h3 class="text-sm font-semibold text-slate-900">Payment Accounts for This Quotation</h3>
                                 <p class="mt-1 text-xs leading-5 text-slate-600">
-                                    Select from your saved supplier payment profile. The selected details and this
-                                    quotation's total are sent to the Business Owner with your response.
+                                    Select the account(s) you want to receive payment to. Only the selected accounts will be offered to the Business Owner.
                                 </p>
                             </div>
                             <button type="button"
-                                @click="quotationOpen = false; detailsOpen = false; selectedRequest = null; activeTab = 'payment-profile'"
+                                @click="window.location.href = paymentProfileUrl"
                                 class="text-xs font-semibold text-violet-700 hover:text-violet-900">
                                 Manage saved details
                             </button>
                         </div>
 
-                        <div x-show="paymentProfileSaved && paymentProfile.methods.length"
+                        <div x-show="supplierPaymentProfiles.length"
                             class="mt-4 grid gap-2 sm:grid-cols-2">
-                            <template x-for="method in paymentProfile.methods" :key="method">
-                                <label class="flex cursor-pointer items-center gap-3 rounded-lg border border-emerald-200 bg-white p-3">
-                                    <input type="checkbox" :value="method" x-model="quotation.payment_methods"
-                                        class="rounded border-slate-300 text-violet-600 focus:ring-violet-500">
-                                    <span class="text-sm font-medium text-slate-800" x-text="method"></span>
+                            <template x-for="payment in supplierPaymentProfiles" :key="payment.id">
+                                <label class="flex cursor-pointer items-start gap-3 rounded-lg border border-emerald-200 bg-white p-3">
+                                    <input type="checkbox" :value="String(payment.id)" x-model="quotation.payment_profile_ids"
+                                        class="mt-1 rounded border-slate-300 text-violet-600 focus:ring-violet-500">
+                                    <span class="min-w-0 flex-1">
+                                        <span class="block text-sm font-semibold text-slate-800" x-text="payment.payment_name"></span>
+                                        <span class="mt-1 block text-xs text-slate-500" x-text="payment.account_holder_name + ' · ' + payment.account_number"></span>
+                                    </span>
+                                    <img x-show="payment.image_url" :src="payment.image_url" :alt="payment.payment_name + ' QR code'" class="h-12 w-12 rounded border border-slate-200 object-contain">
                                 </label>
                             </template>
                         </div>
 
-                        <p x-show="!paymentProfileSaved || !paymentProfile.methods.length"
+                        <p x-show="!supplierPaymentProfiles.length"
                             class="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
-                            Save at least one payment method in your profile before submitting a quotation.
+                            Create a payment account in your Payment Profile before submitting a quotation.
                         </p>
                     </section>
 
@@ -1713,7 +1514,7 @@
                 </div>
 
                 <div
-                    class="flex flex-col-reverse gap-3 border-t border-slate-100 bg-slate-50 px-6 py-4 sm:flex-row sm:justify-end">
+                    class="flex shrink-0 flex-col-reverse gap-3 border-t border-slate-100 bg-white px-5 py-4 sm:flex-row sm:justify-end sm:px-6">
                     <button type="button" @click="quotationOpen = false"
                         class="rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-100">
                         Cancel

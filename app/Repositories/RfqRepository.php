@@ -8,6 +8,7 @@ use App\Models\Rfq;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 class RfqRepository extends BaseRepository implements RfqInterface
@@ -26,22 +27,95 @@ class RfqRepository extends BaseRepository implements RfqInterface
             ->orderByDesc('id')
             ->get();
 
-        $ownerRfqs = $rfqs->map(function (Rfq $rfq): array {
+        $supplierIds = $rfqs->flatMap(fn (Rfq $rfq) => $rfq->recipientRows->pluck('supplier_profile_id'))
+            ->filter()->unique()->values();
+        $materialIds = $rfqs->flatMap(fn (Rfq $rfq) => $rfq->lineItems->pluck('material_catalog_id'))
+            ->filter()->unique()->values();
+        $colorsBySupplierMaterial = DB::table('supplier_material_listings as listings')
+            ->join('supplier_material_listing_colors as listing_colors', 'listing_colors.supplier_material_listing_id', '=', 'listings.id')
+            ->join('colors', 'colors.id', '=', 'listing_colors.color_id')
+            ->whereIn('listings.supplier_profile_id', $supplierIds)
+            ->whereIn('listings.material_catalog_id', $materialIds)
+            ->get([
+                'listings.supplier_profile_id',
+                'listings.material_catalog_id',
+                'colors.id',
+                'colors.color_name',
+                'colors.color_code',
+            ])
+            ->groupBy(fn ($color): string => $color->supplier_profile_id . ':' . $color->material_catalog_id)
+            ->map(fn ($colors) => $colors->map(fn ($color): array => [
+                'id' => (int) $color->id,
+                'name' => $color->color_name,
+                'code' => $color->color_code,
+            ])->values()->all());
+
+        $ownerRfqs = $rfqs->map(function (Rfq $rfq) use ($colorsBySupplierMaterial): array {
             $firstItem = $rfq->lineItems->first();
             $recipientRows = $rfq->recipientRows;
 
             $quotes = $recipientRows
                 ->filter(fn ($recipient) => $recipient->quotation !== null)
-                ->map(function ($recipient): array {
+                ->map(function ($recipient) use ($rfq, $colorsBySupplierMaterial): array {
                     $quotation = $recipient->quotation;
                     $supplier = $recipient->supplierProfile;
+                    $supplierColors = $rfq->lineItems
+                        ->flatMap(fn ($item) => $colorsBySupplierMaterial->get(
+                            ($supplier?->id ?? 0) . ':' . $item->material_catalog_id,
+                            []
+                        ))
+                        ->unique('id')
+                        ->values();
                     $profile = $supplier?->paymentProfile;
-                    $details = $profile?->details ?: $quotation->payment_details ?: [];
+                    $methods = $quotation->payment_methods ?: ($profile?->methods ?: []);
+                    $details = $quotation->payment_details ?: ($profile?->details ?: []);
+                    $paymentOptions = [];
 
-                    foreach (['kpay', 'wavepay', 'other'] as $wallet) {
-                        $path = $details[$wallet]['qr_file'] ?? null;
-                        if ($path && !str_starts_with($path, 'http')) {
-                            $details[$wallet]['qr_url'] = Storage::disk('public')->url($path);
+                    foreach ($details as $key => $account) {
+                        if (!is_array($account)) {
+                            continue;
+                        }
+
+                        if (isset($account['payment_name'])) {
+                            $imagePath = $account['qr_file'] ?? null;
+                            $paymentOptions[] = [
+                                'id' => $account['payment_profile_id'] ?? $key,
+                                'payment_name' => $account['payment_name'],
+                                'account_holder_name' => $account['account_holder_name'] ?? '',
+                                'account_number' => $account['account_number'] ?? '',
+                                'image_url' => $imagePath
+                                    ? (str_starts_with($imagePath, 'http') ? $imagePath : Storage::disk('public')->url($imagePath))
+                                    : null,
+                            ];
+                        }
+                    }
+
+                    // Keep displaying account details saved by quotations made
+                    // before payment accounts became individually selectable.
+                    if (!$paymentOptions) {
+                        $legacyPayments = [
+                            'bank' => $details['bank'] ?? $details['Bank Transfer'] ?? null,
+                            'kpay' => $details['kpay'] ?? $details['KBZPay'] ?? null,
+                            'wavepay' => $details['wavepay'] ?? $details['WavePay'] ?? null,
+                            'other' => $details['other'] ?? $details['Other Mobile Wallet'] ?? null,
+                        ];
+                        foreach ($legacyPayments as $key => $account) {
+                            if (!is_array($account)) {
+                                continue;
+                            }
+
+                            $imagePath = $account['qr_file'] ?? null;
+                            $paymentOptions[] = [
+                                'id' => $key,
+                                'payment_name' => $key === 'bank'
+                                    ? ($account['bank_name'] ?? 'Bank Transfer')
+                                    : ($account['method_name'] ?? ['kpay' => 'KBZPay', 'wavepay' => 'WavePay', 'other' => 'Other Wallet'][$key]),
+                                'account_holder_name' => $account['account_name'] ?? '',
+                                'account_number' => $account['account_number'] ?? $account['phone'] ?? $account['account_id'] ?? '',
+                                'image_url' => $imagePath
+                                    ? (str_starts_with($imagePath, 'http') ? $imagePath : Storage::disk('public')->url($imagePath))
+                                    : null,
+                            ];
                         }
                     }
 
@@ -63,6 +137,7 @@ class RfqRepository extends BaseRepository implements RfqInterface
                         'id' => $quotation->id,
                         'number' => $quotation->quotation_number,
                         'supplier' => $supplier?->supplier_name,
+                        'colors' => $supplierColors,
                         'total_amount' => $quotation->total_amount === null
                             ? null
                             : (float) $quotation->total_amount,
@@ -70,8 +145,9 @@ class RfqRepository extends BaseRepository implements RfqInterface
                         'pending_amount' => $pendingAmount,
                         'remaining_amount' => $remainingAmount,
                         'payment_status' => $paymentStatus,
-                        'methods' => $profile?->methods ?: $quotation->payment_methods ?: [],
+                        'methods' => $methods,
                         'details' => $details,
+                        'payment_options' => $paymentOptions,
                         'status' => $paymentStatus,
                     ];
                 })
@@ -113,6 +189,12 @@ class RfqRepository extends BaseRepository implements RfqInterface
                 'unit' => $firstItem?->measurementUnit?->unit_symbol
                     ?: $firstItem?->measurementUnit?->unit_name
                     ?: '',
+                'colors' => $firstItem && $recipientRows->isNotEmpty()
+                    ? $colorsBySupplierMaterial->get(
+                        $recipientRows->first()->supplier_profile_id . ':' . $firstItem->material_catalog_id,
+                        []
+                    )
+                    : [],
                 'description' => $firstItem?->material?->description ?? '',
                 'specifications' => $firstItem?->specifications ?? '',
                 'delivery_date' => $rfq->required_date?->format('Y-m-d') ?? $rfq->required_date,

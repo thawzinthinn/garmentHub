@@ -1347,69 +1347,95 @@
         <!-- PAYMENT DETAILS MODAL -->
         <div x-show="paymentDetailsOpen" x-transition.opacity @click.self="paymentDetailsOpen = false"
             @keydown.escape.window="if (paymentDetailsOpen) paymentDetailsOpen = false"
-            class="fixed inset-0 z-[55] flex items-center justify-center bg-slate-950/60 p-4" style="display:none"
-            role="dialog" aria-modal="true">
-            <div x-show="paymentDetailsOpen" x-transition class="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl">
-                <div class="flex items-start justify-between">
-                    <div>
-                        <h2 class="text-lg font-bold text-slate-900">Payment Confirmation Details</h2>
-                        <p class="mt-1 text-sm text-slate-500" x-text="selectedOrder?.ref"></p>
+            class="fixed inset-0 z-[55] flex items-end justify-center bg-slate-950/60 p-0 backdrop-blur-sm sm:items-center sm:p-4"
+            style="display:none" role="dialog" aria-modal="true" aria-labelledby="payment-details-title">
+            <div x-show="paymentDetailsOpen" x-transition
+                class="flex max-h-[94vh] w-full max-w-2xl flex-col overflow-hidden rounded-t-2xl bg-white shadow-2xl sm:max-h-[92vh] sm:rounded-2xl">
+                <header class="flex shrink-0 items-start justify-between gap-4 border-b border-slate-100 bg-gradient-to-r from-violet-50 via-white to-white px-5 py-4 sm:px-6">
+                    <div class="min-w-0">
+                        <p class="text-[11px] font-semibold uppercase tracking-wider text-violet-700">Payment record</p>
+                        <h2 id="payment-details-title" class="mt-1 text-lg font-bold text-slate-900">Payment Confirmation Details</h2>
+                        <p class="mt-1 truncate text-sm font-medium text-slate-600" x-text="selectedOrder?.ref"></p>
                     </div>
                     <button type="button" @click="paymentDetailsOpen = false"
-                        class="rounded-lg p-2 text-slate-400 hover:bg-slate-100">✕</button>
-                </div>
-                <div class="mt-5 space-y-4" x-show="selectedPayment">
-                    <div class="rounded-xl bg-slate-50 p-4">
-                        <p class="text-xs text-slate-500">Payment Amount</p>
-                        <p class="mt-1 text-2xl font-bold text-slate-900" x-text="formatMoney(selectedPayment?.amount)">
-                        </p>
-                    </div>
-                    <div class="grid gap-4 sm:grid-cols-2">
-                        <div>
-                            <p class="text-xs text-slate-500">Payment Date</p>
-                            <p class="mt-1 text-sm font-semibold" x-text="formatDate(selectedPayment?.date)"></p>
+                        class="shrink-0 rounded-lg p-2 text-slate-400 transition hover:bg-white hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
+                        aria-label="Close payment details">
+                        <x-icon name="x" class="h-5 w-5" />
+                    </button>
+                </header>
+                <div class="min-h-0 flex-1 space-y-5 overflow-y-auto p-5 sm:p-6" x-show="selectedPayment">
+                    <section class="rounded-2xl border border-violet-100 bg-violet-50 p-4 sm:p-5">
+                        <p class="text-xs font-semibold uppercase tracking-wide text-violet-700">Payment amount</p>
+                        <p class="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl"
+                            x-text="formatMoney(selectedPayment?.amount)"></p>
+                    </section>
+
+                    <section class="grid gap-3 sm:grid-cols-2">
+                        <div class="rounded-xl border border-slate-200 bg-white p-3.5">
+                            <p class="text-xs font-medium text-slate-500">Payment date</p>
+                            <p class="mt-1.5 text-sm font-semibold text-slate-900" x-text="formatDate(selectedPayment?.date)"></p>
                         </div>
-                        <div>
-                            <p class="text-xs text-slate-500">Payment Method</p>
-                            <p class="mt-1 text-sm font-semibold" x-text="selectedPayment?.method"></p>
+                        <div class="rounded-xl border border-slate-200 bg-white p-3.5">
+                            <p class="text-xs font-medium text-slate-500">Payment method</p>
+                            <p class="mt-1.5 text-sm font-semibold text-slate-900" x-text="selectedPayment?.method || '—'"></p>
                         </div>
-                        <div>
-                            <p class="text-xs text-slate-500">Transaction Reference</p>
-                            <p class="mt-1 break-all text-sm font-semibold" x-text="selectedPayment?.reference"></p>
+                        <div class="rounded-xl border border-slate-200 bg-white p-3.5">
+                            <p class="text-xs font-medium text-slate-500">Transaction reference</p>
+                            <p class="mt-1.5 break-all text-sm font-semibold text-slate-900"
+                                x-text="selectedPayment?.reference || '—'"></p>
                         </div>
-                        <div>
-                            <p class="text-xs text-slate-500">Receipt</p>
-                            <p class="mt-1 break-all text-sm font-semibold text-violet-700"
-                                x-text="selectedPayment?.receipt || 'No receipt provided'"></p>
-                        </div>
-                        <div>
-                            <p class="text-xs text-slate-500">Verification Status</p><span
-                                class="mt-1 inline-flex rounded-full px-3 py-1 text-xs font-semibold ring-1 ring-inset"
+                        <div class="rounded-xl border border-slate-200 bg-white p-3.5">
+                            <p class="text-xs font-medium text-slate-500">Verification status</p>
+                            <span class="mt-2 inline-flex rounded-full px-3 py-1 text-xs font-semibold ring-1 ring-inset"
                                 :class="paymentStatusClass(selectedPayment?.status)"
-                                x-text="selectedPayment?.status"></span>
+                                x-text="selectedPayment?.status || 'Unknown'"></span>
                         </div>
-                        <div>
-                            <p class="text-xs text-slate-500">Verification Date</p>
-                            <p class="mt-1 text-sm font-semibold"
-                                x-text="selectedPayment?.verified_at ? formatDate(selectedPayment?.verified_at) : 'Not verified yet'">
-                            </p>
+                        <div class="rounded-xl border border-slate-200 bg-white p-3.5">
+                            <p class="text-xs font-medium text-slate-500">Verification date</p>
+                            <p class="mt-1.5 text-sm font-semibold text-slate-900"
+                                x-text="selectedPayment?.verified_at ? formatDate(selectedPayment?.verified_at) : 'Not verified yet'"></p>
                         </div>
-                    </div>
-                    <div class="rounded-xl border border-slate-200 p-4">
-                        <p class="text-xs font-semibold text-slate-500">Buyer Note</p>
-                        <p class="mt-1 text-sm leading-6 text-slate-700"
+                    </section>
+
+                    <section>
+                        <div class="mb-2 flex items-center justify-between gap-3">
+                            <h3 class="text-sm font-semibold text-slate-900">Receipt</h3>
+                            <a x-show="selectedPayment?.receipt" :href="selectedPayment?.receipt"
+                                target="_blank" rel="noopener"
+                                class="inline-flex items-center gap-1.5 text-xs font-semibold text-violet-700 hover:text-violet-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
+                                aria-label="Open receipt image in a new tab">
+                                Open full image
+                                <x-icon name="arrow-up-right" class="h-3.5 w-3.5" />
+                            </a>
+                        </div>
+                        <a x-show="selectedPayment?.receipt" :href="selectedPayment?.receipt"
+                            target="_blank" rel="noopener"
+                            class="group block overflow-hidden rounded-xl border border-slate-200 bg-slate-50 p-2 transition hover:border-violet-200 hover:bg-violet-50/40"
+                            aria-label="Open receipt image in a new tab">
+                            <img :src="selectedPayment?.receipt" alt="Buyer payment receipt"
+                                class="mx-auto max-h-80 w-full rounded-lg object-contain">
+                        </a>
+                        <p x-show="!selectedPayment?.receipt"
+                            class="rounded-xl border border-dashed border-slate-300 px-4 py-8 text-center text-sm text-slate-500">
+                            No receipt was provided for this payment.
+                        </p>
+                    </section>
+
+                    <section class="rounded-xl border border-slate-200 bg-white p-4">
+                        <h3 class="text-xs font-semibold uppercase tracking-wide text-slate-500">Buyer note</h3>
+                        <p class="mt-2 text-sm leading-6 text-slate-700"
                             x-text="selectedPayment?.buyer_note || 'No buyer note.'"></p>
-                    </div>
-                    <div class="rounded-xl border border-violet-100 bg-violet-50 p-4">
-                        <p class="text-xs font-semibold text-violet-700">Supplier Verification Note</p>
-                        <p class="mt-1 text-sm leading-6 text-violet-900"
+                    </section>
+                    <section class="rounded-xl border border-violet-100 bg-violet-50 p-4">
+                        <h3 class="text-xs font-semibold uppercase tracking-wide text-violet-700">Supplier verification note</h3>
+                        <p class="mt-2 text-sm leading-6 text-violet-900"
                             x-text="selectedPayment?.supplier_note || 'No verification note yet.'"></p>
-                    </div>
+                    </section>
                 </div>
-                <div class="mt-6 flex justify-end">
+                <footer class="flex shrink-0 justify-end border-t border-slate-100 bg-white px-5 py-4 sm:px-6">
                     <button type="button" @click="paymentDetailsOpen = false"
-                        class="rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-800">Close</button>
-                </div>
+                        class="rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500 focus-visible:ring-offset-2">Close</button>
+                </footer>
             </div>
         </div>
 

@@ -16,7 +16,7 @@ class RecordRfqPaymentRequest extends FormRequest
         return [
             'quotation_id' => ['required', 'integer'],
             'amount' => ['required', 'numeric', 'gt:0'],
-            'payment_method' => ['required', 'string', 'max:80'],
+            'payment_method' => ['required', 'string', 'max:100'],
             'transaction_reference' => ['nullable', 'string', 'max:150'],
             'paid_at' => ['required', 'date'],
             'screenshot' => ['required', 'image', 'mimes:png,jpg,jpeg', 'max:5120'],

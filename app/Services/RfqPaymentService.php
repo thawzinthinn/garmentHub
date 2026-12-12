@@ -18,6 +18,8 @@ class RfqPaymentService
         return DB::transaction(function () use ($rfqId, $quotationId, $userId, $data, $screenshot): int {
             $quotation = $this->payments->quotationForRfq($rfqId, $quotationId, true);
             abort_unless($quotation, 422, 'Quotation does not belong to this RFQ.');
+            $allowedMethods = json_decode($quotation->payment_methods ?? '[]', true) ?: [];
+            abort_unless(in_array($data['payment_method'], $allowedMethods, true), 422, 'Select a payment account offered with this quotation.');
 
             $total = (float) ($quotation->total_amount ?? 0);
             $reserved = $this->payments->reservedPaymentAmount($quotationId);

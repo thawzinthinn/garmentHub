@@ -45,6 +45,16 @@
                             <span :class="{ 'lg:hidden': sidebarCollapsed }">Payment History</span>
                         </a>
                     @endcan
+                    @can('view material requests')
+                        <a href="{{ route('supplier.payment_profiles.index', ['roleSlug' => $activeRoleSlug]) }}" @click="sidebarOpen = false"
+                            @class([
+                                'sidebar-link',
+                                'sidebar-link-active' => request()->routeIs('supplier.payment_profiles.*'),
+                            ]) :title="sidebarCollapsed ? 'Payment Profile' : null">
+                            <x-icon name="wallet" class="h-[18px] w-[18px] shrink-0" />
+                            <span :class="{ 'lg:hidden': sidebarCollapsed }">Payment Profile</span>
+                        </a>
+                    @endcan
                     @can('view shipments and delivery')
                         <a href="{{ $moduleLink('shipments-delivery') }}" @click="sidebarOpen = false"
                             @class([

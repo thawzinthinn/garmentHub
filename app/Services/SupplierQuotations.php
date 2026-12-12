@@ -8,7 +8,10 @@ use Illuminate\Support\Str;
 
 class SupplierQuotations
 {
-    public function __construct(private readonly SupplierQuotationRepository $quotations)
+    public function __construct(
+        private readonly SupplierQuotationRepository $quotations,
+        private readonly SupplierPaymentProfileService $paymentProfiles
+    )
     {
     }
 
@@ -17,7 +20,13 @@ class SupplierQuotations
         $supplierId = $this->quotations->supplierProfileId($userId);
         abort_unless($supplierId, 403, 'Supplier profile not found.');
 
-        return DB::transaction(function () use ($supplierId, $data): array {
+        return DB::transaction(function () use ($supplierId, $userId, $data): array {
+            $paymentData = $this->paymentProfiles->quotationPaymentDataForUser(
+                $userId,
+                $data['payment_profile_ids']
+            );
+            $data = array_merge($data, $paymentData);
+
             $recipient = $this->quotations->recipient((int) $data['rfq_recipient_id'], (int) $data['rfq_id'], $supplierId, true);
             abort_unless($recipient, 404, 'This RFQ was not sent to your supplier account.');
 

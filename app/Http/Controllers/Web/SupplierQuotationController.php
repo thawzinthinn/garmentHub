@@ -3,30 +3,17 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\SaveSupplierPaymentProfileRequest;
 use App\Http\Requests\DeclineSupplierRfqRequest;
 use App\Http\Requests\StoreSupplierQuotationRequest;
-use App\Services\SupplierPaymentProfileService;
 use App\Services\SupplierQuotations;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class SupplierQuotationController extends Controller
 {
-    public function __construct(private readonly SupplierPaymentProfileService $paymentProfiles, private readonly SupplierQuotations $quotations)
+    public function __construct(private readonly SupplierQuotations $quotations)
     {
         parent::__construct();
-    }
-
-    public function savePaymentProfile(SaveSupplierPaymentProfileRequest $request): JsonResponse
-    {
-        $profile = $this->paymentProfiles->save(
-            (int) $request->user()->id,
-            $request->validated(),
-            $request->file('qr_files', [])
-        );
-
-        return response()->json(['message' => __('Payment profile saved.')] + $profile);
     }
 
     public function submitQuotation(StoreSupplierQuotationRequest $request): JsonResponse

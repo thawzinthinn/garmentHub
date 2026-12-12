@@ -41,11 +41,13 @@ use App\Repositories\roleRepository;
 use App\Services\configFiles;
 use Illuminate\Support\ServiceProvider;
 use App\Contracts\SupplierMaterialListingInterface;
+use App\Contracts\SupplierPaymentProfileInterface;
 use App\Contracts\SupplierMarketplaceInterface;
 use App\Contracts\SupplierManagementInterface;
 use App\Repositories\SupplierMarketplaceRepository;
 use App\Repositories\SupplierManagementRepository;
 use App\Repositories\SupplierMaterialListingRepository;
+use App\Repositories\SupplierPaymentProfileRepository;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -65,6 +67,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(MediaInterface::class, MediaRepository::class);
         $this->app->bind(configFiles::class);
         $this->app->bind(SupplierMaterialListingInterface::class,SupplierMaterialListingRepository::class);
+        $this->app->bind(SupplierPaymentProfileInterface::class, SupplierPaymentProfileRepository::class);
         $this->app->bind(SupplierMarketplaceInterface::class, SupplierMarketplaceRepository::class);
         $this->app->bind(RfqInterface::class, RfqRepository::class);
         $this->app->bind(PurchaseOrderInterface::class, PurchaseOrderRepository::class);

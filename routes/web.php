@@ -26,6 +26,7 @@ use App\Http\Controllers\Web\MarketplaceMonitoringController;
 use App\Http\Controllers\Web\AccessRequestController;
 use App\Http\Controllers\Web\ReportsAnalyticsController;
 use App\Http\Controllers\Web\SupplierQuotationController;
+use App\Http\Controllers\Web\SupplierPaymentProfileController;
 use App\Http\Controllers\Web\SupplierMarketplaceController;
 use App\Support\AdminDashboardAccess;
 use App\Models\SupplierProfile;
@@ -82,9 +83,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::prefix('supplier')->name('supplier.')->group(function (): void {
         Route::post('/quotations', [SupplierQuotationController::class, 'submitQuotation'])
             ->name('quotations.store');
-
-        Route::post('/payment-profile', [SupplierQuotationController::class, 'savePaymentProfile'])
-            ->name('payment-profile.save');
 
         Route::post('/payment-records/{id}/review', [RfqController::class, 'reviewPayment'])
             ->whereNumber('id')
@@ -419,6 +417,19 @@ Route::middleware(['auth', 'resolve.role.dashboard', 'share.active.role'])
     ->group(function (): void {
         Route::get('/supplier-material-requests', [SupplierMaterialRequestController::class, 'index'])
             ->name('supplier.material_requests.index');
+
+        Route::get('/supplier-payment-profile', [SupplierPaymentProfileController::class, 'index'])
+            ->name('supplier.payment_profiles.index');
+        Route::get('/supplier-payment-profile/create', [SupplierPaymentProfileController::class, 'create'])
+            ->name('supplier.payment_profiles.create');
+        Route::post('/supplier-payment-profile', [SupplierPaymentProfileController::class, 'store'])
+            ->name('supplier.payment_profiles.store');
+        Route::get('/supplier-payment-profile/{profile}', [SupplierPaymentProfileController::class, 'show'])
+            ->whereNumber('profile')->name('supplier.payment_profiles.show');
+        Route::get('/supplier-payment-profile/{profile}/edit', [SupplierPaymentProfileController::class, 'edit'])
+            ->whereNumber('profile')->name('supplier.payment_profiles.edit');
+        Route::put('/supplier-payment-profile/{profile}', [SupplierPaymentProfileController::class, 'update'])
+            ->whereNumber('profile')->name('supplier.payment_profiles.update');
     });
 
 Route::middleware(['auth', 'resolve.role.dashboard', 'share.active.role'])

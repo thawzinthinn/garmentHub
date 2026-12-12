@@ -88,7 +88,7 @@ return [
                 'lineItems.measurementUnit:id,unit_name,unit_symbol',
                 'recipientRows:id,rfq_id,supplier_profile_id,response_status_id,responded_at',
                 'recipientRows.supplierProfile:id,supplier_name',
-                'recipientRows.supplierProfile.paymentProfile:id,supplier_profile_id,methods,details',
+                'recipientRows.supplierProfile.paymentProfile',
                 'recipientRows.responseStatus:id,value',
                 'recipientRows.quotation:id,rfq_recipient_id,quotation_number,payment_methods,payment_details,total_amount',
                 'recipientRows.quotation.paymentTransactions:id,quotation_id,amount,status',

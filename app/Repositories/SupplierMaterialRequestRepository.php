@@ -3,6 +3,7 @@
 namespace App\Repositories;
 
 use App\Models\SupplierProfile;
+use App\Models\SupplierMaterialListing;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Auth;
@@ -116,6 +117,7 @@ class SupplierMaterialRequestRepository extends BaseRepository
                 'rfqs.notes',
                 'recipients.responded_at',
                 'items.id as rfq_item_id',
+                'items.material_catalog_id',
                 'businesses.business_name',
                 'business_owners.first_name as owner_first_name',
                 'business_owners.middle_name as owner_middle_name',
@@ -150,7 +152,20 @@ class SupplierMaterialRequestRepository extends BaseRepository
                 'quote_items.total_amount as line_total',
             ]);
 
-        $incoming = $rows->map(function (object $rfq): array {
+        $colorsByMaterial = SupplierMaterialListing::query()
+            ->with('colors:id,color_name,color_code')
+            ->where('supplier_profile_id', $supplierProfileId)
+            ->whereIn('material_catalog_id', $rows->pluck('material_catalog_id')->filter()->unique())
+            ->get(['id', 'material_catalog_id'])
+            ->keyBy('material_catalog_id')
+            ->map(fn (SupplierMaterialListing $listing): array => $listing->colors
+                ->map(fn ($color): array => [
+                    'id' => (int) $color->id,
+                    'name' => $color->color_name,
+                    'code' => $color->color_code,
+                ])->values()->all());
+
+        $incoming = $rows->map(function (object $rfq) use ($colorsByMaterial): array {
             $quotationTotal = (float) ($rfq->quotation_total_amount ?? 0);
             $paidAmount = (float) ($rfq->payment_paid_amount ?? 0);
             $pendingAmount = (float) ($rfq->payment_pending_amount ?? 0);
@@ -187,6 +202,7 @@ class SupplierMaterialRequestRepository extends BaseRepository
                     : null,
                 'deadline' => $rfq->quotation_deadline,
                 'item' => $rfq->material_name ?: 'Material request',
+                'colors' => $colorsByMaterial->get($rfq->material_catalog_id, []),
                 'category' => 'Materials',
                 'quantity' => (float) ($rfq->requested_quantity ?? 0),
                 'rfq_total_amount' => $rfq->rfq_total_amount === null
@@ -226,7 +242,7 @@ class SupplierMaterialRequestRepository extends BaseRepository
         $history = $rows
             ->filter(fn(object $rfq): bool => $rfq->unit_price !== null
                 || $rfq->response_status_key === 'rejected')
-            ->map(function (object $rfq): array {
+            ->map(function (object $rfq) use ($colorsByMaterial): array {
                 $quotationTotal = (float) ($rfq->quotation_total_amount ?? 0);
                 $paidAmount = (float) ($rfq->payment_paid_amount ?? 0);
                 $pendingAmount = (float) ($rfq->payment_pending_amount ?? 0);
@@ -246,6 +262,7 @@ class SupplierMaterialRequestRepository extends BaseRepository
                     'rfq_ref' => $rfq->rfq_number,
                     'business' => $this->buyerDisplayName($rfq),
                     'item' => $rfq->material_name ?: 'Material request',
+                    'colors' => $colorsByMaterial->get($rfq->material_catalog_id, []),
                     'quantity' => (float) ($rfq->offered_quantity ?? $rfq->requested_quantity ?? 0),
                     'unit' => $rfq->unit_symbol ?: $rfq->unit_name ?: '',
                     'unit_price' => (float) ($rfq->unit_price ?? 0),

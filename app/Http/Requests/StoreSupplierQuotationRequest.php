@@ -25,9 +25,8 @@ class StoreSupplierQuotationRequest extends FormRequest
             'payment_terms' => ['required', Rule::in(['Full Advance', 'Partial Advance', 'Payment on Delivery', 'Credit', 'Custom'])],
             'advance_percentage' => ['nullable', 'integer', 'between:1,100'],
             'payment_note' => ['nullable', 'string', 'max:2000'],
-            'payment_methods' => ['required', 'array', 'min:1'],
-            'payment_methods.*' => ['required', 'string', Rule::in(['KBZPay', 'WavePay', 'Bank Transfer', 'Other Mobile Wallet'])],
-            'payment_details' => ['nullable', 'array'],
+            'payment_profile_ids' => ['required', 'array', 'min:1'],
+            'payment_profile_ids.*' => ['required', 'integer', 'distinct', 'exists:supplier_payment_profiles,id'],
             'notes' => ['nullable', 'string', 'max:5000'],
         ];
     }

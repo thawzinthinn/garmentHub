@@ -154,7 +154,7 @@
                             <th class="px-3 py-3">{{ __('Delivery Address') }}</th>
                             <th class="px-3 py-3">{{ __('Payment') }}</th>
                             <th class="px-3 py-3">{{ __('Status') }}</th>
-                            <th class="px-3 py-3 text-right">{{ __('Action') }}</th>
+                            <th class="w-[210px] px-4 py-3 text-right">{{ __('Action') }}</th>
                         </tr>
                     </thead>
 
@@ -169,6 +169,14 @@
                                     <p class="mt-0.5 max-w-[160px] truncate font-medium text-slate-800"
                                         :title="rfq.item" x-text="rfq.item"></p>
                                     <p class="mt-0.5 text-[10px] text-slate-400" x-text="rfq.category"></p>
+                                    <div class="mt-1 flex flex-wrap gap-1">
+                                        <template x-for="color in (rfq.colors || [])" :key="color.id">
+                                            <span class="inline-flex items-center gap-1 rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] text-slate-600">
+                                                <span class="h-2.5 w-2.5 rounded-full border border-slate-300" :style="'background-color: ' + color.code"></span>
+                                                <span x-text="color.name"></span>
+                                            </span>
+                                        </template>
+                                    </div>
                                 </td>
 
                                 {{-- Supplier --}}
@@ -230,22 +238,24 @@
                                 </td>
 
                                 {{-- Action --}}
-                                <td class="px-3 py-3 text-right">
-                                    <button type="button" x-show="canMakePayment(rfq)"
-                                        @click="openDetails(rfq)"
-                                        class="mr-1 inline-flex items-center rounded-lg bg-green-600 px-2.5 py-1.5 text-[11px] font-semibold text-white hover:bg-green-700">
-                                        {{ __('Make Payment') }}
-                                    </button>
-                                    <button type="button" @click="openDetails(rfq)"
-                                        class="inline-flex items-center gap-1 rounded-lg border border-violet-200 px-2.5 py-1.5 text-[11px] font-semibold text-violet-700 transition hover:bg-violet-600 hover:text-white">
-                                        <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor"
-                                            viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
-                                                d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z" />
-                                            <circle cx="12" cy="12" r="2.5" stroke-width="1.8" />
-                                        </svg>
-                                        {{ __('View') }}
-                                    </button>
+                                <td class="whitespace-nowrap px-4 py-3 text-right">
+                                    <div class="flex items-center justify-end gap-2">
+                                        <button type="button" x-show="canMakePayment(rfq)"
+                                            @click="openDetails(rfq)"
+                                            class="inline-flex h-9 items-center rounded-lg bg-green-600 px-3 text-xs font-semibold text-white shadow-sm transition hover:bg-green-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:ring-offset-2">
+                                            {{ __('Make Payment') }}
+                                        </button>
+                                        <button type="button" @click="openDetails(rfq)"
+                                            class="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition hover:border-violet-200 hover:bg-violet-50 hover:text-violet-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2">
+                                            <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor"
+                                                viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                                                    d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z" />
+                                                <circle cx="12" cy="12" r="2.5" stroke-width="1.8" />
+                                            </svg>
+                                            {{ __('View') }}
+                                        </button>
+                                    </div>
                                 </td>
 
                             </tr>
@@ -367,6 +377,15 @@
                                     </div>
                                     <p class="mt-2 font-semibold text-slate-900" x-text="selectedRfq.item || '—'"></p>
                                     <p class="mt-1 text-xs text-slate-500" x-text="selectedRfq.category || '—'"></p>
+                                    <div class="mt-2 flex flex-wrap gap-1.5">
+                                        <template x-for="color in (selectedRfq.colors || [])" :key="color.id">
+                                            <span class="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2 py-1 text-[11px] text-slate-600">
+                                                <span class="h-3 w-3 rounded-full border border-slate-300" :style="'background-color: ' + color.code"></span>
+                                                <span x-text="color.name"></span>
+                                            </span>
+                                        </template>
+                                        <span x-show="!selectedRfq.colors?.length" class="text-xs text-slate-400">No colors listed</span>
+                                    </div>
                                 </div>
 
                                 <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 sm:col-span-2">
@@ -459,7 +478,7 @@
                         <section x-show="selectedRfq.quotations?.length" class="space-y-3">
                             <div>
                                 <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">
-                                    {{ __('Supplier Payment Profile') }}</h3>
+                                    {{ __('Supplier Payment Accounts') }}</h3>
                                 <p class="mt-1 text-sm text-slate-500">
                                     {{ __('Use these details to pay the supplier for the accepted quotation.') }}</p>
                             </div>
@@ -471,6 +490,18 @@
                                     </div>
                                     <p class="text-sm font-bold text-violet-800"
                                         x-text="formatMoney(quote.total_amount)"></p>
+                                    <div>
+                                        <p class="text-xs font-medium text-slate-500">Supplier available colors</p>
+                                        <div class="mt-2 flex flex-wrap gap-1.5">
+                                            <template x-for="color in (quote.colors || [])" :key="color.id">
+                                                <span class="inline-flex items-center gap-1.5 rounded-full border border-violet-100 bg-white px-2 py-1 text-[11px] text-slate-700">
+                                                    <span class="h-3 w-3 rounded-full border border-slate-300" :style="'background-color: ' + color.code"></span>
+                                                    <span x-text="color.name"></span>
+                                                </span>
+                                            </template>
+                                            <span x-show="!quote.colors?.length" class="text-xs text-slate-400">No colors listed</span>
+                                        </div>
+                                    </div>
                                     <div class="grid gap-2 rounded-lg bg-white p-3 text-sm sm:grid-cols-3">
                                         <p><span class="text-slate-500">Paid:</span> <strong x-text="formatMoney(quote.paid_amount)"></strong></p>
                                         <p><span class="text-slate-500">Remaining:</span> <strong class="text-violet-700" x-text="formatMoney(quote.remaining_amount)"></strong></p>
@@ -480,31 +511,15 @@
                                         x-text="formatMoney(quote.pending_amount) + ' pending supplier verification'"></p>
                                     <p class="text-sm font-medium text-violet-800"
                                         x-text="(quote.methods || []).join(', ') || 'No payment methods saved'"></p>
-                                    <template x-if="quote.methods?.includes('Bank Transfer') && quote.details?.bank">
-                                        <div class="rounded-lg bg-white p-3 text-sm">
-                                            <p><strong>Bank:</strong> <span x-text="quote.details.bank.bank_name"></span>
-                                            </p>
-                                            <p><strong>Account name:</strong> <span
-                                                    x-text="quote.details.bank.account_name"></span></p>
-                                            <p><strong>Account number:</strong> <span
-                                                    x-text="quote.details.bank.account_number"></span></p>
-                                        </div>
-                                    </template>
-                                    <template x-for="wallet in ['kpay', 'wavepay', 'other']" :key="wallet">
-                                        <div x-show="quote.details?.[wallet]" class="rounded-lg bg-white p-3 text-sm">
-                                            <p class="font-semibold"
-                                                x-text="wallet === 'kpay' ? 'KBZPay' : (wallet === 'wavepay' ? 'WavePay' : 'Other Wallet')">
-                                            </p>
-                                            <p x-show="quote.details?.[wallet]?.method_name"
-                                                x-text="quote.details[wallet].method_name"></p>
-                                            <p><strong>Account:</strong> <span
-                                                    x-text="quote.details[wallet]?.account_name"></span></p>
-                                            <p><strong>Phone / ID:</strong> <span
-                                                    x-text="quote.details[wallet]?.phone || quote.details[wallet]?.account_id"></span>
-                                            </p>
-                                            <img x-show="quote.details[wallet]?.qr_url" :src="quote.details[wallet].qr_url"
-                                                class="mt-2 h-32 w-32 rounded border bg-white object-contain p-1"
-                                                alt="Supplier payment QR">
+                                    <template x-for="payment in (quote.payment_options || [])" :key="payment.id">
+                                        <div class="grid gap-3 rounded-lg bg-white p-3 text-sm sm:grid-cols-[1fr_auto]">
+                                            <div>
+                                                <p class="font-semibold text-slate-900" x-text="payment.payment_name"></p>
+                                                <p class="mt-1"><strong>Account holder:</strong> <span x-text="payment.account_holder_name"></span></p>
+                                                <p><strong>Account number:</strong> <span x-text="payment.account_number"></span></p>
+                                            </div>
+                                            <img x-show="payment.image_url" :src="payment.image_url" :alt="payment.payment_name + ' payment QR'"
+                                                class="h-28 w-28 rounded border border-slate-200 bg-white object-contain p-1">
                                         </div>
                                     </template>
                                 </article>
@@ -646,6 +661,14 @@
                                     <option :value="method" x-text="method"></option>
                                 </template>
                             </select>
+                            <template x-for="payment in (selectedPaymentQuotation?.payment_options || []).filter(option => option.payment_name === paymentRecord.method)" :key="payment.id">
+                                <div class="mt-3 rounded-xl border border-green-100 bg-green-50/60 p-3 font-normal">
+                                    <p class="font-semibold text-slate-900" x-text="payment.payment_name"></p>
+                                    <p class="mt-1 text-xs text-slate-600" x-text="'Account holder: ' + payment.account_holder_name"></p>
+                                    <p class="text-xs text-slate-600" x-text="'Account number: ' + payment.account_number"></p>
+                                    <img x-show="payment.image_url" :src="payment.image_url" :alt="payment.payment_name + ' payment QR'" class="mt-3 h-36 w-36 rounded-lg border border-slate-200 bg-white object-contain p-2">
+                                </div>
+                            </template>
                         </label>
 
                         <label class="text-sm font-semibold text-slate-700">

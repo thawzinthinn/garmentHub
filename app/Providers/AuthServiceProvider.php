@@ -16,6 +16,7 @@ use App\Models\Rfq;
 use App\Models\RfqRecipient;
 use App\Models\Role;
 use App\Models\SupplierMaterialListing;
+use App\Models\SupplierPaymentProfile;
 use App\Models\SupplierProfile;
 use App\Models\User;
 use App\Policies\ClientProfilePolicy;
@@ -32,6 +33,7 @@ use App\Policies\RfqPolicy;
 use App\Policies\RfqRecipientPolicy;
 use App\Policies\RolePolicy;
 use App\Policies\SupplierMaterialListingPolicy;
+use App\Policies\SupplierPaymentProfilePolicy;
 use App\Policies\SupplierManagementPolicy;
 use App\Policies\UserPolicy;
 use App\Support\AdminDashboardAccess;
@@ -56,6 +58,7 @@ class AuthServiceProvider extends ServiceProvider
         RfqRecipient::class => RfqRecipientPolicy::class,
         PurchaseOrder::class => PurchaseOrderPolicy::class,
         SupplierMaterialListing::class => SupplierMaterialListingPolicy::class,
+        SupplierPaymentProfile::class => SupplierPaymentProfilePolicy::class,
         SupplierProfile::class => SupplierManagementPolicy::class,
     ];
 

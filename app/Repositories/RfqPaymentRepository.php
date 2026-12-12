@@ -16,7 +16,7 @@ class RfqPaymentRepository
             $query->lockForUpdate();
         }
 
-        return $query->first(['q.id', 'q.total_amount', 'recipients.supplier_profile_id']);
+        return $query->first(['q.id', 'q.total_amount', 'q.payment_methods', 'recipients.supplier_profile_id']);
     }
 
     public function reservedPaymentAmount(int $quotationId): float

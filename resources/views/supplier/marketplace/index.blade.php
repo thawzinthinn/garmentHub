@@ -805,6 +805,17 @@
                                                             <p class="mt-1 text-xs text-slate-400"
                                                                 x-text="item.minimum ? 'Minimum order: ' + item.minimum : ''">
                                                             </p>
+                                                            <div class="mt-2 flex flex-wrap gap-1.5">
+                                                                <template x-if="!item.colors?.length">
+                                                                    <span class="text-xs text-slate-400">No colors listed</span>
+                                                                </template>
+                                                                <template x-for="color in (item.colors || [])" :key="color.id">
+                                                                    <span class="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2 py-1 text-[11px] text-slate-600">
+                                                                        <span class="h-3 w-3 rounded-full border border-slate-300" :style="'background-color: ' + color.code"></span>
+                                                                        <span x-text="color.name"></span>
+                                                                    </span>
+                                                                </template>
+                                                            </div>
                                                         </div>
                                                     </div>
 
