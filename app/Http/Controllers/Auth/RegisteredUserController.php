@@ -28,13 +28,15 @@ class RegisteredUserController extends Controller
 
     public function showRegistrationForm(): View
     {
-        return view('auth.register');
+        return view('auth.register', [
+            'employeeBusinesses' => $this->registrationService->employeeRegistrationBusinesses(),
+        ]);
     }
 
     public function storeWeb(RegisterRequest $request): RedirectResponse
     {
         if (! ReCaptcha::verify($request->input('recaptcha_token'), 'register')) {
-            return back()->withInput($request->only('name', 'email'))
+            return back()->withInput($request->only('name', 'email', 'account_type', 'business_owner_id'))
                 ->withErrors([
                     'recaptcha_token' => 'Security verification failed. Please try again.',
                 ]);
@@ -49,7 +51,7 @@ class RegisteredUserController extends Controller
             'email' => $email,
             'password' => $validated['password'],
             'account_type' => $validated['account_type'],
-            'employee_position' => $validated['employee_position'] ?? null,
+            'business_owner_id' => $validated['business_owner_id'] ?? null,
         ]);
 
         $request->session()->put('pending_registration_email', $email);

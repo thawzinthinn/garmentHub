@@ -105,5 +105,13 @@ return [
             'media:id,mediable_id,mediable_type,url,original_filename,mime_type,size,uploaded_at',
         ],
     ],
+    App\Models\AssignedProductionPlan::class => [
+        'owner' => ['label' => 'email'],
+        'employee' => ['label' => 'email'],
+        'eager_load' => [
+            'owner:id,first_name,middle_name,last_name,email',
+            'employee:id,first_name,middle_name,last_name,email',
+        ],
+    ],
     ],
 ];

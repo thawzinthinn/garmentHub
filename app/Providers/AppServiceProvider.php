@@ -22,6 +22,10 @@ use App\Contracts\roleInterface;
 use App\Contracts\UserInterface;
 use App\Repositories\ClientProfileRepository;
 use App\Repositories\AccessRequestRepository;
+use App\Contracts\ProductionPlanInterface;
+use App\Repositories\ProductionPlanRepository;
+use App\Contracts\WageLedgerInterface;
+use App\Repositories\WageLedgerRepository;
 use App\Repositories\ColorRepository;
 use App\Repositories\BusinessManagementRepository;
 use App\Repositories\CommonTableRepository;
@@ -76,6 +80,8 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(MarketplaceMonitoringInterface::class, MarketplaceMonitoringRepository::class);
         $this->app->bind(ReportsAnalyticsInterface::class, ReportsAnalyticsRepository::class);
         $this->app->bind(AccessRequestInterface::class, AccessRequestRepository::class);
+        $this->app->bind(ProductionPlanInterface::class, ProductionPlanRepository::class);
+        $this->app->bind(WageLedgerInterface::class, WageLedgerRepository::class);
     }
 
     public function boot(): void

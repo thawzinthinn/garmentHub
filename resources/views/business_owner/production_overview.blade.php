@@ -44,16 +44,6 @@
                     Overview
                 </button>
 
-                <button type="button" @click="activeTab = 'plans'"
-                    :class="activeTab === 'plans'
-                        ?
-                        'border-purple-700 text-purple-700' :
-                        'border-transparent text-slate-500 hover:text-slate-700'"
-                    class="inline-flex items-center gap-2 border-b-2 px-1 py-4 text-sm font-semibold transition">
-                    <x-icon name="clipboard-list" class="h-4 w-4" />
-                    Production Plans
-                    <span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-600" x-text="plans.length"></span>
-                </button>
             </nav>
         </div>
 
@@ -211,7 +201,7 @@
                             A quick look at your production plans.
                         </p>
                     </div>
-                    <button type="button" @click="activeTab = 'plans'"
+                    <button type="button" @click="window.location.href = '{{ route('role.production-plans.index', ['roleSlug' => request()->route('roleSlug')]) }}'"
                         class="text-sm font-semibold text-purple-700 hover:text-purple-900">
                         View All Plans →
                     </button>
@@ -262,168 +252,6 @@
                             </template>
                         </tbody>
                     </table>
-                </div>
-            </div>
-        </div>
-
-        {{-- ====================================================== --}}
-        {{-- PRODUCTION PLANS TAB --}}
-        {{-- ====================================================== --}}
-        <div x-show="activeTab === 'plans'" x-cloak class="space-y-6">
-
-            <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                    <h2 class="text-lg font-bold text-slate-900">Production Plans</h2>
-                    <p class="mt-1 text-sm text-slate-500">
-                        Create production schedules and define required materials using BOM.
-                    </p>
-                </div>
-
-                <button type="button" @click="openCreateModal()"
-                    class="inline-flex items-center justify-center gap-2 rounded-xl bg-purple-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-purple-800">
-                    <x-icon name="plus" class="h-4 w-4" />
-                    Create Production Plan
-                </button>
-            </div>
-
-            {{-- SEARCH AND FILTER --}}
-            <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                    <h3 class="text-base font-bold text-slate-900">All Production Plans</h3>
-                    <p class="mt-1 text-sm text-slate-500">
-                        Review planned quantities, schedules, BOM requirements, and progress.
-                    </p>
-                </div>
-
-                <div class="flex flex-col gap-3 sm:flex-row">
-                    <input type="search" x-model="planSearch" placeholder="Search plans..."
-                        class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-purple-500 sm:w-56">
-
-                    <select x-model="planStatusFilter"
-                        class="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none focus:border-purple-500">
-                        <option value="all">All Statuses</option>
-                        <option value="Pending">Pending</option>
-                        <option value="In Progress">In Progress</option>
-                        <option value="Completed">Completed</option>
-                        <option value="Delayed">Delayed</option>
-                    </select>
-                </div>
-            </div>
-
-            {{-- PLANS TABLE --}}
-            <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-                <div class="hidden overflow-x-auto md:block">
-                    <table class="w-full text-left text-sm">
-                        <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
-                            <tr>
-                                <th class="px-5 py-4 font-semibold">Plan ID</th>
-                                <th class="px-5 py-4 font-semibold">Product</th>
-                                <th class="px-5 py-4 font-semibold">Quantity</th>
-                                <th class="px-5 py-4 font-semibold">Progress</th>
-                                <th class="px-5 py-4 font-semibold">Start Date</th>
-                                <th class="px-5 py-4 font-semibold">Expected Date</th>
-                                <th class="px-5 py-4 font-semibold">Status</th>
-                                <th class="px-5 py-4 text-right font-semibold">Action</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-slate-100">
-                            <template x-for="plan in filteredPlans" :key="plan.id">
-                                <tr class="transition hover:bg-slate-50/70">
-                                    <td class="px-5 py-4 font-semibold text-purple-700" x-text="plan.id"></td>
-                                    <td class="px-5 py-4 font-semibold text-slate-800" x-text="plan.product"></td>
-                                    <td class="px-5 py-4 text-slate-600" x-text="formatNumber(plan.quantity)"></td>
-                                    <td class="px-5 py-4">
-                                        <div class="flex items-center gap-2">
-                                            <div class="h-2 w-20 overflow-hidden rounded-full bg-slate-100">
-                                                <div class="h-full rounded-full bg-purple-600"
-                                                    :style="`width: ${safeProgress(plan.progress)}%`"></div>
-                                            </div>
-                                            <span class="text-xs font-semibold text-slate-600"
-                                                x-text="safeProgress(plan.progress) + '%'"></span>
-                                        </div>
-                                    </td>
-                                    <td class="whitespace-nowrap px-5 py-4 text-slate-600"
-                                        x-text="formatDate(plan.startDate)"></td>
-                                    <td class="whitespace-nowrap px-5 py-4 text-slate-600"
-                                        x-text="formatDate(plan.expectedDate)"></td>
-                                    <td class="px-5 py-4">
-                                        <span class="rounded-full px-2.5 py-1 text-xs font-semibold"
-                                            :class="statusClass(plan.status)" x-text="plan.status"></span>
-                                    </td>
-                                    <td class="px-5 py-4 text-right">
-                                        <button type="button" @click="viewPlan(plan)"
-                                            class="rounded-lg border border-purple-200 px-3 py-1.5 text-xs font-semibold text-purple-700 hover:bg-purple-50">
-                                            View Details
-                                        </button>
-                                    </td>
-                                </tr>
-                            </template>
-
-                            <tr x-show="filteredPlans.length === 0">
-                                <td colspan="8" class="px-5 py-12 text-center">
-                                    <x-icon name="clipboard-list" class="mx-auto h-10 w-10 text-slate-300" />
-                                    <p class="mt-3 font-semibold text-slate-700">
-                                        No production plans found
-                                    </p>
-                                    <p class="mt-1 text-sm text-slate-400">
-                                        Try changing your search or create a new plan.
-                                    </p>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-
-                {{-- MOBILE CARDS --}}
-                <div class="divide-y divide-slate-100 md:hidden">
-                    <template x-for="plan in filteredPlans" :key="plan.id">
-                        <div class="space-y-3 p-4">
-                            <div class="flex items-start justify-between gap-3">
-                                <div>
-                                    <p class="font-semibold text-purple-700" x-text="plan.id"></p>
-                                    <p class="mt-1 font-semibold text-slate-800" x-text="plan.product"></p>
-                                </div>
-                                <span class="rounded-full px-2.5 py-1 text-xs font-semibold"
-                                    :class="statusClass(plan.status)" x-text="plan.status"></span>
-                            </div>
-
-                            <div class="flex justify-between text-xs text-slate-500">
-                                <span>Production Quantity</span>
-                                <span class="font-semibold text-slate-700" x-text="formatNumber(plan.quantity)"></span>
-                            </div>
-
-                            <div>
-                                <div class="mb-1 flex justify-between text-xs">
-                                    <span class="text-slate-500">Progress</span>
-                                    <span class="font-semibold text-slate-700"
-                                        x-text="safeProgress(plan.progress) + '%'"></span>
-                                </div>
-                                <div class="h-2 overflow-hidden rounded-full bg-slate-100">
-                                    <div class="h-full rounded-full bg-purple-600"
-                                        :style="`width: ${safeProgress(plan.progress)}%`"></div>
-                                </div>
-                            </div>
-
-                            <button type="button" @click="viewPlan(plan)"
-                                class="w-full rounded-lg border border-purple-200 py-2 text-sm font-semibold text-purple-700 hover:bg-purple-50">
-                                View Details
-                            </button>
-                        </div>
-                    </template>
-
-                    <div x-show="filteredPlans.length === 0" class="p-8 text-center text-sm text-slate-500">
-                        No production plans found.
-                    </div>
-                </div>
-
-                <div class="border-t border-slate-100 bg-slate-50/50 px-5 py-4">
-                    <p class="text-xs text-slate-500">
-                        Showing
-                        <span class="font-semibold text-slate-700" x-text="filteredPlans.length"></span>
-                        of
-                        <span class="font-semibold text-slate-700" x-text="plans.length"></span>
-                        production plans
-                    </p>
                 </div>
             </div>
         </div>
@@ -838,8 +666,7 @@
                 planSearch: '',
                 planStatusFilter: 'all',
 
-                // Connect these arrays to Laravel data later.
-                plans: [],
+                plans: @js($plans ?? []),
                 chartData: [],
 
                 form: {},

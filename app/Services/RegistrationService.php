@@ -6,23 +6,33 @@ use App\Models\User;
 use App\Models\Role;
 use Illuminate\Support\Facades\Hash;
 use App\Contracts\UserInterface;
+use App\Contracts\AccessRequestInterface;
 use App\Events\UserRegistered;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Redis;
+use Illuminate\Support\Facades\DB;
 
 class RegistrationService extends Common
 {
     protected $userRepository;
 
+    protected AccessRequestInterface $accessRequests;
+
     protected int $verificationExpiry = 60; // minutes
 
     protected int $resendCooldown = 45; // seconds
 
-    public function __construct(UserInterface $userRepository)
+    public function __construct(UserInterface $userRepository, AccessRequestInterface $accessRequests)
     {
         parent::__construct($userRepository);
 
         $this->userRepository = $userRepository;
+        $this->accessRequests = $accessRequests;
+    }
+
+    public function employeeRegistrationBusinesses(): array
+    {
+        return $this->accessRequests->businessesForEmployeeRegistration();
     }
 
 
@@ -34,6 +44,8 @@ class RegistrationService extends Common
     {
         $email = strtolower(trim($data['email']));
 
+        $pendingKey = "register:web:{$email}";
+
         $otp = $this->generateCode();
 
         $pending = [
@@ -41,12 +53,12 @@ class RegistrationService extends Common
             'email' => $email,
             'password' => Hash::make($data['password']),
             'account_type' => $data['account_type'] ?? 'business_owner',
-            'employee_position' => $data['employee_position'] ?? null,
+            'business_owner_id' => $data['business_owner_id'] ?? null,
             'otp_hash' => Hash::make($otp),
         ];
 
         Redis::setex(
-            "register:web:{$email}",
+            $pendingKey,
             $this->verificationExpiry * 60,
             json_encode($pending)
         );
@@ -105,35 +117,43 @@ class RegistrationService extends Common
             return null;
         }
 
-        // Create the account only after successful OTP verification.
-        $user = User::create([
-            'name' => $data['name'],
-            'email' => $email,
-            'password' => $data['password'],
-        ]);
+        // Create the account and (for employees) the owner approval request
+        // together, so a failed request does not leave a disconnected account.
+        $user = DB::transaction(function () use ($data, $email): User {
+            $user = User::create([
+                'name' => $data['name'],
+                'email' => $email,
+                'password' => $data['password'],
+            ]);
 
-        $user->forceFill([
-            'account_type' => $data['account_type'] ?? 'business_owner',
-        ])->save();
+            $user->forceFill([
+                'account_type' => $data['account_type'] ?? 'business_owner',
+                'email_verified_at' => now(),
+            ])->save();
 
-        // email_verified_at is deliberately set after OTP verification.
-        $user->forceFill([
-            'email_verified_at' => now(),
-        ])->save();
+            $roleName = match ($data['account_type'] ?? 'business_owner') {
+                'supplier' => 'Supplier',
+                'employee' => 'employer',
+                default => 'business_owner',
+            };
+            $role = Role::query()
+                ->where('name', $roleName)
+                ->where('guard_name', 'web')
+                ->first();
 
-        $roleName = match ($data['account_type'] ?? 'business_owner') {
-            'supplier' => 'Supplier',
-            'employee' => 'employer',
-            default => 'business_owner',
-        };
-        $role = Role::query()
-            ->where('name', $roleName)
-            ->where('guard_name', 'web')
-            ->first();
+            if ($role) {
+                $user->assignRole($role);
+            }
 
-        if ($role) {
-            $user->assignRole($role);
-        }
+            if (($data['account_type'] ?? null) === 'employee') {
+                $this->accessRequests->createEmployeeRegistrationRequest(
+                    (int) $user->getKey(),
+                    (int) ($data['business_owner_id'] ?? 0)
+                );
+            }
+
+            return $user;
+        });
 
         Redis::del($key);
         Redis::del($attemptKey);

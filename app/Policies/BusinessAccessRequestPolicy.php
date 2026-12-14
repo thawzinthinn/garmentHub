@@ -15,6 +15,7 @@ class BusinessAccessRequestPolicy
     public function view(User $user, BusinessAccessRequest $request): bool
     {
         return $user->can('view access requests')
-            && $request->business()->where('owner_user_id', $user->getKey())->exists();
+            && ((int) $request->business_owner_id === (int) $user->getKey()
+                || $request->business()->where('owner_user_id', $user->getKey())->exists());
     }
 }

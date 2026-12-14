@@ -21,4 +21,9 @@ class AccessRequests extends Common
             'roleSlug' => (string) request()->route('roleSlug'),
         ];
     }
+
+    public function reviewRequest(int $requestId, int $ownerUserId, string $decision): void
+    {
+        $this->requests->reviewRequest($requestId, $ownerUserId, $decision);
+    }
 }

@@ -28,6 +28,8 @@ use App\Http\Controllers\Web\ReportsAnalyticsController;
 use App\Http\Controllers\Web\SupplierQuotationController;
 use App\Http\Controllers\Web\SupplierPaymentProfileController;
 use App\Http\Controllers\Web\SupplierMarketplaceController;
+use App\Http\Controllers\Web\ProductionPlanController;
+use App\Http\Controllers\Web\WageLedgerController;
 use App\Support\AdminDashboardAccess;
 use App\Models\SupplierProfile;
 use Illuminate\Http\Request;
@@ -190,6 +192,35 @@ Route::middleware(['auth', 'resolve.role.dashboard', 'share.active.role'])
             AccessRequestController::class,
             'index',
         ])->name('access-requests.index');
+
+        Route::patch('/access-requests/{accessRequest}', [
+            AccessRequestController::class,
+            'review',
+        ])->whereNumber('accessRequest')->name('access-requests.review');
+
+        Route::get('/production-plans', [ProductionPlanController::class, 'index'])
+            ->name('production-plans.index');
+
+        Route::get('/production-plans/create', [ProductionPlanController::class, 'createPage'])
+            ->name('production-plans.create');
+        Route::post('/production-plans', [ProductionPlanController::class, 'store'])
+            ->middleware('can:view manufacturing')->name('production-plans.store');
+        Route::put('/production-plans/{plan}', [ProductionPlanController::class, 'update'])
+            ->whereNumber('plan')->middleware('can:view manufacturing')->name('production-plans.update');
+        Route::delete('/production-plans/{plan}', [ProductionPlanController::class, 'destroy'])
+            ->whereNumber('plan')->middleware('can:view manufacturing')->name('production-plans.destroy');
+        Route::post('/production-plans/{plan}/daily-output', [ProductionPlanController::class, 'recordOutput'])
+            ->whereNumber('plan')->name('production-plans.daily-output');
+        Route::post('/production-plans/{plan}/material-usage', [ProductionPlanController::class, 'recordMaterialUsage'])
+            ->whereNumber('plan')->name('production-plans.material-usage');
+        Route::get('/employee-wages', [WageLedgerController::class, 'index'])
+            ->name('employee-wages.index');
+        Route::post('/employee-wages', [WageLedgerController::class, 'store'])
+            ->name('employee-wages.store');
+        Route::put('/employee-wages/{entry}', [WageLedgerController::class, 'updateEntry'])
+            ->whereNumber('entry')->name('employee-wages.update');
+        Route::delete('/employee-wages/{entry}', [WageLedgerController::class, 'destroyEntry'])
+            ->whereNumber('entry')->name('employee-wages.destroy');
 
         // Profile
         Route::get('/profile', [ProfileController::class, 'edit'])
@@ -544,6 +575,11 @@ Route::get('/supplier-profile-image/{user}', [
     ProfileController::class,
     'supplierImage'
 ])->name('supplier.profile-image');
+
+Route::get('/business-owner-profile-image/{user}', [
+    ProfileController::class,
+    'businessOwnerImage'
+])->name('business-owner.profile-image');
 
 
 /*

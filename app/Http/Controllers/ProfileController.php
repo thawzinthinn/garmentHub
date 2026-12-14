@@ -313,6 +313,25 @@ class ProfileController extends Controller
         );
     }
 
+    public function businessOwnerImage(User $user): StreamedResponse
+    {
+        abort_unless(
+            $user->account_type === 'business_owner' || $user->hasRole('business_owner'),
+            404
+        );
+
+        $media = $user->profileImage();
+        if (!$media || !Storage::disk('private')->exists($media->url)) {
+            abort(404);
+        }
+
+        return Storage::disk('private')->response(
+            $media->url,
+            $media->original_filename,
+            ['Cache-Control' => 'public, max-age=3600']
+        );
+    }
+
     /**
      * Delete the user's account.
      */

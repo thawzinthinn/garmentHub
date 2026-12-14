@@ -77,6 +77,10 @@ class MasterDataItemSeeder extends Seeder
                 ['key' => 'yes', 'value' => 'Yes', 'label' => 'Yes'],
                 ['key' => 'no', 'value' => 'No', 'label' => 'No'],
             ],
+
+            'business-access-request-type' => [
+                ['key' => 'join-business', 'value' => 'Join Business', 'label' => 'Join Business'],
+            ],
         ];
 
         foreach ($items as $categoryKey => $categoryItems) {

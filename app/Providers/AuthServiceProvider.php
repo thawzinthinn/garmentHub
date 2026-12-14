@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Models\ClientProfile;
 use App\Models\Business;
 use App\Models\BusinessAccessRequest;
+use App\Models\AssignedProductionPlan;
 use App\Models\CommonTable;
 use App\Models\Customer;
 use App\Models\MasterDataCategory;
@@ -19,9 +20,11 @@ use App\Models\SupplierMaterialListing;
 use App\Models\SupplierPaymentProfile;
 use App\Models\SupplierProfile;
 use App\Models\User;
+use App\Models\WageLedgerEntry;
 use App\Policies\ClientProfilePolicy;
 use App\Policies\BusinessPolicy;
 use App\Policies\BusinessAccessRequestPolicy;
+use App\Policies\AssignedProductionPlanPolicy;
 use App\Policies\CommonTablePolicy;
 use App\Policies\CustomerPolicy;
 use App\Policies\MasterDataCategoryPolicy;
@@ -36,6 +39,7 @@ use App\Policies\SupplierMaterialListingPolicy;
 use App\Policies\SupplierPaymentProfilePolicy;
 use App\Policies\SupplierManagementPolicy;
 use App\Policies\UserPolicy;
+use App\Policies\WageLedgerEntryPolicy;
 use App\Support\AdminDashboardAccess;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
 use Illuminate\Support\Facades\Gate;
@@ -50,6 +54,7 @@ class AuthServiceProvider extends ServiceProvider
         ClientProfile::class => ClientProfilePolicy::class,
         Business::class => BusinessPolicy::class,
         BusinessAccessRequest::class => BusinessAccessRequestPolicy::class,
+        AssignedProductionPlan::class => AssignedProductionPlanPolicy::class,
         CommonTable::class => CommonTablePolicy::class,
         Customer::class => CustomerPolicy::class,
         MasterDataCategory::class => MasterDataCategoryPolicy::class,
@@ -60,6 +65,7 @@ class AuthServiceProvider extends ServiceProvider
         SupplierMaterialListing::class => SupplierMaterialListingPolicy::class,
         SupplierPaymentProfile::class => SupplierPaymentProfilePolicy::class,
         SupplierProfile::class => SupplierManagementPolicy::class,
+        WageLedgerEntry::class => WageLedgerEntryPolicy::class,
     ];
 
     public function boot(): void

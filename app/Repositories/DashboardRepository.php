@@ -8,6 +8,30 @@ use Illuminate\Support\Facades\DB;
 /** Read models and dashboard aggregates. */
 class DashboardRepository
 {
+    public function employeeHasApprovedBusinessAccess(int $userId): bool
+    {
+        $approvedRequest = DB::table('business_access_requests as requests')
+            ->join('master_data_items as statuses', 'statuses.id', '=', 'requests.request_status_id')
+            ->join('master_data_categories as categories', 'categories.id', '=', 'statuses.master_data_category_id')
+            ->where('categories.key', 'status')
+            ->where('statuses.key', 'approved')
+            ->where('requests.user_id', $userId)
+            ->exists();
+
+        if ($approvedRequest) {
+            return true;
+        }
+
+        return DB::table('business_memberships as memberships')
+            ->join('master_data_items as statuses', 'statuses.id', '=', 'memberships.membership_status_id')
+            ->join('master_data_categories as categories', 'categories.id', '=', 'statuses.master_data_category_id')
+            ->where('categories.key', 'status')
+            ->where('statuses.key', 'active')
+            ->where('memberships.user_id', $userId)
+            ->whereNull('memberships.left_at')
+            ->exists();
+    }
+
     public function platformCounts(): array
     {
         return [

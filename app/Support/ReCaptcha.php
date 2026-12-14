@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 
 final class ReCaptcha
 {
@@ -22,12 +23,21 @@ final class ReCaptcha
             return false;
         }
 
-        $response = Http::asForm()
-            ->acceptJson()
-            ->post('https://www.google.com/recaptcha/api/siteverify', [
-                'secret' => config('services.recaptcha.secret_key'),
-                'response' => $token,
+        try {
+            $response = Http::asForm()
+                ->acceptJson()
+                ->timeout(5)
+                ->post('https://www.google.com/recaptcha/api/siteverify', [
+                    'secret' => config('services.recaptcha.secret_key'),
+                    'response' => $token,
+                ]);
+        } catch (\Throwable $exception) {
+            Log::warning('reCAPTCHA verification request failed.', [
+                'message' => $exception->getMessage(),
             ]);
+
+            return false;
+        }
 
         if (! $response->successful()) {
             return false;
@@ -36,7 +46,7 @@ final class ReCaptcha
         $payload = $response->json();
 
         return ($payload['success'] ?? false)
-            && ($payload['score'] ?? 0) >= 0.5
+            && ($payload['score'] ?? 0) >= (float) config('services.recaptcha.minimum_score', 0.3)
             && (empty($payload['action']) || $payload['action'] === $action);
     }
 }

@@ -58,6 +58,12 @@ class MasterDataCategorySeeder extends Seeder
                 'description' => 'Common boolean selection options.',
                 'sort_order' => 8,
             ],
+            [
+                'key' => 'business-access-request-type',
+                'name' => 'Business Access Request Type',
+                'description' => 'Types of requests to join or access a business.',
+                'sort_order' => 9,
+            ],
         ];
 
         foreach ($categories as $category) {

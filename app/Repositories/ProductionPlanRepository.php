@@ -1,0 +1,343 @@
+<?php
+
+namespace App\Repositories;
+
+use App\Contracts\ProductionPlanInterface;
+use App\Models\AssignedProductionPlan;
+use App\Repositories\BaseRepository;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+
+class ProductionPlanRepository extends BaseRepository implements ProductionPlanInterface
+{
+    public function __construct()
+    {
+        parent::__construct('AssignedProductionPlan');
+    }
+
+    public function create(array $data): AssignedProductionPlan
+    {
+        return $this->model->newQuery()->create($data);
+    }
+
+    public function update(int $id, array $data): AssignedProductionPlan
+    {
+        $plan = $this->model->newQuery()->findOrFail($id);
+        $plan->update($data);
+        return $plan->refresh();
+    }
+
+    public function findForOwner(int $planId, int $ownerUserId): AssignedProductionPlan
+    {
+        return $this->model->newQuery()->where('business_owner_id', $ownerUserId)->findOrFail($planId);
+    }
+
+    public function updateForOwner(int $planId, int $ownerUserId, array $data): AssignedProductionPlan
+    {
+        $this->assertApprovedEmployee($ownerUserId, (int) $data['employee_id']);
+        $plan = $this->findForOwner($planId, $ownerUserId);
+        $plan->update(array_merge($data, $this->productSnapshot($ownerUserId, $data)));
+        return $plan->refresh();
+    }
+
+    public function allByRole(string $role)
+    {
+        return $this->model->newQuery()->where('business_owner_id', auth()->id())
+            ->with($this->eagerLoads)->latest()->paginate(15);
+    }
+    public function approvedEmployees(int $ownerUserId): array
+    {
+        return DB::table('business_access_requests as requests')
+            ->join('master_data_items as statuses', 'statuses.id', '=', 'requests.request_status_id')
+            ->join('master_data_categories as categories', 'categories.id', '=', 'statuses.master_data_category_id')
+            ->join('users', 'users.id', '=', 'requests.user_id')
+            ->join('roles', 'roles.id', '=', 'requests.requested_business_role_id')
+            ->where('requests.business_owner_id', $ownerUserId)
+            ->where('roles.name', 'employer')
+            ->where('categories.key', 'status')->where('statuses.key', 'approved')
+            ->select('users.id', 'users.first_name', 'users.middle_name', 'users.last_name', 'users.email', 'users.phone', 'requests.reviewed_at')
+            ->distinct()->orderBy('users.first_name')->get()
+            ->map(fn ($employee) => [
+                'id' => (int) $employee->id,
+                'employee_code' => 'EMP-' . str_pad((string) $employee->id, 4, '0', STR_PAD_LEFT),
+                'name' => trim(implode(' ', array_filter([$employee->first_name, $employee->middle_name, $employee->last_name]))),
+                'email' => $employee->email,
+                'phone' => $employee->phone ?? '—',
+                'role' => 'Production & Inventory Manager',
+                'joined_date' => $employee->reviewed_at ? substr((string) $employee->reviewed_at, 0, 10) : null,
+                'status' => 'Active',
+            ])
+            ->all();
+    }
+
+    public function productsForOwner(int $ownerUserId): array
+    {
+        $products = DB::table('products')
+            ->join('businesses', 'businesses.id', '=', 'products.business_id')
+            ->join('master_data_items as product_statuses', 'product_statuses.id', '=', 'products.product_status_id')
+            ->join('master_data_categories as product_status_categories', 'product_status_categories.id', '=', 'product_statuses.master_data_category_id')
+            ->where('businesses.owner_user_id', $ownerUserId)
+            ->where('product_status_categories.key', 'status')
+            ->where('product_statuses.key', 'active')
+            ->orderBy('products.product_name')
+            ->get(['products.id', 'products.product_name', 'products.product_code']);
+
+        return $products->map(function ($product): array {
+            $variants = DB::table('product_variants')
+                ->join('master_data_items as variant_statuses', 'variant_statuses.id', '=', 'product_variants.variant_status_id')
+                ->join('master_data_categories as variant_status_categories', 'variant_status_categories.id', '=', 'variant_statuses.master_data_category_id')
+                ->where('product_variants.product_id', $product->id)
+                ->where('variant_status_categories.key', 'status')
+                ->where('variant_statuses.key', 'active')
+                ->orderBy('product_variants.sku')
+                ->get(['product_variants.id', 'product_variants.sku', 'product_variants.size', 'product_variants.color'])
+                ->map(fn ($variant): array => [
+                    'id' => (int) $variant->id,
+                    'label' => implode(' · ', array_filter([$variant->sku, $variant->size, $variant->color])),
+                ])->all();
+
+            return [
+                'id' => (int) $product->id,
+                'name' => $product->product_name,
+                'code' => $product->product_code,
+                'variants' => $variants,
+            ];
+        })->all();
+    }
+
+    public function createAssignedPlan(int $ownerUserId, array $data): AssignedProductionPlan
+    {
+        $this->assertApprovedEmployee($ownerUserId, (int) $data['employee_id']);
+
+        return DB::transaction(function () use ($ownerUserId, $data): AssignedProductionPlan {
+            $product = $this->productSnapshot($ownerUserId, $data);
+            return $this->model->newQuery()->create([
+                'business_owner_id' => $ownerUserId,
+                'employee_id' => $data['employee_id'],
+                'plan_number' => 'PP-' . now()->format('YmdHis') . '-' . random_int(100, 999),
+                ...$product,
+                'quantity' => $data['quantity'],
+                'priority' => $data['priority'],
+                'start_date' => $data['start_date'],
+                'expected_completion_date' => $data['expected_completion_date'],
+                'materials' => $data['materials'] ?? [],
+                'instructions' => $data['instructions'] ?? null,
+                'status' => 'scheduled',
+                'created_at' => now(), 'updated_at' => now(),
+            ]);
+        });
+    }
+
+    private function productSnapshot(int $ownerUserId, array $data): array
+    {
+        $product = DB::table('products')
+            ->join('businesses', 'businesses.id', '=', 'products.business_id')
+            ->join('master_data_items as statuses', 'statuses.id', '=', 'products.product_status_id')
+            ->join('master_data_categories as categories', 'categories.id', '=', 'statuses.master_data_category_id')
+            ->where('businesses.owner_user_id', $ownerUserId)
+            ->where('categories.key', 'status')->where('statuses.key', 'active')
+            ->where('products.id', (int) $data['product_id'])
+            ->select('products.id', 'products.product_name')->first();
+
+        if (! $product) {
+            throw ValidationException::withMessages(['product_id' => 'Select an active product from your business.']);
+        }
+
+        $variant = null;
+        if (! empty($data['variant_id'])) {
+            $variant = DB::table('product_variants')
+                ->join('master_data_items as statuses', 'statuses.id', '=', 'product_variants.variant_status_id')
+                ->join('master_data_categories as categories', 'categories.id', '=', 'statuses.master_data_category_id')
+                ->where('product_variants.id', (int) $data['variant_id'])
+                ->where('product_variants.product_id', $product->id)
+                ->where('categories.key', 'status')->where('statuses.key', 'active')
+                ->select('product_variants.sku', 'product_variants.size', 'product_variants.color')->first();
+
+            if (! $variant) {
+                throw ValidationException::withMessages(['variant_id' => 'Select an active variant for the chosen product.']);
+            }
+        }
+
+        $availableVariants = DB::table('product_variants')
+            ->join('master_data_items as statuses', 'statuses.id', '=', 'product_variants.variant_status_id')
+            ->join('master_data_categories as categories', 'categories.id', '=', 'statuses.master_data_category_id')
+            ->where('product_variants.product_id', $product->id)
+            ->where('categories.key', 'status')->where('statuses.key', 'active')->exists();
+        if ($availableVariants && ! $variant) {
+            throw ValidationException::withMessages(['variant_id' => 'Choose a variant for the selected product.']);
+        }
+
+        return [
+            'product_id' => (int) $product->id,
+            'variant_id' => $variant ? (int) $data['variant_id'] : null,
+            'product_name' => $product->product_name,
+            'product_variant_label' => $variant ? implode(' · ', array_filter([$variant->sku, $variant->size, $variant->color])) : null,
+        ];
+    }
+
+    private function assertApprovedEmployee(int $ownerUserId, int $employeeId): void
+    {
+        $isApprovedEmployee = DB::table('business_access_requests as requests')
+            ->join('master_data_items as statuses', 'statuses.id', '=', 'requests.request_status_id')
+            ->join('master_data_categories as categories', 'categories.id', '=', 'statuses.master_data_category_id')
+            ->join('roles', 'roles.id', '=', 'requests.requested_business_role_id')
+            ->where('requests.business_owner_id', $ownerUserId)->where('requests.user_id', $employeeId)
+            ->where('roles.name', 'employer')
+            ->where('categories.key', 'status')->where('statuses.key', 'approved')->exists();
+
+        if (! $isApprovedEmployee) {
+            throw ValidationException::withMessages(['employee_id' => 'Select an employee approved to join your business.']);
+        }
+    }
+
+    public function plansForOwner(int $ownerUserId): array
+    {
+        return $this->planQuery()->where('plans.business_owner_id', $ownerUserId)->latest('plans.created_at')->get()->map(fn ($plan) => $this->formatPlan($plan))->all();
+    }
+
+    public function plansForEmployee(int $employeeId): array
+    {
+        return $this->planQuery()->where('plans.employee_id', $employeeId)->latest('plans.created_at')->get()->map(fn ($plan) => $this->formatPlan($plan))->all();
+    }
+
+    public function deleteForOwner(int $planId, int $ownerUserId): void
+    {
+        $deleted = DB::table('assigned_production_plans')
+            ->where('id', $planId)
+            ->where('business_owner_id', $ownerUserId)
+            ->delete();
+
+        abort_unless($deleted, 404);
+    }
+
+    public function delete(int $id): bool
+    {
+        return (bool) $this->findForOwner($id, (int) auth()->id())->delete();
+    }
+
+    public function recordDailyOutput(int $planId, int $employeeId, string $workDate, int $quantity): void
+    {
+        $plan = DB::table('assigned_production_plans')
+            ->where('id', $planId)->where('employee_id', $employeeId)->first();
+        abort_unless($plan, 404);
+
+        DB::table('production_plan_daily_outputs')->insert([
+            'production_plan_id' => $planId,
+            'employee_id' => $employeeId,
+            'work_date' => $workDate,
+            'quantity_completed' => $quantity,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+    }
+
+    public function materialUsageForEmployee(int $employeeId): array
+    {
+        return DB::table('assigned_production_plans as plans')->where('plans.employee_id', $employeeId)
+            ->orderByDesc('plans.created_at')->get(['plans.id', 'plans.plan_number', 'plans.product_name', 'plans.quantity', 'plans.materials'])
+            ->map(function ($plan) use ($employeeId): array {
+                $materials = json_decode($plan->materials ?: '[]', true) ?: [];
+                foreach ($materials as $index => &$material) {
+                    $material['index'] = $index;
+                    $material['quantity'] = (float) ($material['quantity'] ?? $material['perUnit'] ?? 0);
+                    $material['required'] = $material['quantity'];
+                    $material['used'] = (float) DB::table('assigned_plan_material_usages')->where('production_plan_id', $plan->id)->where('material_index', $index)->sum('quantity_used');
+                    $material['remaining'] = max(0, $material['required'] - $material['used']);
+                    $material['unit'] = (string) ($material['unit'] ?? '');
+                }
+                unset($material);
+
+                $history = DB::table('assigned_plan_material_usages')->where('production_plan_id', $plan->id)->where('employee_id', $employeeId)
+                    ->latest('used_on')->latest('id')->get(['material_name', 'quantity_used', 'unit', 'used_on', 'notes'])
+                    ->map(fn ($entry) => (array) $entry)->all();
+
+                return ['id' => (int) $plan->id, 'plan_number' => $plan->plan_number, 'product_name' => $plan->product_name, 'materials' => $materials, 'history' => $history];
+            })->all();
+    }
+
+    public function recordMaterialUsage(int $planId, int $employeeId, int $materialIndex, float $quantity, string $usedOn, ?string $notes): void
+    {
+        DB::transaction(function () use ($planId, $employeeId, $materialIndex, $quantity, $usedOn, $notes): void {
+            $plan = DB::table('assigned_production_plans')->where('id', $planId)->where('employee_id', $employeeId)->lockForUpdate()->first();
+            abort_unless($plan, 404);
+            $materials = json_decode($plan->materials ?: '[]', true) ?: [];
+            abort_unless(isset($materials[$materialIndex]), 404);
+            $material = $materials[$materialIndex];
+            $name = (string) ($material['name'] ?? '');
+            $unit = (string) ($material['unit'] ?? '');
+            $max = (float) ($material['quantity'] ?? $material['perUnit'] ?? 0);
+            $alreadyUsed = (float) DB::table('assigned_plan_material_usages')->where('production_plan_id', $planId)->where('material_index', $materialIndex)->sum('quantity_used');
+            if ($quantity > $max - $alreadyUsed + 0.0001) {
+                throw ValidationException::withMessages(['quantity' => 'Usage cannot exceed the remaining planned quantity (' . number_format(max(0, $max - $alreadyUsed), 3) . ' ' . $unit . ').']);
+            }
+            DB::table('assigned_plan_material_usages')->insert([
+                'production_plan_id' => $planId, 'employee_id' => $employeeId, 'material_index' => $materialIndex,
+                'material_name' => $name, 'quantity_used' => $quantity, 'unit' => $unit, 'used_on' => $usedOn,
+                'notes' => $notes, 'created_at' => now(), 'updated_at' => now(),
+            ]);
+        });
+    }
+
+    public function productionReportData(int $employeeId): array
+    {
+        $plans = DB::table('assigned_production_plans as plans')
+            ->leftJoinSub(DB::table('production_plan_daily_outputs')->select('production_plan_id')->selectRaw('SUM(quantity_completed) as produced')->groupBy('production_plan_id'), 'output', 'output.production_plan_id', '=', 'plans.id')
+            ->where('plans.employee_id', $employeeId)->orderByDesc('plans.created_at')
+            ->get(['plans.id', 'plans.plan_number', 'plans.product_name', 'plans.quantity', 'plans.start_date', 'plans.expected_completion_date', 'plans.instructions', 'plans.status', 'output.produced']);
+
+        $reports = $plans->map(function ($plan): array {
+            $produced = (int) ($plan->produced ?? 0);
+            $status = $produced >= (int) $plan->quantity ? 'Completed' : ($produced > 0 ? 'In Progress' : 'Pending');
+            if ($status !== 'Completed' && $plan->expected_completion_date < now()->toDateString()) $status = 'Delayed';
+
+            return ['id' => (int) $plan->id, 'orderNumber' => $plan->plan_number, 'product' => $plan->product_name,
+                'planned' => (int) $plan->quantity, 'produced' => $produced, 'status' => $status,
+                'startDate' => $plan->start_date, 'dueDate' => $plan->expected_completion_date, 'notes' => $plan->instructions];
+        })->all();
+
+        $monthNames = [];
+        $targets = [];
+        $actuals = [];
+        for ($month = 1; $month <= 12; $month++) {
+            $monthNames[$month] = now()->month($month)->format('M');
+            $targets[$month] = 0;
+            $actuals[$month] = 0;
+        }
+        foreach ($plans as $plan) {
+            $start = \Illuminate\Support\Carbon::parse($plan->start_date);
+            if ((int) $start->year === (int) now()->year) $targets[(int) $start->month] += (int) $plan->quantity;
+        }
+        $monthlyActuals = DB::table('production_plan_daily_outputs as outputs')
+            ->join('assigned_production_plans as plans', 'plans.id', '=', 'outputs.production_plan_id')
+            ->where('plans.employee_id', $employeeId)->whereYear('outputs.work_date', now()->year)
+            ->selectRaw('MONTH(outputs.work_date) as month_number, SUM(outputs.quantity_completed) as quantity')
+            ->groupByRaw('MONTH(outputs.work_date)')->get();
+        foreach ($monthlyActuals as $actual) $actuals[(int) $actual->month_number] = (int) $actual->quantity;
+
+        $monthlyOutput = [];
+        foreach ($monthNames as $month => $name) {
+            if ($targets[$month] || $actuals[$month]) $monthlyOutput[] = ['month' => $name, 'target' => $targets[$month], 'actual' => $actuals[$month]];
+        }
+
+        return ['productionReports' => $reports, 'monthlyOutput' => $monthlyOutput];
+    }
+
+    private function planQuery()
+    {
+        return DB::table('assigned_production_plans as plans')->join('users', 'users.id', '=', 'plans.employee_id')
+            ->leftJoinSub(DB::table('production_plan_daily_outputs')->select('production_plan_id')->selectRaw('SUM(quantity_completed) as completed_quantity')->groupBy('production_plan_id'), 'daily_output', 'daily_output.production_plan_id', '=', 'plans.id')
+            ->select('plans.*', 'users.first_name', 'users.middle_name', 'users.last_name', 'daily_output.completed_quantity');
+    }
+
+    private function formatPlan(object $plan): array
+    {
+        return ['id' => (int) $plan->id, 'plan_number' => $plan->plan_number, 'product_name' => $plan->product_name,
+                'product_variant_label' => $plan->product_variant_label ?? null,
+                'planned_quantity' => (int) $plan->quantity, 'start_date' => $plan->start_date,
+                'expected_completion_date' => $plan->expected_completion_date, 'status' => $plan->status,
+                'priority' => $plan->priority, 'employee_name' => trim(implode(' ', array_filter([$plan->first_name, $plan->middle_name, $plan->last_name]))),
+                'materials' => json_decode($plan->materials ?: '[]', true), 'instructions' => $plan->instructions,
+                'completed_quantity' => (int) ($plan->completed_quantity ?? 0),
+                'progress' => min(100, (int) round(((int) ($plan->completed_quantity ?? 0)) * 100 / max(1, (int) $plan->quantity)))];
+    }
+}

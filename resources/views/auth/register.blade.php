@@ -1,11 +1,25 @@
 <x-guest-layout maxWidth="max-w-2xl">
     <style>[x-cloak]{display:none!important}</style>
-
     <div x-data="{
         accountType: '{{ old('account_type', 'business_owner') }}',
-        employeePosition: '{{ old('employee_position', '') }}',
+        businessOwnerId: '{{ old('business_owner_id', '') }}',
+        businesses: @js($employeeBusinesses ?? []),
+        businessSearch: '',
         showPassword: false,
-        showConfirmPassword: false
+        showConfirmPassword: false,
+        get filteredBusinesses() {
+            const term = this.businessSearch.trim().toLowerCase();
+            if (term.length > 0 && term.length < 2) return [];
+            return this.businesses.filter(business => [
+                business.business_name,
+                business.business_code,
+                business.owner_name,
+                business.email,
+            ].filter(Boolean).join(' ').toLowerCase().includes(term));
+        },
+        chooseBusiness(id) {
+            this.businessOwnerId = String(id);
+        }
     }" class="w-full">
 
         <div class="mb-6">
@@ -35,7 +49,7 @@
                 </div>
 
                 <div class="grid grid-cols-3 gap-2 sm:gap-3">
-                    <button type="button" @click="accountType = 'business_owner'; employeePosition = ''"
+                    <button type="button" @click="accountType = 'business_owner'"
                         :aria-pressed="accountType === 'business_owner'"
                         class="rounded-xl border px-2 py-4 text-center transition-all duration-200 sm:px-3"
                         :class="accountType === 'business_owner'
@@ -45,7 +59,7 @@
                         <p class="mt-1 text-[10px] leading-4 text-slate-500 sm:text-xs">Manage business</p>
                     </button>
 
-                    <button type="button" @click="accountType = 'supplier'; employeePosition = ''"
+                    <button type="button" @click="accountType = 'supplier'"
                         :aria-pressed="accountType === 'supplier'"
                         class="rounded-xl border px-2 py-4 text-center transition-all duration-200 sm:px-3"
                         :class="accountType === 'supplier'
@@ -71,25 +85,77 @@
             </div>
 
             <div x-show="accountType === 'employee'" x-transition x-cloak
-                class="rounded-xl border border-purple-100 bg-[#f8f5fc] p-4">
-                <label for="employee_position" class="mb-2 block text-sm font-bold text-[#302044]">
-                    Your employee position
-                    <span class="text-rose-500">*</span>
-                </label>
+                class="space-y-4 rounded-xl border border-purple-100 bg-[#f8f5fc] p-4">
+                <div>
+                    <label for="business_owner_id" class="mb-2 block text-sm font-bold text-[#302044]">
+                        Select Business to Join
+                        <span class="text-rose-500">*</span>
+                    </label>
 
-                <select id="employee_position" name="employee_position" x-model="employeePosition"
-                    :required="accountType === 'employee'" :disabled="accountType !== 'employee'"
-                    class="w-full rounded-lg border-slate-200 bg-white text-sm shadow-sm focus:border-[#56347f] focus:ring-[#56347f]">
-                    <option value="">Select your position</option>
-                    <option value="production_manager">Production Manager</option>
-                    <option value="inventory_warehouse_manager">Inventory &amp; Warehouse Manager</option>
-                </select>
+                    <div class="relative">
+                        <svg class="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-[#56347f]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                            <circle cx="11" cy="11" r="7"></circle>
+                            <path d="m16 16 4 4"></path>
+                        </svg>
+                        <input id="business_search" type="search" x-model="businessSearch"
+                            :disabled="accountType !== 'employee'"
+                            placeholder="Search business name, business code, or owner..."
+                            class="w-full rounded-lg border border-[#56347f] bg-white py-3 pl-11 pr-4 text-sm shadow-sm outline-none placeholder:text-slate-400 focus:ring-2 focus:ring-purple-100 disabled:bg-slate-50">
+                    </div>
+                    <p class="mt-1.5 text-xs text-slate-500">Enter at least 2 characters to search.</p>
 
-                <p class="mt-2 text-xs leading-5 text-slate-500">
-                    You will need approval from the Business Owner before accessing business information.
-                </p>
+                    <input type="hidden" id="business_owner_id" name="business_owner_id" :value="businessOwnerId">
 
-                <x-input-error :messages="$errors->get('employee_position')" class="mt-2" />
+                    <div class="mt-2 max-h-56 space-y-1 overflow-y-auto rounded-lg border border-slate-200 bg-white p-2">
+                        <template x-for="business in filteredBusinesses" :key="business.id">
+                            <button type="button" @click="chooseBusiness(business.id)"
+                                class="flex w-full items-center gap-3 rounded-lg border p-2.5 text-left transition"
+                                :class="businessOwnerId === String(business.id)
+                                    ? 'border-[#56347f] bg-purple-50 ring-1 ring-[#56347f]'
+                                    : 'border-transparent hover:border-purple-200 hover:bg-purple-50/50'">
+                                <span class="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-purple-100 text-[#56347f]">
+                                    <template x-if="business.profile_photo_url">
+                                        <img :src="business.profile_photo_url" :alt="business.owner_name + ' profile photo'"
+                                            class="h-full w-full object-cover">
+                                    </template>
+                                    <template x-if="!business.profile_photo_url">
+                                        <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                                            <path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4M9 9v.01M9 12v.01M9 15v.01M9 18v.01M15 14v.01M15 17v.01" stroke-linecap="round" stroke-linejoin="round"></path>
+                                        </svg>
+                                    </template>
+                                </span>
+                                <span class="min-w-0 flex-1">
+                                    <span class="block truncate text-sm font-bold text-[#302044]"
+                                        x-text="business.business_name || business.owner_name || 'Business owner account'"></span>
+                                    <span class="mt-0.5 block truncate text-xs text-slate-500">
+                                        <span x-show="business.business_code" x-text="business.business_code"></span>
+                                        <span x-show="business.business_code && business.owner_name"> · </span>
+                                        Owner: <span x-text="business.owner_name"></span>
+                                    </span>
+                                </span>
+                                <span x-show="businessOwnerId === String(business.id)"
+                                    class="rounded-full bg-purple-100 px-2.5 py-1 text-xs font-semibold text-purple-800">Selected</span>
+                                <span x-show="businessOwnerId !== String(business.id)"
+                                    class="rounded-lg border border-purple-300 px-3 py-1.5 text-xs font-semibold text-purple-800">Select</span>
+                            </button>
+                        </template>
+                        <p x-show="filteredBusinesses.length === 0" class="px-3 py-5 text-center text-sm text-slate-500">
+                            No matching businesses found.
+                        </p>
+                    </div>
+                    <p class="mt-1 text-xs text-slate-500">
+                        Showing <span x-text="filteredBusinesses.length"></span> matching businesses.
+                    </p>
+
+                    @if (empty($employeeBusinesses))
+                        <p class="mt-2 text-xs text-amber-700">
+                            No business owner accounts are available yet. Please try again later.
+                        </p>
+                    @endif
+
+                    <x-input-error :messages="$errors->get('business_owner_id')" class="mt-2" />
+                </div>
+
             </div>
 
             <div class="border-t border-slate-100 pt-5">

@@ -143,6 +143,14 @@
                     {{ __('Production Overview') }}
                 </span>
             </a>
+
+            <a href="{{ $moduleLink('production-plans') }}" @click="sidebarOpen = false"
+                class="sidebar-link {{ request()->routeIs('role.production-plans.*') ? 'active' : '' }}">
+                <x-icon name="clipboard-list" class="h-[18px] w-[18px] shrink-0" />
+                <span :class="{ 'lg:hidden': sidebarCollapsed }">
+                    {{ __('Production Plans') }}
+                </span>
+            </a>
         @endcan
 
         {{-- Inventory Overview --}}

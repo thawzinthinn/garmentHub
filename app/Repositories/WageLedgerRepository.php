@@ -1,0 +1,107 @@
+<?php
+
+namespace App\Repositories;
+
+use App\Contracts\WageLedgerInterface;
+use App\Models\WageLedgerEntry;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+
+class WageLedgerRepository extends BaseRepository implements WageLedgerInterface
+{
+    public function __construct()
+    {
+        parent::__construct('WageLedgerEntry');
+    }
+
+    public function allByRole(string $role)
+    {
+        return $this->query()->where('business_owner_id', auth()->id())
+            ->with('employee:id,first_name,middle_name,last_name')
+            ->orderByDesc('work_date')->orderByDesc('id')->paginate(15);
+    }
+
+    public function findById(int $id): Model
+    {
+        return $this->query()->where('business_owner_id', auth()->id())->findOrFail($id);
+    }
+
+    public function create(array $data): Model
+    {
+        $ownerId = (int) auth()->id();
+        $this->assertApprovedEmployee($ownerId, (int) $data['employee_id']);
+        $data['business_owner_id'] = $ownerId;
+
+        return parent::create($data);
+    }
+
+    public function update(int $id, array $data): Model
+    {
+        $ownerId = (int) auth()->id();
+        $entry = $this->findById($id);
+        $this->assertApprovedEmployee($ownerId, (int) ($data['employee_id'] ?? $entry->employee_id));
+        unset($data['business_owner_id']);
+        $entry->update($data);
+
+        return $entry->refresh();
+    }
+
+    public function delete(int $id): bool
+    {
+        return (bool) $this->findById($id)->delete();
+    }
+
+    public function employees(int $ownerId): array
+    {
+        return DB::table('business_access_requests as requests')
+            ->join('master_data_items as statuses', 'statuses.id', '=', 'requests.request_status_id')
+            ->join('master_data_categories as categories', 'categories.id', '=', 'statuses.master_data_category_id')
+            ->join('roles', 'roles.id', '=', 'requests.requested_business_role_id')
+            ->join('users', 'users.id', '=', 'requests.user_id')
+            ->where('requests.business_owner_id', $ownerId)
+            ->where('roles.name', 'employer')
+            ->where('categories.key', 'status')->where('statuses.key', 'approved')
+            ->select('users.id', 'users.first_name', 'users.middle_name', 'users.last_name')
+            ->distinct()->orderBy('users.first_name')->get()
+            ->map(fn ($employee): array => [
+                'id' => (int) $employee->id,
+                'name' => trim(implode(' ', array_filter([$employee->first_name, $employee->middle_name, $employee->last_name]))),
+            ])->all();
+    }
+
+    public function entries(int $ownerId): array
+    {
+        return $this->query()->with('employee:id,first_name,middle_name,last_name')
+            ->where('business_owner_id', $ownerId)->orderByDesc('work_date')->orderByDesc('id')->get()
+            ->map(fn (WageLedgerEntry $entry): array => [
+                'id' => (int) $entry->id,
+                'employee_id' => (int) $entry->employee_id,
+                'employee' => trim(implode(' ', array_filter([
+                    $entry->employee?->first_name,
+                    $entry->employee?->middle_name,
+                    $entry->employee?->last_name,
+                ]))),
+                'date' => $entry->work_date->toDateString(),
+                'amount' => (float) $entry->amount,
+                'notes' => $entry->notes,
+            ])->all();
+    }
+
+    private function assertApprovedEmployee(int $ownerId, int $employeeId): void
+    {
+        $approved = DB::table('business_access_requests as requests')
+            ->join('master_data_items as statuses', 'statuses.id', '=', 'requests.request_status_id')
+            ->join('master_data_categories as categories', 'categories.id', '=', 'statuses.master_data_category_id')
+            ->join('roles', 'roles.id', '=', 'requests.requested_business_role_id')
+            ->where('requests.business_owner_id', $ownerId)->where('requests.user_id', $employeeId)
+            ->where('roles.name', 'employer')
+            ->where('categories.key', 'status')->where('statuses.key', 'approved')->exists();
+
+        if (! $approved) {
+            throw ValidationException::withMessages([
+                'employee_id' => 'Select an active Production & Inventory Manager approved to join your business.',
+            ]);
+        }
+    }
+}

@@ -37,7 +37,7 @@
                         <button type="button" @click="activeTab = 'plans'"
                             :class="activeTab === 'plans' ? 'border-purple-600 text-purple-700' :
                                 'border-transparent text-gray-500'"
-                            class="border-b-2 px-1 py-4 text-sm font-semibold">
+                            class="border-b-2 px-1 py-3 text-sm font-semibold">
                             <i class="fas fa-clipboard-list mr-2"></i>
                             Production Plans
                             <span class="ml-2 rounded-full bg-gray-100 px-2 py-0.5 text-xs" x-text="plans.length"></span>
@@ -46,7 +46,7 @@
                         <button type="button" @click="activeTab = 'tasks'"
                             :class="activeTab === 'tasks' ? 'border-purple-600 text-purple-700' :
                                 'border-transparent text-gray-500'"
-                            class="border-b-2 px-1 py-4 text-sm font-semibold">
+                            class="border-b-2 px-1 py-3 text-sm font-semibold">
                             <i class="fas fa-tasks mr-2"></i>
                             Production Tasks
                             <span class="ml-2 rounded-full bg-gray-100 px-2 py-0.5 text-xs" x-text="tasks.length"></span>
@@ -56,60 +56,75 @@
 
                 {{-- PRODUCTION PLANS --}}
                 <div x-show="activeTab === 'plans'" x-cloak>
-                    <div class="border-b border-gray-100 p-5">
-                        <h2 class="text-lg font-semibold text-gray-900">Assigned Production Plans</h2>
+                    <div class="border-b border-gray-100 p-4">
+                        <h2 class="text-base font-semibold text-gray-900">Assigned Production Plans</h2>
                         <p class="mt-1 text-sm text-gray-500">
                             View production plans assigned to you by your Business Owner.
                         </p>
                     </div>
 
-                    <div class="p-5">
+                    <div class="p-4">
                         <input type="text" x-model="planSearch" placeholder="Search production plans..."
-                            class="w-full max-w-md rounded-lg border border-gray-300 px-4 py-2.5 text-sm focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-100">
+                            class="w-full max-w-md rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-100">
                     </div>
 
                     <div class="overflow-x-auto">
-                        <table class="min-w-full divide-y divide-gray-200">
+                        <table class="w-full table-fixed divide-y divide-gray-200">
                             <thead class="bg-gray-50">
                                 <tr>
-                                    <th class="px-6 py-3 text-left text-xs font-semibold uppercase text-gray-500">Plan</th>
-                                    <th class="px-6 py-3 text-left text-xs font-semibold uppercase text-gray-500">Product
+                                    <th class="w-[16%] px-3 py-2.5 text-left text-[11px] font-semibold uppercase text-gray-500">Plan</th>
+                                    <th class="w-[11%] px-3 py-2.5 text-left text-[11px] font-semibold uppercase text-gray-500">Product
                                     </th>
-                                    <th class="px-6 py-3 text-left text-xs font-semibold uppercase text-gray-500">Quantity
+                                    <th class="w-[8%] px-3 py-2.5 text-left text-[11px] font-semibold uppercase text-gray-500">Quantity
                                     </th>
-                                    <th class="px-6 py-3 text-left text-xs font-semibold uppercase text-gray-500">Start Date
+                                    <th class="w-[9%] px-3 py-2.5 text-left text-[11px] font-semibold uppercase text-gray-500">Start Date
                                     </th>
-                                    <th class="px-6 py-3 text-left text-xs font-semibold uppercase text-gray-500">Completion
+                                    <th class="w-[10%] px-3 py-2.5 text-left text-[11px] font-semibold uppercase text-gray-500">Completion
                                     </th>
-                                    <th class="px-6 py-3 text-left text-xs font-semibold uppercase text-gray-500">Status
-                                    </th>
+                                    <th class="w-[10%] px-3 py-2.5 text-left text-[11px] font-semibold uppercase text-gray-500">Status</th>
+                                    <th class="w-[13%] px-3 py-2.5 text-left text-[11px] font-semibold uppercase text-gray-500">Progress</th>
+                                    <th class="w-[23%] px-3 py-2.5 text-left text-[11px] font-semibold uppercase text-gray-500">Daily Output</th>
                                 </tr>
                             </thead>
 
                             <tbody class="divide-y divide-gray-100">
                                 <template x-for="plan in filteredPlans" :key="plan.id">
                                     <tr class="hover:bg-gray-50">
-                                        <td class="px-6 py-4">
-                                            <p class="text-sm font-semibold text-gray-900" x-text="plan.plan_number || '—'">
+                                        <td class="break-words px-3 py-3">
+                                            <p class="text-xs font-semibold text-gray-900" x-text="plan.plan_number || '—'">
                                             </p>
-                                            <p class="mt-1 text-xs text-gray-500"
-                                                x-text="plan.plan_name || 'Production Plan'"></p>
+                                            <p class="mt-1 text-[11px] text-gray-500"
+                                                x-text="plan.product_name || 'Production Plan'"></p>
                                         </td>
-                                        <td class="px-6 py-4 text-sm text-gray-700" x-text="plan.product_name || '—'"></td>
-                                        <td class="px-6 py-4 text-sm text-gray-700"
+                                        <td class="break-words px-3 py-3 text-xs text-gray-700" x-text="plan.product_name || '—'"></td>
+                                        <td class="px-3 py-3 text-xs text-gray-700"
                                             x-text="formatNumber(plan.planned_quantity)"></td>
-                                        <td class="px-6 py-4 text-sm text-gray-600" x-text="plan.start_date || '—'"></td>
-                                        <td class="px-6 py-4 text-sm text-gray-600"
+                                        <td class="whitespace-nowrap px-3 py-3 text-xs text-gray-600" x-text="plan.start_date || '—'"></td>
+                                        <td class="whitespace-nowrap px-3 py-3 text-xs text-gray-600"
                                             x-text="plan.expected_completion_date || '—'"></td>
-                                        <td class="px-6 py-4">
-                                            <span class="rounded-full px-2.5 py-1 text-xs font-semibold"
-                                                :class="statusClass(plan.status)" x-text="formatStatus(plan.status)"></span>
+                                        <td class="px-3 py-3">
+                                            <span class="inline-flex whitespace-nowrap rounded-full bg-blue-50 px-2 py-1 text-[11px] font-semibold text-blue-700"
+                                                x-text="formatStatus(plan.status)"></span>
+                                        </td>
+                                        <td class="px-3 py-3">
+                                            <div class="min-w-0 space-y-1.5">
+                                                <div class="flex items-center justify-between gap-1"><span class="text-[11px] text-gray-500" x-text="`${Number(plan.completed_quantity || 0).toLocaleString()} / ${Number(plan.planned_quantity || 0).toLocaleString()} pcs`"></span><span class="text-[11px] font-semibold text-gray-700" x-text="`${plan.progress || 0}%`"></span></div>
+                                                <div class="h-2 overflow-hidden rounded-full bg-gray-100"><div class="h-full rounded-full bg-purple-600 transition-all" :style="`width: ${Math.min(100, Math.max(0, Number(plan.progress || 0)))}%`"></div></div>
+                                            </div>
+                                        </td>
+                                        <td class="px-3 py-3">
+                                            <form method="POST" :action="@js(route('role.production-plans.daily-output', ['roleSlug' => request()->route('roleSlug'), 'plan' => '__PLAN__'])).replace('__PLAN__', plan.id)" class="flex items-center gap-1">
+                                                @csrf
+                                                <input type="date" name="work_date" value="{{ now()->toDateString() }}" max="{{ now()->toDateString() }}" required class="w-28 min-w-0 rounded-lg border border-gray-200 px-1.5 py-1.5 text-[11px]">
+                                                <input type="number" name="quantity_completed" min="1" required placeholder="Qty" class="w-14 min-w-0 rounded-lg border border-gray-200 px-1.5 py-1.5 text-[11px]">
+                                                <button type="submit" class="rounded-lg bg-purple-700 px-2 py-1.5 text-[11px] font-semibold text-white hover:bg-purple-800">Save</button>
+                                            </form>
                                         </td>
                                     </tr>
                                 </template>
 
                                 <tr x-show="filteredPlans.length === 0">
-                                    <td colspan="6" class="px-6 py-14 text-center">
+                                    <td colspan="8" class="px-6 py-14 text-center">
                                         <i class="fas fa-clipboard-list text-3xl text-purple-300"></i>
                                         <p class="mt-3 text-sm font-semibold text-gray-900">No production plans assigned</p>
                                         <p class="mt-1 text-sm text-gray-500">
@@ -485,8 +500,7 @@
             return {
                 activeTab: 'plans',
 
-                // Temporary empty data until backend integration.
-                plans: [],
+                plans: @js($plans ?? []),
                 tasks: [],
 
                 planSearch: '',
@@ -552,7 +566,7 @@
 
                     return this.plans.filter(plan =>
                         (plan.plan_number || '').toLowerCase().includes(keyword) ||
-                        (plan.plan_name || '').toLowerCase().includes(keyword) ||
+                        (plan.product_name || '').toLowerCase().includes(keyword) ||
                         (plan.product_name || '').toLowerCase().includes(keyword)
                     );
                 },
@@ -601,6 +615,7 @@
 
                 formatStatus(status) {
                     const labels = {
+                        scheduled: 'Scheduled',
                         not_started: 'Not Started',
                         in_progress: 'In Progress',
                         completed: 'Completed',
@@ -650,7 +665,7 @@
                         String(item.id) === String(planId)
                     );
 
-                    return plan ? (plan.plan_number || plan.plan_name || 'Production Plan') : '—';
+                    return plan ? (plan.plan_number || plan.product_name || 'Production Plan') : '—';
                 },
 
                 openTaskModal() {

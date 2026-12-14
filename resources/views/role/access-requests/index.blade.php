@@ -360,18 +360,28 @@
 
                 applyAction() {
                     if (!this.pendingRequest) return;
+                    const request = this.pendingRequest;
+                    const decision = this.pendingAction;
 
-                    this.pendingRequest.status = this.pendingAction;
+                    fetch(@js(route('role.access-requests.review', ['roleSlug' => request()->route('roleSlug'), 'accessRequest' => '__REQUEST__'])).replace('__REQUEST__', request.id), {
+                        method: 'PATCH',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
+                        },
+                        body: JSON.stringify({ decision }),
+                    })
+                    .then(async response => {
+                        const data = await response.json();
+                        if (!response.ok) throw new Error(data.message || Object.values(data.errors || {}).flat()[0] || 'Could not update this request.');
 
-                    this.showConfirmModal = false;
-                    this.pendingRequest = null;
-
-                    this.showToast(
-                        this.pendingAction === 'approved' ?
-                        'Join request approved successfully.' :
-                        'Join request rejected successfully.',
-                        'success'
-                    );
+                        request.status = decision;
+                        this.showConfirmModal = false;
+                        this.pendingRequest = null;
+                        this.showToast(data.message, 'success');
+                    })
+                    .catch(error => this.showToast(error.message, 'error'));
                 },
 
                 showToast(message, type = 'success') {

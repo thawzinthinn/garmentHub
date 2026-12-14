@@ -6,10 +6,11 @@ use App\Support\AdminDashboardAccess;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Str;
+use App\Services\ProductionPlans;
 
 class DashboardController
 {
-    public function __construct(private readonly \App\Services\DashboardService $dashboard)
+    public function __construct(private readonly \App\Services\DashboardService $dashboard, private readonly ProductionPlans $productionPlans)
     {
     }
 
@@ -23,6 +24,13 @@ class DashboardController
 
         $user = request()->user();
 
+        if (
+            $user->account_type === 'employee'
+            && !$this->dashboard->employeeHasApprovedBusinessAccess((int) $user->getKey())
+        ) {
+            return view('dashboards.employee-pending');
+        }
+
         $platformAdmin = $user->can('manage system permissions');
 
         $homeData = $this->dashboard->dashboardHomeData(
@@ -35,7 +43,7 @@ class DashboardController
     }
 
 
-    public function showModule(string $roleSlug, string $module): View
+    public function showModule(string $roleSlug, string $module): View|RedirectResponse
     {
         // Get module configuration.
         $moduleConfig = config("dashboard.modules.{$module}");
@@ -58,6 +66,10 @@ class DashboardController
             403
         );
 
+        if ($module === 'employee-wages') {
+            return redirect()->route('role.employee-wages.index', ['roleSlug' => $roleSlug]);
+        }
+
         // Default view comes from config/dashboard.php.
         $moduleView = $moduleConfig['view'];
 
@@ -72,6 +84,53 @@ class DashboardController
             'productionReports' => [],
             'monthlyOutput' => [],
         ];
+
+        if ($module === 'production-overview') {
+            $savedPlans = $this->productionPlans->forOwner((int) request()->user()->getKey());
+            $viewData['plans'] = array_map(function (array $plan): array {
+                    $status = $plan['progress'] >= 100
+                        ? 'Completed'
+                        : ($plan['progress'] > 0 ? 'In Progress' : 'Pending');
+                    if ($plan['progress'] < 100 && $plan['expected_completion_date'] < now()->toDateString()) {
+                        $status = 'Delayed';
+                    }
+
+                    return [
+                        'id' => $plan['plan_number'],
+                        'product' => $plan['product_name'],
+                        'quantity' => $plan['planned_quantity'],
+                        'manager' => $plan['employee_name'],
+                        'startDate' => $plan['start_date'],
+                        'expectedDate' => $plan['expected_completion_date'],
+                        'notes' => $plan['instructions'],
+                        'materials' => array_map(fn ($material): array => [
+                            'name' => $material['name'] ?? '',
+                            'perUnit' => $material['quantity'] ?? 0,
+                            'unit' => $material['unit'] ?? '',
+                            'required' => (float) ($material['quantity'] ?? 0),
+                        ], $plan['materials']),
+                        'progress' => $plan['progress'],
+                        'completedQuantity' => $plan['completed_quantity'],
+                        'status' => $status,
+                    ];
+                }, $savedPlans);
+        }
+
+        if ($module === 'production-tasks') {
+            $viewData['plans'] = $this->productionPlans->forEmployee((int) request()->user()->getKey());
+        }
+
+        if ($module === 'raw-materials') {
+            $viewData['materialPlans'] = $this->productionPlans->materialUsageForEmployee((int) request()->user()->getKey());
+        }
+
+        if ($module === 'daily-reports') {
+            $viewData = array_merge($viewData, $this->productionPlans->productionReportData((int) request()->user()->getKey()));
+        }
+
+        if ($module === 'employees') {
+            $viewData['employees'] = $this->productionPlans->approvedEmployees((int) request()->user()->getKey());
+        }
 
         // Platform Admin data.
         $viewData['platformData'] = match ($module) {

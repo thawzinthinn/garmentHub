@@ -4,42 +4,7 @@
 
 @section('content')
 
-    @php
-        // Sample data for the employee page design.
-        // Replace this with database data when backend integration is ready.
-        $employees = [
-            [
-                'id' => 1,
-                'employee_code' => 'EMP-0001',
-                'name' => 'Aung Aung',
-                'email' => 'aung@example.com',
-                'phone' => '09 123 456 789',
-                'role' => 'Production & Inventory Manager',
-                'joined_date' => '2026-10-15',
-                'status' => 'Active',
-            ],
-            [
-                'id' => 2,
-                'employee_code' => 'EMP-0002',
-                'name' => 'Su Su',
-                'email' => 'susu@example.com',
-                'phone' => '09 234 567 890',
-                'role' => 'Production & Inventory Manager',
-                'joined_date' => '2026-11-02',
-                'status' => 'Active',
-            ],
-            [
-                'id' => 3,
-                'employee_code' => 'EMP-0003',
-                'name' => 'Mg Mg',
-                'email' => 'mgmg@example.com',
-                'phone' => '09 345 678 901',
-                'role' => 'Production & Inventory Manager',
-                'joined_date' => '2026-11-20',
-                'status' => 'Inactive',
-            ],
-        ];
-    @endphp
+    @php($employees = $employees ?? [])
 
     <div x-data="employeePage(@js($employees))" class="space-y-6">
         <!-- Page Header -->
