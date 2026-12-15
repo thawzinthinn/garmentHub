@@ -17,6 +17,9 @@ use App\Contracts\messageInterface;
 use App\Contracts\OrganizationInterface;
 use App\Contracts\permissionInterface;
 use App\Contracts\PurchaseOrderInterface;
+use App\Contracts\ShipmentDeliveryInterface;
+use App\Contracts\GoodsReceivingInterface;
+use App\Contracts\RawMaterialInterface;
 use App\Contracts\RfqInterface;
 use App\Contracts\roleInterface;
 use App\Contracts\UserInterface;
@@ -38,6 +41,9 @@ use App\Repositories\MediaRepository;
 use App\Repositories\messageRepository;
 use App\Repositories\OrganizationRepository;
 use App\Repositories\PurchaseOrderRepository;
+use App\Repositories\ShipmentDeliveryRepository;
+use App\Repositories\GoodsReceivingRepository;
+use App\Repositories\RawMaterialRepository;
 use App\Repositories\permissionRepository;
 use App\Repositories\RfqRepository;
 use App\Repositories\UserRepository;
@@ -82,6 +88,9 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(AccessRequestInterface::class, AccessRequestRepository::class);
         $this->app->bind(ProductionPlanInterface::class, ProductionPlanRepository::class);
         $this->app->bind(WageLedgerInterface::class, WageLedgerRepository::class);
+        $this->app->bind(ShipmentDeliveryInterface::class, ShipmentDeliveryRepository::class);
+        $this->app->bind(GoodsReceivingInterface::class, GoodsReceivingRepository::class);
+        $this->app->bind(RawMaterialInterface::class, RawMaterialRepository::class);
     }
 
     public function boot(): void

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\RecordMaterialUsageRequest;
 use App\Services\ProductionPlans;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -25,11 +26,23 @@ class ProductionPlanController extends Controller
         return view($this->getBladePath(), $this->plans->getCreateData());
     }
 
+    public function showPlan(string $roleSlug, string $plan)
+    {
+        $data = $this->plans->findById((int) $plan);
+        $this->authorize('view', $data);
+
+        $materialUsage = (int) auth()->id() === (int) $data->employee_id
+            ? collect($this->plans->materialUsageForEmployee((int) auth()->id()))->firstWhere('id', (int) $plan)
+            : null;
+
+        return view($this->getBladePath(), compact('data', 'materialUsage'));
+    }
+
     public function recordOutput(Request $request, string $roleSlug, string $plan): RedirectResponse
     {
         abort_unless($request->user()->can('view production tasks'), 403);
         $data = $request->validate([
-            'work_date' => ['required', 'date', 'before_or_equal:today'],
+            'work_date' => ['required', 'date', 'after_or_equal:today'],
             'quantity_completed' => ['required', 'integer', 'min:1'],
         ]);
 
@@ -40,25 +53,19 @@ class ProductionPlanController extends Controller
             $data['quantity_completed']
         );
 
-        return redirect()->route('role.module', [
+        return redirect()->route('role.production-plans.show', [
             'roleSlug' => $roleSlug,
-            'module' => 'production-tasks',
+            'plan' => $plan,
         ])->with('status', 'Daily production output recorded.');
     }
 
-    public function recordMaterialUsage(Request $request, string $roleSlug, string $plan): RedirectResponse
+    public function recordMaterialUsage(RecordMaterialUsageRequest $request, string $roleSlug, string $plan): RedirectResponse
     {
-        abort_unless($request->user()->can('record material usage'), 403);
-        $data = $request->validate([
-            'material_index' => ['required', 'integer', 'min:0'],
-            'quantity' => ['required', 'numeric', 'gt:0'],
-            'used_on' => ['required', 'date', 'before_or_equal:today'],
-            'notes' => ['nullable', 'string', 'max:1000'],
-        ]);
+        $data = $request->validated();
 
         $this->plans->recordMaterialUsage((int) $plan, (int) $request->user()->getKey(), (int) $data['material_index'], (float) $data['quantity'], $data['used_on'], $data['notes'] ?? null);
 
-        return redirect()->route('role.module', ['roleSlug' => $roleSlug, 'module' => 'raw-materials'])
+        return redirect()->route('role.production-plans.show', ['roleSlug' => $roleSlug, 'plan' => $plan])
             ->with('status', 'Material usage recorded.');
     }
 }

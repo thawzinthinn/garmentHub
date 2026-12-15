@@ -14,12 +14,6 @@ return [
             'view' => 'supplier.material_listings',
         ],
 
-        'shipments-delivery' => [
-            'title' => 'Shipments & Delivery',
-            'permission' => 'view shipments and delivery',
-            'view' => 'supplier.shipments_delivery',
-        ],
-
 
         // ==========================================
         // PLATFORM ADMIN
@@ -97,18 +91,6 @@ return [
             'title' => 'Low Stock Alerts',
             'permission' => 'view inventory',
             'view' => 'business_owner.low_stock_alerts',
-        ],
-
-        'production-reports' => [
-            'title' => 'Production Reports',
-            'permission' => 'view reports',
-            'view' => 'employee.production_reports',
-        ],
-
-        'inventory-reports' => [
-            'title' => 'Inventory Reports',
-            'permission' => 'view reports',
-            'view' => 'business_owner.inventory_reports',
         ],
 
 

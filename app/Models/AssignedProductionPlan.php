@@ -27,4 +27,5 @@ class AssignedProductionPlan extends BaseModel
     {
         return $this->belongsTo(User::class, 'employee_id');
     }
+
 }

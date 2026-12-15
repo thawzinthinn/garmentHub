@@ -122,7 +122,7 @@
             @endcan
 
             @can('view shipments and delivery')
-                <a href="{{ $moduleLink('shipments-delivery') }}"
+                <a href="{{ route('role.shipments-delivery.index', ['roleSlug' => request()->route('roleSlug')]) }}"
                     class="group rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-violet-200 hover:shadow-md">
                     <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
                         <x-icon name="truck" class="h-5 w-5" />

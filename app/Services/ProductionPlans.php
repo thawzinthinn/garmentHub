@@ -61,7 +61,7 @@ class ProductionPlans
 
     public function findById(int $id): Model
     {
-        return $this->plans->findForOwner($id, (int) auth()->id());
+        return $this->plans->findForUser($id, (int) auth()->id());
     }
 
     public function delete(int $id): bool

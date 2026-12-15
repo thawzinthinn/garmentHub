@@ -29,6 +29,9 @@ use App\Http\Controllers\Web\SupplierQuotationController;
 use App\Http\Controllers\Web\SupplierPaymentProfileController;
 use App\Http\Controllers\Web\SupplierMarketplaceController;
 use App\Http\Controllers\Web\ProductionPlanController;
+use App\Http\Controllers\Web\ShipmentDeliveryController;
+use App\Http\Controllers\Web\GoodsReceivingController;
+use App\Http\Controllers\Web\RawMaterialController;
 use App\Http\Controllers\Web\WageLedgerController;
 use App\Support\AdminDashboardAccess;
 use App\Models\SupplierProfile;
@@ -203,6 +206,8 @@ Route::middleware(['auth', 'resolve.role.dashboard', 'share.active.role'])
 
         Route::get('/production-plans/create', [ProductionPlanController::class, 'createPage'])
             ->name('production-plans.create');
+        Route::get('/production-plans/{plan}', [ProductionPlanController::class, 'showPlan'])
+            ->whereNumber('plan')->name('production-plans.show');
         Route::post('/production-plans', [ProductionPlanController::class, 'store'])
             ->middleware('can:view manufacturing')->name('production-plans.store');
         Route::put('/production-plans/{plan}', [ProductionPlanController::class, 'update'])
@@ -393,14 +398,27 @@ Route::middleware(['auth', 'resolve.role.dashboard', 'share.active.role'])
         |--------------------------------------------------------------------------
         */
 
+        Route::get('/shipments-delivery', [ShipmentDeliveryController::class, 'index'])
+            ->middleware('can:view shipments and delivery')->name('shipments-delivery.index');
+        Route::post('/shipments-delivery/{quotation}/transfer', [ShipmentDeliveryController::class, 'transfer'])
+            ->whereNumber('quotation')->middleware('can:view shipments and delivery')->name('shipments-delivery.transfer');
+
+        Route::get('/goods-receiving', [GoodsReceivingController::class, 'index'])
+            ->middleware('can:view goods receiving')->name('goods-receiving.index');
+        Route::get('/goods-receiving/{quotation}', [GoodsReceivingController::class, 'details'])
+            ->whereNumber('quotation')->middleware('can:view goods receiving')->name('goods-receiving.show');
+        Route::post('/goods-receiving/{quotation}/receive', [GoodsReceivingController::class, 'confirm'])
+            ->whereNumber('quotation')->middleware('can:view goods receiving')->name('goods-receiving.receive');
+
+        Route::get('/raw-materials', [RawMaterialController::class, 'index'])
+            ->middleware('can:view raw materials')->name('raw-materials.index');
+
         Route::get('/{module}', [
             DashboardController::class,
             'showModule'
         ])
             ->whereIn('module', [
                 'supplier-material-listings',
-                'shipments-delivery',
-
                 'quotations',
 
                 'customers',
@@ -412,12 +430,7 @@ Route::middleware(['auth', 'resolve.role.dashboard', 'share.active.role'])
                 'production-overview',
                 'inventory-overview',
                 'low-stock-alerts',
-                'production-reports',
-                'inventory-reports',
-
-                'goods-receiving',
                 'inventory',
-                'raw-materials',
                 'finished-goods',
                 'products',
                 'stock-movements',

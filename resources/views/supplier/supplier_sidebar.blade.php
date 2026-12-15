@@ -56,12 +56,10 @@
                         </a>
                     @endcan
                     @can('view shipments and delivery')
-                        <a href="{{ $moduleLink('shipments-delivery') }}" @click="sidebarOpen = false"
+                        <a href="{{ route('role.shipments-delivery.index', ['roleSlug' => $activeRoleSlug]) }}" @click="sidebarOpen = false"
                             @class([
                                 'sidebar-link',
-                                'sidebar-link-active' =>
-                                    request()->routeIs('role.module') &&
-                                    request()->route('module') === 'shipments-delivery',
+                                'sidebar-link-active' => request()->routeIs('role.shipments-delivery.*'),
                             ]) :title="sidebarCollapsed ? 'Shipments & Delivery' : null">
                             <x-icon name="activity" class="h-[18px] w-[18px] shrink-0" />
                             <span :class="{ 'lg:hidden': sidebarCollapsed }">Shipments &amp; Delivery</span>

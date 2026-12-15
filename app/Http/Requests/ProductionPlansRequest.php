@@ -15,8 +15,7 @@ class ProductionPlansRequest extends FormRequest
     {
         return [
             'employee_id' => ['required', 'integer', 'exists:users,id'],
-            'product_id' => ['required', 'integer', 'exists:products,id'],
-            'variant_id' => ['nullable', 'integer', 'exists:product_variants,id'],
+            'product_name' => ['required', 'string', 'max:180'],
             'quantity' => ['required', 'integer', 'min:1'],
             'priority' => ['required', 'in:low,normal,high,urgent'],
             'start_date' => ['required', 'date', 'after_or_equal:today'],

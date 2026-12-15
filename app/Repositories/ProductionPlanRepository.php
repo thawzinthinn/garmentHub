@@ -32,11 +32,22 @@ class ProductionPlanRepository extends BaseRepository implements ProductionPlanI
         return $this->model->newQuery()->where('business_owner_id', $ownerUserId)->findOrFail($planId);
     }
 
+    public function findForUser(int $planId, int $userId): AssignedProductionPlan
+    {
+        return $this->model->newQuery()
+            ->addSelect(['daily_outputs_sum_quantity_completed' => DB::table('production_plan_daily_outputs')
+                ->selectRaw('COALESCE(SUM(quantity_completed), 0)')
+                ->whereColumn('production_plan_id', 'assigned_production_plans.id')])
+            ->where('id', $planId)
+            ->where(fn ($query) => $query->where('business_owner_id', $userId)->orWhere('employee_id', $userId))
+            ->firstOrFail();
+    }
+
     public function updateForOwner(int $planId, int $ownerUserId, array $data): AssignedProductionPlan
     {
         $this->assertApprovedEmployee($ownerUserId, (int) $data['employee_id']);
         $plan = $this->findForOwner($planId, $ownerUserId);
-        $plan->update(array_merge($data, $this->productSnapshot($ownerUserId, $data)));
+        $plan->update($data);
         return $plan->refresh();
     }
 
@@ -110,12 +121,14 @@ class ProductionPlanRepository extends BaseRepository implements ProductionPlanI
         $this->assertApprovedEmployee($ownerUserId, (int) $data['employee_id']);
 
         return DB::transaction(function () use ($ownerUserId, $data): AssignedProductionPlan {
-            $product = $this->productSnapshot($ownerUserId, $data);
             return $this->model->newQuery()->create([
                 'business_owner_id' => $ownerUserId,
                 'employee_id' => $data['employee_id'],
                 'plan_number' => 'PP-' . now()->format('YmdHis') . '-' . random_int(100, 999),
-                ...$product,
+                'product_name' => $data['product_name'],
+                'product_id' => null,
+                'variant_id' => null,
+                'product_variant_label' => null,
                 'quantity' => $data['quantity'],
                 'priority' => $data['priority'],
                 'start_date' => $data['start_date'],
@@ -217,24 +230,41 @@ class ProductionPlanRepository extends BaseRepository implements ProductionPlanI
 
     public function recordDailyOutput(int $planId, int $employeeId, string $workDate, int $quantity): void
     {
-        $plan = DB::table('assigned_production_plans')
-            ->where('id', $planId)->where('employee_id', $employeeId)->first();
-        abort_unless($plan, 404);
+        DB::transaction(function () use ($planId, $employeeId, $workDate, $quantity): void {
+            $plan = DB::table('assigned_production_plans')->where('id', $planId)
+                ->where('employee_id', $employeeId)->lockForUpdate()->first();
+            abort_unless($plan, 404);
 
-        DB::table('production_plan_daily_outputs')->insert([
-            'production_plan_id' => $planId,
-            'employee_id' => $employeeId,
-            'work_date' => $workDate,
-            'quantity_completed' => $quantity,
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
+            $completed = (int) DB::table('production_plan_daily_outputs')
+                ->where('production_plan_id', $planId)->sum('quantity_completed');
+            $remaining = max(0, (int) $plan->quantity - $completed);
+            if ($quantity > $remaining) {
+                throw ValidationException::withMessages([
+                    'quantity_completed' => 'The recorded output cannot exceed the remaining plan quantity of ' . number_format($remaining) . ' pieces.',
+                ]);
+            }
+
+            DB::table('production_plan_daily_outputs')->insert([
+                'production_plan_id' => $planId,
+                'employee_id' => $employeeId,
+                'work_date' => $workDate,
+                'quantity_completed' => $quantity,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+
+            $updatedTotal = $completed + $quantity;
+            DB::table('assigned_production_plans')->where('id', $planId)->update([
+                'status' => $updatedTotal >= (int) $plan->quantity ? 'completed' : 'in_progress',
+                'updated_at' => now(),
+            ]);
+        });
     }
 
     public function materialUsageForEmployee(int $employeeId): array
     {
         return DB::table('assigned_production_plans as plans')->where('plans.employee_id', $employeeId)
-            ->orderByDesc('plans.created_at')->get(['plans.id', 'plans.plan_number', 'plans.product_name', 'plans.quantity', 'plans.materials'])
+            ->orderByDesc('plans.created_at')->get(['plans.id', 'plans.business_owner_id', 'plans.plan_number', 'plans.product_name', 'plans.quantity', 'plans.materials'])
             ->map(function ($plan) use ($employeeId): array {
                 $materials = json_decode($plan->materials ?: '[]', true) ?: [];
                 foreach ($materials as $index => &$material) {
@@ -244,6 +274,10 @@ class ProductionPlanRepository extends BaseRepository implements ProductionPlanI
                     $material['used'] = (float) DB::table('assigned_plan_material_usages')->where('production_plan_id', $plan->id)->where('material_index', $index)->sum('quantity_used');
                     $material['remaining'] = max(0, $material['required'] - $material['used']);
                     $material['unit'] = (string) ($material['unit'] ?? '');
+                    $stock = $this->findStockMaterial((int) $plan->business_owner_id, (string) ($material['name'] ?? ''), $material['unit']);
+                    $material['stock_available'] = $stock ? (float) $stock->total_stock : null;
+                    $material['reorder_level'] = $stock ? (float) $stock->reorder_level : 0.0;
+                    $material['reorder_level'] = $stock ? (float) $stock->reorder_level : 0.0;
                 }
                 unset($material);
 
@@ -270,12 +304,50 @@ class ProductionPlanRepository extends BaseRepository implements ProductionPlanI
             if ($quantity > $max - $alreadyUsed + 0.0001) {
                 throw ValidationException::withMessages(['quantity' => 'Usage cannot exceed the remaining planned quantity (' . number_format(max(0, $max - $alreadyUsed), 3) . ' ' . $unit . ').']);
             }
+
+            $stockMaterial = $this->findStockMaterial((int) $plan->business_owner_id, $name, $unit, true);
+            if ($stockMaterial) {
+                $available = (float) $stockMaterial->total_stock;
+                if ($quantity > $available + 0.0001) {
+                    throw ValidationException::withMessages([
+                        'quantity' => 'Insufficient business stock. Available: ' . number_format($available, 3) . ' ' . $unit . '.',
+                    ]);
+                }
+
+                DB::table('raw_materials')->where('id', $stockMaterial->id)
+                    ->decrement('total_stock', $quantity, ['updated_at' => now()]);
+            }
+
             DB::table('assigned_plan_material_usages')->insert([
                 'production_plan_id' => $planId, 'employee_id' => $employeeId, 'material_index' => $materialIndex,
                 'material_name' => $name, 'quantity_used' => $quantity, 'unit' => $unit, 'used_on' => $usedOn,
                 'notes' => $notes, 'created_at' => now(), 'updated_at' => now(),
             ]);
         });
+    }
+
+    private function findStockMaterial(int $businessOwnerId, string $name, string $unit, bool $lock = false): ?object
+    {
+        if (trim($name) === '' || trim($unit) === '') {
+            return null;
+        }
+
+        $stockRows = DB::table('raw_materials as inventory')
+            ->leftJoin('measurement_units as units', 'units.id', '=', 'inventory.measurement_unit_id')
+            ->where('inventory.business_owner_id', $businessOwnerId)
+            ->whereRaw('LOWER(TRIM(inventory.material_name)) = ?', [mb_strtolower(trim($name))])
+            ->when($lock, fn ($query) => $query->lockForUpdate())
+            ->get([
+                'inventory.id', 'inventory.total_stock', 'inventory.reorder_level',
+                'units.unit_symbol', 'units.unit_name',
+            ]);
+
+        $requestedUnit = mb_strtolower(trim($unit));
+
+        return $stockRows->first(fn ($stock): bool => in_array($requestedUnit, [
+            mb_strtolower(trim((string) $stock->unit_symbol)),
+            mb_strtolower(trim((string) $stock->unit_name)),
+        ], true));
     }
 
     public function productionReportData(int $employeeId): array
@@ -331,13 +403,23 @@ class ProductionPlanRepository extends BaseRepository implements ProductionPlanI
 
     private function formatPlan(object $plan): array
     {
+        $completed = (int) ($plan->completed_quantity ?? 0);
+        $quantity = (int) $plan->quantity;
+        $storedStatus = strtolower((string) $plan->status);
+        $status = in_array($storedStatus, ['cancelled', 'canceled'], true)
+            ? 'cancelled'
+            : ($completed >= $quantity ? 'completed' : ($completed > 0 ? 'in_progress' : 'scheduled'));
+        if (! in_array($status, ['completed', 'cancelled'], true) && $plan->expected_completion_date < now()->toDateString()) {
+            $status = 'delayed';
+        }
+
         return ['id' => (int) $plan->id, 'plan_number' => $plan->plan_number, 'product_name' => $plan->product_name,
                 'product_variant_label' => $plan->product_variant_label ?? null,
                 'planned_quantity' => (int) $plan->quantity, 'start_date' => $plan->start_date,
-                'expected_completion_date' => $plan->expected_completion_date, 'status' => $plan->status,
+                'expected_completion_date' => $plan->expected_completion_date, 'status' => $status,
                 'priority' => $plan->priority, 'employee_name' => trim(implode(' ', array_filter([$plan->first_name, $plan->middle_name, $plan->last_name]))),
                 'materials' => json_decode($plan->materials ?: '[]', true), 'instructions' => $plan->instructions,
-                'completed_quantity' => (int) ($plan->completed_quantity ?? 0),
-                'progress' => min(100, (int) round(((int) ($plan->completed_quantity ?? 0)) * 100 / max(1, (int) $plan->quantity)))];
+                'completed_quantity' => $completed,
+                'progress' => min(100, (int) round($completed * 100 / max(1, $quantity)))];
     }
 }

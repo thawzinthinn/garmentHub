@@ -14,6 +14,8 @@ interface ProductionPlanInterface extends BaseInterface
 
     public function findForOwner(int $planId, int $ownerUserId): \App\Models\AssignedProductionPlan;
 
+    public function findForUser(int $planId, int $userId): \App\Models\AssignedProductionPlan;
+
     public function plansForOwner(int $ownerUserId): array;
 
     public function plansForEmployee(int $employeeId): array;

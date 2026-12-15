@@ -50,9 +50,44 @@ class RfqRepository extends BaseRepository implements RfqInterface
                 'code' => $color->color_code,
             ])->values()->all());
 
-        $ownerRfqs = $rfqs->map(function (Rfq $rfq) use ($colorsBySupplierMaterial): array {
+        $quotationTotalsByItem = DB::table('quotation_items as quotation_items')
+            ->join('quotations', 'quotations.id', '=', 'quotation_items.quotation_id')
+            ->join('rfq_recipients as recipients', 'recipients.id', '=', 'quotations.rfq_recipient_id')
+            ->whereIn('recipients.rfq_id', $rfqs->pluck('id'))
+            ->select('recipients.rfq_id', 'quotation_items.rfq_item_id')
+            ->selectRaw('SUM(quotation_items.total_amount) as quoted_total')
+            ->groupBy('recipients.rfq_id', 'quotation_items.rfq_item_id')
+            ->get()
+            ->keyBy(fn ($row): string => $row->rfq_id . ':' . $row->rfq_item_id);
+
+        $ownerRfqs = $rfqs->map(function (Rfq $rfq) use ($colorsBySupplierMaterial, $quotationTotalsByItem): array {
             $firstItem = $rfq->lineItems->first();
             $recipientRows = $rfq->recipientRows;
+            $items = $rfq->lineItems->map(function ($lineItem) use ($rfq, $recipientRows, $colorsBySupplierMaterial, $quotationTotalsByItem): array {
+                $colors = $recipientRows
+                    ->flatMap(fn ($recipient) => $colorsBySupplierMaterial->get(
+                        ($recipient->supplier_profile_id ?? 0) . ':' . $lineItem->material_catalog_id,
+                        []
+                    ))
+                    ->unique('id')
+                    ->values()
+                    ->all();
+                $quotedTotal = $quotationTotalsByItem->get($rfq->id . ':' . $lineItem->id)?->quoted_total;
+
+                return [
+                    'id' => (int) $lineItem->id,
+                    'name' => $lineItem->material?->material_name ?? 'Material',
+                    'category' => 'Materials',
+                    'quantity' => (float) $lineItem->requested_quantity,
+                    'unit' => $lineItem->measurementUnit?->unit_symbol ?: $lineItem->measurementUnit?->unit_name ?: '',
+                    'amount' => $quotedTotal !== null
+                        ? (float) $quotedTotal
+                        : ($lineItem->unit_price !== null
+                            ? (float) $lineItem->unit_price * (float) $lineItem->requested_quantity
+                            : null),
+                    'colors' => $colors,
+                ];
+            })->values()->all();
 
             $quotes = $recipientRows
                 ->filter(fn ($recipient) => $recipient->quotation !== null)
@@ -189,6 +224,7 @@ class RfqRepository extends BaseRepository implements RfqInterface
                 'unit' => $firstItem?->measurementUnit?->unit_symbol
                     ?: $firstItem?->measurementUnit?->unit_name
                     ?: '',
+                'items' => $items,
                 'colors' => $firstItem && $recipientRows->isNotEmpty()
                     ? $colorsBySupplierMaterial->get(
                         $recipientRows->first()->supplier_profile_id . ':' . $firstItem->material_catalog_id,

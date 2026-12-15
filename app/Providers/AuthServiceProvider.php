@@ -14,6 +14,7 @@ use App\Models\Organization;
 use App\Models\Permission;
 use App\Models\PurchaseOrder;
 use App\Models\Rfq;
+use App\Models\Quotation;
 use App\Models\RfqRecipient;
 use App\Models\Role;
 use App\Models\SupplierMaterialListing;
@@ -21,6 +22,7 @@ use App\Models\SupplierPaymentProfile;
 use App\Models\SupplierProfile;
 use App\Models\User;
 use App\Models\WageLedgerEntry;
+use App\Models\RawMaterial;
 use App\Policies\ClientProfilePolicy;
 use App\Policies\BusinessPolicy;
 use App\Policies\BusinessAccessRequestPolicy;
@@ -33,6 +35,7 @@ use App\Policies\OrganizationPolicy;
 use App\Policies\PermissionPolicy;
 use App\Policies\PurchaseOrderPolicy;
 use App\Policies\RfqPolicy;
+use App\Policies\QuotationPolicy;
 use App\Policies\RfqRecipientPolicy;
 use App\Policies\RolePolicy;
 use App\Policies\SupplierMaterialListingPolicy;
@@ -40,6 +43,7 @@ use App\Policies\SupplierPaymentProfilePolicy;
 use App\Policies\SupplierManagementPolicy;
 use App\Policies\UserPolicy;
 use App\Policies\WageLedgerEntryPolicy;
+use App\Policies\RawMaterialPolicy;
 use App\Support\AdminDashboardAccess;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
 use Illuminate\Support\Facades\Gate;
@@ -60,12 +64,14 @@ class AuthServiceProvider extends ServiceProvider
         MasterDataCategory::class => MasterDataCategoryPolicy::class,
         MasterDataItem::class => MasterDataItemPolicy::class,
         Rfq::class => RfqPolicy::class,
+        Quotation::class => QuotationPolicy::class,
         RfqRecipient::class => RfqRecipientPolicy::class,
         PurchaseOrder::class => PurchaseOrderPolicy::class,
         SupplierMaterialListing::class => SupplierMaterialListingPolicy::class,
         SupplierPaymentProfile::class => SupplierPaymentProfilePolicy::class,
         SupplierProfile::class => SupplierManagementPolicy::class,
         WageLedgerEntry::class => WageLedgerEntryPolicy::class,
+        RawMaterial::class => RawMaterialPolicy::class,
     ];
 
     public function boot(): void

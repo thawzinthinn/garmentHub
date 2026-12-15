@@ -1,0 +1,164 @@
+<?php
+
+namespace App\Repositories;
+
+use App\Contracts\ShipmentDeliveryInterface;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+
+class ShipmentDeliveryRepository extends BaseRepository implements ShipmentDeliveryInterface
+{
+    public function __construct()
+    {
+        parent::__construct('Quotation');
+    }
+
+    public function allByRole(string $role)
+    {
+        abort_unless($role !== 'guest', 403);
+
+        $supplierProfileId = $this->supplierProfileId((int) request()->user()->getKey());
+        abort_unless($supplierProfileId, 403, 'Supplier profile not found.');
+
+        return $this->model->newQuery()
+            ->whereHas('recipient', fn ($query) => $query->where('supplier_profile_id', $supplierProfileId))
+            ->latest('id')
+            ->paginate(10);
+    }
+
+    public function supplierProfileId(int $userId): ?int
+    {
+        $id = DB::table('supplier_profiles')->where('user_id', $userId)->value('id');
+
+        return $id === null ? null : (int) $id;
+    }
+
+    public function paidMaterialRequests(int $supplierProfileId): array
+    {
+        $paidTotals = DB::table('rfq_payment_transactions')
+            ->select('quotation_id')
+            ->selectRaw("SUM(CASE WHEN status = 'paid' THEN amount ELSE 0 END) as accepted_amount")
+            ->groupBy('quotation_id');
+
+        $requests = DB::table('quotations as quotations')
+            ->join('rfq_recipients as recipients', 'recipients.id', '=', 'quotations.rfq_recipient_id')
+            ->join('rfqs', 'rfqs.id', '=', 'recipients.rfq_id')
+            ->leftJoin('businesses', 'businesses.id', '=', 'rfqs.business_id')
+            ->leftJoin('users as buyers', 'buyers.id', '=', 'rfqs.created_by')
+            ->leftJoinSub($paidTotals, 'paid_totals', 'paid_totals.quotation_id', '=', 'quotations.id')
+            ->where('recipients.supplier_profile_id', $supplierProfileId)
+            ->where('quotations.total_amount', '>', 0)
+            ->whereRaw('COALESCE(paid_totals.accepted_amount, 0) > 0')
+            ->orderByDesc('quotations.submitted_at')
+            ->get([
+                'quotations.id', 'quotations.quotation_number', 'quotations.total_amount',
+                'quotations.supplier_transfer_status', 'quotations.supplier_transferred_at', 'quotations.supplier_transferred_by',
+                'quotations.supplier_transfer_note', 'rfqs.id as rfq_id', 'rfqs.rfq_number',
+                'rfqs.required_date', 'rfqs.delivery_address', 'businesses.business_name',
+                'buyers.first_name', 'buyers.middle_name', 'buyers.last_name', 'paid_totals.accepted_amount',
+            ]);
+
+        if ($requests->isEmpty()) {
+            return [];
+        }
+
+        $itemsByQuotation = DB::table('quotation_items as quote_items')
+            ->join('quotations as item_quotations', 'item_quotations.id', '=', 'quote_items.quotation_id')
+            ->join('rfq_recipients as item_recipients', 'item_recipients.id', '=', 'item_quotations.rfq_recipient_id')
+            ->join('rfq_items as requested_items', 'requested_items.id', '=', 'quote_items.rfq_item_id')
+            ->join('material_catalog as materials', 'materials.id', '=', 'requested_items.material_catalog_id')
+            ->leftJoin('measurement_units as units', 'units.id', '=', 'quote_items.measurement_unit_id')
+            ->leftJoin('supplier_material_listings as listings', function ($join): void {
+                $join->on('listings.material_catalog_id', '=', 'requested_items.material_catalog_id')
+                    ->on('listings.supplier_profile_id', '=', 'item_recipients.supplier_profile_id');
+            })
+            ->leftJoin('supplier_material_listing_colors as listing_colors', 'listing_colors.supplier_material_listing_id', '=', 'listings.id')
+            ->leftJoin('colors', 'colors.id', '=', 'listing_colors.color_id')
+            ->whereIn('quote_items.quotation_id', $requests->pluck('id'))
+            ->orderBy('materials.material_name')
+            ->get([
+                'quote_items.quotation_id', 'quote_items.rfq_item_id', 'materials.material_name', 'quote_items.offered_quantity',
+                'quote_items.unit_price', 'quote_items.total_amount', 'units.unit_symbol', 'units.unit_name',
+                'colors.id as color_id', 'colors.color_name', 'colors.color_code',
+            ])
+            ->groupBy('quotation_id');
+
+        return $requests->map(function ($request) use ($itemsByQuotation): array {
+            $items = ($itemsByQuotation->get($request->id) ?? collect())
+                ->groupBy('rfq_item_id')
+                ->map(function ($rows): array {
+                    $item = $rows->first();
+
+                    return [
+                        'name' => $item->material_name,
+                        'quantity' => (float) $item->offered_quantity,
+                        'unit' => $item->unit_symbol ?: $item->unit_name ?: '',
+                        'unit_price' => (float) $item->unit_price,
+                        'total' => (float) ($item->total_amount ?? $item->offered_quantity * $item->unit_price),
+                        'colors' => $rows->whereNotNull('color_id')->unique('color_id')->map(fn ($color): array => [
+                            'name' => $color->color_name,
+                            'code' => $color->color_code,
+                        ])->values()->all(),
+                    ];
+                })->values()->all();
+
+            $buyerName = trim(implode(' ', array_filter([
+                $request->first_name,
+                $request->middle_name,
+                $request->last_name,
+            ])));
+
+            return [
+                'id' => (int) $request->id,
+                'rfq_ref' => $request->rfq_number,
+                'quotation_ref' => $request->quotation_number,
+                'buyer' => $request->business_name ?: ($buyerName ?: 'Business buyer'),
+                'items' => $items,
+                'total_amount' => (float) $request->total_amount,
+                'accepted_amount' => (float) $request->accepted_amount,
+                'delivery_date' => $request->required_date,
+                'delivery_address' => $request->delivery_address,
+                'transfer_status' => $request->supplier_transfer_status === 'transferred'
+                    ? 'transferred'
+                    : 'ready_to_transfer',
+                'transferred_at' => $request->supplier_transferred_at,
+                'transfer_note' => $request->supplier_transfer_note,
+            ];
+        })->all();
+    }
+
+    public function transferPaidRequest(int $quotationId, int $supplierProfileId, int $userId, ?string $note): void
+    {
+        DB::transaction(function () use ($quotationId, $supplierProfileId, $userId, $note): void {
+            $quotation = DB::table('quotations as quotations')
+                ->join('rfq_recipients as recipients', 'recipients.id', '=', 'quotations.rfq_recipient_id')
+                ->where('quotations.id', $quotationId)
+                ->where('recipients.supplier_profile_id', $supplierProfileId)
+                ->lockForUpdate()
+                ->first(['quotations.id', 'quotations.total_amount', 'quotations.supplier_transfer_status']);
+
+            abort_unless($quotation, 404);
+
+            if ($quotation->supplier_transfer_status === 'transferred') {
+                throw ValidationException::withMessages(['transfer' => 'This paid request has already been marked as transferred.']);
+            }
+
+            $acceptedAmount = (float) DB::table('rfq_payment_transactions')
+                ->where('quotation_id', $quotationId)
+                ->where('status', 'paid')
+                ->sum('amount');
+
+            if ($acceptedAmount <= 0) {
+                throw ValidationException::withMessages(['transfer' => 'The supplier can transfer this request after accepting a payment.']);
+            }
+
+            DB::table('quotations')->where('id', $quotationId)->update([
+                'supplier_transfer_status' => 'transferred',
+                'supplier_transferred_at' => now(),
+                'supplier_transferred_by' => $userId,
+                'supplier_transfer_note' => $note,
+                'updated_at' => now(),
+            ]);
+        });
+    }
+}

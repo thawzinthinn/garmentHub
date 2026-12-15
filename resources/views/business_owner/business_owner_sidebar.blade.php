@@ -173,25 +173,6 @@
             </a>
         @endcan
 
-        {{-- Production and Inventory Reports --}}
-        @can('view reports')
-            <a href="{{ $moduleLink('production-reports') }}" @click="sidebarOpen = false"
-                class="sidebar-link {{ request()->routeIs('role.module') && request()->route('module') === 'production-reports' ? 'active' : '' }}">
-                <x-icon name="chart-column" class="h-[18px] w-[18px] shrink-0" />
-                <span :class="{ 'lg:hidden': sidebarCollapsed }">
-                    {{ __('Production Reports') }}
-                </span>
-            </a>
-
-            <a href="{{ $moduleLink('inventory-reports') }}" @click="sidebarOpen = false"
-                class="sidebar-link {{ request()->routeIs('role.module') && request()->route('module') === 'inventory-reports' ? 'active' : '' }}">
-                <x-icon name="chart-bar" class="h-[18px] w-[18px] shrink-0" />
-                <span :class="{ 'lg:hidden': sidebarCollapsed }">
-                    {{ __('Inventory Reports') }}
-                </span>
-            </a>
-        @endcan
-
     </nav>
 @endcanany
 

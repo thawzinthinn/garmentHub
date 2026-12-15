@@ -32,14 +32,6 @@
                 </p>
 
                 <div class="mt-5 flex flex-wrap gap-3">
-                    @can('view production tasks')
-                        <a href="{{ $moduleUrl('production-tasks') }}"
-                            class="inline-flex items-center gap-2 rounded-xl bg-violet-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-700">
-                            <x-icon name="calendar-days" class="h-4 w-4" />
-                            {{ __('View Production Tasks') }}
-                        </a>
-                    @endcan
-
                     @can('submit daily reports')
                         <a href="{{ $moduleUrl('daily-reports') }}"
                             class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">
@@ -75,31 +67,6 @@
 
         <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
 
-            @can('view production tasks')
-                <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md">
-                    <div class="flex items-center justify-between">
-                        <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-violet-50">
-                            <x-icon name="clipboard-list" class="h-5 w-5 text-violet-600" />
-                        </div>
-                        <span class="text-xs font-medium text-slate-400">
-                            {{ __('Production') }}
-                        </span>
-                    </div>
-
-                    <p class="mt-4 text-sm font-medium text-slate-500">
-                        {{ __('Active Production Orders') }}
-                    </p>
-
-                    <p class="mt-1 text-2xl font-semibold text-slate-900">—</p>
-
-                    <a href="{{ $moduleUrl('production-tasks') }}"
-                        class="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-violet-600 hover:text-violet-700">
-                        {{ __('View production tasks') }}
-                        <x-icon name="arrow-up-right" class="h-3.5 w-3.5" />
-                    </a>
-                </article>
-            @endcan
-
             @can('view raw materials')
                 <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md">
                     <div class="flex items-center justify-between">
@@ -117,7 +84,7 @@
 
                     <p class="mt-1 text-2xl font-semibold text-slate-900">—</p>
 
-                    <a href="{{ $moduleUrl('raw-materials') }}"
+                <a href="{{ route('role.raw-materials.index', ['roleSlug' => request()->route('roleSlug')]) }}"
                         class="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-violet-600 hover:text-violet-700">
                         {{ __('View raw materials') }}
                         <x-icon name="arrow-up-right" class="h-3.5 w-3.5" />
@@ -159,48 +126,6 @@
     {{-- ========================================== --}}
 
     <div class="grid gap-6 xl:grid-cols-2">
-
-        {{-- Production Tasks --}}
-        @can('view production tasks')
-            <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-                <div class="flex items-center justify-between gap-3">
-                    <div class="flex items-center gap-3">
-                        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-50">
-                            <x-icon name="calendar-check" class="h-5 w-5 text-violet-600" />
-                        </div>
-
-                        <div>
-                            <h2 class="text-sm font-semibold text-slate-900">
-                                {{ __('Production Tasks') }}
-                            </h2>
-                            <p class="mt-1 text-xs text-slate-500">
-                                {{ __('Monitor production planning and tasks') }}
-                            </p>
-                        </div>
-                    </div>
-
-                    <a href="{{ $moduleUrl('production-tasks') }}"
-                        class="text-xs font-semibold text-violet-600 hover:text-violet-700">
-                        {{ __('View all') }} →
-                    </a>
-                </div>
-
-                <div class="mt-6 rounded-xl border border-dashed border-slate-200 bg-slate-50/70 px-5 py-9 text-center">
-                    <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-white shadow-sm">
-                        <x-icon name="clipboard-list" class="h-6 w-6 text-slate-400" />
-                    </div>
-
-                    <h3 class="mt-3 text-sm font-semibold text-slate-700">
-                        {{ __('No production tasks available') }}
-                    </h3>
-
-                    <p class="mx-auto mt-1 max-w-xs text-xs leading-5 text-slate-500">
-                        {{ __('Production tasks will appear here when they are assigned to your business.') }}
-                    </p>
-                </div>
-            </section>
-        @endcan
-
 
         {{-- Inventory Alerts --}}
         @can('view low stock alerts')
@@ -299,7 +224,7 @@
             @endcan
 
             @can('view goods receiving')
-                <a href="{{ $moduleUrl('goods-receiving') }}"
+                <a href="{{ route('role.goods-receiving.index', ['roleSlug' => request()->route('roleSlug')]) }}"
                     class="group flex items-center gap-3 rounded-xl border border-slate-200 p-4 transition hover:border-violet-200 hover:bg-violet-50/50">
                     <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-50">
                         <x-icon name="package-check" class="h-5 w-5 text-emerald-600" />

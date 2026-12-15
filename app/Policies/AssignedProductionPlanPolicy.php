@@ -19,7 +19,11 @@ class AssignedProductionPlanPolicy
 
     public function view(User $user, AssignedProductionPlan $plan): bool
     {
-        return $user->can('view manufacturing') && (int) $plan->business_owner_id === (int) $user->getKey();
+        $isOwner = (int) $plan->business_owner_id === (int) $user->getKey();
+        $isAssignedEmployee = (int) $plan->employee_id === (int) $user->getKey();
+
+        return ($isOwner && $user->can('view manufacturing'))
+            || ($isAssignedEmployee && $user->can('view production tasks'));
     }
 
     public function update(User $user, AssignedProductionPlan $plan): bool

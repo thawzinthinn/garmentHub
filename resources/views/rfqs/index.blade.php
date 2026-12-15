@@ -45,6 +45,72 @@
             </div>
         </section>
 
+        @if (!empty($goodsReceiptHistory))
+            <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+                <header class="border-b border-slate-100 px-5 py-4">
+                    <h2 class="font-semibold text-slate-900">Goods Receiving History</h2>
+                    <p class="mt-1 text-sm text-slate-500">Employee inspection records for supplier deliveries.</p>
+                </header>
+                <div class="divide-y divide-slate-100">
+                    @foreach ($goodsReceiptHistory as $receipt)
+                        <article class="p-5">
+                            <div class="flex flex-wrap items-start justify-between gap-3">
+                                <div>
+                                    <p class="font-semibold text-violet-700">{{ $receipt['rfq_number'] }}</p>
+                                    <p class="mt-1 text-sm text-slate-600">Supplier: {{ $receipt['supplier'] }} · Recorded by {{ $receipt['receiver'] ?: 'Employee' }}</p>
+                                    <p class="mt-1 text-xs text-slate-500">{{ \Illuminate\Support\Carbon::parse($receipt['received_at'], 'UTC')->timezone('Asia/Yangon')->format('M j, Y g:i A') }}</p>
+                                </div>
+                                <span class="rounded-full px-2.5 py-1 text-xs font-semibold {{ in_array($receipt['decision'], ['accepted'], true) ? 'bg-emerald-50 text-emerald-700' : ($receipt['decision'] === 'rejected' ? 'bg-rose-50 text-rose-700' : 'bg-amber-50 text-amber-700') }}">
+                                    {{ \Illuminate\Support\Str::headline($receipt['decision']) }}
+                                </span>
+                            </div>
+                            <div class="mt-4 overflow-x-auto rounded-xl border border-slate-200">
+                                <table class="min-w-full text-left text-sm">
+                                    <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+                                        <tr>
+                                            <th class="px-4 py-2.5">Material / color</th>
+                                            <th class="px-4 py-2.5">Order quantity</th>
+                                            <th class="px-4 py-2.5">Received</th>
+                                            <th class="px-4 py-2.5">Rejected</th>
+                                            <th class="px-4 py-2.5">Stock added</th>
+                                            <th class="px-4 py-2.5">New stock balance</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-slate-100">
+                                        @foreach ($receipt['items'] as $item)
+                                            <tr>
+                                                <td class="px-4 py-3 font-medium text-slate-800">
+                                                    {{ $item['name'] }}
+                                                    @if ($item['colors'])
+                                                        <div class="mt-1 flex flex-wrap gap-1">
+                                                            @foreach ($item['colors'] as $color)
+                                                                <span class="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-normal text-slate-600">
+                                                                    <span class="h-2.5 w-2.5 rounded-full border border-slate-300" style="background-color: {{ $color['code'] ?: '#e2e8f0' }}"></span>
+                                                                    {{ $color['name'] }}
+                                                                </span>
+                                                            @endforeach
+                                                        </div>
+                                                    @endif
+                                                </td>
+                                                <td class="px-4 py-3 text-slate-600">{{ number_format($item['order_quantity'], 3) }} {{ $item['unit'] }}</td>
+                                                <td class="px-4 py-3 text-slate-600">{{ number_format($item['received_quantity'], 3) }} {{ $item['unit'] }}</td>
+                                                <td class="px-4 py-3 font-medium text-rose-700">{{ number_format($item['rejected_quantity'], 3) }} {{ $item['unit'] }}</td>
+                                                <td class="px-4 py-3 font-medium text-emerald-700">{{ number_format($item['accepted_quantity'], 3) }} {{ $item['unit'] }}</td>
+                                                <td class="px-4 py-3 text-slate-700">{{ $item['new_stock'] === null ? '—' : number_format($item['new_stock'], 3) . ' ' . $item['unit'] }}</td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                            </div>
+                            @if ($receipt['notes'])
+                                <p class="mt-3 text-sm text-slate-600"><span class="font-medium">Employee note:</span> {{ $receipt['notes'] }}</p>
+                            @endif
+                        </article>
+                    @endforeach
+                </div>
+            </section>
+        @endif
+
         {{-- RFQ Process --}}
         <div class="rounded-2xl border border-violet-100 bg-white p-5 shadow-sm">
             <h2 class="text-sm font-semibold text-slate-900">{{ __('RFQ Process') }}</h2>
@@ -135,81 +201,77 @@
 
                 <span
                     class="inline-flex w-fit items-center rounded-lg bg-violet-50 px-2.5 py-1 text-xs font-semibold text-violet-700">
-                    <span x-text="rfqs.length"></span>
+                    <span x-text="materialRequestCount"></span>
                     <span class="ml-1">{{ __('Requests') }}</span>
                 </span>
             </div>
 
             {{-- Compact Table --}}
             <div class="overflow-x-auto">
-                <table class="w-full min-w-[1220px] text-left text-xs">
+                <table class="w-full min-w-[1180px] table-fixed text-left text-xs xl:min-w-0">
 
                     <thead class="bg-slate-50 text-[10px] font-bold uppercase tracking-wider text-slate-500">
                         <tr>
-                            <th class="px-3 py-3">{{ __('RFQ / Material') }}</th>
-                            <th class="px-3 py-3">{{ __('Supplier') }}</th>
-                            <th class="px-3 py-3">{{ __('Quantity') }}</th>
-                            <th class="px-3 py-3">{{ __('Estimated Total (MMK)') }}</th>
-                            <th class="px-3 py-3">{{ __('Deadline') }}</th>
-                            <th class="px-3 py-3">{{ __('Delivery Address') }}</th>
-                            <th class="px-3 py-3">{{ __('Payment') }}</th>
-                            <th class="px-3 py-3">{{ __('Status') }}</th>
-                            <th class="w-[210px] px-4 py-3 text-right">{{ __('Action') }}</th>
+                            <th class="w-[15%] px-2 py-3">{{ __('RFQ / Material') }}</th>
+                            <th class="w-[8%] px-2 py-3">{{ __('Supplier') }}</th>
+                            <th class="w-[8%] px-2 py-3">{{ __('Quantity') }}</th>
+                            <th class="w-[15%] px-2 py-3">{{ __('Estimated Total (MMK)') }}</th>
+                            <th class="w-[8%] px-2 py-3">{{ __('Deadline') }}</th>
+                            <th class="w-[9%] px-2 py-3">{{ __('Delivery Address') }}</th>
+                            <th class="w-[12%] px-2 py-3">{{ __('Payment') }}</th>
+                            <th class="w-[10%] px-2 py-3">{{ __('Status') }}</th>
+                            <th class="w-[15%] px-2 py-3 text-right">{{ __('Action') }}</th>
                         </tr>
                     </thead>
 
                     <tbody class="divide-y divide-slate-100">
 
-                        <template x-for="rfq in filteredRfqs" :key="rfq.id">
+                        <template x-for="rfq in filteredRfqs" :key="rfq._rowKey">
                             <tr class="transition hover:bg-violet-50/40">
 
                                 {{-- RFQ / Material --}}
-                                <td class="px-3 py-3">
+                                <td class="px-2 py-3">
                                     <p class="font-bold text-violet-700" x-text="rfq.ref"></p>
-                                    <p class="mt-0.5 max-w-[160px] truncate font-medium text-slate-800"
-                                        :title="rfq.item" x-text="rfq.item"></p>
-                                    <p class="mt-0.5 text-[10px] text-slate-400" x-text="rfq.category"></p>
-                                    <div class="mt-1 flex flex-wrap gap-1">
-                                        <template x-for="color in (rfq.colors || [])" :key="color.id">
-                                            <span class="inline-flex items-center gap-1 rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] text-slate-600">
-                                                <span class="h-2.5 w-2.5 rounded-full border border-slate-300" :style="'background-color: ' + color.code"></span>
-                                                <span x-text="color.name"></span>
-                                            </span>
-                                        </template>
+                                    <div class="mt-1">
+                                        <p class="max-w-[180px] truncate font-medium text-slate-800" :title="rfq.lineItem.name" x-text="rfq.lineItem.name"></p>
+                                        <p class="mt-0.5 text-[10px] text-slate-400" x-text="rfq.lineItem.category || 'Materials'"></p>
+                                        <div class="mt-1 flex flex-wrap gap-1">
+                                            <template x-for="color in (rfq.lineItem.colors || [])" :key="color.id">
+                                                <span class="inline-flex items-center gap-1 rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] text-slate-600">
+                                                    <span class="h-2.5 w-2.5 rounded-full border border-slate-300" :style="'background-color: ' + color.code"></span>
+                                                    <span x-text="color.name"></span>
+                                                </span>
+                                            </template>
+                                        </div>
                                     </div>
                                 </td>
 
                                 {{-- Supplier --}}
-                                <td class="px-3 py-3">
+                                <td x-show="rfq._itemIndex === 0" :rowspan="rfq._itemCount" class="px-2 py-3">
                                     <p class="max-w-[145px] truncate font-medium text-slate-700" :title="rfq.supplier"
                                         x-text="rfq.supplier"></p>
                                 </td>
 
                                 {{-- Quantity --}}
-                                <td class="px-3 py-3">
-                                    <span
-                                        class="inline-flex whitespace-nowrap rounded-md bg-slate-100 px-2 py-1 text-[11px] font-semibold text-slate-700"
-                                        x-text="formatQuantity(rfq.quantity, rfq.unit)">
-                                    </span>
+                                <td class="px-2 py-3">
+                                    <span class="inline-flex whitespace-nowrap rounded-md bg-slate-100 px-2 py-1 text-[11px] font-semibold text-slate-700" x-text="formatQuantity(rfq.lineItem.quantity, rfq.lineItem.unit)"></span>
                                 </td>
 
                                 {{-- Estimated total based on supplier listing prices at request time --}}
-                                <td class="whitespace-nowrap px-3 py-3 font-semibold text-slate-700"
+                                <td class="whitespace-nowrap px-2 py-3 font-semibold text-slate-700"
                                     >
-                                    <p x-text="formatMoney(rfq.quotation_total_amount || rfq.total_amount)"></p>
-                                    <p x-show="rfq.quotation_total_amount > 0"
-                                        class="mt-1 text-[10px] font-medium text-violet-700"
-                                        x-text="'Left: ' + formatMoney(rfq.remaining_amount)"></p>
+                                    <p x-text="formatMoney(rfq.lineItem.amount)"></p>
+                                    <p x-show="rfq._itemIndex === 0 && rfq.quotation_total_amount > 0" class="mt-1 text-[10px] font-medium text-violet-700" x-text="'RFQ balance: ' + formatMoney(rfq.remaining_amount)"></p>
                                 </td>
 
                                 {{-- Deadline --}}
-                                <td class="px-3 py-3">
+                                <td x-show="rfq._itemIndex === 0" :rowspan="rfq._itemCount" class="px-2 py-3">
                                     <span class="whitespace-nowrap font-medium text-slate-600"
                                         x-text="formatDate(rfq.deadline)"></span>
                                 </td>
 
                                 {{-- Delivery Address --}}
-                                <td class="px-3 py-3">
+                                <td x-show="rfq._itemIndex === 0" :rowspan="rfq._itemCount" class="px-2 py-3">
                                     <div class="flex max-w-[180px] items-start gap-1.5">
                                         <svg class="mt-0.5 h-3.5 w-3.5 shrink-0 text-violet-500" fill="none"
                                             stroke="currentColor" viewBox="0 0 24 24">
@@ -224,30 +286,30 @@
                                 </td>
 
                                 {{-- Payment Preference --}}
-                                <td class="px-3 py-3">
+                                <td x-show="rfq._itemIndex === 0" :rowspan="rfq._itemCount" class="px-2 py-3">
                                     <span
                                         class="inline-flex max-w-[145px] rounded-md bg-violet-50 px-2 py-1 text-[10px] font-semibold leading-4 text-violet-700"
                                         x-text="rfq.payment_preference || '—'"></span>
                                 </td>
 
                                 {{-- Status --}}
-                                <td class="px-3 py-3">
+                                <td x-show="rfq._itemIndex === 0" :rowspan="rfq._itemCount" class="px-2 py-3">
                                     <span
-                                        class="inline-flex whitespace-nowrap rounded-full px-2 py-1 text-[10px] font-semibold ring-1 ring-inset"
+                                        class="inline-flex whitespace-nowrap rounded-full px-1.5 py-1 text-[9px] font-semibold ring-1 ring-inset"
                                         :class="statusClass(rfq.status)" x-text="rfq.status"></span>
                                 </td>
 
                                 {{-- Action --}}
-                                <td class="whitespace-nowrap px-4 py-3 text-right">
-                                    <div class="flex items-center justify-end gap-2">
+                                <td x-show="rfq._itemIndex === 0" :rowspan="rfq._itemCount" class="whitespace-nowrap px-2 py-3 text-right">
+                                    <div class="flex items-center justify-end gap-1">
                                         <button type="button" x-show="canMakePayment(rfq)"
                                             @click="openDetails(rfq)"
-                                            class="inline-flex h-9 items-center rounded-lg bg-green-600 px-3 text-xs font-semibold text-white shadow-sm transition hover:bg-green-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:ring-offset-2">
+                                            class="inline-flex h-8 items-center rounded-lg bg-green-600 px-2 text-[11px] font-semibold text-white shadow-sm transition hover:bg-green-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:ring-offset-2">
                                             {{ __('Make Payment') }}
                                         </button>
                                         <button type="button" @click="openDetails(rfq)"
-                                            class="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition hover:border-violet-200 hover:bg-violet-50 hover:text-violet-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2">
-                                            <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor"
+                                            class="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2 text-[11px] font-semibold text-slate-700 transition hover:border-violet-200 hover:bg-violet-50 hover:text-violet-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2">
+                                            <svg class="h-3 w-3" fill="none" stroke="currentColor"
                                                 viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
                                                     d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z" />
@@ -291,9 +353,9 @@
                 </table>
             </div>
 
-            <div class="border-t border-slate-100 bg-slate-50 px-4 py-2">
+            <div class="border-t border-slate-100 bg-slate-50 px-4 py-2 xl:hidden">
                 <p class="text-[10px] text-slate-400">
-                    {{ __('Scroll horizontally to view all RFQ information.') }}
+                    {{ __('Scroll horizontally to view all RFQ information on smaller screens.') }}
                 </p>
             </div>
         </div>
@@ -375,16 +437,24 @@
                                         </svg>
                                         {{ __('Material / Item') }}
                                     </div>
-                                    <p class="mt-2 font-semibold text-slate-900" x-text="selectedRfq.item || '—'"></p>
-                                    <p class="mt-1 text-xs text-slate-500" x-text="selectedRfq.category || '—'"></p>
-                                    <div class="mt-2 flex flex-wrap gap-1.5">
-                                        <template x-for="color in (selectedRfq.colors || [])" :key="color.id">
-                                            <span class="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2 py-1 text-[11px] text-slate-600">
-                                                <span class="h-3 w-3 rounded-full border border-slate-300" :style="'background-color: ' + color.code"></span>
-                                                <span x-text="color.name"></span>
-                                            </span>
+                                    <div class="mt-2 space-y-3">
+                                        <template x-for="(item, itemIndex) in (selectedRfq.items?.length ? selectedRfq.items : [{ name: selectedRfq.item, category: selectedRfq.category, colors: selectedRfq.colors || [] }])" :key="item.id || itemIndex">
+                                            <div :class="itemIndex ? 'border-t border-slate-200 pt-3' : ''">
+                                                <p class="font-semibold text-slate-900" x-text="item.name || '—'"></p>
+                                                <p class="mt-1 text-xs text-slate-500" x-text="item.category || 'Materials'"></p>
+                                                <p class="mt-1 text-xs font-medium text-violet-700" x-text="formatQuantity(item.quantity, item.unit)"></p>
+                                                <p class="mt-1 text-xs font-semibold text-slate-700" x-text="formatMoney(item.amount)"></p>
+                                                <div class="mt-2 flex flex-wrap gap-1.5">
+                                                    <template x-for="color in (item.colors || [])" :key="color.id">
+                                                        <span class="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2 py-1 text-[11px] text-slate-600">
+                                                            <span class="h-3 w-3 rounded-full border border-slate-300" :style="'background-color: ' + color.code"></span>
+                                                            <span x-text="color.name"></span>
+                                                        </span>
+                                                    </template>
+                                                    <span x-show="!item.colors?.length" class="text-xs text-slate-400">No colors listed</span>
+                                                </div>
+                                            </div>
                                         </template>
-                                        <span x-show="!selectedRfq.colors?.length" class="text-xs text-slate-400">No colors listed</span>
                                     </div>
                                 </div>
 
@@ -396,8 +466,11 @@
                                         </svg>
                                         {{ __('Requested Quantity') }}
                                     </div>
-                                    <p class="mt-2 text-lg font-bold text-violet-700"
-                                        x-text="formatQuantity(selectedRfq.quantity, selectedRfq.unit)"></p>
+                                    <div class="mt-2 space-y-2">
+                                        <template x-for="(item, itemIndex) in (selectedRfq.items?.length ? selectedRfq.items : [{ quantity: selectedRfq.quantity, unit: selectedRfq.unit }])" :key="item.id || itemIndex">
+                                            <p class="text-sm font-bold text-violet-700" x-text="formatQuantity(item.quantity, item.unit)"></p>
+                                        </template>
+                                    </div>
                                 </div>
                                 <div class="rounded-xl border border-slate-200 bg-violet-50 p-4 sm:col-span-2">
                                     <div class="flex items-center gap-2 text-xs font-medium text-violet-700">
@@ -936,20 +1009,47 @@
                 payment_preference: 'Payment on Delivery',
                 notes: ''
             },
+            rfqItems(rfq) {
+                return rfq.items?.length ? rfq.items : [{
+                    id: `legacy-${rfq.id}`,
+                    name: rfq.item,
+                    category: rfq.category,
+                    quantity: rfq.quantity,
+                    unit: rfq.unit,
+                    amount: rfq.quotation_total_amount || rfq.total_amount,
+                    colors: rfq.colors || []
+                }];
+            },
+            get materialRequestCount() {
+                return this.rfqs.reduce((total, rfq) => total + this.rfqItems(rfq).length, 0);
+            },
             get filteredRfqs() {
                 const keyword = this.search.toLowerCase().trim();
 
-                return this.rfqs.filter(rfq => {
+                const matchedRfqs = this.rfqs.filter(rfq => {
                     const matchesSearch = !keyword ||
                         (rfq.ref || '').toLowerCase().includes(keyword) ||
                         (rfq.supplier || '').toLowerCase().includes(keyword) ||
                         (rfq.item || '').toLowerCase().includes(keyword) ||
+                        (rfq.items || []).some(item => (item.name || '').toLowerCase().includes(keyword)) ||
                         (rfq.category || '').toLowerCase().includes(keyword);
 
                     const matchesStatus = this.statusFilter === 'All Statuses' ||
                         rfq.status === this.statusFilter;
 
                     return matchesSearch && matchesStatus;
+                });
+
+                return matchedRfqs.flatMap(rfq => {
+                    const items = this.rfqItems(rfq);
+
+                    return items.map((lineItem, itemIndex) => ({
+                        ...rfq,
+                        lineItem,
+                        _itemIndex: itemIndex,
+                        _itemCount: items.length,
+                        _rowKey: `${rfq.id}-${lineItem.id || itemIndex}`
+                    }));
                 });
             },
             get awaitingCount() {

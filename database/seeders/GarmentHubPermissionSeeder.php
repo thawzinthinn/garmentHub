@@ -62,6 +62,8 @@ class GarmentHubPermissionSeeder extends Seeder
     ];
 
     private const EMPLOYER_PERMISSIONS = [
+        'view goods receiving',
+        'view raw materials',
         'view production tasks',
         'view production progress',
         'record material usage',

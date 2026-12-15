@@ -43,19 +43,11 @@
                             <span class="ml-2 rounded-full bg-gray-100 px-2 py-0.5 text-xs" x-text="plans.length"></span>
                         </button>
 
-                        <button type="button" @click="activeTab = 'tasks'"
-                            :class="activeTab === 'tasks' ? 'border-purple-600 text-purple-700' :
-                                'border-transparent text-gray-500'"
-                            class="border-b-2 px-1 py-3 text-sm font-semibold">
-                            <i class="fas fa-tasks mr-2"></i>
-                            Production Tasks
-                            <span class="ml-2 rounded-full bg-gray-100 px-2 py-0.5 text-xs" x-text="tasks.length"></span>
-                        </button>
                     </nav>
                 </div>
 
                 {{-- PRODUCTION PLANS --}}
-                <div x-show="activeTab === 'plans'" x-cloak>
+                <div>
                     <div class="border-b border-gray-100 p-4">
                         <h2 class="text-base font-semibold text-gray-900">Assigned Production Plans</h2>
                         <p class="mt-1 text-sm text-gray-500">
@@ -72,18 +64,18 @@
                         <table class="w-full table-fixed divide-y divide-gray-200">
                             <thead class="bg-gray-50">
                                 <tr>
-                                    <th class="w-[16%] px-3 py-2.5 text-left text-[11px] font-semibold uppercase text-gray-500">Plan</th>
-                                    <th class="w-[11%] px-3 py-2.5 text-left text-[11px] font-semibold uppercase text-gray-500">Product
+                                    <th class="w-[17%] px-3 py-2.5 text-left text-[11px] font-semibold uppercase text-gray-500">Plan</th>
+                                    <th class="w-[13%] px-3 py-2.5 text-left text-[11px] font-semibold uppercase text-gray-500">Product
                                     </th>
                                     <th class="w-[8%] px-3 py-2.5 text-left text-[11px] font-semibold uppercase text-gray-500">Quantity
                                     </th>
-                                    <th class="w-[9%] px-3 py-2.5 text-left text-[11px] font-semibold uppercase text-gray-500">Start Date
+                                    <th class="w-[10%] px-3 py-2.5 text-left text-[11px] font-semibold uppercase text-gray-500">Start Date
                                     </th>
-                                    <th class="w-[10%] px-3 py-2.5 text-left text-[11px] font-semibold uppercase text-gray-500">Completion
+                                    <th class="w-[11%] px-3 py-2.5 text-left text-[11px] font-semibold uppercase text-gray-500">Completion
                                     </th>
                                     <th class="w-[10%] px-3 py-2.5 text-left text-[11px] font-semibold uppercase text-gray-500">Status</th>
-                                    <th class="w-[13%] px-3 py-2.5 text-left text-[11px] font-semibold uppercase text-gray-500">Progress</th>
-                                    <th class="w-[23%] px-3 py-2.5 text-left text-[11px] font-semibold uppercase text-gray-500">Daily Output</th>
+                                    <th class="w-[17%] px-3 py-2.5 text-left text-[11px] font-semibold uppercase text-gray-500">Progress</th>
+                                    <th class="w-[14%] px-3 py-2.5 text-right text-[11px] font-semibold uppercase text-gray-500">Details</th>
                                 </tr>
                             </thead>
 
@@ -112,13 +104,8 @@
                                                 <div class="h-2 overflow-hidden rounded-full bg-gray-100"><div class="h-full rounded-full bg-purple-600 transition-all" :style="`width: ${Math.min(100, Math.max(0, Number(plan.progress || 0)))}%`"></div></div>
                                             </div>
                                         </td>
-                                        <td class="px-3 py-3">
-                                            <form method="POST" :action="@js(route('role.production-plans.daily-output', ['roleSlug' => request()->route('roleSlug'), 'plan' => '__PLAN__'])).replace('__PLAN__', plan.id)" class="flex items-center gap-1">
-                                                @csrf
-                                                <input type="date" name="work_date" value="{{ now()->toDateString() }}" max="{{ now()->toDateString() }}" required class="w-28 min-w-0 rounded-lg border border-gray-200 px-1.5 py-1.5 text-[11px]">
-                                                <input type="number" name="quantity_completed" min="1" required placeholder="Qty" class="w-14 min-w-0 rounded-lg border border-gray-200 px-1.5 py-1.5 text-[11px]">
-                                                <button type="submit" class="rounded-lg bg-purple-700 px-2 py-1.5 text-[11px] font-semibold text-white hover:bg-purple-800">Save</button>
-                                            </form>
+                                        <td class="px-3 py-3 text-right">
+                                            <a :href="@js(route('role.production-plans.show', ['roleSlug' => request()->route('roleSlug'), 'plan' => '__PLAN__'])).replace('__PLAN__', plan.id)" class="inline-flex items-center justify-center rounded-lg border border-purple-200 px-3 py-2 text-xs font-semibold text-purple-700 hover:bg-purple-50">View plan</a>
                                         </td>
                                     </tr>
                                 </template>
