@@ -4,10 +4,16 @@
 
 @section('content')
     <div class="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+        @if (session('status'))
+            <div class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{{ session('status') }}</div>
+        @endif
+        @if ($errors->any())
+            <div class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">{{ $errors->first() }}</div>
+        @endif
         <header>
             <p class="text-sm font-semibold text-violet-700">Inventory</p>
             <h1 class="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Goods Receiving History</h1>
-            <p class="mt-2 max-w-3xl text-sm text-slate-600">Review supplier deliveries received by your employer team, including accepted and rejected quantities and the recorded reason for each rejection.</p>
+            <p class="mt-2 max-w-3xl text-sm text-slate-600">Review regular and replacement supplier deliveries received by your employer team, including accepted and rejected quantities and stock balances.</p>
         </header>
 
         <section class="grid gap-4 sm:grid-cols-3">
@@ -60,6 +66,9 @@
                         <div>
                             <div class="flex flex-wrap items-center gap-2">
                                 <h3 class="font-bold text-slate-900">{{ $receipt['rfq_number'] }}</h3>
+                                @if (!empty($receipt['is_replacement']))
+                                    <span class="rounded-full bg-violet-50 px-2.5 py-1 text-xs font-semibold text-violet-700">Replacement {{ $receipt['reference'] }}</span>
+                                @endif
                                 <span class="rounded-full px-2.5 py-1 text-xs font-semibold {{ $receipt['decision'] === 'accepted' ? 'bg-emerald-50 text-emerald-700' : ($receipt['decision'] === 'rejected' ? 'bg-rose-50 text-rose-700' : 'bg-amber-50 text-amber-800') }}">
                                     {{ \Illuminate\Support\Str::headline($receipt['decision']) }}
                                 </span>
@@ -91,7 +100,7 @@
                     @endif
 
                     <div class="overflow-x-auto">
-                        <table class="w-full min-w-[950px] text-left text-sm">
+                        <table class="w-full min-w-[1100px] text-left text-sm">
                             <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
                                 <tr>
                                     <th class="px-5 py-3 font-semibold">Material</th>
@@ -101,6 +110,7 @@
                                     <th class="px-5 py-3 font-semibold">Rejected</th>
                                     <th class="px-5 py-3 font-semibold">Rejection reason</th>
                                     <th class="px-5 py-3 font-semibold">New stock balance</th>
+                                    <th class="px-5 py-3 font-semibold">Review</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-slate-100">
@@ -119,16 +129,27 @@
                                         <td class="whitespace-nowrap px-5 py-4 text-slate-600">{{ number_format($item['order_quantity'], 3) }} {{ $item['unit'] }}</td>
                                         <td class="whitespace-nowrap px-5 py-4 text-slate-600">{{ number_format($item['received_quantity'], 3) }} {{ $item['unit'] }}</td>
                                         <td class="whitespace-nowrap px-5 py-4 font-semibold text-emerald-700">{{ number_format($item['accepted_quantity'], 3) }} {{ $item['unit'] }}</td>
-                                        <td class="whitespace-nowrap px-5 py-4 font-semibold {{ $item['rejected_quantity'] > 0 ? 'text-rose-700' : 'text-slate-500' }}">{{ number_format($item['rejected_quantity'], 3) }} {{ $item['unit'] }}</td>
+                                        <td class="whitespace-nowrap px-5 py-4 font-semibold {{ $item['rejected_quantity'] > 0 ? 'text-rose-700' : 'text-slate-500' }}">{{ !$receipt['damage_reviewed_at'] && $item['rejected_quantity'] > 0 ? 'Open Review' : number_format($item['rejected_quantity'], 3) . ' ' . $item['unit'] }}</td>
                                         <td class="max-w-xs px-5 py-4">
                                             @if ($item['rejected_quantity'] > 0)
-                                                <p class="whitespace-normal text-rose-800">{{ $item['rejection_reason'] ?: 'No reason was recorded.' }}</p>
+                                                <p class="whitespace-normal text-rose-800">{{ !$receipt['damage_reviewed_at'] ? 'Open Review to view employee note.' : ($item['rejection_reason'] ?: 'No reason was recorded.') }}</p>
                                             @else
                                                 <span class="text-slate-400">&mdash;</span>
                                             @endif
                                         </td>
                                         <td class="whitespace-nowrap px-5 py-4 text-slate-700">
                                             {{ $item['new_stock'] === null ? '—' : number_format($item['new_stock'], 3) . ' ' . $item['unit'] }}
+                                        </td>
+                                        <td class="whitespace-nowrap px-5 py-4">
+                                            @if ($item['rejected_quantity'] > 0 && empty($receipt['is_replacement']))
+                                                <a href="{{ route('role.goods-receipt-report.review', ['roleSlug' => $roleSlug, 'receipt' => $receipt['id']]) }}" class="inline-flex rounded-lg border border-violet-200 px-3 py-2 text-xs font-semibold text-violet-700 hover:bg-violet-50">
+                                                    {{ $receipt['damage_reviewed_at'] ? 'View review' : 'Review' }}
+                                                </a>
+                                            @elseif (!empty($receipt['is_replacement']))
+                                                <span class="text-xs font-medium text-violet-700">Replacement receipt</span>
+                                            @else
+                                                <span class="text-slate-400">&mdash;</span>
+                                            @endif
                                         </td>
                                     </tr>
                                 @endforeach

@@ -19,6 +19,7 @@ use App\Contracts\permissionInterface;
 use App\Contracts\PurchaseOrderInterface;
 use App\Contracts\ShipmentDeliveryInterface;
 use App\Contracts\GoodsReceivingInterface;
+use App\Contracts\DamageReplacementInterface;
 use App\Contracts\FinishedGoodsInterface;
 use App\Contracts\RawMaterialInterface;
 use App\Contracts\RfqInterface;
@@ -44,6 +45,7 @@ use App\Repositories\OrganizationRepository;
 use App\Repositories\PurchaseOrderRepository;
 use App\Repositories\ShipmentDeliveryRepository;
 use App\Repositories\GoodsReceivingRepository;
+use App\Repositories\DamageReplacementRepository;
 use App\Repositories\FinishedGoodsRepository;
 use App\Repositories\RawMaterialRepository;
 use App\Repositories\permissionRepository;
@@ -92,6 +94,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(WageLedgerInterface::class, WageLedgerRepository::class);
         $this->app->bind(ShipmentDeliveryInterface::class, ShipmentDeliveryRepository::class);
         $this->app->bind(GoodsReceivingInterface::class, GoodsReceivingRepository::class);
+        $this->app->bind(DamageReplacementInterface::class, DamageReplacementRepository::class);
         $this->app->bind(FinishedGoodsInterface::class, FinishedGoodsRepository::class);
         $this->app->bind(RawMaterialInterface::class, RawMaterialRepository::class);
     }

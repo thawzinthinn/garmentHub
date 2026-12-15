@@ -116,6 +116,16 @@
             </a>
         @endcan
 
+        @can('view goods receiving')
+            <a href="{{ route('role.replacement-deliveries.index', ['roleSlug' => request()->route('roleSlug')]) }}" @click="sidebarOpen = false" @class([
+                'sidebar-link',
+                'sidebar-link-active' => request()->routeIs('role.replacement-deliveries.*'),
+            ]) :title="sidebarCollapsed ? 'Replacement Deliveries' : null">
+                <x-icon name="truck" class="h-[18px] w-[18px] shrink-0" />
+                <span :class="{ 'lg:hidden': sidebarCollapsed }">Replacement Deliveries</span>
+            </a>
+        @endcan
+
 
         {{-- Low Stock Alerts --}}
         @can('view low stock alerts')

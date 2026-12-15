@@ -26,6 +26,11 @@ class GoodsReceiptReports extends Common
         return collect();
     }
 
+    public function reviewDamageReport(int $receiptId, int $ownerUserId, ?string $note): void
+    {
+        $this->receipts->reviewDamageReport($receiptId, $ownerUserId, $note);
+    }
+
     public function getIndexData(): array
     {
         $receipts = $this->receipts->historyForBusinessOwner((int) auth()->id());

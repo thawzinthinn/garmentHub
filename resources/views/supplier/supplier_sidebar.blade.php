@@ -64,6 +64,14 @@
                             <x-icon name="activity" class="h-[18px] w-[18px] shrink-0" />
                             <span :class="{ 'lg:hidden': sidebarCollapsed }">Shipments &amp; Delivery</span>
                         </a>
+                        <a href="{{ route('role.damage-reports.index', ['roleSlug' => $activeRoleSlug]) }}" @click="sidebarOpen = false"
+                            @class([
+                                'sidebar-link',
+                                'sidebar-link-active' => request()->routeIs('role.damage-reports.*'),
+                            ]) :title="sidebarCollapsed ? 'Damage Reports' : null">
+                            <x-icon name="alert-triangle" class="h-[18px] w-[18px] shrink-0" />
+                            <span :class="{ 'lg:hidden': sidebarCollapsed }">Damage Reports</span>
+                        </a>
                     @endcan
                 </nav>
             @endcanany

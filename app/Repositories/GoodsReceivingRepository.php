@@ -121,9 +121,9 @@ class GoodsReceivingRepository extends BaseRepository implements GoodsReceivingI
         return $this->requestQuery($employeeId)->where('quotations.id', $quotationId)->exists();
     }
 
-    public function recordReceipt(int $quotationId, int $employeeId, array $received, array $rejected, array $reasons, ?string $note, bool $requestSupplierUpdate = false, ?string $supplierUpdateNote = null): void
+    public function recordReceipt(int $quotationId, int $employeeId, array $received, array $rejected, array $reasons, ?string $note): void
     {
-        DB::transaction(function () use ($quotationId, $employeeId, $received, $rejected, $reasons, $note, $requestSupplierUpdate, $supplierUpdateNote): void {
+        DB::transaction(function () use ($quotationId, $employeeId, $received, $rejected, $reasons, $note): void {
             $quotation = $this->requestQuery($employeeId)
                 ->where('quotations.id', $quotationId)
                 ->lockForUpdate()
@@ -186,10 +186,10 @@ class GoodsReceivingRepository extends BaseRepository implements GoodsReceivingI
                     ]);
                 }
 
-                $orderedTotal += $ordered;
                 $receivedTotal += $lineReceived;
                 $rejectedTotal += $lineRejected;
                 $acceptedTotal += $lineAccepted;
+                $orderedTotal += $ordered;
                 $previousStock = null;
                 $newStock = null;
 
@@ -248,12 +248,6 @@ class GoodsReceivingRepository extends BaseRepository implements GoodsReceivingI
                 ]);
             }
 
-            if ($requestSupplierUpdate && ($orderedTotal - $acceptedTotal) <= 0.0005) {
-                throw ValidationException::withMessages([
-                    'request_supplier_update' => 'There is no remaining quantity to request a supplier update for.',
-                ]);
-            }
-
             $decision = $acceptedTotal <= 0
                 ? 'rejected'
                 : ($rejectedTotal > 0
@@ -268,9 +262,6 @@ class GoodsReceivingRepository extends BaseRepository implements GoodsReceivingI
                 'decision' => $decision,
                 'received_at' => $receivedAt,
                 'notes' => $note,
-                'supplier_response_request_note' => $requestSupplierUpdate ? $supplierUpdateNote : null,
-                'supplier_response_requested_at' => $requestSupplierUpdate ? $receivedAt : null,
-                'supplier_response_requested_by' => $requestSupplierUpdate ? $employeeId : null,
             ]);
             $receipt->items()->createMany($itemRows);
 
@@ -279,6 +270,36 @@ class GoodsReceivingRepository extends BaseRepository implements GoodsReceivingI
                 'business_received_at' => $receivedAt,
                 'business_received_by' => $employeeId,
                 'business_receipt_note' => $note,
+                'updated_at' => now(),
+            ]);
+        });
+    }
+
+    public function reviewDamageReport(int $receiptId, int $ownerUserId, ?string $note): void
+    {
+        DB::transaction(function () use ($receiptId, $ownerUserId, $note): void {
+            $receipt = DB::table('rfq_goods_receipts as receipts')
+                ->where('receipts.id', $receiptId)
+                ->where('receipts.business_owner_id', $ownerUserId)
+                ->lockForUpdate()
+                ->first(['receipts.id', 'receipts.damage_reviewed_at']);
+
+            abort_unless($receipt, 404);
+
+            $hasRejectedItems = DB::table('rfq_goods_receipt_items')
+                ->where('goods_receipt_id', $receiptId)
+                ->where('rejected_quantity', '>', 0)
+                ->exists();
+            abort_unless($hasRejectedItems, 422, 'This receipt has no damaged or rejected materials to review.');
+
+            if ($receipt->damage_reviewed_at !== null) {
+                throw ValidationException::withMessages(['damage_review' => 'This damage report has already been reviewed.']);
+            }
+
+            DB::table('rfq_goods_receipts')->where('id', $receiptId)->update([
+                'damage_reviewed_at' => now(),
+                'damage_reviewed_by' => $ownerUserId,
+                'damage_review_note' => $note,
                 'updated_at' => now(),
             ]);
         });
@@ -298,14 +319,11 @@ class GoodsReceivingRepository extends BaseRepository implements GoodsReceivingI
                 'receipts.id', 'receipts.decision', 'receipts.received_at', 'receipts.notes',
                 'receipts.supplier_delivery_response', 'receipts.supplier_delivery_response_note',
                 'receipts.supplier_delivery_response_at', 'receipts.supplier_remaining_expected_date',
+                'receipts.damage_reviewed_at', 'receipts.damage_review_note',
                 'rfqs.rfq_number', 'suppliers.supplier_name',
                 'receivers.first_name as receiver_first_name', 'receivers.middle_name as receiver_middle_name',
                 'receivers.last_name as receiver_last_name',
             ]);
-
-        if ($receipts->isEmpty()) {
-            return [];
-        }
 
         $items = DB::table('rfq_goods_receipt_items as receipt_items')
             ->join('rfq_goods_receipts as receipts', 'receipts.id', '=', 'receipt_items.goods_receipt_id')
@@ -331,9 +349,10 @@ class GoodsReceivingRepository extends BaseRepository implements GoodsReceivingI
                 'colors.id as color_id', 'colors.color_name', 'colors.color_code',
             ])->groupBy('goods_receipt_id');
 
-        return $receipts->map(function ($receipt) use ($items): array {
+        $history = $receipts->map(function ($receipt) use ($items): array {
             return [
                 'id' => (int) $receipt->id,
+                'is_replacement' => false,
                 'rfq_number' => $receipt->rfq_number,
                 'supplier' => $receipt->supplier_name,
                 'decision' => $receipt->decision,
@@ -346,6 +365,8 @@ class GoodsReceivingRepository extends BaseRepository implements GoodsReceivingI
                 'supplier_response_note' => $receipt->supplier_delivery_response_note,
                 'supplier_response_at' => $receipt->supplier_delivery_response_at,
                 'supplier_expected_remaining_date' => $receipt->supplier_remaining_expected_date,
+                'damage_reviewed_at' => $receipt->damage_reviewed_at,
+                'damage_review_note' => $receipt->damage_review_note,
                 'items' => ($items->get($receipt->id) ?? collect())->groupBy('quotation_item_id')->map(function ($rows): array {
                     $item = $rows->first();
 
@@ -366,7 +387,80 @@ class GoodsReceivingRepository extends BaseRepository implements GoodsReceivingI
                     ];
                 })->values()->all(),
             ];
-        })->all();
+        });
+
+        $replacementDeliveries = DB::table('rfq_damage_replacement_deliveries as deliveries')
+            ->join('rfq_goods_receipts as original_receipts', 'original_receipts.id', '=', 'deliveries.goods_receipt_id')
+            ->join('quotations', 'quotations.id', '=', 'original_receipts.quotation_id')
+            ->join('rfq_recipients as recipients', 'recipients.id', '=', 'quotations.rfq_recipient_id')
+            ->join('rfqs', 'rfqs.id', '=', 'recipients.rfq_id')
+            ->leftJoin('supplier_profiles as suppliers', 'suppliers.id', '=', 'deliveries.supplier_profile_id')
+            ->leftJoin('users as receivers', 'receivers.id', '=', 'deliveries.received_by')
+            ->where('deliveries.business_owner_id', $ownerUserId)
+            ->where('deliveries.status', 'received')
+            ->orderByDesc('deliveries.received_at')
+            ->get([
+                'deliveries.id', 'deliveries.reference', 'deliveries.received_at', 'deliveries.supplier_note',
+                'deliveries.goods_receipt_id', 'rfqs.rfq_number', 'suppliers.supplier_name',
+                'receivers.first_name as receiver_first_name', 'receivers.middle_name as receiver_middle_name',
+                'receivers.last_name as receiver_last_name',
+            ]);
+
+        if ($replacementDeliveries->isNotEmpty()) {
+            $replacementItems = DB::table('rfq_damage_replacement_delivery_items as replacement_items')
+                ->join('rfq_goods_receipt_items as receipt_items', 'receipt_items.id', '=', 'replacement_items.goods_receipt_item_id')
+                ->join('quotation_items as quote_items', 'quote_items.id', '=', 'receipt_items.quotation_item_id')
+                ->join('rfq_items as requested_items', 'requested_items.id', '=', 'quote_items.rfq_item_id')
+                ->join('material_catalog as materials', 'materials.id', '=', 'requested_items.material_catalog_id')
+                ->leftJoin('measurement_units as units', 'units.id', '=', 'quote_items.measurement_unit_id')
+                ->whereIn('replacement_items.delivery_id', $replacementDeliveries->pluck('id'))
+                ->orderBy('materials.material_name')
+                ->get([
+                    'replacement_items.delivery_id', 'replacement_items.sent_quantity',
+                    'replacement_items.received_quantity', 'replacement_items.accepted_quantity',
+                    'replacement_items.rejected_quantity', 'replacement_items.rejection_reason',
+                    'replacement_items.previous_stock', 'replacement_items.new_stock',
+                    'materials.material_name', 'units.unit_symbol', 'units.unit_name',
+                ])->groupBy('delivery_id');
+
+            $replacementHistory = $replacementDeliveries->map(function ($delivery) use ($replacementItems): array {
+                return [
+                    'id' => (int) $delivery->id,
+                    'is_replacement' => true,
+                    'reference' => $delivery->reference,
+                    'rfq_number' => $delivery->rfq_number,
+                    'supplier' => $delivery->supplier_name ?: 'Supplier',
+                    'decision' => 'replacement_received',
+                    'received_at' => $delivery->received_at,
+                    'receiver' => trim(implode(' ', array_filter([
+                        $delivery->receiver_first_name, $delivery->receiver_middle_name, $delivery->receiver_last_name,
+                    ]))),
+                    'notes' => $delivery->supplier_note,
+                    'supplier_response' => null,
+                    'supplier_response_note' => null,
+                    'supplier_response_at' => null,
+                    'supplier_expected_remaining_date' => null,
+                    'damage_reviewed_at' => $delivery->received_at,
+                    'damage_review_note' => null,
+                    'items' => ($replacementItems->get($delivery->id) ?? collect())->map(fn ($item): array => [
+                        'name' => $item->material_name,
+                        'unit' => $item->unit_symbol ?: $item->unit_name ?: '',
+                        'order_quantity' => (float) $item->sent_quantity,
+                        'received_quantity' => (float) $item->received_quantity,
+                        'rejected_quantity' => (float) $item->rejected_quantity,
+                        'accepted_quantity' => (float) $item->accepted_quantity,
+                        'rejection_reason' => $item->rejection_reason,
+                        'previous_stock' => $item->previous_stock === null ? null : (float) $item->previous_stock,
+                        'new_stock' => $item->new_stock === null ? null : (float) $item->new_stock,
+                        'colors' => [],
+                    ])->values()->all(),
+                ];
+            });
+
+            $history = $history->concat($replacementHistory);
+        }
+
+        return $history->sortByDesc('received_at')->values()->all();
     }
 
     private function employeeQuotationIds(int $employeeId)

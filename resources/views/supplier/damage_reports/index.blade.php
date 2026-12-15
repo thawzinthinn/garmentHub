@@ -1,0 +1,42 @@
+@extends('layouts.app')
+
+@section('title', 'Damaged Material Reports')
+
+@section('content')
+    <div class="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+        <header>
+            <p class="text-sm font-semibold text-violet-700">Supplier Workspace</p>
+            <h1 class="mt-1 text-2xl font-bold text-slate-900">Damaged Material Reports</h1>
+            <p class="mt-1 text-sm text-slate-600">Review owner-approved damage reports and record replacement shipments.</p>
+        </header>
+
+        @forelse ($reports as $report)
+            <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+                <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h2 class="font-bold text-slate-900">{{ $report['rfq_number'] }}</h2>
+                            <span class="rounded-full bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700">{{ number_format(collect($report['lines'])->sum('rejected_quantity'), 3) }} damaged/rejected</span>
+                        </div>
+                        <p class="mt-1 text-sm text-slate-600">Business: {{ $report['business_name'] }}</p>
+                        <p class="mt-1 text-xs text-slate-500">Request received {{ \Illuminate\Support\Carbon::parse($report['requested_at'], 'UTC')->timezone('Asia/Yangon')->format('M j, Y g:i A') }}</p>
+                    </div>
+                    <a href="{{ route('role.damage-reports.show', ['roleSlug' => $roleSlug, 'receipt' => $report['id']]) }}" class="inline-flex w-fit rounded-lg bg-violet-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-violet-800">Review report</a>
+                </div>
+                <div class="mt-4 space-y-2">
+                    @foreach ($report['lines'] as $line)
+                        <div class="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-50 px-3 py-2 text-sm">
+                            <span class="font-medium text-slate-800">{{ $line['name'] }}</span>
+                            <span class="text-slate-600">{{ number_format($line['rejected_quantity'], 3) }} {{ $line['unit'] }} requested · {{ number_format($line['remaining_quantity'], 3) }} remaining</span>
+                        </div>
+                    @endforeach
+                </div>
+            </article>
+        @empty
+            <div class="rounded-2xl border border-dashed border-slate-300 bg-white px-5 py-14 text-center">
+                <h2 class="font-semibold text-slate-900">No damage reports to review</h2>
+                <p class="mt-1 text-sm text-slate-500">Business owner requests will appear here after they review an employee's report.</p>
+            </div>
+        @endforelse
+    </div>
+@endsection

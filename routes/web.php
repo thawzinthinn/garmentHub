@@ -31,6 +31,7 @@ use App\Http\Controllers\Web\SupplierMarketplaceController;
 use App\Http\Controllers\Web\ProductionPlanController;
 use App\Http\Controllers\Web\ShipmentDeliveryController;
 use App\Http\Controllers\Web\GoodsReceivingController;
+use App\Http\Controllers\Web\DamageReplacementController;
 use App\Http\Controllers\Web\GoodsReceiptReportController;
 use App\Http\Controllers\Web\RawMaterialController;
 use App\Http\Controllers\Web\FinishedGoodsController;
@@ -410,15 +411,33 @@ Route::middleware(['auth', 'resolve.role.dashboard', 'share.active.role'])
             ->whereNumber('quotation')->middleware('can:view shipments and delivery')->name('shipments-delivery.transfer');
         Route::post('/shipments-delivery/{quotation}/response', [ShipmentDeliveryController::class, 'respond'])
             ->whereNumber('quotation')->middleware('can:view shipments and delivery')->name('shipments-delivery.response');
+        Route::get('/damage-reports', [DamageReplacementController::class, 'supplierIndex'])
+            ->middleware('can:view shipments and delivery')->name('damage-reports.index');
+        Route::get('/damage-reports/{receipt}', [DamageReplacementController::class, 'supplierShow'])
+            ->whereNumber('receipt')->middleware('can:view shipments and delivery')->name('damage-reports.show');
+        Route::post('/damage-reports/{receipt}/replacement-deliveries', [DamageReplacementController::class, 'storeSupplierDelivery'])
+            ->whereNumber('receipt')->middleware('can:view shipments and delivery')->name('damage-reports.deliveries.store');
+        Route::post('/damage-reports/deliveries/{delivery}/transfer', [DamageReplacementController::class, 'transferSupplierDelivery'])
+            ->whereNumber('delivery')->middleware('can:view shipments and delivery')->name('damage-reports.deliveries.transfer');
 
         Route::get('/goods-receiving', [GoodsReceivingController::class, 'index'])
             ->middleware('can:view goods receiving')->name('goods-receiving.index');
         Route::get('/goods-receipt-report', [GoodsReceiptReportController::class, 'index'])
             ->middleware('can:view goods receiving')->name('goods-receipt-report.index');
+        Route::get('/goods-receipt-report/{receipt}/review', [GoodsReceiptReportController::class, 'reviewPage'])
+            ->whereNumber('receipt')->middleware('can:view goods receiving')->name('goods-receipt-report.review');
+        Route::post('/goods-receipt-report/{receipt}/review-damage', [GoodsReceiptReportController::class, 'reviewDamage'])
+            ->whereNumber('receipt')->middleware('can:view goods receiving')->name('goods-receipt-report.review-damage');
         Route::get('/goods-receiving/{quotation}', [GoodsReceivingController::class, 'details'])
             ->whereNumber('quotation')->middleware('can:view goods receiving')->name('goods-receiving.show');
         Route::post('/goods-receiving/{quotation}/receive', [GoodsReceivingController::class, 'confirm'])
             ->whereNumber('quotation')->middleware('can:view goods receiving')->name('goods-receiving.receive');
+        Route::get('/replacement-deliveries', [DamageReplacementController::class, 'employeeIndex'])
+            ->middleware('can:view goods receiving')->name('replacement-deliveries.index');
+        Route::get('/replacement-deliveries/{delivery}', [DamageReplacementController::class, 'employeeShow'])
+            ->whereNumber('delivery')->middleware('can:view goods receiving')->name('replacement-deliveries.show');
+        Route::post('/replacement-deliveries/{delivery}/receive', [DamageReplacementController::class, 'receive'])
+            ->whereNumber('delivery')->middleware('can:view goods receiving')->name('replacement-deliveries.receive');
 
         Route::get('/raw-materials', [RawMaterialController::class, 'index'])
             ->middleware('can:view raw materials')->name('raw-materials.index');

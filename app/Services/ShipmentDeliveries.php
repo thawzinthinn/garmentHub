@@ -3,17 +3,20 @@
 namespace App\Services;
 
 use App\Contracts\ShipmentDeliveryInterface;
+use App\Services\DamageReplacements;
 use App\Models\Quotation;
 use Illuminate\Database\Eloquent\Model;
 
 class ShipmentDeliveries extends Common
 {
     private readonly ShipmentDeliveryInterface $shipments;
+    private readonly DamageReplacements $replacements;
 
-    public function __construct(ShipmentDeliveryInterface $shipments)
+    public function __construct(ShipmentDeliveryInterface $shipments, DamageReplacements $replacements)
     {
         parent::__construct($shipments);
         $this->shipments = $shipments;
+        $this->replacements = $replacements;
     }
 
     public function getModelInstance(): Quotation
@@ -28,6 +31,7 @@ class ShipmentDeliveries extends Common
 
         return [
             'shipments' => $this->shipments->paidMaterialRequests($supplierProfileId),
+            'replacementDeliveries' => $this->replacements->supplierDeliveries((int) auth()->id()),
             'roleSlug' => (string) request()->route('roleSlug'),
         ];
     }

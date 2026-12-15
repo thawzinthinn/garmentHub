@@ -69,6 +69,9 @@
                 </div>
 
                 @if ($shipment['goods_receipt'])
+                    @if ($shipment['goods_receipt']['damage_review_pending'])
+                        <p class="border-t border-amber-200 bg-amber-50 px-5 py-4 text-sm font-medium text-amber-900 sm:px-7">The business owner is reviewing the reported damaged materials. The receipt details will appear here after the owner requests a supplier response.</p>
+                    @else
                     <div class="overflow-x-auto">
                         <table class="w-full min-w-[850px] text-left text-sm">
                             <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500"><tr>
@@ -81,14 +84,15 @@
                                         <td class="whitespace-nowrap px-4 py-4">{{ number_format($item['order_quantity'], 3) }} {{ $item['unit'] }}</td>
                                         <td class="whitespace-nowrap px-4 py-4">{{ number_format($item['received_quantity'], 3) }} {{ $item['unit'] }}</td>
                                         <td class="whitespace-nowrap px-4 py-4 font-semibold text-emerald-700">{{ number_format($item['accepted_quantity'], 3) }} {{ $item['unit'] }}</td>
-                                        <td class="whitespace-nowrap px-4 py-4 font-semibold text-rose-700">{{ number_format($item['rejected_quantity'], 3) }} {{ $item['unit'] }}</td>
+                                        <td class="whitespace-nowrap px-4 py-4 font-semibold text-rose-700">{{ $shipment['goods_receipt']['damage_review_pending'] ? 'Pending review' : number_format($item['rejected_quantity'], 3) . ' ' . $item['unit'] }}</td>
                                         <td class="whitespace-nowrap px-4 py-4 font-semibold text-amber-700">{{ number_format($item['remaining_quantity'], 3) }} {{ $item['unit'] }}</td>
-                                        <td class="max-w-xs whitespace-normal px-5 py-4 text-rose-800 sm:px-7">{{ $item['rejected_quantity'] > 0 ? ($item['rejection_reason'] ?: 'No reason recorded') : '—' }}</td>
+                                        <td class="max-w-xs whitespace-normal px-5 py-4 text-rose-800 sm:px-7">{{ $shipment['goods_receipt']['damage_review_pending'] ? 'Details will be available after the business owner requests a supplier response.' : ($item['rejected_quantity'] > 0 ? ($item['rejection_reason'] ?: 'No reason recorded') : '—') }}</td>
                                     </tr>
                                 @endforeach
                             </tbody>
                         </table>
                     </div>
+                    @endif
 
                     @if ($shipment['goods_receipt']['response'])
                         <div class="border-t border-violet-100 bg-violet-50 px-5 py-4 sm:px-7">
@@ -112,7 +116,16 @@
                         </div>
                     @endif
 
-                    @if ($shipment['goods_receipt']['remaining_quantity'] > 0)
+                    @if ($shipment['goods_receipt']['damage_reviewed_at'])
+                        <div class="border-t border-emerald-100 bg-emerald-50 px-5 py-3 text-sm text-emerald-900 sm:px-7">
+                            <p class="font-semibold">Business owner reviewed this damage report and forwarded it to you.</p>
+                            @if ($shipment['goods_receipt']['damage_review_note'])
+                                <p class="mt-1"><span class="font-semibold">Owner note:</span> {{ $shipment['goods_receipt']['damage_review_note'] }}</p>
+                            @endif
+                        </div>
+                    @endif
+
+                    @if ($shipment['goods_receipt']['remaining_quantity'] > 0 && !$shipment['goods_receipt']['damage_review_pending'])
                         <form method="POST" action="{{ route('role.shipments-delivery.response', ['roleSlug' => $roleSlug, 'quotation' => $shipment['id']]) }}" class="space-y-4 border-t border-slate-100 px-5 py-5 sm:px-7">
                             @csrf
                             <div class="grid gap-4 lg:grid-cols-2">

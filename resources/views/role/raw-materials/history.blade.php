@@ -3,6 +3,7 @@
 @section('title', 'Stock Movement History')
 
 @section('content')
+    @php($selectedMaterial = !empty($filters['material']) ? collect($materials)->firstWhere('id', (int) $filters['material']) : null)
     <div class="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
         <a href="{{ route('role.raw-materials.index', ['roleSlug' => $roleSlug]) }}"
             class="inline-flex items-center gap-2 text-sm font-semibold text-violet-700 transition hover:text-violet-900 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:ring-offset-2">
@@ -15,11 +16,14 @@
             <div>
                 <p class="text-sm font-semibold text-violet-700">Inventory management</p>
                 <h1 class="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-                    Stock movement history
+                    {{ $selectedMaterial ? $selectedMaterial['name'] . ' history' : 'Stock movement history' }}
                 </h1>
                 <p class="mt-2 max-w-2xl text-sm text-slate-600">
-                    Accepted deliveries across all materials, newest first. Search by material, supplier, or transfer
-                    reference.
+                    @if ($selectedMaterial)
+                        Accepted deliveries for {{ $selectedMaterial['name'] }}, newest first. Review accepted and rejected quantities and the stock balance after each receipt.
+                    @else
+                        Accepted deliveries across all materials, newest first. Search by material, supplier, or transfer reference.
+                    @endif
                 </p>
             </div>
 
@@ -33,7 +37,7 @@
 
         {{-- Single search bar --}}
         <section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
-            <form method="GET" action="{{ route('role.raw-materials.history.all', ['roleSlug' => $roleSlug]) }}"
+            <form method="GET" action="{{ $selectedMaterial ? route('role.raw-materials.history', ['roleSlug' => $roleSlug, 'material' => $selectedMaterial['id']]) : route('role.raw-materials.history.all', ['roleSlug' => $roleSlug]) }}"
                 class="flex flex-col gap-2 sm:flex-row">
                 <label for="stock-history-search" class="sr-only">Search stock movements</label>
 
@@ -52,7 +56,7 @@
                 </button>
 
                 @if (!empty($filters['search']))
-                    <a href="{{ route('role.raw-materials.history.all', ['roleSlug' => $roleSlug]) }}"
+                    <a href="{{ $selectedMaterial ? route('role.raw-materials.history', ['roleSlug' => $roleSlug, 'material' => $selectedMaterial['id']]) : route('role.raw-materials.history.all', ['roleSlug' => $roleSlug]) }}"
                         class="inline-flex min-h-[46px] items-center justify-center rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 hover:text-slate-900 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:ring-offset-2">
                         Clear
                     </a>
@@ -64,9 +68,9 @@
             <div
                 class="flex flex-col gap-1 border-b border-slate-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
                 <div>
-                    <h2 class="font-semibold text-slate-900">Accepted stock movements</h2>
+                    <h2 class="font-semibold text-slate-900">{{ $selectedMaterial ? $selectedMaterial['name'] . ' stock movements' : 'Accepted stock movements' }}</h2>
                     <p class="mt-1 text-sm text-slate-500">
-                        Each material receipt is listed separately with its resulting balance.
+                        {{ $selectedMaterial ? 'Each accepted receipt for this material is listed separately with its resulting balance.' : 'Each material receipt is listed separately with its resulting balance.' }}
                     </p>
                 </div>
 
@@ -117,6 +121,7 @@
 
                                 <td class="px-5 py-4 font-medium text-slate-700">
                                     {{ $movement['reference'] }}
+                                    <span class="mt-1 block text-xs font-medium text-violet-700">{{ $movement['movement_type'] ?? 'Goods receipt' }}</span>
                                 </td>
 
                                 <td class="px-5 py-4 text-slate-600">
@@ -186,7 +191,7 @@
                                     {{ $movement['material'] }}
                                 </a>
                                 <p class="mt-0.5 text-xs text-slate-500">
-                                    {{ $movement['reference'] }} · {{ $movement['supplier'] }}
+                                    {{ $movement['movement_type'] ?? 'Goods receipt' }} · {{ $movement['reference'] }} · {{ $movement['supplier'] }}
                                 </p>
                             </div>
 

@@ -3,6 +3,7 @@
 namespace App\Repositories;
 
 use App\Contracts\RawMaterialInterface;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 
 class RawMaterialRepository extends BaseRepository implements RawMaterialInterface
@@ -159,13 +160,12 @@ class RawMaterialRepository extends BaseRepository implements RawMaterialInterfa
             });
         }
 
-        $history = $query
+        $receiptLines = $query
             ->orderByDesc('receipts.received_at')
             ->orderByDesc('receipt_lines.id')
-            ->paginate(20)
-            ->withQueryString();
+            ->get();
 
-        $history->setCollection($history->getCollection()->map(function ($line) use ($stockByOwnerAndCatalog): array {
+        $receiptMovements = $receiptLines->map(function ($line) use ($stockByOwnerAndCatalog): array {
             $material = $stockByOwnerAndCatalog->get(
                 $line->business_owner_id . ':' . $line->material_catalog_id
             );
@@ -176,6 +176,7 @@ class RawMaterialRepository extends BaseRepository implements RawMaterialInterfa
                 'unit' => $material->measurementUnit?->unit_symbol ?: $material->measurementUnit?->unit_name ?: '',
                 'received_at' => $line->received_at,
                 'reference' => $line->rfq_number ?: $line->quotation_number,
+                'movement_type' => 'Goods receipt',
                 'supplier' => $line->supplier_name ?: 'Supplier',
                 'order_quantity' => (float) $line->order_quantity,
                 'received_quantity' => (float) $line->received_quantity,
@@ -184,7 +185,88 @@ class RawMaterialRepository extends BaseRepository implements RawMaterialInterfa
                 'previous_stock' => $line->previous_stock === null ? null : (float) $line->previous_stock,
                 'new_stock' => $line->new_stock === null ? null : (float) $line->new_stock,
             ];
-        }));
+        });
+
+        $replacementQuery = DB::table('rfq_damage_replacement_delivery_items as replacement_items')
+            ->join('rfq_damage_replacement_deliveries as deliveries', 'deliveries.id', '=', 'replacement_items.delivery_id')
+            ->join('rfq_goods_receipts as receipts', 'receipts.id', '=', 'deliveries.goods_receipt_id')
+            ->join('rfq_goods_receipt_items as receipt_lines', 'receipt_lines.id', '=', 'replacement_items.goods_receipt_item_id')
+            ->join('quotation_items as quote_items', 'quote_items.id', '=', 'receipt_lines.quotation_item_id')
+            ->join('rfq_items as requested_items', 'requested_items.id', '=', 'quote_items.rfq_item_id')
+            ->join('material_catalog as catalog', 'catalog.id', '=', 'requested_items.material_catalog_id')
+            ->join('quotations', 'quotations.id', '=', 'receipts.quotation_id')
+            ->join('rfq_recipients as recipients', 'recipients.id', '=', 'quotations.rfq_recipient_id')
+            ->join('rfqs', 'rfqs.id', '=', 'recipients.rfq_id')
+            ->leftJoin('supplier_profiles', 'supplier_profiles.id', '=', 'deliveries.supplier_profile_id')
+            ->where('deliveries.status', 'received')
+            ->where('replacement_items.accepted_quantity', '>', 0)
+            ->when($historyMaterials->isEmpty(), fn ($replacementQuery) => $replacementQuery->whereRaw('1 = 0'))
+            ->when($historyMaterials->isNotEmpty(), function ($replacementQuery) use ($historyMaterials): void {
+                $replacementQuery->where(function ($ownerCatalogs) use ($historyMaterials): void {
+                    foreach ($historyMaterials as $material) {
+                        $ownerCatalogs->orWhere(function ($pair) use ($material): void {
+                            $pair->where('deliveries.business_owner_id', $material->business_owner_id)
+                                ->where('requested_items.material_catalog_id', $material->material_catalog_id);
+                        });
+                    }
+                });
+            })
+            ->select([
+                'deliveries.id as delivery_id', 'deliveries.business_owner_id', 'deliveries.reference',
+                'deliveries.received_at', 'requested_items.material_catalog_id', 'rfqs.rfq_number',
+                'quotations.quotation_number', 'supplier_profiles.supplier_name',
+                'replacement_items.sent_quantity', 'replacement_items.received_quantity',
+                'replacement_items.rejected_quantity', 'replacement_items.accepted_quantity',
+                'replacement_items.previous_stock', 'replacement_items.new_stock',
+            ]);
+
+        if (! empty($filters['from'])) {
+            $replacementQuery->whereDate('deliveries.received_at', '>=', $filters['from']);
+        }
+        if (! empty($filters['to'])) {
+            $replacementQuery->whereDate('deliveries.received_at', '<=', $filters['to']);
+        }
+        if (! empty($filters['search'])) {
+            $term = '%' . trim($filters['search']) . '%';
+            $replacementQuery->where(function ($search) use ($term): void {
+                $search->where('catalog.material_name', 'like', $term)
+                    ->orWhere('deliveries.reference', 'like', $term)
+                    ->orWhere('rfqs.rfq_number', 'like', $term)
+                    ->orWhere('quotations.quotation_number', 'like', $term)
+                    ->orWhere('supplier_profiles.supplier_name', 'like', $term);
+            });
+        }
+
+        $replacementMovements = $replacementQuery->get()->map(function ($line) use ($stockByOwnerAndCatalog): array {
+            $material = $stockByOwnerAndCatalog->get($line->business_owner_id . ':' . $line->material_catalog_id);
+
+            return [
+                'material_id' => (int) $material->getKey(),
+                'material' => $material->material_name,
+                'unit' => $material->measurementUnit?->unit_symbol ?: $material->measurementUnit?->unit_name ?: '',
+                'received_at' => $line->received_at,
+                'reference' => $line->reference ?: ($line->rfq_number ?: $line->quotation_number),
+                'movement_type' => 'Replacement delivery',
+                'supplier' => $line->supplier_name ?: 'Supplier',
+                'order_quantity' => (float) $line->sent_quantity,
+                'received_quantity' => (float) $line->received_quantity,
+                'rejected_quantity' => (float) $line->rejected_quantity,
+                'accepted_quantity' => (float) $line->accepted_quantity,
+                'previous_stock' => $line->previous_stock === null ? null : (float) $line->previous_stock,
+                'new_stock' => $line->new_stock === null ? null : (float) $line->new_stock,
+            ];
+        });
+
+        $allMovements = $receiptMovements->concat($replacementMovements)
+            ->sortByDesc('received_at')->values();
+        $page = LengthAwarePaginator::resolveCurrentPage();
+        $history = new LengthAwarePaginator(
+            $allMovements->forPage($page, 20)->values(),
+            $allMovements->count(),
+            20,
+            $page,
+            ['path' => LengthAwarePaginator::resolveCurrentPath(), 'query' => request()->query()]
+        );
 
         return [
             'materials' => $materialOptions,

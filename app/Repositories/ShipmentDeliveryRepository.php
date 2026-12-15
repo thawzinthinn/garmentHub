@@ -62,6 +62,7 @@ class ShipmentDeliveryRepository extends BaseRepository implements ShipmentDeliv
                 'receipts.received_at', 'receipts.supplier_delivery_response',
                 'receipts.supplier_delivery_response_note', 'receipts.supplier_delivery_response_at',
                 'receipts.supplier_remaining_expected_date',
+                'receipts.damage_reviewed_at', 'receipts.damage_review_note',
                 'response_users.first_name as response_first_name', 'response_users.last_name as response_last_name',
             ]);
 
@@ -144,6 +145,9 @@ class ShipmentDeliveryRepository extends BaseRepository implements ShipmentDeliv
                 'rejected_quantity' => (float) $receiptItems->sum('rejected_quantity'),
                 'remaining_quantity' => (float) $receiptItems->sum('remaining_quantity'),
                 'items' => $receiptItems->all(),
+                'damage_reviewed_at' => $request->damage_reviewed_at,
+                'damage_review_note' => $request->damage_review_note,
+                'damage_review_pending' => (float) $receiptItems->sum('rejected_quantity') > 0 && $request->damage_reviewed_at === null,
                 'response' => $request->supplier_delivery_response,
                 'response_note' => $request->supplier_delivery_response_note,
                 'expected_remaining_delivery_date' => $request->supplier_remaining_expected_date,
@@ -197,7 +201,7 @@ class ShipmentDeliveryRepository extends BaseRepository implements ShipmentDeliv
                 ->where('receipts.quotation_id', $quotationId)
                 ->where('recipients.supplier_profile_id', $supplierProfileId)
                 ->lockForUpdate()
-                ->first(['receipts.id']);
+                ->first(['receipts.id', 'receipts.damage_reviewed_at']);
 
             abort_unless($receipt, 404);
 
@@ -208,6 +212,14 @@ class ShipmentDeliveryRepository extends BaseRepository implements ShipmentDeliv
 
             if ($remaining <= 0) {
                 throw ValidationException::withMessages(['delivery_response' => 'There is no remaining quantity to respond to.']);
+            }
+
+            $hasRejectedItems = DB::table('rfq_goods_receipt_items')
+                ->where('goods_receipt_id', $receipt->id)
+                ->where('rejected_quantity', '>', 0)
+                ->exists();
+            if ($hasRejectedItems && $receipt->damage_reviewed_at === null) {
+                throw ValidationException::withMessages(['delivery_response' => 'The business owner must review the damage report before you can respond.']);
             }
 
             DB::table('rfq_goods_receipts')->where('id', $receipt->id)->update([

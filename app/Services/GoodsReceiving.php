@@ -8,7 +8,6 @@ use App\Models\Quotation;
 class GoodsReceiving extends Common
 {
     private readonly GoodsReceivingInterface $receiving;
-
     public function __construct(GoodsReceivingInterface $receiving)
     {
         parent::__construct($receiving);
@@ -33,9 +32,14 @@ class GoodsReceiving extends Common
         return $this->receiving->canReceive($quotationId, $employeeId);
     }
 
-    public function recordReceipt(int $quotationId, int $employeeId, array $received, array $rejected, array $reasons, ?string $note, bool $requestSupplierUpdate = false, ?string $supplierUpdateNote = null): void
+    public function recordReceipt(int $quotationId, int $employeeId, array $received, array $rejected, array $reasons, ?string $note): void
     {
-        $this->receiving->recordReceipt($quotationId, $employeeId, $received, $rejected, $reasons, $note, $requestSupplierUpdate, $supplierUpdateNote);
+        $this->receiving->recordReceipt($quotationId, $employeeId, $received, $rejected, $reasons, $note);
+    }
+
+    public function reviewDamageReport(int $receiptId, int $ownerUserId, ?string $note): void
+    {
+        $this->receiving->reviewDamageReport($receiptId, $ownerUserId, $note);
     }
 
     public function historyForBusinessOwner(int $ownerUserId): array
