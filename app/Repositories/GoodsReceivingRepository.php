@@ -121,9 +121,9 @@ class GoodsReceivingRepository extends BaseRepository implements GoodsReceivingI
         return $this->requestQuery($employeeId)->where('quotations.id', $quotationId)->exists();
     }
 
-    public function recordReceipt(int $quotationId, int $employeeId, array $received, array $rejected, array $reasons, ?string $note): void
+    public function recordReceipt(int $quotationId, int $employeeId, array $received, array $rejected, array $reasons, ?string $note, bool $requestSupplierUpdate = false, ?string $supplierUpdateNote = null): void
     {
-        DB::transaction(function () use ($quotationId, $employeeId, $received, $rejected, $reasons, $note): void {
+        DB::transaction(function () use ($quotationId, $employeeId, $received, $rejected, $reasons, $note, $requestSupplierUpdate, $supplierUpdateNote): void {
             $quotation = $this->requestQuery($employeeId)
                 ->where('quotations.id', $quotationId)
                 ->lockForUpdate()
@@ -248,6 +248,12 @@ class GoodsReceivingRepository extends BaseRepository implements GoodsReceivingI
                 ]);
             }
 
+            if ($requestSupplierUpdate && ($orderedTotal - $acceptedTotal) <= 0.0005) {
+                throw ValidationException::withMessages([
+                    'request_supplier_update' => 'There is no remaining quantity to request a supplier update for.',
+                ]);
+            }
+
             $decision = $acceptedTotal <= 0
                 ? 'rejected'
                 : ($rejectedTotal > 0
@@ -262,6 +268,9 @@ class GoodsReceivingRepository extends BaseRepository implements GoodsReceivingI
                 'decision' => $decision,
                 'received_at' => $receivedAt,
                 'notes' => $note,
+                'supplier_response_request_note' => $requestSupplierUpdate ? $supplierUpdateNote : null,
+                'supplier_response_requested_at' => $requestSupplierUpdate ? $receivedAt : null,
+                'supplier_response_requested_by' => $requestSupplierUpdate ? $employeeId : null,
             ]);
             $receipt->items()->createMany($itemRows);
 
@@ -284,10 +293,11 @@ class GoodsReceivingRepository extends BaseRepository implements GoodsReceivingI
             ->join('supplier_profiles as suppliers', 'suppliers.id', '=', 'recipients.supplier_profile_id')
             ->leftJoin('users as receivers', 'receivers.id', '=', 'receipts.received_by')
             ->where('receipts.business_owner_id', $ownerUserId)
-            ->where('rfqs.created_by', $ownerUserId)
             ->orderByDesc('receipts.received_at')
             ->get([
                 'receipts.id', 'receipts.decision', 'receipts.received_at', 'receipts.notes',
+                'receipts.supplier_delivery_response', 'receipts.supplier_delivery_response_note',
+                'receipts.supplier_delivery_response_at', 'receipts.supplier_remaining_expected_date',
                 'rfqs.rfq_number', 'suppliers.supplier_name',
                 'receivers.first_name as receiver_first_name', 'receivers.middle_name as receiver_middle_name',
                 'receivers.last_name as receiver_last_name',
@@ -314,7 +324,7 @@ class GoodsReceivingRepository extends BaseRepository implements GoodsReceivingI
             ->whereIn('receipt_items.goods_receipt_id', $receipts->pluck('id'))
             ->orderBy('materials.material_name')
             ->get([
-                'receipt_items.goods_receipt_id', 'receipt_items.order_quantity',
+                'receipt_items.goods_receipt_id', 'quote_items.id as quotation_item_id', 'receipt_items.order_quantity',
                 'receipt_items.received_quantity', 'receipt_items.rejected_quantity', 'receipt_items.accepted_quantity',
                 'receipt_items.rejection_reason', 'receipt_items.previous_stock', 'receipt_items.new_stock',
                 'materials.material_name', 'units.unit_symbol', 'units.unit_name',
@@ -332,7 +342,11 @@ class GoodsReceivingRepository extends BaseRepository implements GoodsReceivingI
                     $receipt->receiver_first_name, $receipt->receiver_middle_name, $receipt->receiver_last_name,
                 ]))),
                 'notes' => $receipt->notes,
-                'items' => ($items->get($receipt->id) ?? collect())->groupBy('material_name')->map(function ($rows): array {
+                'supplier_response' => $receipt->supplier_delivery_response,
+                'supplier_response_note' => $receipt->supplier_delivery_response_note,
+                'supplier_response_at' => $receipt->supplier_delivery_response_at,
+                'supplier_expected_remaining_date' => $receipt->supplier_remaining_expected_date,
+                'items' => ($items->get($receipt->id) ?? collect())->groupBy('quotation_item_id')->map(function ($rows): array {
                     $item = $rows->first();
 
                     return [

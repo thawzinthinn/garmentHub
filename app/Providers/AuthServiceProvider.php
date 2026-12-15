@@ -23,6 +23,7 @@ use App\Models\SupplierProfile;
 use App\Models\User;
 use App\Models\WageLedgerEntry;
 use App\Models\RawMaterial;
+use App\Models\ProductionPlanDailyOutput;
 use App\Policies\ClientProfilePolicy;
 use App\Policies\BusinessPolicy;
 use App\Policies\BusinessAccessRequestPolicy;
@@ -44,6 +45,7 @@ use App\Policies\SupplierManagementPolicy;
 use App\Policies\UserPolicy;
 use App\Policies\WageLedgerEntryPolicy;
 use App\Policies\RawMaterialPolicy;
+use App\Policies\ProductionPlanDailyOutputPolicy;
 use App\Support\AdminDashboardAccess;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
 use Illuminate\Support\Facades\Gate;
@@ -72,6 +74,7 @@ class AuthServiceProvider extends ServiceProvider
         SupplierProfile::class => SupplierManagementPolicy::class,
         WageLedgerEntry::class => WageLedgerEntryPolicy::class,
         RawMaterial::class => RawMaterialPolicy::class,
+        ProductionPlanDailyOutput::class => ProductionPlanDailyOutputPolicy::class,
     ];
 
     public function boot(): void

@@ -21,6 +21,8 @@ class ConfirmGoodsReceiptRequest extends FormRequest
             'rejection_reason' => ['nullable', 'array'],
             'rejection_reason.*' => ['nullable', 'string', 'max:500'],
             'receipt_note' => ['nullable', 'string', 'max:2000'],
+            'request_supplier_update' => ['nullable', 'boolean'],
+            'supplier_response_request_note' => ['nullable', 'string', 'max:1000'],
         ];
     }
 }

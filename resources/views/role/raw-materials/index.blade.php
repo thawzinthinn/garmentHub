@@ -4,10 +4,17 @@
 
 @section('content')
     <div class="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
-        <header>
-            <p class="text-sm font-medium text-violet-700">Inventory Management</p>
-            <h1 class="mt-1 text-2xl font-bold text-slate-900">Raw Materials</h1>
-            <p class="mt-1 text-sm text-slate-600">Review accepted supplier deliveries, current stock, and materials assigned to your production plans.</p>
+        <header class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+                <p class="text-sm font-medium text-violet-700">Inventory Management</p>
+                <h1 class="mt-1 text-2xl font-bold text-slate-900">Raw Materials</h1>
+                <p class="mt-1 text-sm text-slate-600">Review accepted supplier deliveries, current stock, and materials assigned to your production plans.</p>
+            </div>
+            <a href="{{ route('role.raw-materials.history.all', ['roleSlug' => $roleSlug]) }}"
+                class="inline-flex w-fit items-center gap-2 rounded-lg bg-violet-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-800 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:ring-offset-2">
+                <x-icon name="activity" class="h-4 w-4" />
+                View stock history
+            </a>
         </header>
 
         @if (session('status'))

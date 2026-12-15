@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Contracts\RfqInterface;
-use App\Contracts\GoodsReceivingInterface;
 use App\Models\Rfq;
 use App\Models\SupplierMaterialListing;
 use Illuminate\Database\Eloquent\Model;
@@ -15,21 +14,17 @@ use Illuminate\Support\Str;
 class Rfqs extends Common
 {
     protected RfqInterface $rfqRepository;
-    private readonly GoodsReceivingInterface $goodsReceiving;
-
-    public function __construct(RfqInterface $rfqRepository, GoodsReceivingInterface $goodsReceiving)
+    public function __construct(RfqInterface $rfqRepository)
     {
         parent::__construct($rfqRepository);
 
         $this->rfqRepository = $rfqRepository;
-        $this->goodsReceiving = $goodsReceiving;
     }
 
     public function getIndexData(): array
     {
         return [
             ...$this->rfqRepository->businessOwnerRfqData((int) Auth::id()),
-            'goodsReceiptHistory' => $this->goodsReceiving->historyForBusinessOwner((int) Auth::id()),
             'roleSlug' => (string) request()->route('roleSlug'),
         ];
     }

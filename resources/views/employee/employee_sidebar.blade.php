@@ -86,8 +86,8 @@
             <a href="{{ $moduleLink('finished-goods') }}" @click="sidebarOpen = false" @class([
                 'sidebar-link',
                 'sidebar-link-active' =>
-                    request()->routeIs('role.module') &&
-                    request()->route('module') === 'finished-goods',
+                    (request()->routeIs('role.module') && request()->route('module') === 'finished-goods') ||
+                    request()->routeIs('role.finished-goods.*'),
             ])
                 :title="sidebarCollapsed ? 'Finished Goods' : null">
 

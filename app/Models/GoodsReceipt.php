@@ -11,9 +11,11 @@ class GoodsReceipt extends BaseModel
 
     protected $fillable = [
         'quotation_id', 'business_owner_id', 'received_by', 'decision', 'received_at', 'notes',
+        'supplier_delivery_response', 'supplier_delivery_response_note', 'supplier_delivery_response_at', 'supplier_delivery_response_by',
+        'supplier_remaining_expected_date',
     ];
 
-    protected $casts = ['received_at' => 'datetime'];
+    protected $casts = ['received_at' => 'datetime', 'supplier_delivery_response_at' => 'datetime'];
 
     public function quotation(): BelongsTo
     {

@@ -78,6 +78,127 @@ class RawMaterialRepository extends BaseRepository implements RawMaterialInterfa
         })->all();
     }
 
+    public function stockHistoryForEmployee(int $employeeId, ?int $materialId = null, array $filters = []): array
+    {
+        $materials = $this->model->newQuery()
+            ->where(function ($query) use ($employeeId): void {
+                $query->whereIn('business_owner_id', $this->approvedOwnerIds($employeeId))
+                    ->orWhere('business_owner_id', $employeeId);
+            })
+            ->with('measurementUnit:id,unit_symbol,unit_name')
+            ->orderBy('material_name')
+            ->get();
+
+        $materialOptions = $materials->map(fn ($item): array => [
+            'id' => (int) $item->getKey(),
+            'name' => $item->material_name,
+            'code' => $item->material_code,
+            'unit' => $item->measurementUnit?->unit_symbol ?: $item->measurementUnit?->unit_name ?: '',
+        ])->all();
+
+        if ($materialId !== null) {
+            abort_unless($materials->contains(fn ($item): bool => (int) $item->getKey() === $materialId), 404);
+            $historyMaterials = $materials->where(fn ($item): bool => (int) $item->getKey() === $materialId)->values();
+        } else {
+            $historyMaterials = $materials;
+        }
+
+        $stockByOwnerAndCatalog = $historyMaterials->keyBy(
+            fn ($item): string => $item->business_owner_id . ':' . $item->material_catalog_id
+        );
+
+        $query = DB::table('rfq_goods_receipt_items as receipt_lines')
+            ->join('rfq_goods_receipts as receipts', 'receipts.id', '=', 'receipt_lines.goods_receipt_id')
+            ->join('quotation_items as quote_items', 'quote_items.id', '=', 'receipt_lines.quotation_item_id')
+            ->join('rfq_items as requested_items', 'requested_items.id', '=', 'quote_items.rfq_item_id')
+            ->join('material_catalog as catalog', 'catalog.id', '=', 'requested_items.material_catalog_id')
+            ->join('quotations', 'quotations.id', '=', 'receipts.quotation_id')
+            ->join('rfq_recipients as recipients', 'recipients.id', '=', 'quotations.rfq_recipient_id')
+            ->join('rfqs', 'rfqs.id', '=', 'recipients.rfq_id')
+            ->leftJoin('supplier_profiles', 'supplier_profiles.id', '=', 'recipients.supplier_profile_id')
+            ->where('receipt_lines.accepted_quantity', '>', 0)
+            ->when($historyMaterials->isEmpty(), fn ($query) => $query->whereRaw('1 = 0'))
+            ->when($historyMaterials->isNotEmpty(), function ($query) use ($historyMaterials): void {
+                $query->where(function ($ownerCatalogs) use ($historyMaterials): void {
+                    foreach ($historyMaterials as $material) {
+                        $ownerCatalogs->orWhere(function ($pair) use ($material): void {
+                            $pair->where('receipts.business_owner_id', $material->business_owner_id)
+                                ->where('requested_items.material_catalog_id', $material->material_catalog_id);
+                        });
+                    }
+                });
+            })
+            ->select([
+                'receipts.business_owner_id',
+                'requested_items.material_catalog_id',
+                'receipts.received_at',
+                'rfqs.rfq_number',
+                'quotations.quotation_number',
+                'supplier_profiles.supplier_name',
+                'receipt_lines.order_quantity',
+                'receipt_lines.received_quantity',
+                'receipt_lines.rejected_quantity',
+                'receipt_lines.accepted_quantity',
+                'receipt_lines.previous_stock',
+                'receipt_lines.new_stock',
+            ]);
+
+        if (! empty($filters['from'])) {
+            $query->whereDate('receipts.received_at', '>=', $filters['from']);
+        }
+        if (! empty($filters['to'])) {
+            $query->whereDate('receipts.received_at', '<=', $filters['to']);
+        }
+        if (! empty($filters['search'])) {
+            $term = '%' . trim($filters['search']) . '%';
+            $query->where(function ($search) use ($term): void {
+                $search->where('catalog.material_name', 'like', $term)
+                    ->orWhere('rfqs.rfq_number', 'like', $term)
+                    ->orWhere('quotations.quotation_number', 'like', $term)
+                    ->orWhere('supplier_profiles.supplier_name', 'like', $term);
+            });
+        }
+
+        $history = $query
+            ->orderByDesc('receipts.received_at')
+            ->orderByDesc('receipt_lines.id')
+            ->paginate(20)
+            ->withQueryString();
+
+        $history->setCollection($history->getCollection()->map(function ($line) use ($stockByOwnerAndCatalog): array {
+            $material = $stockByOwnerAndCatalog->get(
+                $line->business_owner_id . ':' . $line->material_catalog_id
+            );
+
+            return [
+                'material_id' => (int) $material->getKey(),
+                'material' => $material->material_name,
+                'unit' => $material->measurementUnit?->unit_symbol ?: $material->measurementUnit?->unit_name ?: '',
+                'received_at' => $line->received_at,
+                'reference' => $line->rfq_number ?: $line->quotation_number,
+                'supplier' => $line->supplier_name ?: 'Supplier',
+                'order_quantity' => (float) $line->order_quantity,
+                'received_quantity' => (float) $line->received_quantity,
+                'rejected_quantity' => (float) $line->rejected_quantity,
+                'accepted_quantity' => (float) $line->accepted_quantity,
+                'previous_stock' => $line->previous_stock === null ? null : (float) $line->previous_stock,
+                'new_stock' => $line->new_stock === null ? null : (float) $line->new_stock,
+            ];
+        }));
+
+        return [
+            'materials' => $materialOptions,
+            'history' => $history,
+            'filters' => [
+                'material' => $materialId ?? '',
+                'from' => $filters['from'] ?? '',
+                'to' => $filters['to'] ?? '',
+                'search' => $filters['search'] ?? '',
+            ],
+            'roleSlug' => (string) request()->route('roleSlug'),
+        ];
+    }
+
     private function approvedOwnerIds(int $employeeId)
     {
         return DB::table('business_access_requests as access_requests')

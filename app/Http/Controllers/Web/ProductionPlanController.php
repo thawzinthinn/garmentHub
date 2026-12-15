@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\RecordMaterialUsageRequest;
+use App\Http\Requests\RecordProductionProgressRequest;
 use App\Services\ProductionPlans;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -24,6 +25,18 @@ class ProductionPlanController extends Controller
         $this->authorize('create', $model::class);
 
         return view($this->getBladePath(), $this->plans->getCreateData());
+    }
+
+    public function destroy($id = null): RedirectResponse
+    {
+        $plan = (int) request()->route('plan');
+        $roleSlug = (string) request()->route('roleSlug');
+        $productionPlan = $this->plans->findById($plan);
+        $this->authorize('delete', $productionPlan);
+        $this->plans->delete($plan);
+
+        return redirect()->route('role.production-plans.index', ['roleSlug' => $roleSlug])
+            ->with('success', 'Production plan deleted successfully.');
     }
 
     public function showPlan(string $roleSlug, string $plan)
@@ -67,5 +80,26 @@ class ProductionPlanController extends Controller
 
         return redirect()->route('role.production-plans.show', ['roleSlug' => $roleSlug, 'plan' => $plan])
             ->with('status', 'Material usage recorded.');
+    }
+
+    public function recordProgress(RecordProductionProgressRequest $request, string $roleSlug, string $plan): RedirectResponse
+    {
+        $data = $request->validated();
+        $materialUsage = collect($data['material_usage'] ?? [])
+            ->map(fn ($quantity): float => (float) ($quantity ?? 0))
+            ->all();
+
+        $this->plans->recordProductionProgress(
+            (int) $plan,
+            (int) $request->user()->getKey(),
+            $data['work_date'] ?? null,
+            isset($data['quantity_completed']) ? (int) $data['quantity_completed'] : null,
+            $data['used_on'] ?? null,
+            $materialUsage,
+            $data['notes'] ?? null
+        );
+
+        return redirect()->route('role.production-plans.show', ['roleSlug' => $roleSlug, 'plan' => $plan])
+            ->with('status', 'Production progress and material usage saved.');
     }
 }

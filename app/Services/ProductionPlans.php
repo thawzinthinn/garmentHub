@@ -85,5 +85,10 @@ class ProductionPlans
         $this->plans->recordMaterialUsage($planId, $employeeId, $materialIndex, $quantity, $usedOn, $notes);
     }
 
+    public function recordProductionProgress(int $planId, int $employeeId, ?string $workDate, ?int $outputQuantity, ?string $usedOn, array $materialUsage, ?string $notes): void
+    {
+        $this->plans->recordProductionProgress($planId, $employeeId, $workDate, $outputQuantity, $usedOn, $materialUsage, $notes);
+    }
+
     public function productionReportData(int $employeeId): array { return $this->plans->productionReportData($employeeId); }
 }

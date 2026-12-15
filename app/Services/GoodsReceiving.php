@@ -33,9 +33,9 @@ class GoodsReceiving extends Common
         return $this->receiving->canReceive($quotationId, $employeeId);
     }
 
-    public function recordReceipt(int $quotationId, int $employeeId, array $received, array $rejected, array $reasons, ?string $note): void
+    public function recordReceipt(int $quotationId, int $employeeId, array $received, array $rejected, array $reasons, ?string $note, bool $requestSupplierUpdate = false, ?string $supplierUpdateNote = null): void
     {
-        $this->receiving->recordReceipt($quotationId, $employeeId, $received, $rejected, $reasons, $note);
+        $this->receiving->recordReceipt($quotationId, $employeeId, $received, $rejected, $reasons, $note, $requestSupplierUpdate, $supplierUpdateNote);
     }
 
     public function historyForBusinessOwner(int $ownerUserId): array

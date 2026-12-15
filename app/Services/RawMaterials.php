@@ -33,4 +33,9 @@ class RawMaterials extends Common
             'roleSlug' => (string) request()->route('roleSlug'),
         ];
     }
+
+    public function stockHistoryForEmployee(int $employeeId, ?int $materialId = null, array $filters = []): array
+    {
+        return $this->materials->stockHistoryForEmployee($employeeId, $materialId, $filters);
+    }
 }

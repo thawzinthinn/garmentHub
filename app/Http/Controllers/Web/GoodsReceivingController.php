@@ -43,7 +43,9 @@ class GoodsReceivingController extends Controller
             $data['received_quantity'],
             $data['rejected_quantity'],
             $data['rejection_reason'] ?? [],
-            $data['receipt_note'] ?? null
+            $data['receipt_note'] ?? null,
+            (bool) ($data['request_supplier_update'] ?? false),
+            $data['supplier_response_request_note'] ?? null
         );
 
         return redirect()->route('role.goods-receiving.index', ['roleSlug' => $roleSlug])

@@ -28,5 +28,7 @@ interface ProductionPlanInterface extends BaseInterface
 
     public function recordMaterialUsage(int $planId, int $employeeId, int $materialIndex, float $quantity, string $usedOn, ?string $notes): void;
 
+    public function recordProductionProgress(int $planId, int $employeeId, ?string $workDate, ?int $outputQuantity, ?string $usedOn, array $materialUsage, ?string $notes): void;
+
     public function productionReportData(int $employeeId): array;
 }

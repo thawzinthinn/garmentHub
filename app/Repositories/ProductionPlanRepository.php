@@ -326,6 +326,116 @@ class ProductionPlanRepository extends BaseRepository implements ProductionPlanI
         });
     }
 
+    public function recordProductionProgress(
+        int $planId,
+        int $employeeId,
+        ?string $workDate,
+        ?int $outputQuantity,
+        ?string $usedOn,
+        array $materialUsage,
+        ?string $notes
+    ): void {
+        DB::transaction(function () use ($planId, $employeeId, $workDate, $outputQuantity, $usedOn, $materialUsage, $notes): void {
+            $plan = DB::table('assigned_production_plans')
+                ->where('id', $planId)
+                ->where('employee_id', $employeeId)
+                ->lockForUpdate()
+                ->first();
+            abort_unless($plan, 404);
+
+            $recordedOutput = false;
+            if ($outputQuantity !== null && $outputQuantity > 0) {
+                $completed = (int) DB::table('production_plan_daily_outputs')
+                    ->where('production_plan_id', $planId)
+                    ->sum('quantity_completed');
+                $remaining = max(0, (int) $plan->quantity - $completed);
+                if ($outputQuantity > $remaining) {
+                    throw ValidationException::withMessages([
+                        'quantity_completed' => 'The recorded output cannot exceed the remaining plan quantity of ' . number_format($remaining) . ' pieces.',
+                    ]);
+                }
+
+                DB::table('production_plan_daily_outputs')->insert([
+                    'production_plan_id' => $planId,
+                    'employee_id' => $employeeId,
+                    'work_date' => $workDate,
+                    'quantity_completed' => $outputQuantity,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+
+                $updatedTotal = $completed + $outputQuantity;
+                DB::table('assigned_production_plans')->where('id', $planId)->update([
+                    'status' => $updatedTotal >= (int) $plan->quantity ? 'completed' : 'in_progress',
+                    'updated_at' => now(),
+                ]);
+                $recordedOutput = true;
+            }
+
+            $materials = json_decode($plan->materials ?: '[]', true) ?: [];
+            $recordedUsage = false;
+            foreach ($materialUsage as $materialIndex => $quantity) {
+                $quantity = (float) $quantity;
+                if ($quantity <= 0) {
+                    continue;
+                }
+
+                if (! isset($materials[$materialIndex])) {
+                    abort(404);
+                }
+
+                $material = $materials[$materialIndex];
+                $name = (string) ($material['name'] ?? '');
+                $unit = (string) ($material['unit'] ?? '');
+                $required = (float) ($material['quantity'] ?? $material['perUnit'] ?? 0);
+                $alreadyUsed = (float) DB::table('assigned_plan_material_usages')
+                    ->where('production_plan_id', $planId)
+                    ->where('material_index', $materialIndex)
+                    ->sum('quantity_used');
+                $remaining = max(0, $required - $alreadyUsed);
+
+                if ($quantity > $remaining + 0.0001) {
+                    throw ValidationException::withMessages([
+                        "material_usage.{$materialIndex}" => 'Usage cannot exceed the remaining planned quantity (' . number_format($remaining, 3) . ' ' . $unit . ').',
+                    ]);
+                }
+
+                $stockMaterial = $this->findStockMaterial((int) $plan->business_owner_id, $name, $unit, true);
+                if ($stockMaterial) {
+                    $available = (float) $stockMaterial->total_stock;
+                    if ($quantity > $available + 0.0001) {
+                        throw ValidationException::withMessages([
+                            "material_usage.{$materialIndex}" => 'Insufficient business stock. Available: ' . number_format($available, 3) . ' ' . $unit . '.',
+                        ]);
+                    }
+
+                    DB::table('raw_materials')->where('id', $stockMaterial->id)
+                        ->decrement('total_stock', $quantity, ['updated_at' => now()]);
+                }
+
+                DB::table('assigned_plan_material_usages')->insert([
+                    'production_plan_id' => $planId,
+                    'employee_id' => $employeeId,
+                    'material_index' => $materialIndex,
+                    'material_name' => $name,
+                    'quantity_used' => $quantity,
+                    'unit' => $unit,
+                    'used_on' => $usedOn,
+                    'notes' => $notes,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+                $recordedUsage = true;
+            }
+
+            if (! $recordedOutput && ! $recordedUsage) {
+                throw ValidationException::withMessages([
+                    'quantity_completed' => 'Enter a daily output or at least one material quantity.',
+                ]);
+            }
+        });
+    }
+
     private function findStockMaterial(int $businessOwnerId, string $name, string $unit, bool $lock = false): ?object
     {
         if (trim($name) === '' || trim($unit) === '') {

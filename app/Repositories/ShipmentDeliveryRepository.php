@@ -45,6 +45,8 @@ class ShipmentDeliveryRepository extends BaseRepository implements ShipmentDeliv
             ->join('rfqs', 'rfqs.id', '=', 'recipients.rfq_id')
             ->leftJoin('businesses', 'businesses.id', '=', 'rfqs.business_id')
             ->leftJoin('users as buyers', 'buyers.id', '=', 'rfqs.created_by')
+            ->leftJoin('rfq_goods_receipts as receipts', 'receipts.quotation_id', '=', 'quotations.id')
+            ->leftJoin('users as response_users', 'response_users.id', '=', 'receipts.supplier_delivery_response_by')
             ->leftJoinSub($paidTotals, 'paid_totals', 'paid_totals.quotation_id', '=', 'quotations.id')
             ->where('recipients.supplier_profile_id', $supplierProfileId)
             ->where('quotations.total_amount', '>', 0)
@@ -56,6 +58,11 @@ class ShipmentDeliveryRepository extends BaseRepository implements ShipmentDeliv
                 'quotations.supplier_transfer_note', 'rfqs.id as rfq_id', 'rfqs.rfq_number',
                 'rfqs.required_date', 'rfqs.delivery_address', 'businesses.business_name',
                 'buyers.first_name', 'buyers.middle_name', 'buyers.last_name', 'paid_totals.accepted_amount',
+                'receipts.id as goods_receipt_id', 'receipts.decision as receipt_decision',
+                'receipts.received_at', 'receipts.supplier_delivery_response',
+                'receipts.supplier_delivery_response_note', 'receipts.supplier_delivery_response_at',
+                'receipts.supplier_remaining_expected_date',
+                'response_users.first_name as response_first_name', 'response_users.last_name as response_last_name',
             ]);
 
         if ($requests->isEmpty()) {
@@ -83,7 +90,22 @@ class ShipmentDeliveryRepository extends BaseRepository implements ShipmentDeliv
             ])
             ->groupBy('quotation_id');
 
-        return $requests->map(function ($request) use ($itemsByQuotation): array {
+        $receiptItemsByReceipt = DB::table('rfq_goods_receipt_items as receipt_items')
+            ->join('rfq_goods_receipts as receipts', 'receipts.id', '=', 'receipt_items.goods_receipt_id')
+            ->join('quotation_items as quote_items', 'quote_items.id', '=', 'receipt_items.quotation_item_id')
+            ->join('rfq_items as requested_items', 'requested_items.id', '=', 'quote_items.rfq_item_id')
+            ->join('material_catalog as materials', 'materials.id', '=', 'requested_items.material_catalog_id')
+            ->leftJoin('measurement_units as units', 'units.id', '=', 'quote_items.measurement_unit_id')
+            ->whereIn('receipts.quotation_id', $requests->pluck('id'))
+            ->orderBy('materials.material_name')
+            ->get([
+                'receipts.id as goods_receipt_id', 'materials.material_name', 'units.unit_symbol', 'units.unit_name',
+                'receipt_items.order_quantity', 'receipt_items.accepted_quantity', 'receipt_items.rejected_quantity',
+                'receipt_items.rejection_reason',
+            ])
+            ->groupBy('goods_receipt_id');
+
+        return $requests->map(function ($request) use ($itemsByQuotation, $receiptItemsByReceipt): array {
             $items = ($itemsByQuotation->get($request->id) ?? collect())
                 ->groupBy('rfq_item_id')
                 ->map(function ($rows): array {
@@ -101,6 +123,33 @@ class ShipmentDeliveryRepository extends BaseRepository implements ShipmentDeliv
                         ])->values()->all(),
                     ];
                 })->values()->all();
+
+            $receiptItems = $request->goods_receipt_id
+                ? ($receiptItemsByReceipt->get($request->goods_receipt_id) ?? collect())->map(fn ($item): array => [
+                    'name' => $item->material_name,
+                    'unit' => $item->unit_symbol ?: $item->unit_name ?: '',
+                    'accepted_quantity' => (float) $item->accepted_quantity,
+                    'rejected_quantity' => (float) $item->rejected_quantity,
+                    'received_quantity' => (float) $item->accepted_quantity + (float) $item->rejected_quantity,
+                    'order_quantity' => (float) $item->order_quantity,
+                    'remaining_quantity' => max((float) $item->order_quantity - (float) $item->accepted_quantity, 0),
+                    'rejection_reason' => $item->rejection_reason,
+                ])->values()
+                : collect();
+
+            $goodsReceipt = $request->goods_receipt_id ? [
+                'decision' => $request->receipt_decision,
+                'received_at' => $request->received_at,
+                'accepted_quantity' => (float) $receiptItems->sum('accepted_quantity'),
+                'rejected_quantity' => (float) $receiptItems->sum('rejected_quantity'),
+                'remaining_quantity' => (float) $receiptItems->sum('remaining_quantity'),
+                'items' => $receiptItems->all(),
+                'response' => $request->supplier_delivery_response,
+                'response_note' => $request->supplier_delivery_response_note,
+                'expected_remaining_delivery_date' => $request->supplier_remaining_expected_date,
+                'response_at' => $request->supplier_delivery_response_at,
+                'response_by' => trim(implode(' ', array_filter([$request->response_first_name, $request->response_last_name]))),
+            ] : null;
 
             $buyerName = trim(implode(' ', array_filter([
                 $request->first_name,
@@ -123,8 +172,53 @@ class ShipmentDeliveryRepository extends BaseRepository implements ShipmentDeliv
                     : 'ready_to_transfer',
                 'transferred_at' => $request->supplier_transferred_at,
                 'transfer_note' => $request->supplier_transfer_note,
+                'goods_receipt' => $goodsReceipt,
             ];
         })->all();
+    }
+
+    public function supplierShipment(int $quotationId, int $supplierProfileId): ?array
+    {
+        foreach ($this->paidMaterialRequests($supplierProfileId) as $shipment) {
+            if ($shipment['id'] === $quotationId) {
+                return $shipment;
+            }
+        }
+
+        return null;
+    }
+
+    public function respondToGoodsReceipt(int $quotationId, int $supplierProfileId, int $userId, string $response, ?string $expectedDate, ?string $note): void
+    {
+        DB::transaction(function () use ($quotationId, $supplierProfileId, $userId, $response, $expectedDate, $note): void {
+            $receipt = DB::table('rfq_goods_receipts as receipts')
+                ->join('quotations', 'quotations.id', '=', 'receipts.quotation_id')
+                ->join('rfq_recipients as recipients', 'recipients.id', '=', 'quotations.rfq_recipient_id')
+                ->where('receipts.quotation_id', $quotationId)
+                ->where('recipients.supplier_profile_id', $supplierProfileId)
+                ->lockForUpdate()
+                ->first(['receipts.id']);
+
+            abort_unless($receipt, 404);
+
+            $remaining = DB::table('rfq_goods_receipt_items')
+                ->where('goods_receipt_id', $receipt->id)
+                ->get(['order_quantity', 'accepted_quantity'])
+                ->sum(fn ($item): float => max((float) $item->order_quantity - (float) $item->accepted_quantity, 0));
+
+            if ($remaining <= 0) {
+                throw ValidationException::withMessages(['delivery_response' => 'There is no remaining quantity to respond to.']);
+            }
+
+            DB::table('rfq_goods_receipts')->where('id', $receipt->id)->update([
+                'supplier_delivery_response' => $response,
+                'supplier_delivery_response_note' => $note,
+                'supplier_remaining_expected_date' => $expectedDate,
+                'supplier_delivery_response_at' => now(),
+                'supplier_delivery_response_by' => $userId,
+                'updated_at' => now(),
+            ]);
+        });
     }
 
     public function transferPaidRequest(int $quotationId, int $supplierProfileId, int $userId, ?string $note): void

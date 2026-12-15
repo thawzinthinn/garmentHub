@@ -67,11 +67,19 @@
                 @endif
             </section>
 
-            @if ($materialUsage && (int) auth()->id() === (int) $data->employee_id)
-                <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+            @if ((int) auth()->id() === (int) $data->employee_id)
+                <form method="POST" action="{{ route('role.production-plans.progress', ['roleSlug' => request()->route('roleSlug'), 'plan' => $data->id]) }}" class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+                    @csrf
+                    <div class="border-b border-slate-100 bg-slate-50/60 px-6 py-5 sm:px-8">
+                        <h2 class="text-lg font-bold text-slate-900">Production entry</h2>
+                        <p class="mt-1 text-sm text-slate-600">Record material usage, daily output, or both. You can save either section on its own.</p>
+                    </div>
+                    <div class="divide-y divide-slate-100">
+                    @if ($materialUsage)
+                <section class="px-6 py-6 sm:px-8">
                     <div>
-                        <h2 class="text-lg font-bold text-slate-900">Record material usage</h2>
-                        <p class="mt-1 text-sm text-slate-600">Manually record each material used for this plan. When a matching stock item exists, its balance is reduced automatically.</p>
+                        <h2 class="text-lg font-bold text-slate-900">Material usage</h2>
+                        <p class="mt-1 text-sm text-slate-600">Required is the total material assigned to this production plan. Enter the amount used today; matching raw material stock will be reduced when you save.</p>
                     </div>
 
                     @if (count($materialUsage['materials']))
@@ -82,10 +90,10 @@
                                     $stockAvailable = $material['stock_available'];
                                 @endphp
                                 <article class="rounded-xl border border-slate-200 p-4 sm:p-5">
-                                    <div class="grid gap-3 sm:grid-cols-3">
+                                    <div class="grid gap-4 sm:grid-cols-3">
                                         <div><p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Material</p><p class="mt-1 font-semibold text-slate-900">{{ $material['name'] ?? 'Material' }}</p></div>
-                                        <div><p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Required</p><p class="mt-1 font-medium text-slate-800">{{ number_format((float) $material['required'], 3) }} {{ $material['unit'] }}</p></div>
-                                        <div><p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Used / Remaining</p><p class="mt-1 font-medium text-slate-800">{{ number_format((float) $material['used'], 3) }} used · {{ number_format($remainingRequired, 3) }} remaining</p></div>
+                                        <div><p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Required for full plan</p><p class="mt-1 font-medium text-slate-800">{{ number_format((float) $material['required'], 3) }} {{ $material['unit'] }}</p></div>
+                                        <div><p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Plan total used / remaining</p><p class="mt-1 font-medium text-slate-800">{{ number_format((float) $material['used'], 3) }} used · {{ number_format($remainingRequired, 3) }} remaining</p></div>
                                     </div>
 
                                     <div class="mt-3 flex flex-wrap items-center gap-2 text-xs">
@@ -104,14 +112,7 @@
                                     @endif
 
                                     @if ($remainingRequired > 0)
-                                        <form method="POST" action="{{ route('role.production-plans.material-usage', ['roleSlug' => request()->route('roleSlug'), 'plan' => $data->id]) }}" class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1.3fr_auto] lg:items-end">
-                                            @csrf
-                                            <input type="hidden" name="material_index" value="{{ $material['index'] }}">
-                                            <label><span class="mb-1 block text-xs font-semibold text-slate-600">Quantity used ({{ $material['unit'] }})</span><input type="number" name="quantity" min="0.001" max="{{ $remainingRequired }}" step="0.001" value="{{ (string) old('material_index') === (string) $material['index'] ? old('quantity') : '' }}" required placeholder="Up to {{ number_format($remainingRequired, 3) }}" class="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-100"></label>
-                                            <label><span class="mb-1 block text-xs font-semibold text-slate-600">Used date</span><input type="date" name="used_on" value="{{ (string) old('material_index') === (string) $material['index'] ? old('used_on', now()->toDateString()) : now()->toDateString() }}" max="{{ now()->toDateString() }}" required class="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-100"></label>
-                                            <label><span class="mb-1 block text-xs font-semibold text-slate-600">Notes</span><input type="text" name="notes" value="{{ (string) old('material_index') === (string) $material['index'] ? old('notes') : '' }}" maxlength="1000" placeholder="Optional usage note" class="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-100"></label>
-                                            <button type="submit" class="inline-flex items-center justify-center gap-2 rounded-lg bg-purple-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-purple-800"><x-icon name="clipboard-check" class="h-4 w-4" />Record usage</button>
-                                        </form>
+                                        <label class="mt-4 block max-w-sm"><span class="mb-1 block text-xs font-semibold text-slate-600">Used today ({{ $material['unit'] }})</span><input type="number" name="material_usage[{{ $material['index'] }}]" min="0" max="{{ $remainingRequired }}" step="0.001" value="{{ old('material_usage.' . $material['index'], '0') }}" @disabled($remainingRequired <= 0) placeholder="0" class="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-100"></label>
                                     @else
                                         <p class="mt-4 rounded-lg bg-emerald-50 px-3 py-2 text-sm font-medium text-emerald-700">Required quantity fully recorded.</p>
                                     @endif
@@ -120,6 +121,13 @@
                         </div>
                     @else
                         <p class="mt-5 rounded-xl bg-slate-50 p-4 text-sm text-slate-600">This production plan has no required materials.</p>
+                    @endif
+
+                    @if (count($materialUsage['materials']))
+                        <div class="mt-5 grid gap-3 border-t border-slate-100 pt-5 sm:grid-cols-2">
+                            <label><span class="mb-1 block text-xs font-semibold text-slate-600">Material use date</span><input type="date" name="used_on" value="{{ old('used_on', now()->toDateString()) }}" max="{{ now()->toDateString() }}" class="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-100"></label>
+                            <label><span class="mb-1 block text-xs font-semibold text-slate-600">Usage notes</span><input type="text" name="notes" value="{{ old('notes') }}" maxlength="1000" placeholder="Optional note" class="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-100"></label>
+                        </div>
                     @endif
 
                     @if (count($materialUsage['history']))
@@ -140,21 +148,26 @@
                 </section>
             @endif
 
-            @if ((int) auth()->id() === (int) $data->employee_id)
-                <section class="rounded-2xl border border-purple-100 bg-purple-50/60 p-6 sm:p-8">
-                    <h2 class="font-bold text-slate-900">Record daily output</h2>
-                    <p class="mt-1 text-sm text-slate-600">Log finished units for today or a future work date. You can record up to {{ number_format($remaining) }} more pieces.</p>
+                <section class="px-6 py-6 sm:px-8">
+                    <h2 class="font-bold text-slate-900">Daily output</h2>
+                    <p class="mt-1 text-sm text-slate-600">Add finished units to this same production entry, up to {{ number_format($remaining) }} pieces.</p>
                     @if ($remaining > 0)
-                        <form method="POST" action="{{ route('role.production-plans.daily-output', ['roleSlug' => request()->route('roleSlug'), 'plan' => $data->id]) }}" class="mt-5 grid gap-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
-                            @csrf
-                            <label><span class="mb-1.5 block text-sm font-semibold text-slate-700">Work date</span><input type="date" name="work_date" value="{{ old('work_date', now()->toDateString()) }}" min="{{ now()->toDateString() }}" required class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-100"></label>
-                            <label><span class="mb-1.5 block text-sm font-semibold text-slate-700">Quantity completed</span><input type="number" name="quantity_completed" value="{{ old('quantity_completed') }}" min="1" max="{{ $remaining }}" required placeholder="Up to {{ $remaining }} pcs" class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-100"></label>
-                            <button type="submit" class="inline-flex items-center justify-center gap-2 rounded-xl bg-purple-700 px-5 py-3 text-sm font-semibold text-white hover:bg-purple-800"><x-icon name="clipboard-check" class="h-4 w-4" />Save daily output</button>
-                        </form>
+                        <div class="mt-5 grid gap-4 sm:grid-cols-[1fr_1fr] sm:items-end">
+                            <label><span class="mb-1.5 block text-sm font-semibold text-slate-700">Work date</span><input type="date" name="work_date" value="{{ old('work_date', now()->toDateString()) }}" min="{{ now()->toDateString() }}" class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-100"></label>
+                            <label><span class="mb-1.5 block text-sm font-semibold text-slate-700">Quantity completed</span><input type="number" name="quantity_completed" value="{{ old('quantity_completed') }}" min="1" max="{{ $remaining }}" placeholder="Up to {{ $remaining }} pcs" class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-100"></label>
+                        </div>
                     @else
                         <div class="mt-4 rounded-xl border border-emerald-200 bg-white p-4 text-sm font-medium text-emerald-800">This production plan has reached its planned quantity.</div>
                     @endif
                 </section>
+                    </div>
+                <div class="flex flex-col gap-3 border-t border-slate-100 bg-slate-50/60 px-6 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+                    <p class="text-sm text-slate-500">Enter at least one material quantity or a daily output.</p>
+                    <button type="submit" class="inline-flex items-center justify-center gap-2 rounded-xl bg-purple-700 px-6 py-3 text-sm font-semibold text-white shadow-sm hover:bg-purple-800 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2">
+                        <x-icon name="clipboard-check" class="h-4 w-4" />Save production entry
+                    </button>
+                </div>
+                </form>
             @endif
         </div>
     </div>
