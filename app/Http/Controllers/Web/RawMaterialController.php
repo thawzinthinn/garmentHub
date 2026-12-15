@@ -27,4 +27,14 @@ class RawMaterialController extends Controller
 
         return view('role.raw-materials.history', $history);
     }
+
+    public function lowStockAlerts(Request $request, string $roleSlug): View
+    {
+        $materials = collect($this->service->lowStockMaterialsForEmployee((int) $request->user()->getKey()));
+
+        return view('employee.low_stock_alerts', [
+            'materials' => $materials,
+            'roleSlug' => $roleSlug,
+        ]);
+    }
 }

@@ -264,9 +264,22 @@ class ProductionPlanRepository extends BaseRepository implements ProductionPlanI
     public function materialUsageForEmployee(int $employeeId): array
     {
         return DB::table('assigned_production_plans as plans')->where('plans.employee_id', $employeeId)
-            ->orderByDesc('plans.created_at')->get(['plans.id', 'plans.business_owner_id', 'plans.plan_number', 'plans.product_name', 'plans.quantity', 'plans.materials'])
+            ->orderByDesc('plans.created_at')->get(['plans.id', 'plans.business_owner_id', 'plans.plan_number', 'plans.product_name', 'plans.quantity', 'plans.materials', 'plans.status'])
             ->map(function ($plan) use ($employeeId): array {
                 $materials = json_decode($plan->materials ?: '[]', true) ?: [];
+                $stockOptions = DB::table('raw_materials as inventory')
+                    ->leftJoin('measurement_units as units', 'units.id', '=', 'inventory.measurement_unit_id')
+                    ->where('inventory.business_owner_id', (int) $plan->business_owner_id)
+                    ->orderBy('inventory.material_name')
+                    ->get([
+                        'inventory.id', 'inventory.material_name', 'inventory.total_stock',
+                        'units.unit_symbol', 'units.unit_name',
+                    ])->map(fn ($stock): array => [
+                        'id' => (int) $stock->id,
+                        'name' => $stock->material_name,
+                        'unit' => $stock->unit_symbol ?: $stock->unit_name ?: '',
+                        'total_stock' => (float) $stock->total_stock,
+                    ])->all();
                 foreach ($materials as $index => &$material) {
                     $material['index'] = $index;
                     $material['quantity'] = (float) ($material['quantity'] ?? $material['perUnit'] ?? 0);
@@ -275,6 +288,8 @@ class ProductionPlanRepository extends BaseRepository implements ProductionPlanI
                     $material['remaining'] = max(0, $material['required'] - $material['used']);
                     $material['unit'] = (string) ($material['unit'] ?? '');
                     $stock = $this->findStockMaterial((int) $plan->business_owner_id, (string) ($material['name'] ?? ''), $material['unit']);
+                    $material['stock_material_id'] = $stock ? (int) $stock->id : null;
+                    $material['stock_options'] = $stockOptions;
                     $material['stock_available'] = $stock ? (float) $stock->total_stock : null;
                     $material['reorder_level'] = $stock ? (float) $stock->reorder_level : 0.0;
                     $material['reorder_level'] = $stock ? (float) $stock->reorder_level : 0.0;
@@ -285,7 +300,7 @@ class ProductionPlanRepository extends BaseRepository implements ProductionPlanI
                     ->latest('used_on')->latest('id')->get(['material_name', 'quantity_used', 'unit', 'used_on', 'notes'])
                     ->map(fn ($entry) => (array) $entry)->all();
 
-                return ['id' => (int) $plan->id, 'plan_number' => $plan->plan_number, 'product_name' => $plan->product_name, 'materials' => $materials, 'history' => $history];
+                return ['id' => (int) $plan->id, 'plan_number' => $plan->plan_number, 'product_name' => $plan->product_name, 'status' => $plan->status, 'materials' => $materials, 'history' => $history];
             })->all();
     }
 
@@ -306,17 +321,20 @@ class ProductionPlanRepository extends BaseRepository implements ProductionPlanI
             }
 
             $stockMaterial = $this->findStockMaterial((int) $plan->business_owner_id, $name, $unit, true);
-            if ($stockMaterial) {
-                $available = (float) $stockMaterial->total_stock;
-                if ($quantity > $available + 0.0001) {
-                    throw ValidationException::withMessages([
-                        'quantity' => 'Insufficient business stock. Available: ' . number_format($available, 3) . ' ' . $unit . '.',
-                    ]);
-                }
-
-                DB::table('raw_materials')->where('id', $stockMaterial->id)
-                    ->decrement('total_stock', $quantity, ['updated_at' => now()]);
+            if (! $stockMaterial) {
+                throw ValidationException::withMessages([
+                    'quantity' => "No stock balance matches {$name} ({$unit}). Check that the production plan material name and unit match the business raw material.",
+                ]);
             }
+            $available = (float) $stockMaterial->total_stock;
+            if ($quantity > $available + 0.0001) {
+                throw ValidationException::withMessages([
+                    'quantity' => 'Insufficient business stock. Available: ' . number_format($available, 3) . ' ' . $unit . '.',
+                ]);
+            }
+
+            DB::table('raw_materials')->where('id', $stockMaterial->id)
+                ->decrement('total_stock', $quantity, ['updated_at' => now()]);
 
             DB::table('assigned_plan_material_usages')->insert([
                 'production_plan_id' => $planId, 'employee_id' => $employeeId, 'material_index' => $materialIndex,
@@ -333,9 +351,10 @@ class ProductionPlanRepository extends BaseRepository implements ProductionPlanI
         ?int $outputQuantity,
         ?string $usedOn,
         array $materialUsage,
-        ?string $notes
+        ?string $notes,
+        array $stockSelections = []
     ): void {
-        DB::transaction(function () use ($planId, $employeeId, $workDate, $outputQuantity, $usedOn, $materialUsage, $notes): void {
+        DB::transaction(function () use ($planId, $employeeId, $workDate, $outputQuantity, $usedOn, $materialUsage, $notes, $stockSelections): void {
             $plan = DB::table('assigned_production_plans')
                 ->where('id', $planId)
                 ->where('employee_id', $employeeId)
@@ -400,18 +419,26 @@ class ProductionPlanRepository extends BaseRepository implements ProductionPlanI
                     ]);
                 }
 
-                $stockMaterial = $this->findStockMaterial((int) $plan->business_owner_id, $name, $unit, true);
-                if ($stockMaterial) {
-                    $available = (float) $stockMaterial->total_stock;
-                    if ($quantity > $available + 0.0001) {
-                        throw ValidationException::withMessages([
-                            "material_usage.{$materialIndex}" => 'Insufficient business stock. Available: ' . number_format($available, 3) . ' ' . $unit . '.',
-                        ]);
-                    }
-
-                    DB::table('raw_materials')->where('id', $stockMaterial->id)
-                        ->decrement('total_stock', $quantity, ['updated_at' => now()]);
+                $stockMaterial = $this->selectedStockMaterial(
+                    (int) $plan->business_owner_id,
+                    $name,
+                    $unit,
+                    isset($stockSelections[$materialIndex]) ? (int) $stockSelections[$materialIndex] : null
+                );
+                if (! $stockMaterial) {
+                    throw ValidationException::withMessages([
+                        "material_usage.{$materialIndex}" => "No stock balance matches {$name} ({$unit}). Check that the production plan material name and unit match the business raw material.",
+                    ]);
                 }
+                $available = (float) $stockMaterial->total_stock;
+                if ($quantity > $available + 0.0001) {
+                    throw ValidationException::withMessages([
+                        "material_usage.{$materialIndex}" => 'Insufficient business stock. Available: ' . number_format($available, 3) . ' ' . $unit . '.',
+                    ]);
+                }
+
+                DB::table('raw_materials')->where('id', $stockMaterial->id)
+                    ->decrement('total_stock', $quantity, ['updated_at' => now()]);
 
                 DB::table('assigned_plan_material_usages')->insert([
                     'production_plan_id' => $planId,
@@ -452,12 +479,60 @@ class ProductionPlanRepository extends BaseRepository implements ProductionPlanI
                 'units.unit_symbol', 'units.unit_name',
             ]);
 
-        $requestedUnit = mb_strtolower(trim($unit));
+        $requestedUnit = $this->normalizeUnit($unit);
 
         return $stockRows->first(fn ($stock): bool => in_array($requestedUnit, [
-            mb_strtolower(trim((string) $stock->unit_symbol)),
-            mb_strtolower(trim((string) $stock->unit_name)),
+            $this->normalizeUnit((string) $stock->unit_symbol),
+            $this->normalizeUnit((string) $stock->unit_name),
         ], true));
+    }
+
+    private function selectedStockMaterial(int $businessOwnerId, string $name, string $unit, ?int $stockMaterialId): ?object
+    {
+        if ($stockMaterialId === null) {
+            return $this->findStockMaterial($businessOwnerId, $name, $unit, true);
+        }
+
+        $stock = DB::table('raw_materials as inventory')
+            ->leftJoin('measurement_units as units', 'units.id', '=', 'inventory.measurement_unit_id')
+            ->where('inventory.business_owner_id', $businessOwnerId)
+            ->where('inventory.id', $stockMaterialId)
+            ->lockForUpdate()
+            ->first([
+                'inventory.id', 'inventory.total_stock', 'units.unit_symbol', 'units.unit_name',
+            ]);
+
+        if (! $stock) {
+            throw ValidationException::withMessages([
+                'material_usage' => 'The selected stock material is not available to this business.',
+            ]);
+        }
+
+        $stockUnits = array_filter([
+            $this->normalizeUnit((string) $stock->unit_symbol),
+            $this->normalizeUnit((string) $stock->unit_name),
+        ]);
+        if (! in_array($this->normalizeUnit($unit), $stockUnits, true)) {
+            throw ValidationException::withMessages([
+                'material_usage' => "The selected stock material uses a different unit than {$name} ({$unit}).",
+            ]);
+        }
+
+        return $stock;
+    }
+
+    private function normalizeUnit(string $unit): string
+    {
+        $normalized = mb_strtolower(trim($unit));
+
+        return match ($normalized) {
+            'pc', 'pcs', 'piece', 'pieces' => 'piece',
+            'm', 'meter', 'meters', 'metre', 'metres' => 'meter',
+            'kg', 'kgs', 'kilogram', 'kilograms' => 'kg',
+            'g', 'gram', 'grams' => 'g',
+            'l', 'liter', 'liters', 'litre', 'litres' => 'liter',
+            default => $normalized,
+        };
     }
 
     public function productionReportData(int $employeeId): array

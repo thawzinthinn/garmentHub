@@ -163,12 +163,12 @@
                 </span>
             </a>
 
-            {{-- Low Stock Alerts --}}
-            <a href="{{ $moduleLink('low-stock-alerts') }}" @click="sidebarOpen = false"
-                class="sidebar-link {{ request()->routeIs('role.module') && request()->route('module') === 'low-stock-alerts' ? 'active' : '' }}">
+            {{-- Material Requests --}}
+            <a href="{{ route('role.low-stock-alerts.index', ['roleSlug' => request()->route('roleSlug')]) }}" @click="sidebarOpen = false"
+                class="sidebar-link {{ request()->routeIs('role.low-stock-alerts.*') ? 'active' : '' }}">
                 <x-icon name="alert-triangle" class="h-[18px] w-[18px] shrink-0" />
                 <span :class="{ 'lg:hidden': sidebarCollapsed }">
-                    {{ __('Low Stock Alerts') }}
+                    {{ __('Material Requests') }}
                 </span>
             </a>
         @endcan

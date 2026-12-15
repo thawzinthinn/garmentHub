@@ -146,7 +146,7 @@
                         </div>
                     </div>
 
-                    <a href="{{ $moduleUrl('production-manager-low-stock-alerts') }}"
+                    <a href="{{ route('role.employee-low-stock-alerts.index', ['roleSlug' => request()->route('roleSlug')]) }}"
                         class="text-xs font-semibold text-violet-600 hover:text-violet-700">
                         {{ __('View all') }} →
                     </a>
@@ -235,24 +235,6 @@
                         </p>
                         <p class="mt-1 text-xs text-slate-500">
                             {{ __('Record received materials') }}
-                        </p>
-                    </div>
-                    <x-icon name="chevron-right" class="h-4 w-4 text-slate-400 transition group-hover:translate-x-0.5" />
-                </a>
-            @endcan
-
-            @can('view inventory reports')
-                <a href="{{ $moduleUrl('production-manager-inventory-reports') }}"
-                    class="group flex items-center gap-3 rounded-xl border border-slate-200 p-4 transition hover:border-violet-200 hover:bg-violet-50/50">
-                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-indigo-50">
-                        <x-icon name="chart-column" class="h-5 w-5 text-indigo-600" />
-                    </div>
-                    <div class="min-w-0 flex-1">
-                        <p class="text-sm font-semibold text-slate-800">
-                            {{ __('Inventory Reports') }}
-                        </p>
-                        <p class="mt-1 text-xs text-slate-500">
-                            {{ __('Review inventory reports') }}
                         </p>
                     </div>
                     <x-icon name="chevron-right" class="h-4 w-4 text-slate-400 transition group-hover:translate-x-0.5" />

@@ -96,7 +96,8 @@ class ProductionPlanController extends Controller
             isset($data['quantity_completed']) ? (int) $data['quantity_completed'] : null,
             $data['used_on'] ?? null,
             $materialUsage,
-            $data['notes'] ?? null
+            $data['notes'] ?? null,
+            $data['stock_material'] ?? []
         );
 
         return redirect()->route('role.production-plans.show', ['roleSlug' => $roleSlug, 'plan' => $plan])

@@ -22,6 +22,8 @@ class RecordProductionProgressRequest extends FormRequest
             'notes' => ['nullable', 'string', 'max:1000'],
             'material_usage' => ['nullable', 'array'],
             'material_usage.*' => ['nullable', 'numeric', 'min:0'],
+            'stock_material' => ['nullable', 'array'],
+            'stock_material.*' => ['nullable', 'integer'],
         ];
     }
 

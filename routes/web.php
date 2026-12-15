@@ -34,6 +34,7 @@ use App\Http\Controllers\Web\GoodsReceivingController;
 use App\Http\Controllers\Web\DamageReplacementController;
 use App\Http\Controllers\Web\GoodsReceiptReportController;
 use App\Http\Controllers\Web\RawMaterialController;
+use App\Http\Controllers\Web\LowStockMaterialRequestController;
 use App\Http\Controllers\Web\FinishedGoodsController;
 use App\Http\Controllers\Web\WageLedgerController;
 use App\Support\AdminDashboardAccess;
@@ -441,10 +442,22 @@ Route::middleware(['auth', 'resolve.role.dashboard', 'share.active.role'])
 
         Route::get('/raw-materials', [RawMaterialController::class, 'index'])
             ->middleware('can:view raw materials')->name('raw-materials.index');
+        Route::get('/production-manager-low-stock-alerts', [RawMaterialController::class, 'lowStockAlerts'])
+            ->middleware('can:view low stock alerts')->name('employee-low-stock-alerts.index');
         Route::get('/raw-materials/history', [RawMaterialController::class, 'history'])
             ->middleware('can:view raw materials')->name('raw-materials.history.all');
         Route::get('/raw-materials/{material}/history', [RawMaterialController::class, 'history'])
             ->whereNumber('material')->middleware('can:view raw materials')->name('raw-materials.history');
+        Route::get('/raw-materials/{material}/request', [LowStockMaterialRequestController::class, 'createRequest'])
+            ->whereNumber('material')->middleware('can:view raw materials')->name('raw-materials.request.create');
+        Route::post('/raw-materials/{material}/request', [LowStockMaterialRequestController::class, 'storeRequest'])
+            ->whereNumber('material')->middleware('can:view raw materials')->name('raw-materials.request.store');
+        Route::get('/low-stock-alerts', [LowStockMaterialRequestController::class, 'alertsIndex'])
+            ->middleware('can:view inventory')->name('low-stock-alerts.index');
+        Route::get('/low-stock-alerts/{requestId}', [LowStockMaterialRequestController::class, 'requestDetails'])
+            ->whereNumber('requestId')->middleware('can:view inventory')->name('low-stock-alerts.show');
+        Route::get('/low-stock-alerts/{requestId}/marketplace', [LowStockMaterialRequestController::class, 'toMarketplace'])
+            ->whereNumber('requestId')->middleware('can:view inventory')->name('low-stock-alerts.marketplace');
         Route::get('/finished-goods', [FinishedGoodsController::class, 'index'])
             ->middleware('can:view finished goods')->name('finished-goods.index');
 
@@ -483,8 +496,6 @@ Route::middleware(['auth', 'resolve.role.dashboard', 'share.active.role'])
                 'material-usage',
                 'quality-control',
                 'daily-reports',
-                'production-manager-low-stock-alerts',
-                'production-manager-inventory-reports',
             ])
             ->name('module');
 

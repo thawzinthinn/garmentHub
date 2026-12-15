@@ -108,7 +108,15 @@
                                     </div>
 
                                     @if ($stockAvailable === null)
-                                        <p class="mt-2 text-xs text-amber-800">You can still save a manual usage record. Without a matching stock balance, the record cannot change inventory quantity.</p>
+                                        <p class="mt-2 text-xs text-amber-800">No stock item matches this plan material name and unit. Select the correct business stock item below; its unit must match the planned material.</p>
+                                        <label class="mt-3 block max-w-xl text-xs font-semibold text-slate-600">Business stock item to deduct
+                                            <select name="stock_material[{{ $material['index'] }}]" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900">
+                                                <option value="">Select a stock item</option>
+                                                @foreach ($material['stock_options'] as $stockOption)
+                                                    <option value="{{ $stockOption['id'] }}" @selected((string) old('stock_material.' . $material['index'], '') === (string) $stockOption['id'])>{{ $stockOption['name'] }} · {{ $stockOption['unit'] }} · {{ number_format($stockOption['total_stock'], 3) }} available</option>
+                                                @endforeach
+                                            </select>
+                                        </label>
                                     @endif
 
                                     @if ($remainingRequired > 0)

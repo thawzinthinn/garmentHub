@@ -129,12 +129,10 @@
 
         {{-- Low Stock Alerts --}}
         @can('view low stock alerts')
-            <a href="{{ $moduleLink('production-manager-low-stock-alerts') }}" @click="sidebarOpen = false"
+            <a href="{{ route('role.employee-low-stock-alerts.index', ['roleSlug' => request()->route('roleSlug')]) }}" @click="sidebarOpen = false"
                 @class([
                     'sidebar-link',
-                    'sidebar-link-active' =>
-                        request()->routeIs('role.module') &&
-                        request()->route('module') === 'production-manager-low-stock-alerts',
+                    'sidebar-link-active' => request()->routeIs('role.employee-low-stock-alerts.index'),
                 ]) :title="sidebarCollapsed ? 'Low Stock Alerts' : null">
 
                 <x-icon name="triangle-alert" class="h-[18px] w-[18px] shrink-0" />
@@ -145,24 +143,6 @@
             </a>
         @endcan
 
-
-        {{-- Inventory Reports --}}
-        @can('view inventory reports')
-            <a href="{{ $moduleLink('production-manager-inventory-reports') }}" @click="sidebarOpen = false"
-                @class([
-                    'sidebar-link',
-                    'sidebar-link-active' =>
-                        request()->routeIs('role.module') &&
-                        request()->route('module') === 'production-manager-inventory-reports',
-                ]) :title="sidebarCollapsed ? 'Inventory Reports' : null">
-
-                <x-icon name="chart-column" class="h-[18px] w-[18px] shrink-0" />
-
-                <span :class="{ 'lg:hidden': sidebarCollapsed }">
-                    {{ __('Inventory Reports') }}
-                </span>
-            </a>
-        @endcan
 
     </nav>
 @endcanany

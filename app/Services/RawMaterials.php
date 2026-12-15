@@ -34,6 +34,48 @@ class RawMaterials extends Common
         ];
     }
 
+    public function stockBalancesForEmployee(int $employeeId): array
+    {
+        return $this->materials->stockBalancesForEmployee($employeeId);
+    }
+
+    public function lowStockMaterialsForEmployee(int $employeeId): array
+    {
+        $materials = collect($this->materials->stockBalancesForEmployee($employeeId));
+        $plannedDemand = [];
+
+        foreach ($this->plans->materialUsageForEmployee($employeeId) as $plan) {
+            if (($plan['status'] ?? null) === 'completed') {
+                continue;
+            }
+
+            foreach ($plan['materials'] as $plannedMaterial) {
+                $key = $this->materialDemandKey($plannedMaterial['name'] ?? '', $plannedMaterial['unit'] ?? '');
+                if ($key === '|') {
+                    continue;
+                }
+                $plannedDemand[$key] = ($plannedDemand[$key] ?? 0.0) + (float) ($plannedMaterial['remaining'] ?? 0);
+            }
+        }
+
+        return $materials->map(function (array $material) use ($plannedDemand): array {
+            $stock = (float) $material['total_stock'];
+            $requiredForPlans = (float) ($plannedDemand[$this->materialDemandKey($material['name'], $material['unit'])] ?? 0);
+            $planShortage = max(0, $requiredForPlans - $stock);
+
+            return $material + [
+                'plan_required' => $requiredForPlans,
+                'plan_shortage' => $planShortage,
+            ];
+        })->filter(fn (array $material): bool => $material['total_stock'] < 50 || $material['plan_shortage'] > 0)
+            ->values()->all();
+    }
+
+    private function materialDemandKey(string $name, string $unit): string
+    {
+        return mb_strtolower(trim($name)) . '|' . mb_strtolower(trim($unit));
+    }
+
     public function stockHistoryForEmployee(int $employeeId, ?int $materialId = null, array $filters = []): array
     {
         return $this->materials->stockHistoryForEmployee($employeeId, $materialId, $filters);

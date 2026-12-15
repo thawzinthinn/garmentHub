@@ -60,8 +60,16 @@ class RawMaterialRepository extends BaseRepository implements RawMaterialInterfa
             ->unique(fn ($line): string => $line->business_owner_id . ':' . $line->material_catalog_id)
             ->keyBy(fn ($line): string => $line->business_owner_id . ':' . $line->material_catalog_id);
 
-        return $materials->map(function ($material) use ($latestReceiptLines): array {
+        $latestRequests = DB::table('low_stock_material_requests')
+            ->where('employee_id', $employeeId)
+            ->orderByDesc('id')
+            ->get(['raw_material_id', 'status'])
+            ->unique('raw_material_id')
+            ->keyBy('raw_material_id');
+
+        return $materials->map(function ($material) use ($latestReceiptLines, $latestRequests): array {
             $lastReceipt = $latestReceiptLines->get($material->business_owner_id . ':' . $material->material_catalog_id);
+            $latestRequest = $latestRequests->get((int) $material->getKey());
 
             return [
                 'id' => (int) $material->getKey(),
@@ -74,7 +82,8 @@ class RawMaterialRepository extends BaseRepository implements RawMaterialInterfa
                 'previous_stock' => (float) ($lastReceipt?->previous_stock ?? 0),
                 'last_received_at' => $lastReceipt?->received_at,
                 'reorder_level' => (float) ($material->reorder_level ?? 0),
-                'is_low_stock' => (float) ($material->total_stock ?? 0) <= (float) ($material->reorder_level ?? 0),
+                'is_low_stock' => (float) ($material->total_stock ?? 0) < 50,
+                'request_status' => $latestRequest?->status,
             ];
         })->all();
     }
