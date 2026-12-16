@@ -11,7 +11,6 @@
             'platform-business-management' => route('role.platform-business-management.index', ['roleSlug' => $activeRoleSlug]),
             'platform-supplier-management' => route('role.platform-supplier-management.index', ['roleSlug' => $activeRoleSlug]),
             'marketplace-monitoring' => route('role.marketplace-monitoring.index', ['roleSlug' => $activeRoleSlug]),
-            'reports-activity-logs' => route('role.reports-activity-logs.index', ['roleSlug' => $activeRoleSlug]),
             'access-requests' => route('role.access-requests.index', ['roleSlug' => $activeRoleSlug]),
             'production-plans' => route('role.production-plans.index', ['roleSlug' => $activeRoleSlug]),
             'raw-materials' => route('role.raw-materials.index', ['roleSlug' => $activeRoleSlug]),
@@ -54,16 +53,6 @@
         @endif
         <p class="sidebar-label" :class="{ 'lg:hidden': sidebarCollapsed }">Workspace</p>
         <nav class="space-y-1" aria-label="Workspace">
-            @if (auth()->user()->can('manage system permissions') || auth()->user()->can('manage material listings'))
-                <a href="{{ route('home') }}" @click="sidebarOpen = false" @class([
-                    'sidebar-link',
-                    'sidebar-link-active' => request()->routeIs('home'),
-                ])
-                    :title="sidebarCollapsed ? 'Home' : null">
-                    <x-icon name="layout-dashboard" class="h-[18px] w-[18px] shrink-0" />
-                    <span :class="{ 'lg:hidden': sidebarCollapsed }">Home</span>
-                </a>
-            @endif
             @if (($activeRole ?? null) || auth()->user()->can('access-admin-dashboard'))
                 <a href="{{ $activeRole ?? null ? route('role.dashboard', ['roleSlug' => $roleSlugs[$activeRole->id]]) : route('dashboard') }}"
                     @click="sidebarOpen = false" @class([

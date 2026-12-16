@@ -1,17 +1,9 @@
 @php
-    // Default dashboard values (until controller data is connected)
     $totalEmployees = $totalEmployees ?? 0;
     $activeProductionOrders = $activeProductionOrders ?? 0;
     $pendingPurchaseOrders = $pendingPurchaseOrders ?? 0;
     $pendingPayments = $pendingPayments ?? 0;
-    $totalSales = $totalSales ?? 0;
-    $totalExpenses = $totalExpenses ?? 0;
-    $totalCustomers = $totalCustomers ?? 0;
-    $pendingAccessRequests = $pendingAccessRequests ?? 0;
-
     $currency = $currency ?? 'MMK';
-
-    $recentActivities = $recentActivities ?? collect();
 
     $productionSummary = $productionSummary ?? [
         'pending' => 0,
@@ -26,642 +18,287 @@
         'shipments_in_transit' => 0,
     ];
 
-    $salesChartLabels = is_array($salesChartLabels ?? null) ? $salesChartLabels : [];
+    $productionChart = [
+        ['Pending', (int) ($productionSummary['pending'] ?? 0), 'amber'],
+        ['In Progress', (int) ($productionSummary['in_progress'] ?? 0), 'blue'],
+        ['Completed', (int) ($productionSummary['completed'] ?? 0), 'emerald'],
+    ];
 
-    $salesChartData = is_array($salesChartData ?? null) ? $salesChartData : [];
+    $maxProduction = max(1, ...array_column($productionChart, 1));
 
-    $expenseChartData = is_array($expenseChartData ?? null) ? $expenseChartData : [];
+    $stats = [
+        [
+            'label' => 'Total Employees',
+            'value' => $totalEmployees,
+            'icon' => 'users',
+            'color' => 'violet',
+            'link' => url('/business-owner/employees'),
+            'description' => 'Registered team members',
+        ],
+        [
+            'label' => 'Active Production',
+            'value' => $activeProductionOrders,
+            'icon' => 'factory',
+            'color' => 'blue',
+            'link' => url('/business-owner/task-assignments'),
+            'description' => 'Ongoing production orders',
+        ],
+        [
+            'label' => 'Pending Orders',
+            'value' => $pendingPurchaseOrders,
+            'icon' => 'shopping-cart',
+            'color' => 'amber',
+            'link' => route('purchase-orders.index'),
+            'description' => 'Orders awaiting processing',
+        ],
+        [
+            'label' => 'Pending Payments',
+            'value' => $pendingPayments,
+            'icon' => 'wallet',
+            'color' => 'rose',
+            'link' => url('/business-owner/supplier-payment-requests'),
+            'description' => 'Payments requiring attention',
+        ],
+    ];
 
-    $maxSalesValue = max($salesChartData ?: [1]);
-    $maxSalesValue = max(1, $maxSalesValue);
+    $colorClasses = [
+        'violet' => ['bg' => 'bg-violet-50', 'text' => 'text-violet-600', 'hover' => 'group-hover:bg-violet-600'],
+        'blue' => ['bg' => 'bg-blue-50', 'text' => 'text-blue-600', 'hover' => 'group-hover:bg-blue-600'],
+        'amber' => ['bg' => 'bg-amber-50', 'text' => 'text-amber-600', 'hover' => 'group-hover:bg-amber-500'],
+        'rose' => ['bg' => 'bg-rose-50', 'text' => 'text-rose-600', 'hover' => 'group-hover:bg-rose-600'],
+    ];
 
-    $maxProduction = max(
-        1,
-        (int) ($productionSummary['pending'] ?? 0) +
-            (int) ($productionSummary['in_progress'] ?? 0) +
-            (int) ($productionSummary['completed'] ?? 0),
-    );
+    $barColors = [
+        'amber' => 'bg-amber-400',
+        'blue' => 'bg-blue-500',
+        'emerald' => 'bg-emerald-500',
+    ];
+
+    $procurementColors = [
+        'violet' => 'bg-violet-50 text-violet-600',
+        'blue' => 'bg-blue-50 text-blue-600',
+        'amber' => 'bg-amber-50 text-amber-600',
+        'emerald' => 'bg-emerald-50 text-emerald-600',
+    ];
 @endphp
 
-<div class="space-y-6">
+<div class="min-h-screen space-y-7 bg-slate-50/70">
 
-    {{-- =====================================================
-         PAGE HEADER
-    ====================================================== --}}
+    {{-- Welcome Header --}}
+    <section
+        class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-violet-950 via-violet-900 to-indigo-900 px-6 py-8 text-white shadow-lg shadow-violet-200/40 sm:px-9">
 
-    <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
-            <p class="text-sm font-medium text-violet-600">
-                BUSINESS WORKSPACE
-            </p>
-
-            <h1 class="mt-1 text-2xl font-bold tracking-tight text-slate-900">
-                Dashboard Overview
-            </h1>
-
-            <p class="mt-1 text-sm text-slate-500">
-                Monitor your business performance and daily operations.
-            </p>
+        <div class="pointer-events-none absolute -right-12 -top-24 h-72 w-72 rounded-full bg-violet-400/10 blur-3xl">
+        </div>
+        <div class="pointer-events-none absolute bottom-0 right-1/4 h-40 w-40 rounded-full bg-indigo-400/10 blur-3xl">
         </div>
 
-        <div class="flex flex-wrap items-center gap-3">
+        <div class="relative flex flex-col justify-between gap-6 sm:flex-row sm:items-center">
 
-            <div
-                class="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-600 shadow-sm">
-                <x-icon name="calendar-days" class="h-4 w-4 text-violet-600" />
-                <span>{{ now()->format('d M Y') }}</span>
+            <div>
+                <div
+                    class="mb-3 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-medium text-violet-100">
+                    <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
+                    Business Dashboard
+                </div>
+
+                <p class="text-sm font-medium text-violet-200">
+                    {{ now()->format('l, d F Y') }}
+                </p>
+
+                <h1 class="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
+                    Business Overview
+                </h1>
+
+                <p class="mt-2 max-w-lg text-sm text-violet-200">
+                    Welcome back! Here's what's happening with your business today.
+                </p>
             </div>
 
             <a href="{{ url('/business-owner/reports') }}"
-                class="inline-flex items-center gap-2 rounded-xl bg-violet-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-800">
-                <x-icon name="chart-no-axes-combined" class="h-4 w-4" />
+                class="inline-flex items-center justify-center gap-2 self-start rounded-xl bg-white px-5 py-3 text-sm font-semibold text-violet-900 shadow-md transition duration-200 hover:-translate-y-0.5 hover:bg-violet-50 sm:self-center">
+
+                <x-icon name="chart-column" class="h-4 w-4" />
                 View Reports
-            </a>
-
-        </div>
-    </div>
-
-
-    {{-- =====================================================
-         KPI SUMMARY CARDS
-    ====================================================== --}}
-
-    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-
-        {{-- Total Employees --}}
-        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-sm font-medium text-slate-500">
-                        Total Employees
-                    </p>
-
-                    <h2 class="mt-2 text-3xl font-bold text-slate-900">
-                        {{ number_format($totalEmployees) }}
-                    </h2>
-                </div>
-
-                <div class="rounded-xl bg-violet-50 p-3">
-                    <x-icon name="users" class="h-6 w-6 text-violet-700" />
-                </div>
-            </div>
-
-            <a href="{{ url('/business-owner/employees') }}"
-                class="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-violet-700 hover:text-violet-900">
-                View employees
                 <x-icon name="arrow-up-right" class="h-4 w-4" />
             </a>
+
+        </div>
+    </section>
+
+
+    {{-- Business Statistics --}}
+    <section>
+
+        <div class="mb-4">
+            <h2 class="text-lg font-bold text-slate-800">Business Statistics</h2>
+            <p class="mt-1 text-sm text-slate-500">
+                A quick look at your business performance.
+            </p>
         </div>
 
+        <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
 
-        {{-- Active Production Orders --}}
-        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-sm font-medium text-slate-500">
-                        Active Production
+            @foreach ($stats as $stat)
+                @php
+                    $colors = $colorClasses[$stat['color']];
+                @endphp
+
+                <a href="{{ $stat['link'] }}"
+                    class="group rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-violet-200 hover:shadow-lg hover:shadow-violet-100/50">
+
+                    <div class="flex items-center justify-between">
+
+                        <div
+                            class="flex h-12 w-12 items-center justify-center rounded-xl {{ $colors['bg'] }} transition {{ $colors['hover'] }}">
+                            <x-icon name="{{ $stat['icon'] }}"
+                                class="h-6 w-6 {{ $colors['text'] }} transition group-hover:text-white" />
+                        </div>
+
+                        <x-icon name="arrow-up-right"
+                            class="h-5 w-5 text-slate-300 transition group-hover:text-violet-600" />
+
+                    </div>
+
+                    <p class="mt-5 text-sm font-medium text-slate-500">
+                        {{ $stat['label'] }}
                     </p>
 
-                    <h2 class="mt-2 text-3xl font-bold text-slate-900">
-                        {{ number_format($activeProductionOrders) }}
-                    </h2>
-                </div>
-
-                <div class="rounded-xl bg-blue-50 p-3">
-                    <x-icon name="factory" class="h-6 w-6 text-blue-700" />
-                </div>
-            </div>
-
-            <a href="{{ url('/business-owner/task-assignments') }}"
-                class="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-violet-700 hover:text-violet-900">
-                View operations
-                <x-icon name="arrow-up-right" class="h-4 w-4" />
-            </a>
-        </div>
-
-
-        {{-- Pending Purchase Orders --}}
-        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-sm font-medium text-slate-500">
-                        Pending Purchase Orders
-                    </p>
-
-                    <h2 class="mt-2 text-3xl font-bold text-slate-900">
-                        {{ number_format($pendingPurchaseOrders) }}
-                    </h2>
-                </div>
-
-                <div class="rounded-xl bg-amber-50 p-3">
-                    <x-icon name="shopping-cart" class="h-6 w-6 text-amber-700" />
-                </div>
-            </div>
-
-            <a href="{{ route('purchase-orders.index') }}"
-                class="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-violet-700 hover:text-violet-900">
-                View purchase orders
-                <x-icon name="arrow-up-right" class="h-4 w-4" />
-            </a>
-        </div>
-
-
-        {{-- Pending Payments --}}
-        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-sm font-medium text-slate-500">
-                        Pending Payments
-                    </p>
-
-                    <h2 class="mt-2 text-3xl font-bold text-slate-900">
-                        {{ number_format($pendingPayments) }}
-                    </h2>
-                </div>
-
-                <div class="rounded-xl bg-rose-50 p-3">
-                    <x-icon name="wallet" class="h-6 w-6 text-rose-700" />
-                </div>
-            </div>
-
-            <a href="{{ url('/business-owner/supplier-payment-requests') }}"
-                class="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-violet-700 hover:text-violet-900">
-                Review payments
-                <x-icon name="arrow-up-right" class="h-4 w-4" />
-            </a>
-        </div>
-
-    </div>
-
-
-    {{-- =====================================================
-         SALES PERFORMANCE AND BUSINESS SUMMARY
-    ====================================================== --}}
-
-    <div class="grid grid-cols-1 gap-6 xl:grid-cols-3">
-
-        {{-- Sales Performance --}}
-        <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm xl:col-span-2">
-
-            <div class="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                    <h2 class="text-lg font-bold text-slate-900">
-                        Sales Performance
-                    </h2>
-
-                    <p class="mt-1 text-sm text-slate-500">
-                        Overview of your business sales.
-                    </p>
-                </div>
-
-                <a href="{{ url('/business-owner/sales') }}"
-                    class="text-sm font-semibold text-violet-700 hover:text-violet-900">
-                    View sales →
-                </a>
-            </div>
-
-            <div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
-
-                <div class="rounded-xl bg-slate-50 p-4">
-                    <p class="text-sm text-slate-500">
-                        Total Sales
-                    </p>
-
-                    <p class="mt-2 text-2xl font-bold text-slate-900">
-                        {{ $currency }} {{ number_format((float) $totalSales, 2) }}
-                    </p>
-                </div>
-
-                <div class="rounded-xl bg-slate-50 p-4">
-                    <p class="text-sm text-slate-500">
-                        Total Expenses
-                    </p>
-
-                    <p class="mt-2 text-2xl font-bold text-slate-900">
-                        {{ $currency }} {{ number_format((float) $totalExpenses, 2) }}
-                    </p>
-                </div>
-
-            </div>
-
-            <div class="mt-7">
-                <div class="mb-4 flex items-center justify-between">
-                    <h3 class="text-sm font-semibold text-slate-700">
-                        Sales Overview
+                    <h3 class="mt-1 text-3xl font-bold tracking-tight text-slate-900">
+                        {{ number_format($stat['value']) }}
                     </h3>
 
-                    <span class="text-xs text-slate-400">
-                        {{ count($salesChartData) }} periods
-                    </span>
-                </div>
+                    <p class="mt-2 text-xs text-slate-400">
+                        {{ $stat['description'] }}
+                    </p>
 
-                @if (count($salesChartData) > 0)
-
-                    <div class="flex h-44 items-end gap-3 border-b border-slate-200 pb-2">
-                        @foreach ($salesChartData as $index => $amount)
-                            @php
-                                $barHeight = max(6, ((float) $amount / $maxSalesValue) * 100);
-                            @endphp
-
-                            <div class="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-2">
-                                <div class="w-full rounded-t-lg bg-violet-600 transition hover:bg-violet-700"
-                                    style="height: {{ $barHeight }}%">
-                                </div>
-
-                                <span class="w-full truncate text-center text-xs text-slate-500">
-                                    {{ $salesChartLabels[$index] ?? 'Period ' . ($index + 1) }}
-                                </span>
-                            </div>
-                        @endforeach
-                    </div>
-                @else
-                    <div class="flex h-44 flex-col items-center justify-center rounded-xl bg-slate-50 text-center">
-                        <x-icon name="chart-column" class="h-9 w-9 text-slate-300" />
-
-                        <p class="mt-3 text-sm font-medium text-slate-600">
-                            No sales data available yet
-                        </p>
-
-                        <p class="mt-1 text-xs text-slate-400">
-                            Sales performance will appear here when records are available.
-                        </p>
-                    </div>
-
-                @endif
-            </div>
+                </a>
+            @endforeach
 
         </div>
+    </section>
 
 
-        {{-- Business Summary --}}
-        <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-
-            <h2 class="text-lg font-bold text-slate-900">
-                Business Summary
-            </h2>
-
-            <p class="mt-1 text-sm text-slate-500">
-                Important business figures.
-            </p>
-
-            <div class="mt-6 space-y-5">
-
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-3">
-                        <div class="rounded-lg bg-violet-50 p-2">
-                            <x-icon name="users" class="h-5 w-5 text-violet-700" />
-                        </div>
-
-                        <span class="text-sm text-slate-600">
-                            Employees
-                        </span>
-                    </div>
-
-                    <span class="font-bold text-slate-900">
-                        {{ number_format($totalEmployees) }}
-                    </span>
-                </div>
-
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-3">
-                        <div class="rounded-lg bg-blue-50 p-2">
-                            <x-icon name="user-round" class="h-5 w-5 text-blue-700" />
-                        </div>
-
-                        <span class="text-sm text-slate-600">
-                            Customers
-                        </span>
-                    </div>
-
-                    <span class="font-bold text-slate-900">
-                        {{ number_format($totalCustomers) }}
-                    </span>
-                </div>
-
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-3">
-                        <div class="rounded-lg bg-amber-50 p-2">
-                            <x-icon name="user-plus" class="h-5 w-5 text-amber-700" />
-                        </div>
-
-                        <span class="text-sm text-slate-600">
-                            Access Requests
-                        </span>
-                    </div>
-
-                    <span class="font-bold text-slate-900">
-                        {{ number_format($pendingAccessRequests) }}
-                    </span>
-                </div>
-
-            </div>
-
-            <a href="{{ route('role.access-requests.index', ['roleSlug' => request()->route('roleSlug')]) }}"
-                class="mt-7 flex w-full items-center justify-center gap-2 rounded-xl border border-violet-200 px-4 py-3 text-sm font-semibold text-violet-700 transition hover:bg-violet-50">
-                Manage Access Requests
-                <x-icon name="arrow-right" class="h-4 w-4" />
-            </a>
-
-        </div>
-
-    </div>
-
-
-    {{-- =====================================================
-         PRODUCTION AND PROCUREMENT OVERVIEW
-    ====================================================== --}}
-
-    <div class="grid grid-cols-1 gap-6 xl:grid-cols-2">
+    {{-- Analytics --}}
+    <section class="grid grid-cols-1 gap-5 xl:grid-cols-3">
 
         {{-- Production Overview --}}
-        <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm xl:col-span-2">
 
-            <div class="flex items-center justify-between">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+
                 <div>
-                    <h2 class="text-lg font-bold text-slate-900">
+                    <h2 class="text-lg font-bold text-slate-800">
                         Production Overview
                     </h2>
 
                     <p class="mt-1 text-sm text-slate-500">
-                        Current production status.
+                        Production orders by current status.
                     </p>
                 </div>
 
-                <div class="rounded-xl bg-violet-50 p-3">
-                    <x-icon name="factory" class="h-6 w-6 text-violet-700" />
-                </div>
-            </div>
+                <span
+                    class="flex items-center gap-2 rounded-lg bg-violet-50 px-3 py-2 text-xs font-semibold text-violet-700">
+                    <x-icon name="chart-line" class="h-4 w-4" />
+                    Production Analytics
+                </span>
 
-            @php
-                $productionStatuses = [
-                    [
-                        'label' => 'Pending',
-                        'key' => 'pending',
-                        'color' => 'bg-amber-500',
-                    ],
-                    [
-                        'label' => 'In Progress',
-                        'key' => 'in_progress',
-                        'color' => 'bg-blue-500',
-                    ],
-                    [
-                        'label' => 'Completed',
-                        'key' => 'completed',
-                        'color' => 'bg-emerald-500',
-                    ],
-                ];
-            @endphp
+            </div>
 
             <div class="mt-7 space-y-6">
 
-                @foreach ($productionStatuses as $status)
+                @foreach ($productionChart as [$label, $value, $color])
                     @php
-                        $statusCount = (int) ($productionSummary[$status['key']] ?? 0);
-
-                        $statusPercentage = $maxProduction > 0 ? ($statusCount / $maxProduction) * 100 : 0;
+                        $percentage = ($value / $maxProduction) * 100;
                     @endphp
 
                     <div>
+
                         <div class="mb-2 flex items-center justify-between">
-                            <span class="text-sm font-medium text-slate-600">
-                                {{ $status['label'] }}
+
+                            <div class="flex items-center gap-2">
+                                <span class="h-2.5 w-2.5 rounded-full {{ $barColors[$color] }}"></span>
+
+                                <span class="text-sm font-medium text-slate-600">
+                                    {{ $label }}
+                                </span>
+                            </div>
+
+                            <span class="text-sm font-bold text-slate-800">
+                                {{ number_format($value) }}
                             </span>
 
-                            <span class="text-sm font-bold text-slate-900">
-                                {{ number_format($statusCount) }}
-                            </span>
                         </div>
 
-                        <div class="h-2.5 overflow-hidden rounded-full bg-slate-100">
-                            <div class="{{ $status['color'] }} h-full rounded-full"
-                                style="width: {{ $statusPercentage }}%">
+                        <div class="h-3 overflow-hidden rounded-full bg-slate-100">
+                            <div class="h-full rounded-full {{ $barColors[$color] }} transition-all duration-700"
+                                style="width: {{ $percentage }}%">
                             </div>
                         </div>
+
                     </div>
                 @endforeach
 
             </div>
 
-            <a href="{{ url('/business-owner/task-assignments') }}"
-                class="mt-7 inline-flex items-center gap-1 text-sm font-semibold text-violet-700 hover:text-violet-900">
-                Manage production tasks
-                <x-icon name="arrow-up-right" class="h-4 w-4" />
-            </a>
+            <div class="mt-8 border-t border-slate-100 pt-5">
 
-        </div>
+                <a href="{{ url('/business-owner/task-assignments') }}"
+                    class="inline-flex items-center gap-2 text-sm font-semibold text-violet-700 transition hover:gap-3 hover:text-violet-900">
 
+                    Manage Production
+                    <x-icon name="arrow-right" class="h-4 w-4" />
 
-        {{-- Procurement Overview --}}
-        <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-
-            <div class="flex items-center justify-between">
-                <div>
-                    <h2 class="text-lg font-bold text-slate-900">
-                        Procurement Overview
-                    </h2>
-
-                    <p class="mt-1 text-sm text-slate-500">
-                        Supplier and purchasing activities.
-                    </p>
-                </div>
-
-                <div class="rounded-xl bg-amber-50 p-3">
-                    <x-icon name="package" class="h-6 w-6 text-amber-700" />
-                </div>
-            </div>
-
-            <div class="mt-6 grid grid-cols-2 gap-4">
-
-                <div class="rounded-xl bg-slate-50 p-4">
-                    <p class="text-sm text-slate-500">
-                        Open RFQs
-                    </p>
-
-                    <p class="mt-2 text-2xl font-bold text-slate-900">
-                        {{ number_format($procurementSummary['open_rfqs'] ?? 0) }}
-                    </p>
-                </div>
-
-                <div class="rounded-xl bg-slate-50 p-4">
-                    <p class="text-sm text-slate-500">
-                        Quotations
-                    </p>
-
-                    <p class="mt-2 text-2xl font-bold text-slate-900">
-                        {{ number_format($procurementSummary['quotations'] ?? 0) }}
-                    </p>
-                </div>
-
-                <div class="rounded-xl bg-slate-50 p-4">
-                    <p class="text-sm text-slate-500">
-                        Pending Orders
-                    </p>
-
-                    <p class="mt-2 text-2xl font-bold text-slate-900">
-                        {{ number_format($procurementSummary['pending_orders'] ?? 0) }}
-                    </p>
-                </div>
-
-                <div class="rounded-xl bg-slate-50 p-4">
-                    <p class="text-sm text-slate-500">
-                        Shipments in Transit
-                    </p>
-
-                    <p class="mt-2 text-2xl font-bold text-slate-900">
-                        {{ number_format($procurementSummary['shipments_in_transit'] ?? 0) }}
-                    </p>
-                </div>
+                </a>
 
             </div>
 
-            <a href="{{ url('/business-owner/rfqs') }}"
-                class="mt-6 inline-flex items-center gap-1 text-sm font-semibold text-violet-700 hover:text-violet-900">
-                Manage procurement
-                <x-icon name="arrow-up-right" class="h-4 w-4" />
-            </a>
-
         </div>
 
-    </div>
 
+        {{-- Procurement Summary --}}
+        <div class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm">
 
-    {{-- =====================================================
-         QUICK ACTIONS
-    ====================================================== --}}
-
-    <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-
-        <div>
-            <h2 class="text-lg font-bold text-slate-900">
-                Quick Actions
-            </h2>
-
-            <p class="mt-1 text-sm text-slate-500">
-                Access frequently used business operations.
-            </p>
-        </div>
-
-        <div class="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-
-            <a href="{{ url('/business-owner/rfqs') }}"
-                class="flex items-center gap-3 rounded-xl border border-slate-200 p-4 transition hover:border-violet-300 hover:bg-violet-50">
-                <div class="rounded-lg bg-violet-100 p-2.5">
-                    <x-icon name="file-text" class="h-5 w-5 text-violet-700" />
-                </div>
-
-                <div>
-                    <p class="text-sm font-semibold text-slate-800">Create RFQ</p>
-                    <p class="text-xs text-slate-500">Request quotations</p>
-                </div>
-            </a>
-
-            <a href="{{ url('/business-owner/employees') }}"
-                class="flex items-center gap-3 rounded-xl border border-slate-200 p-4 transition hover:border-violet-300 hover:bg-violet-50">
-                <div class="rounded-lg bg-blue-100 p-2.5">
-                    <x-icon name="users" class="h-5 w-5 text-blue-700" />
-                </div>
-
-                <div>
-                    <p class="text-sm font-semibold text-slate-800">Employees</p>
-                    <p class="text-xs text-slate-500">Manage your team</p>
-                </div>
-            </a>
-
-            <a href="{{ url('/business-owner/task-assignments') }}"
-                class="flex items-center gap-3 rounded-xl border border-slate-200 p-4 transition hover:border-violet-300 hover:bg-violet-50">
-                <div class="rounded-lg bg-emerald-100 p-2.5">
-                    <x-icon name="clipboard-list" class="h-5 w-5 text-emerald-700" />
-                </div>
-
-                <div>
-                    <p class="text-sm font-semibold text-slate-800">Assign Tasks</p>
-                    <p class="text-xs text-slate-500">Manage production work</p>
-                </div>
-            </a>
-
-            <a href="{{ url('/business-owner/reports') }}"
-                class="flex items-center gap-3 rounded-xl border border-slate-200 p-4 transition hover:border-violet-300 hover:bg-violet-50">
-                <div class="rounded-lg bg-amber-100 p-2.5">
-                    <x-icon name="chart-column" class="h-5 w-5 text-amber-700" />
-                </div>
-
-                <div>
-                    <p class="text-sm font-semibold text-slate-800">Reports</p>
-                    <p class="text-xs text-slate-500">View business reports</p>
-                </div>
-            </a>
-
-        </div>
-
-    </div>
-
-
-    {{-- =====================================================
-         RECENT ACTIVITIES
-    ====================================================== --}}
-
-    <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-
-        <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-                <h2 class="text-lg font-bold text-slate-900">
-                    Recent Activities
+                <h2 class="text-lg font-bold text-slate-800">
+                    Procurement
                 </h2>
 
                 <p class="mt-1 text-sm text-slate-500">
-                    Latest updates from your business workspace.
+                    Current procurement activities.
                 </p>
             </div>
-        </div>
 
-        <div class="mt-5">
+            <div class="mt-6 space-y-3">
 
-            @if ($recentActivities->isNotEmpty())
+                @foreach ([['Open RFQs', $procurementSummary['open_rfqs'] ?? 0, 'file-search', 'violet'], ['Quotations', $procurementSummary['quotations'] ?? 0, 'file-text', 'blue'], ['Pending Orders', $procurementSummary['pending_orders'] ?? 0, 'shopping-bag', 'amber'], ['Shipments In Transit', $procurementSummary['shipments_in_transit'] ?? 0, 'truck', 'emerald']] as [$label, $value, $icon, $color])
+                    <div
+                        class="flex items-center justify-between rounded-xl border border-slate-100 p-3 transition hover:border-violet-200 hover:bg-violet-50/30">
 
-                <div class="divide-y divide-slate-100">
+                        <div class="flex items-center gap-3">
 
-                    @foreach ($recentActivities as $activity)
-                        <div class="flex items-start gap-3 py-4">
-
-                            <div class="rounded-full bg-violet-50 p-2">
-                                <x-icon name="activity" class="h-4 w-4 text-violet-700" />
+                            <div
+                                class="flex h-10 w-10 items-center justify-center rounded-lg {{ $procurementColors[$color] }}">
+                                <x-icon name="{{ $icon }}" class="h-5 w-5" />
                             </div>
 
-                            <div class="min-w-0 flex-1">
-                                <p class="text-sm font-medium text-slate-800">
-                                    {{ data_get($activity, 'description', 'Business activity') }}
-                                </p>
-
-                                <p class="mt-1 text-xs text-slate-500">
-                                    {{ data_get($activity, 'created_at')
-                                        ? \Carbon\Carbon::parse(data_get($activity, 'created_at'))->diffForHumans()
-                                        : '' }}
-                                </p>
-                            </div>
+                            <span class="text-sm font-medium text-slate-600">
+                                {{ $label }}
+                            </span>
 
                         </div>
-                    @endforeach
 
-                </div>
-            @else
-                <div class="flex flex-col items-center justify-center rounded-xl bg-slate-50 px-4 py-10 text-center">
-                    <div class="rounded-full bg-white p-4 shadow-sm">
-                        <x-icon name="activity" class="h-7 w-7 text-slate-400" />
+                        <span class="text-lg font-bold text-slate-800">
+                            {{ number_format($value) }}
+                        </span>
+
                     </div>
+                @endforeach
 
-                    <h3 class="mt-4 text-sm font-semibold text-slate-700">
-                        No recent activities
-                    </h3>
-
-                    <p class="mt-1 max-w-sm text-sm text-slate-500">
-                        Business activities and updates will appear here when available.
-                    </p>
-                </div>
-
-            @endif
+            </div>
 
         </div>
 
-    </div>
+    </section>
 
 </div>

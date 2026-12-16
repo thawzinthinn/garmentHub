@@ -5,12 +5,12 @@
         : null;
 @endphp
 
-<article class="group flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-violet-200 hover:shadow-lg sm:p-6">
+<article class="group flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-[#BDE0FF] hover:shadow-lg sm:p-6">
     <div class="flex items-center gap-4">
         @if ($profileImage)
             <img src="{{ $profileImage }}" alt="{{ __(':supplier profile photo', ['supplier' => $supplier->supplier_name]) }}" class="h-16 w-16 rounded-2xl object-cover ring-1 ring-slate-200">
         @else
-            <span class="flex h-16 w-16 items-center justify-center rounded-2xl bg-violet-100 text-2xl font-bold text-violet-800" aria-hidden="true">{{ strtoupper(substr($supplier->supplier_name, 0, 1)) }}</span>
+            <span class="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#BDE0FF] text-2xl font-bold text-[#51000E]" aria-hidden="true">{{ strtoupper(substr($supplier->supplier_name, 0, 1)) }}</span>
         @endif
         <div class="min-w-0">
             <h3 class="truncate text-xl font-bold text-slate-900">{{ $supplier->supplier_name }}</h3>
@@ -24,6 +24,6 @@
 
     <div class="mt-4 flex items-center justify-between gap-3 border-t border-slate-100 pt-3">
         <span class="text-sm text-slate-500">{{ trans_choice(':count material listing|:count material listings', $supplier->material_listings_count ?? 0, ['count' => $supplier->material_listings_count ?? 0]) }}</span>
-        <a href="{{ route('materials.public', ['q' => $supplier->supplier_name]) }}" class="shrink-0 text-sm font-semibold text-violet-700 transition group-hover:text-violet-900">{{ __('View materials') }} <span aria-hidden="true">&rarr;</span></a>
+        <a href="{{ route('materials.public', ['q' => $supplier->supplier_name]) }}" class="shrink-0 text-sm font-semibold text-[#51000E] transition group-hover:text-[#51000E]">{{ __('View materials') }} <span aria-hidden="true">&rarr;</span></a>
     </div>
 </article>

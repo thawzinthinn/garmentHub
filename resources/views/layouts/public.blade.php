@@ -22,7 +22,7 @@
             {{-- LOGO --}}
             <a href="{{ route('home') }}" class="flex items-center gap-2.5">
                 <div
-                    class="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-700 text-white shadow-md shadow-violet-200">
+                    class="flex h-10 w-10 items-center justify-center rounded-xl bg-[#51000E] text-white shadow-md shadow-[#51000E]/20">
                     <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M16 4l-4 3-4-3-5 3v13h14V7l-5-3z" />
                         <path stroke-linecap="round" stroke-linejoin="round" d="M8 4c0 2 1.8 3 4 3s4-1 4-3" />
@@ -31,7 +31,7 @@
 
                 <div>
                     <span class="block text-xl font-extrabold tracking-tight text-slate-900">
-                        Garment<span class="text-violet-700">Hub</span>
+                        Garment<span class="text-[#51000E]">Hub</span>
                     </span>
                     <span class="block text-[9px] font-semibold uppercase tracking-[0.2em] text-slate-400">
                         {{ __('Business Management Platform') }}
@@ -43,34 +43,34 @@
             <div class="hidden items-center gap-7 lg:flex">
 
                 <a href="{{ route('home') }}"
-                    class="text-sm font-semibold text-violet-700 transition hover:text-violet-800">
+                    class="text-sm font-semibold text-[#51000E] transition hover:text-[#51000E]">
                     {{ __('Home') }}
                 </a>
 
                 {{-- SUPPLIERS --}}
                 <a href="{{ route('supplier.marketplace.public') }}"
-                    class="text-sm font-medium text-slate-600 transition hover:text-violet-700">
+                    class="text-sm font-medium text-slate-600 transition hover:text-[#51000E]">
                     {{ __('Suppliers') }}
                 </a>
 
                 {{-- MATERIALS --}}
                 <a href="{{ route('materials.public') }}"
-                    class="text-sm font-medium text-slate-600 transition hover:text-violet-700">
+                    class="text-sm font-medium text-slate-600 transition hover:text-[#51000E]">
                     {{ __('Materials') }}
                 </a>
 
                 <a href="{{ route('home') }}#how-it-works"
-                    class="text-sm font-medium text-slate-600 transition hover:text-violet-700">
+                    class="text-sm font-medium text-slate-600 transition hover:text-[#51000E]">
                     {{ __('How It Works') }}
                 </a>
 
                 <a href="{{ route('home') }}#about"
-                    class="text-sm font-medium text-slate-600 transition hover:text-violet-700">
+                    class="text-sm font-medium text-slate-600 transition hover:text-[#51000E]">
                     {{ __('About') }}
                 </a>
 
                 <a href="{{ route('home') }}#contact"
-                    class="text-sm font-medium text-slate-600 transition hover:text-violet-700">
+                    class="text-sm font-medium text-slate-600 transition hover:text-[#51000E]">
                     {{ __('Contact') }}
                 </a>
             </div>
@@ -83,7 +83,7 @@
                     <label for="language" class="sr-only">{{ __('Select Language') }}</label>
 
                     <div class="flex items-center gap-2 border-r border-slate-200 pr-4">
-                        <svg class="h-4 w-4 text-violet-700" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                        <svg class="h-4 w-4 text-[#51000E]" fill="none" viewBox="0 0 24 24" stroke="currentColor"
                             stroke-width="1.8">
                             <circle cx="12" cy="12" r="9" />
                             <path stroke-linecap="round" stroke-linejoin="round"
@@ -108,11 +108,11 @@
                     <div class="relative" x-data="{ userMenuOpen: false }">
                         <button type="button" @click="userMenuOpen = !userMenuOpen" @click.outside="userMenuOpen = false"
                             :aria-expanded="userMenuOpen" aria-label="{{ __('Open profile menu') }}"
-                            class="flex items-center gap-2 rounded-lg p-1.5 text-left transition hover:bg-violet-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500">
+                            class="flex items-center gap-2 rounded-lg p-1.5 text-left transition hover:bg-[#BDE0FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BDE0FF]">
                             @if (auth()->user()->profileImage())
-                                <img src="{{ route('profile.image', ['user' => auth()->user()]) }}" alt="" class="h-9 w-9 rounded-full object-cover ring-2 ring-violet-100">
+                                <img src="{{ route('profile.image', ['user' => auth()->user()]) }}" alt="" class="h-9 w-9 rounded-full object-cover ring-2 ring-[#BDE0FF]">
                             @else
-                                <span class="flex h-9 w-9 items-center justify-center rounded-full bg-violet-100 text-sm font-semibold text-violet-700">
+                                <span class="flex h-9 w-9 items-center justify-center rounded-full bg-[#BDE0FF] text-sm font-semibold text-[#51000E]">
                                     {{ strtoupper(substr(auth()->user()->name ?: auth()->user()->email, 0, 1)) }}
                                 </span>
                             @endif
@@ -126,13 +126,13 @@
                                 <p class="truncate text-xs text-slate-500">{{ auth()->user()->email }}</p>
                             </div>
                             <a href="{{ \App\Support\AdminDashboardAccess::profileUrlFor(auth()->user()) }}"
-                                class="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm text-slate-700 transition hover:bg-violet-50 hover:text-violet-700">
+                                class="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm text-slate-700 transition hover:bg-[#BDE0FF] hover:text-[#51000E]">
                                 <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path stroke-linecap="round" stroke-linejoin="round" d="M5 21a7 7 0 0 1 14 0"/></svg>
                                 {{ __('My profile') }}
                             </a>
                             <form method="POST" action="{{ route('logout') }}">
                                 @csrf
-                                <button type="submit" class="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm text-slate-700 transition hover:bg-violet-50 hover:text-violet-700">
+                                <button type="submit" class="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm text-slate-700 transition hover:bg-[#BDE0FF] hover:text-[#51000E]">
                                     <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M10 17l5-5-5-5m5 5H3m9-9h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg>
                                     {{ __('Sign out') }}
                                 </button>
@@ -140,10 +140,10 @@
                         </div>
                     </div>
                 @else
-                    <a href="{{ route('login') }}" class="text-sm font-semibold text-slate-700 transition hover:text-violet-700">
+                    <a href="{{ route('login') }}" class="text-sm font-semibold text-slate-700 transition hover:text-[#51000E]">
                         {{ __('Login') }}
                     </a>
-                    <a href="{{ route('register') }}" class="rounded-lg bg-violet-700 px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-violet-200 transition hover:bg-violet-800 hover:shadow-lg">
+                    <a href="{{ route('register') }}" class="rounded-lg bg-[#51000E] px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-[#51000E]/20 transition hover:bg-[#51000E] hover:shadow-lg">
                         {{ __('Get Started') }}
                     </a>
                 @endauth
@@ -152,7 +152,7 @@
             {{-- MOBILE MENU --}}
             <details class="group relative lg:hidden">
                 <summary
-                    class="flex h-10 w-10 cursor-pointer list-none items-center justify-center rounded-lg border border-slate-200 text-slate-700 transition hover:bg-violet-50">
+                    class="flex h-10 w-10 cursor-pointer list-none items-center justify-center rounded-lg border border-slate-200 text-slate-700 transition hover:bg-[#BDE0FF]">
                     <svg class="h-6 w-6 group-open:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor"
                         stroke-width="2">
                         <path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16" />
@@ -170,32 +170,32 @@
                     <div class="flex flex-col gap-1">
 
                         <a href="{{ route('home') }}"
-                            class="rounded-lg px-3 py-2.5 text-sm font-semibold text-violet-700 hover:bg-violet-50">
+                            class="rounded-lg px-3 py-2.5 text-sm font-semibold text-[#51000E] hover:bg-[#BDE0FF]">
                             {{ __('Home') }}
                         </a>
 
                         <a href="{{ route('supplier.marketplace.public') }}"
-                            class="rounded-lg px-3 py-2.5 text-sm text-slate-600 hover:bg-violet-50 hover:text-violet-700">
+                            class="rounded-lg px-3 py-2.5 text-sm text-slate-600 hover:bg-[#BDE0FF] hover:text-[#51000E]">
                             {{ __('Suppliers') }}
                         </a>
 
                         <a href="{{ route('materials.public') }}"
-                            class="rounded-lg px-3 py-2.5 text-sm text-slate-600 hover:bg-violet-50 hover:text-violet-700">
+                            class="rounded-lg px-3 py-2.5 text-sm text-slate-600 hover:bg-[#BDE0FF] hover:text-[#51000E]">
                             {{ __('Materials') }}
                         </a>
 
                         <a href="{{ route('home') }}#how-it-works"
-                            class="rounded-lg px-3 py-2.5 text-sm text-slate-600 hover:bg-violet-50 hover:text-violet-700">
+                            class="rounded-lg px-3 py-2.5 text-sm text-slate-600 hover:bg-[#BDE0FF] hover:text-[#51000E]">
                             {{ __('How It Works') }}
                         </a>
 
                         <a href="{{ route('home') }}#about"
-                            class="rounded-lg px-3 py-2.5 text-sm text-slate-600 hover:bg-violet-50 hover:text-violet-700">
+                            class="rounded-lg px-3 py-2.5 text-sm text-slate-600 hover:bg-[#BDE0FF] hover:text-[#51000E]">
                             {{ __('About') }}
                         </a>
 
                         <a href="{{ route('home') }}#contact"
-                            class="rounded-lg px-3 py-2.5 text-sm text-slate-600 hover:bg-violet-50 hover:text-violet-700">
+                            class="rounded-lg px-3 py-2.5 text-sm text-slate-600 hover:bg-[#BDE0FF] hover:text-[#51000E]">
                             {{ __('Contact') }}
                         </a>
 
@@ -208,7 +208,7 @@
 
                             <form action="{{ route('language.switch') }}" method="GET">
                                 <select id="mobile-language" name="locale" onchange="this.form.submit()"
-                                    class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold text-slate-700 outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-100">
+                                    class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold text-slate-700 outline-none focus:border-[#51000E] focus:ring-2 focus:ring-[#BDE0FF]">
 
                                     <option value="en" {{ app()->getLocale() === 'en' ? 'selected' : '' }}>
                                         English (EN)
@@ -227,24 +227,24 @@
                             <div class="my-2 border-t border-slate-100 pt-3">
                                 <div class="flex items-center gap-3 px-3 py-2">
                                     @if (auth()->user()->profileImage())
-                                        <img src="{{ route('profile.image', ['user' => auth()->user()]) }}" alt="" class="h-10 w-10 rounded-full object-cover ring-2 ring-violet-100">
+                                        <img src="{{ route('profile.image', ['user' => auth()->user()]) }}" alt="" class="h-10 w-10 rounded-full object-cover ring-2 ring-[#BDE0FF]">
                                     @else
-                                        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-violet-100 text-sm font-semibold text-violet-700">{{ strtoupper(substr(auth()->user()->name ?: auth()->user()->email, 0, 1)) }}</span>
+                                        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#BDE0FF] text-sm font-semibold text-[#51000E]">{{ strtoupper(substr(auth()->user()->name ?: auth()->user()->email, 0, 1)) }}</span>
                                     @endif
                                     <div class="min-w-0">
                                         <p class="truncate text-sm font-semibold text-slate-800">{{ auth()->user()->name ?: __('Account') }}</p>
                                         <p class="truncate text-xs text-slate-500">{{ auth()->user()->email }}</p>
                                     </div>
                                 </div>
-                                <a href="{{ \App\Support\AdminDashboardAccess::profileUrlFor(auth()->user()) }}" class="mt-1 block rounded-lg px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-violet-50 hover:text-violet-700">{{ __('My profile') }}</a>
+                                <a href="{{ \App\Support\AdminDashboardAccess::profileUrlFor(auth()->user()) }}" class="mt-1 block rounded-lg px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-[#BDE0FF] hover:text-[#51000E]">{{ __('My profile') }}</a>
                                 <form method="POST" action="{{ route('logout') }}">
                                     @csrf
-                                    <button type="submit" class="w-full rounded-lg px-3 py-2.5 text-left text-sm font-semibold text-slate-700 hover:bg-violet-50 hover:text-violet-700">{{ __('Sign out') }}</button>
+                                    <button type="submit" class="w-full rounded-lg px-3 py-2.5 text-left text-sm font-semibold text-slate-700 hover:bg-[#BDE0FF] hover:text-[#51000E]">{{ __('Sign out') }}</button>
                                 </form>
                             </div>
                         @else
-                            <a href="{{ route('login') }}" class="rounded-lg px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-violet-50">{{ __('Login') }}</a>
-                            <a href="{{ route('register') }}" class="mt-1 rounded-lg bg-violet-700 px-4 py-3 text-center text-sm font-semibold text-white transition hover:bg-violet-800">{{ __('Create an Account') }}</a>
+                            <a href="{{ route('login') }}" class="rounded-lg px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-[#BDE0FF]">{{ __('Login') }}</a>
+                            <a href="{{ route('register') }}" class="mt-1 rounded-lg bg-[#51000E] px-4 py-3 text-center text-sm font-semibold text-white transition hover:bg-[#51000E]">{{ __('Create an Account') }}</a>
                         @endauth
                     </div>
                 </div>
@@ -267,7 +267,7 @@
 
                 <div class="lg:col-span-2">
                     <a href="{{ route('home') }}" class="inline-flex items-center gap-2.5">
-                        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-600 text-white">
+                        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-[#51000E] text-white">
                             <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"
                                 stroke-width="1.8">
                                 <path stroke-linecap="round" stroke-linejoin="round"
@@ -277,7 +277,7 @@
                         </div>
 
                         <span class="text-xl font-extrabold text-white">
-                            Garment<span class="text-violet-400">Hub</span>
+                            Garment<span class="text-[#BDE0FF]">Hub</span>
                         </span>
                     </a>
 
@@ -291,13 +291,13 @@
 
                     <ul class="space-y-3 text-sm text-slate-400">
                         <li><a href="{{ route('supplier.marketplace.public') }}"
-                                class="hover:text-violet-400">{{ __('Suppliers') }}</a></li>
+                                class="hover:text-[#BDE0FF]">{{ __('Suppliers') }}</a></li>
                         <li><a href="{{ route('materials.public') }}"
-                                class="hover:text-violet-400">{{ __('Materials') }}</a></li>
+                                class="hover:text-[#BDE0FF]">{{ __('Materials') }}</a></li>
                         <li><a href="{{ route('home') }}#how-it-works"
-                                class="hover:text-violet-400">{{ __('How It Works') }}</a></li>
+                                class="hover:text-[#BDE0FF]">{{ __('How It Works') }}</a></li>
                         <li><a href="{{ route('home') }}#about"
-                                class="hover:text-violet-400">{{ __('About Us') }}</a></li>
+                                class="hover:text-[#BDE0FF]">{{ __('About Us') }}</a></li>
                     </ul>
                 </div>
 
@@ -305,12 +305,12 @@
                     <h3 class="mb-4 text-sm font-bold text-white">{{ __('Account') }}</h3>
 
                     <ul class="space-y-3 text-sm text-slate-400">
-                        <li><a href="{{ route('login') }}" class="hover:text-violet-400">{{ __('Login') }}</a>
+                        <li><a href="{{ route('login') }}" class="hover:text-[#BDE0FF]">{{ __('Login') }}</a>
                         </li>
-                        <li><a href="{{ route('register') }}" class="hover:text-violet-400">{{ __('Register') }}</a>
+                        <li><a href="{{ route('register') }}" class="hover:text-[#BDE0FF]">{{ __('Register') }}</a>
                         </li>
                         <li><a href="{{ route('home') }}#contact"
-                                class="hover:text-violet-400">{{ __('Contact') }}</a></li>
+                                class="hover:text-[#BDE0FF]">{{ __('Contact') }}</a></li>
                     </ul>
                 </div>
 

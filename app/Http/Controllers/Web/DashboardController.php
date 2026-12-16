@@ -8,13 +8,15 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Str;
 use App\Services\ProductionPlans;
 use App\Services\RawMaterials;
+use App\Services\ReportsAnalytics;
 
 class DashboardController
 {
     public function __construct(
         private readonly \App\Services\DashboardService $dashboard,
         private readonly ProductionPlans $productionPlans,
-        private readonly RawMaterials $rawMaterials
+        private readonly RawMaterials $rawMaterials,
+        private readonly ReportsAnalytics $reportsAnalytics
     )
     {
     }
@@ -43,6 +45,23 @@ class DashboardController
             $platformAdmin,
             $user->can('view reports')
         );
+
+        if (! $platformAdmin && $user->can('view reports')) {
+            $ownerId = (int) $user->getKey();
+            $plans = $this->productionPlans->forOwner($ownerId);
+            $employees = $this->productionPlans->approvedEmployees($ownerId);
+            $homeData['totalEmployees'] = count($employees);
+            $homeData['activeProductionOrders'] = count(array_filter($plans, fn ($plan) => ($plan['status'] ?? '') === 'in_progress'));
+            $homeData['productionSummary'] = [
+                'pending' => count(array_filter($plans, fn ($plan) => ($plan['status'] ?? '') === 'scheduled')),
+                'in_progress' => $homeData['activeProductionOrders'],
+                'completed' => count(array_filter($plans, fn ($plan) => ($plan['status'] ?? '') === 'completed')),
+            ];
+        }
+
+        if ($platformAdmin) {
+            $homeData = array_merge($homeData, $this->reportsAnalytics->getIndexData());
+        }
 
         return view('dashboards.index', $homeData);
     }

@@ -237,10 +237,11 @@ Route::middleware(['auth', 'resolve.role.dashboard', 'share.active.role'])
             'export',
         ])->name('reports-activity-logs.export');
 
-        Route::get('/reports-activity-logs', [
-            ReportsAnalyticsController::class,
-            'index',
-        ])->name('reports-activity-logs.index');
+        Route::get('/reports-activity-logs', function (Request $request, string $roleSlug) {
+            $dashboardUrl = route('role.dashboard', ['roleSlug' => $roleSlug] + $request->query());
+
+            return redirect()->to($dashboardUrl . '#platform-reports');
+        })->name('reports-activity-logs.index');
 
         Route::get('/access-requests', [
             AccessRequestController::class,

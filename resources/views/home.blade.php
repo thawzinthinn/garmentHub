@@ -58,15 +58,15 @@
             ===================================================== */
 
             #gh-home {
-                --gh-ink: #211b27;
-                --gh-plum: #38243f;
-                --gh-purple: #704b83;
-                --gh-lilac: #e9dff0;
-                --gh-lilac-light: #f4eff6;
-                --gh-cream: #f8f6f2;
+                --gh-ink: #51000E;
+                --gh-plum: #51000E;
+                --gh-purple: #51000E;
+                --gh-lilac: #BDE0FF;
+                --gh-lilac-light: #BDE0FF;
+                --gh-cream: #ffffff;
                 --gh-white: #ffffff;
-                --gh-muted: #77717b;
-                --gh-border: #e9e3e9;
+                --gh-muted: #697984;
+                --gh-border: #BDE0FF;
 
                 width: 100%;
                 overflow: hidden;
@@ -92,7 +92,7 @@
             }
 
             #gh-home .gh-container {
-                width: min(1240px, calc(100% - 48px));
+                width: min(1440px, calc(100% - clamp(40px, 8vw, 128px)));
                 margin: 0 auto;
             }
 
@@ -156,12 +156,12 @@
 
             #gh-home .gh-button-primary:hover {
                 transform: translateY(-2px);
-                background: #51345d;
-                box-shadow: 0 12px 25px rgba(56, 36, 63, .17);
+                background: #51000E;
+                box-shadow: 0 12px 25px rgba(81, 0, 14, .2);
             }
 
             #gh-home .gh-button-outline {
-                border-color: rgba(56, 36, 63, .28);
+                border-color: rgba(81, 0, 14, .32);
                 background: transparent;
                 color: var(--gh-plum);
             }
@@ -185,32 +185,44 @@
 
             #gh-home .gh-hero {
                 position: relative;
-                padding: 76px 0 88px;
-                background: var(--gh-cream);
+                display: flex;
+                min-height: min(660px, calc(100svh - 72px));
+                align-items: center;
+                overflow: hidden;
+                padding: 42px 0 48px;
+                background: #51000E;
             }
 
             #gh-home .gh-hero::before {
                 position: absolute;
-                top: 0;
-                right: 0;
-                width: 43%;
-                height: 100%;
-                background: var(--gh-lilac-light);
+                z-index: 1;
+                inset: 0;
+                background: linear-gradient(90deg,
+                        rgba(189, 224, 255, .94) 0%,
+                        rgba(189, 224, 255, .84) 48%,
+                        rgba(189, 224, 255, .38) 100%);
                 content: "";
+            }
+
+            #gh-home .gh-hero-image {
+                position: absolute;
+                inset: 0;
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                object-position: center 45%;
             }
 
             #gh-home .gh-hero-grid {
                 position: relative;
+                z-index: 2;
                 display: grid;
-                grid-template-columns: .88fr 1.12fr;
-                align-items: center;
-                gap: 65px;
+                grid-template-columns: minmax(0, 1fr);
             }
 
             #gh-home .gh-hero-copy {
                 position: relative;
-                z-index: 2;
-                padding: 12px 0;
+                max-width: 760px;
             }
 
             #gh-home .gh-hero-label {
@@ -218,9 +230,9 @@
                 align-items: center;
                 gap: 9px;
                 padding: 9px 13px;
-                border: 1px solid #e3d8e8;
-                background: rgba(255, 255, 255, .65);
-                color: var(--gh-purple);
+                border: 1px solid rgba(81, 0, 14, .25);
+                background: rgba(255, 255, 255, .62);
+                color: #51000E;
                 font-size: 10px;
                 font-weight: 700;
                 letter-spacing: .13em;
@@ -231,15 +243,15 @@
                 width: 7px;
                 height: 7px;
                 border-radius: 50%;
-                background: #9872a8;
+                background: #51000E;
             }
 
             #gh-home .gh-hero-title {
-                max-width: 590px;
-                margin: 30px 0 0;
-                color: var(--gh-ink);
+                max-width: 760px;
+                margin: 24px 0 0;
+                color: #51000E;
                 font-family: Georgia, "Times New Roman", serif;
-                font-size: clamp(52px, 6.1vw, 82px);
+                font-size: clamp(52px, 7vw, 92px);
                 font-weight: 400;
                 letter-spacing: -.065em;
                 line-height: .99;
@@ -247,39 +259,39 @@
 
             #gh-home .gh-hero-title em {
                 display: block;
-                margin-top: 10px;
-                color: var(--gh-purple);
+                margin-top: 5px;
+                color: #51000E;
                 font-weight: 400;
             }
 
             #gh-home .gh-hero-description {
-                max-width: 475px;
-                margin: 27px 0 0;
-                color: #6f6873;
+                max-width: 560px;
+                margin: 20px 0 0;
+                color: rgba(81, 0, 14, .88);
                 font-size: 15px;
-                line-height: 1.95;
+                line-height: 1.8;
             }
 
             #gh-home .gh-hero-actions {
                 display: flex;
                 flex-wrap: wrap;
                 gap: 12px;
-                margin-top: 32px;
+                margin-top: 25px;
             }
 
             #gh-home .gh-stats {
                 display: grid;
                 grid-template-columns: repeat(3, 1fr);
-                max-width: 465px;
+                max-width: 500px;
                 gap: 20px;
-                margin-top: 55px;
-                padding-top: 25px;
-                border-top: 1px solid #ded6df;
+                margin-top: 34px;
+                padding-top: 20px;
+                border-top: 1px solid rgba(81, 0, 14, .24);
             }
 
             #gh-home .gh-stat-number {
                 display: block;
-                color: var(--gh-plum);
+                color: #51000E;
                 font-family: Georgia, "Times New Roman", serif;
                 font-size: 32px;
                 line-height: 1;
@@ -288,151 +300,12 @@
             #gh-home .gh-stat-label {
                 display: block;
                 margin-top: 9px;
-                color: #89818c;
+                color: rgba(81, 0, 14, .72);
                 font-size: 9px;
                 font-weight: 700;
                 letter-spacing: .12em;
                 line-height: 1.5;
                 text-transform: uppercase;
-            }
-
-            /* HERO IMAGE COMPOSITION */
-
-            #gh-home .gh-showcase {
-                position: relative;
-                min-width: 0;
-                padding: 0 0 25px 20px;
-            }
-
-            #gh-home .gh-showcase-frame {
-                position: relative;
-                min-height: 520px;
-                overflow: hidden;
-                background: var(--gh-plum);
-            }
-
-            #gh-home .gh-showcase-image {
-                position: absolute;
-                inset: 0;
-                width: 100%;
-                height: 100%;
-                object-fit: cover;
-                object-position: center;
-            }
-
-            #gh-home .gh-showcase-overlay {
-                position: absolute;
-                inset: 0;
-                background: linear-gradient(180deg,
-                        rgba(28, 17, 34, .08) 20%,
-                        rgba(28, 17, 34, .12) 43%,
-                        rgba(28, 17, 34, .86) 100%);
-            }
-
-            #gh-home .gh-showcase-top {
-                position: absolute;
-                top: 24px;
-                right: 25px;
-                left: 25px;
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-                color: white;
-            }
-
-            #gh-home .gh-showcase-brand {
-                font-size: 11px;
-                font-weight: 700;
-                letter-spacing: .23em;
-            }
-
-            #gh-home .gh-showcase-tag {
-                padding: 8px 14px;
-                border: 1px solid rgba(255, 255, 255, .55);
-                color: white;
-                font-size: 9px;
-                letter-spacing: .14em;
-                text-transform: uppercase;
-            }
-
-            #gh-home .gh-showcase-caption {
-                position: absolute;
-                right: 35px;
-                bottom: 38px;
-                left: 35px;
-                color: white;
-            }
-
-            #gh-home .gh-showcase-caption small {
-                color: #e4cde9;
-                font-size: 10px;
-                font-weight: 700;
-                letter-spacing: .2em;
-                text-transform: uppercase;
-            }
-
-            #gh-home .gh-showcase-caption h2 {
-                max-width: 470px;
-                margin: 14px 0 0;
-                font-family: Georgia, "Times New Roman", serif;
-                font-size: clamp(32px, 4vw, 49px);
-                font-weight: 400;
-                letter-spacing: -.04em;
-                line-height: 1.08;
-            }
-
-            #gh-home .gh-showcase-caption p {
-                max-width: 380px;
-                margin: 13px 0 0;
-                color: rgba(255, 255, 255, .76);
-                font-size: 13px;
-                line-height: 1.8;
-            }
-
-            #gh-home .gh-showcase-accent {
-                position: absolute;
-                top: 32px;
-                bottom: 0;
-                left: 0;
-                width: 5px;
-                background: #a987b8;
-            }
-
-            #gh-home .gh-showcase-note {
-                position: absolute;
-                right: -12px;
-                bottom: 0;
-                display: flex;
-                align-items: center;
-                gap: 13px;
-                width: 245px;
-                padding: 17px;
-                background: white;
-                box-shadow: 0 15px 40px rgba(39, 25, 45, .13);
-            }
-
-            #gh-home .gh-note-icon {
-                display: flex;
-                width: 39px;
-                height: 39px;
-                flex: 0 0 39px;
-                align-items: center;
-                justify-content: center;
-                background: var(--gh-lilac-light);
-                color: var(--gh-purple);
-                font-size: 18px;
-            }
-
-            #gh-home .gh-note-title {
-                color: var(--gh-plum);
-                font-size: 12px;
-                font-weight: 700;
-            }
-
-            #gh-home .gh-note-description {
-                margin-top: 4px;
-                color: var(--gh-muted);
-                font-size: 10px;
             }
 
             /* FEATURE STRIP */
@@ -464,7 +337,7 @@
             }
 
             #gh-home .gh-feature-number {
-                color: #a68bad;
+                color: #51000E;
                 font-family: Georgia, "Times New Roman", serif;
                 font-size: 13px;
             }
@@ -509,7 +382,7 @@
                 min-width: 0;
                 height: 48px;
                 padding: 0 15px;
-                border: 1px solid #ded4e3;
+                border: 1px solid #BDE0FF;
                 border-radius: 3px;
                 outline: none;
                 background: white;
@@ -519,7 +392,7 @@
 
             #gh-home .gh-search-form input:focus {
                 border-color: var(--gh-purple);
-                box-shadow: 0 0 0 3px rgba(112, 75, 131, .09);
+                box-shadow: 0 0 0 3px rgba(81, 0, 14, .09);
             }
 
             #gh-home .gh-search-form button {
@@ -539,10 +412,10 @@
                 align-items: center;
                 gap: 7px;
                 padding: 6px;
-                border: 1px solid #e7deeb;
+                border: 1px solid #BDE0FF;
                 border-radius: 12px;
                 background: white;
-                box-shadow: 0 8px 22px rgba(56, 36, 63, .08);
+                box-shadow: 0 8px 22px rgba(81, 0, 14, .08);
             }
 
             #gh-home .gh-supplier-search-field {
@@ -554,13 +427,13 @@
                 padding: 0 10px;
                 border: 1px solid transparent;
                 border-radius: 8px;
-                background: #faf8fb;
-                color: #8c7894;
+                background: #BDE0FF;
+                color: #51000E;
             }
 
             #gh-home .gh-supplier-search-field:focus-within {
-                border-color: #b89ac8;
-                box-shadow: 0 0 0 3px rgba(112, 75, 131, .09);
+                border-color: #BDE0FF;
+                box-shadow: 0 0 0 3px rgba(81, 0, 14, .09);
             }
 
             #gh-home .gh-supplier-search-field svg {
@@ -616,15 +489,15 @@
                 min-height: 255px;
                 flex-direction: column;
                 padding: 30px;
-                border: 1px solid #e9e1eb;
+                border: 1px solid #BDE0FF;
                 background: white;
                 transition: .25s ease;
             }
 
             #gh-home .gh-supplier-card:hover {
                 transform: translateY(-5px);
-                border-color: #c7b3d0;
-                box-shadow: 0 18px 35px rgba(56, 36, 63, .07);
+                border-color: #BDE0FF;
+                box-shadow: 0 18px 35px rgba(81, 0, 14, .07);
             }
 
             #gh-home .gh-supplier-avatar {
@@ -649,7 +522,7 @@
 
             #gh-home .gh-supplier-code {
                 margin-top: 7px;
-                color: #9a879f;
+                color: #51000E;
                 font-size: 9px;
                 font-weight: 700;
                 letter-spacing: .12em;
@@ -675,7 +548,7 @@
             #gh-home .gh-empty-state {
                 grid-column: 1 / -1;
                 padding: 55px 25px;
-                border: 1px dashed #cdbdd4;
+                border: 1px dashed #BDE0FF;
                 background: rgba(255, 255, 255, .7);
                 text-align: center;
             }
@@ -792,7 +665,7 @@
             }
 
             #gh-home .gh-workflow .gh-eyebrow {
-                color: #cdb5d6;
+                color: #BDE0FF;
             }
 
             #gh-home .gh-workflow .gh-section-heading {
@@ -825,7 +698,7 @@
             }
 
             #gh-home .gh-workflow-number {
-                color: #c6a6d1;
+                color: #BDE0FF;
                 font-family: Georgia, "Times New Roman", serif;
                 font-size: 35px;
             }
@@ -917,10 +790,10 @@
                 right: -80px;
                 width: 420px;
                 height: 420px;
-                border: 1px solid rgba(112, 75, 131, .15);
+                border: 1px solid rgba(81, 0, 14, .15);
                 border-radius: 50%;
-                box-shadow: 0 0 0 45px rgba(112, 75, 131, .035),
-                    0 0 0 90px rgba(112, 75, 131, .025);
+                box-shadow: 0 0 0 45px rgba(81, 0, 14, .035),
+                    0 0 0 90px rgba(81, 0, 14, .025);
                 content: "";
             }
 
@@ -945,7 +818,7 @@
 
             #gh-home .gh-contact p {
                 margin: 13px 0 0;
-                color: #766a7b;
+                color: #51000E;
                 font-size: 13px;
                 line-height: 1.8;
             }
@@ -960,14 +833,6 @@
             /* RESPONSIVE */
 
             @media (max-width: 1024px) {
-                #gh-home .gh-hero-grid {
-                    gap: 35px;
-                }
-
-                #gh-home .gh-showcase-frame {
-                    min-height: 455px;
-                }
-
                 #gh-home .gh-about-grid {
                     gap: 45px;
                 }
@@ -980,27 +845,26 @@
 
             @media (max-width: 767px) {
                 #gh-home .gh-container {
-                    width: min(100% - 36px, 560px);
+                    width: calc(100% - 40px);
                 }
 
                 #gh-home .gh-hero {
-                    padding: 55px 0 65px;
+                    min-height: 0;
+                    padding: 48px 0 42px;
                 }
 
                 #gh-home .gh-hero::before {
-                    top: auto;
-                    bottom: 0;
-                    width: 100%;
-                    height: 43%;
+                    background: linear-gradient(90deg,
+                            rgba(189, 224, 255, .94) 0%,
+                            rgba(189, 224, 255, .82) 100%);
                 }
 
                 #gh-home .gh-hero-grid {
-                    grid-template-columns: 1fr;
-                    gap: 45px;
+                    grid-template-columns: minmax(0, 1fr);
                 }
 
                 #gh-home .gh-hero-title {
-                    font-size: clamp(51px, 13vw, 72px);
+                    font-size: clamp(48px, 11vw, 72px);
                 }
 
                 #gh-home .gh-hero-description {
@@ -1013,25 +877,6 @@
 
                 #gh-home .gh-stat-number {
                     font-size: 27px;
-                }
-
-                #gh-home .gh-showcase {
-                    padding-left: 0;
-                }
-
-                #gh-home .gh-showcase-frame {
-                    min-height: 420px;
-                }
-
-                #gh-home .gh-showcase-caption {
-                    right: 22px;
-                    bottom: 27px;
-                    left: 22px;
-                }
-
-                #gh-home .gh-showcase-note {
-                    right: 8px;
-                    width: 225px;
                 }
 
                 #gh-home .gh-feature-grid {
@@ -1146,20 +991,6 @@
                     width: 100%;
                 }
 
-                #gh-home .gh-showcase-frame {
-                    min-height: 380px;
-                }
-
-                #gh-home .gh-showcase-caption h2 {
-                    font-size: 32px;
-                }
-
-                #gh-home .gh-showcase-note {
-                    right: 5px;
-                    width: 210px;
-                    padding: 13px;
-                }
-
                 #gh-home .gh-contact-actions {
                     width: 100%;
                 }
@@ -1175,6 +1006,10 @@
          HERO
     ====================================================== --}}
         <section class="gh-hero">
+            <img class="gh-hero-image"
+                src="{{ asset('images/garment-machine-hero.png') }}"
+                alt="" fetchpriority="high">
+
             <div class="gh-container gh-hero-grid">
 
                 <div class="gh-hero-copy">
@@ -1217,41 +1052,6 @@
                         <div>
                             <span class="gh-stat-number">01</span>
                             <span class="gh-stat-label">{{ __('Connected platform') }}</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="gh-showcase">
-                    <div class="gh-showcase-accent"></div>
-
-                    <div class="gh-showcase-frame">
-                        <img class="gh-showcase-image"
-                            src="https://images.unsplash.com/photo-1558769132-cb1aea458c5e?auto=format&fit=crop&w=1400&q=90"
-                            alt="{{ __('Fashion clothing collection') }}" fetchpriority="high">
-
-                        <div class="gh-showcase-overlay"></div>
-
-                        <div class="gh-showcase-top">
-                            <span class="gh-showcase-brand">GARMENTHUB</span>
-                            <span class="gh-showcase-tag">{{ __('The collection') }}</span>
-                        </div>
-
-                        <div class="gh-showcase-caption">
-                            <small>{{ __('Sourcing · Production · Business') }}</small>
-
-                            <h2>{{ __('Everything your garment business needs.') }}</h2>
-
-                            <p>
-                                {{ __('Connect materials, suppliers and production in one place.') }}
-                            </p>
-                        </div>
-                    </div>
-
-                    <div class="gh-showcase-note">
-                        <div class="gh-note-icon">✓</div>
-                        <div>
-                            <div class="gh-note-title">{{ __('One connected platform') }}</div>
-                            <div class="gh-note-description">{{ __('A clearer way to manage your business.') }}</div>
                         </div>
                     </div>
                 </div>
@@ -1341,7 +1141,7 @@
                                 @if ($materialImage)
                                     <img src="{{ $materialImage }}" alt="{{ $listing->material?->material_name }}" loading="lazy">
                                 @else
-                                    <div class="flex h-full items-center justify-center bg-violet-50 text-4xl text-violet-300" aria-hidden="true">&#10022;</div>
+                                    <div class="flex h-full items-center justify-center bg-[#BDE0FF] text-4xl text-[#51000E]" aria-hidden="true">&#10022;</div>
                                 @endif
                                 <span class="gh-material-index">{{ str_pad($index + 1, 2, '0', STR_PAD_LEFT) }}</span>
                             </div>
