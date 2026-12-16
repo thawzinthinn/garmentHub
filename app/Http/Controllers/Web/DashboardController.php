@@ -7,10 +7,15 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Str;
 use App\Services\ProductionPlans;
+use App\Services\RawMaterials;
 
 class DashboardController
 {
-    public function __construct(private readonly \App\Services\DashboardService $dashboard, private readonly ProductionPlans $productionPlans)
+    public function __construct(
+        private readonly \App\Services\DashboardService $dashboard,
+        private readonly ProductionPlans $productionPlans,
+        private readonly RawMaterials $rawMaterials
+    )
     {
     }
 
@@ -97,9 +102,11 @@ class DashboardController
 
                     return [
                         'id' => $plan['plan_number'],
+                        'recordId' => $plan['id'],
                         'product' => $plan['product_name'],
                         'quantity' => $plan['planned_quantity'],
                         'manager' => $plan['employee_name'],
+                        'priority' => $plan['priority'],
                         'startDate' => $plan['start_date'],
                         'expectedDate' => $plan['expected_completion_date'],
                         'notes' => $plan['instructions'],
@@ -114,6 +121,10 @@ class DashboardController
                         'status' => $status,
                     ];
                 }, $savedPlans);
+        }
+
+        if ($module === 'inventory-overview') {
+            $viewData['inventoryOverview'] = $this->rawMaterials->inventoryOverviewForOwner((int) request()->user()->getKey());
         }
 
         if ($module === 'production-tasks') {

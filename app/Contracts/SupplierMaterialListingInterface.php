@@ -5,6 +5,7 @@ namespace App\Contracts;
 use App\Models\MaterialCatalog;
 use App\Models\SupplierMaterialListing;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 
 interface SupplierMaterialListingInterface extends BaseInterface
 {
@@ -23,4 +24,10 @@ interface SupplierMaterialListingInterface extends BaseInterface
         int $supplierProfileId,
         int $listingId
     ): ?SupplierMaterialListing;
+
+    public function supplierListingNotifications(int $userId): Collection;
+
+    public function syncListingDecisionNotifications(int $userId): void;
+
+    public function markSupplierListingNotificationsRead(int $userId): int;
 }

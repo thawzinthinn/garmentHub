@@ -11,6 +11,7 @@
             'published' => 'bg-emerald-50 text-emerald-700 ring-emerald-600/10',
             'hidden' => 'bg-amber-50 text-amber-700 ring-amber-600/10',
             'removed' => 'bg-rose-50 text-rose-700 ring-rose-600/10',
+            'rejected' => 'bg-rose-50 text-rose-700 ring-rose-600/10',
             'available' => 'bg-emerald-50 text-emerald-700 ring-emerald-600/10',
             'unavailable' => 'bg-slate-100 text-slate-600 ring-slate-500/10',
         ];
@@ -41,6 +42,12 @@
     @endphp
 
     <section id="marketplace-monitoring-page" class="space-y-6">
+
+        @if (session('success'))
+            <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-medium text-emerald-800" role="status">
+                {{ session('success') }}
+            </div>
+        @endif
 
         {{-- Page heading --}}
         <header class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
@@ -190,6 +197,8 @@
                                 $listingStatus = (string) data_get($row, 3, 'Unknown');
                                 $availability = (string) data_get($row, 4, 'Unknown');
                                 $listedAt = data_get($row, 5);
+                                $listingId = (int) data_get($row, 6, 0);
+                                $removalReason = (string) (data_get($row, 7) ?? '');
 
                                 $listingTone =
                                     $statusTones[strtolower($listingStatus)] ??
@@ -204,7 +213,10 @@
                                 data-status="{{ strtolower($listingStatus) }}"
                                 data-availability="{{ strtolower($availability) }}" data-material="{{ e($materialName) }}"
                                 data-supplier="{{ e($supplierName) }}" data-price="{{ e($price) }}"
-                                data-listed="{{ e($listedAt ?? '') }}">
+                                data-listed="{{ e($listedAt ?? '') }}" data-listing-id="{{ $listingId }}"
+                                data-removal-reason="{{ $removalReason }}"
+                                data-remove-url="{{ route('role.marketplace-monitoring.listings.remove', ['roleSlug' => $roleSlug, 'listing' => $listingId]) }}"
+                                data-approve-url="{{ route('role.marketplace-monitoring.listings.approve', ['roleSlug' => $roleSlug, 'listing' => $listingId]) }}">
                                 <td class="px-5 py-4">
                                     <p class="text-sm font-semibold text-slate-800">{{ $materialName }}</p>
                                 </td>
@@ -215,7 +227,7 @@
                                 </td>
 
                                 <td class="px-5 py-4 text-right text-sm font-medium tabular-nums text-slate-700">
-                                    {{ $price === '—' ? '—' : 'MMK ' . number_format((float) $price, 2) }}
+                                    {{ $price === null ? '—' : 'MMK ' . number_format((float) $price, 2) }}
                                 </td>
 
                                 <td class="px-5 py-4">
@@ -326,6 +338,11 @@
             </div>
 
             <div class="mt-6 flex flex-wrap justify-end gap-3">
+                <button type="button" id="admin-approve-listing"
+                    class="rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700">
+                    Accept Listing
+                </button>
+
                 <button type="button" id="admin-hide-listing"
                     class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm font-semibold text-amber-800 hover:bg-amber-100">
                     Hide Listing
@@ -352,6 +369,14 @@
             <h2 id="admin-confirm-title" class="text-lg font-bold text-slate-900">Confirm action</h2>
             <p id="admin-confirm-message" class="mt-2 text-sm leading-6 text-slate-600"></p>
 
+            <div id="admin-remove-reason-wrap" class="mt-4 hidden">
+                <label for="admin-remove-reason" class="text-sm font-semibold text-slate-700">Removal reason for supplier</label>
+                <textarea id="admin-remove-reason" rows="4" maxlength="1000" minlength="5"
+                    class="mt-2 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm text-slate-700 outline-none focus:border-violet-400 focus:ring-2 focus:ring-violet-100"
+                    placeholder="Explain why this listing is being removed."></textarea>
+                <p id="admin-remove-reason-error" class="mt-1 hidden text-xs font-medium text-rose-600">Enter at least 5 characters so the supplier understands the reason.</p>
+            </div>
+
             <div class="mt-6 flex justify-end gap-3">
                 <button type="button" id="admin-confirm-cancel"
                     class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700">
@@ -364,6 +389,14 @@
             </div>
         </div>
     </div>
+
+    <form id="admin-remove-listing-form" method="POST" class="hidden">
+        @csrf
+        <input id="admin-remove-listing-reason" type="hidden" name="reason" value="">
+    </form>
+    <form id="admin-approve-listing-form" method="POST" class="hidden">
+        @csrf
+    </form>
 
     <script>
         document.addEventListener('DOMContentLoaded', function() {
@@ -414,6 +447,10 @@
             const hideButton = document.getElementById('admin-hide-listing');
             const restoreButton = document.getElementById('admin-restore-listing');
             const removeButton = document.getElementById('admin-remove-listing');
+            const approveButton = document.getElementById('admin-approve-listing');
+            const removalReasonWrap = document.getElementById('admin-remove-reason-wrap');
+            const removalReasonInput = document.getElementById('admin-remove-reason');
+            const removalReasonError = document.getElementById('admin-remove-reason-error');
 
             let selectedRow = null;
             let pendingAction = null;
@@ -423,18 +460,23 @@
 
                 detailMaterial.textContent = row.dataset.material || '—';
                 detailSupplier.textContent = row.dataset.supplier || '—';
-                detailPrice.textContent = row.dataset.price === '—' ?
+                const unitPrice = Number(row.dataset.price);
+                detailPrice.textContent = row.dataset.price === '' || !Number.isFinite(unitPrice) ?
                     '—' :
-                    'MMK ' + Number(row.dataset.price).toLocaleString();
+                    'MMK ' + unitPrice.toLocaleString(undefined, {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2
+                    });
                 detailStatus.textContent = row.dataset.status || '—';
                 detailAvailability.textContent = row.dataset.availability || '—';
                 detailListed.textContent = row.dataset.listed || '—';
 
                 const currentStatus = row.dataset.status;
 
+                approveButton.classList.toggle('hidden', ['approved', 'rejected', 'removed'].includes(currentStatus));
                 hideButton.classList.toggle('hidden', currentStatus !== 'published');
                 restoreButton.classList.toggle('hidden', currentStatus !== 'hidden');
-                removeButton.classList.toggle('hidden', currentStatus === 'removed');
+                removeButton.classList.toggle('hidden', ['removed', 'rejected'].includes(currentStatus));
 
                 detailsModal.classList.remove('hidden');
                 detailsModal.classList.add('flex');
@@ -469,9 +511,15 @@
                     },
                     remove: {
                         title: 'Remove this listing?',
-                        message: 'This is a moderation action. The listing will be marked as removed. In the real system, the admin should provide a reason and the action should be recorded.',
+                        message: 'This listing will be removed from the supplier marketplace. The supplier will be able to see the reason you provide.',
                         button: 'Remove Listing',
                         color: 'bg-rose-600 hover:bg-rose-700'
+                    },
+                    approve: {
+                        title: 'Accept this listing?',
+                        message: 'This listing will be approved and the supplier will receive a notification.',
+                        button: 'Accept Listing',
+                        color: 'bg-emerald-600 hover:bg-emerald-700'
                     }
                 };
 
@@ -481,9 +529,13 @@
                 message.textContent = config.message;
                 confirmButton.textContent = config.button;
                 confirmButton.className = 'rounded-xl px-5 py-2.5 text-sm font-semibold text-white ' + config.color;
+                removalReasonWrap.classList.toggle('hidden', action !== 'remove');
+                removalReasonError.classList.add('hidden');
+                removalReasonInput.value = '';
 
                 confirmModal.classList.remove('hidden');
                 confirmModal.classList.add('flex');
+                if (action === 'remove') removalReasonInput.focus();
             }
 
             rows.forEach(row => {
@@ -497,6 +549,7 @@
             hideButton.addEventListener('click', () => askConfirmation('hide'));
             restoreButton.addEventListener('click', () => askConfirmation('restore'));
             removeButton.addEventListener('click', () => askConfirmation('remove'));
+            approveButton.addEventListener('click', () => askConfirmation('approve'));
 
             document.getElementById('admin-confirm-cancel').addEventListener('click', function() {
                 confirmModal.classList.add('hidden');
@@ -506,6 +559,28 @@
 
             document.getElementById('admin-confirm-action').addEventListener('click', function() {
                 if (!selectedRow || !pendingAction) return;
+
+                if (pendingAction === 'approve') {
+                    const form = document.getElementById('admin-approve-listing-form');
+                    form.action = selectedRow.dataset.approveUrl;
+                    form.requestSubmit();
+                    return;
+                }
+
+                if (pendingAction === 'remove') {
+                    const reason = removalReasonInput.value.trim();
+                    if (reason.length < 5) {
+                        removalReasonError.classList.remove('hidden');
+                        removalReasonInput.focus();
+                        return;
+                    }
+
+                    const form = document.getElementById('admin-remove-listing-form');
+                    form.action = selectedRow.dataset.removeUrl;
+                    document.getElementById('admin-remove-listing-reason').value = reason;
+                    form.requestSubmit();
+                    return;
+                }
 
                 const newStatus = {
                     hide: 'hidden',
@@ -539,9 +614,7 @@
                 pendingAction = null;
                 filterListings();
 
-                // Demonstration only: this change is not saved to the database.
-                alert(
-                    'Demo only: listing status changed on this page. Database saving will be connected later.');
+                alert('This moderation action is not connected to a database route yet.');
             });
         });
     </script>

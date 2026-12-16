@@ -121,19 +121,29 @@ class ProductionPlanRepository extends BaseRepository implements ProductionPlanI
         $this->assertApprovedEmployee($ownerUserId, (int) $data['employee_id']);
 
         return DB::transaction(function () use ($ownerUserId, $data): AssignedProductionPlan {
+            $product = ! empty($data['product_id'])
+                ? $this->productSnapshot($ownerUserId, $data)
+                : [
+                    'product_id' => null,
+                    'variant_id' => null,
+                    'product_name' => trim((string) $data['product_name']),
+                    'product_variant_label' => null,
+                ];
+            $materials = $this->materialSnapshots($ownerUserId, $data['materials'] ?? []);
+
             return $this->model->newQuery()->create([
                 'business_owner_id' => $ownerUserId,
                 'employee_id' => $data['employee_id'],
                 'plan_number' => 'PP-' . now()->format('YmdHis') . '-' . random_int(100, 999),
-                'product_name' => $data['product_name'],
-                'product_id' => null,
-                'variant_id' => null,
-                'product_variant_label' => null,
+                'product_name' => $product['product_name'],
+                'product_id' => $product['product_id'],
+                'variant_id' => $product['variant_id'],
+                'product_variant_label' => $product['product_variant_label'],
                 'quantity' => $data['quantity'],
                 'priority' => $data['priority'],
                 'start_date' => $data['start_date'],
                 'expected_completion_date' => $data['expected_completion_date'],
-                'materials' => $data['materials'] ?? [],
+                'materials' => $materials,
                 'instructions' => $data['instructions'] ?? null,
                 'status' => 'scheduled',
                 'created_at' => now(), 'updated_at' => now(),
@@ -156,36 +166,68 @@ class ProductionPlanRepository extends BaseRepository implements ProductionPlanI
             throw ValidationException::withMessages(['product_id' => 'Select an active product from your business.']);
         }
 
-        $variant = null;
-        if (! empty($data['variant_id'])) {
-            $variant = DB::table('product_variants')
-                ->join('master_data_items as statuses', 'statuses.id', '=', 'product_variants.variant_status_id')
-                ->join('master_data_categories as categories', 'categories.id', '=', 'statuses.master_data_category_id')
-                ->where('product_variants.id', (int) $data['variant_id'])
-                ->where('product_variants.product_id', $product->id)
-                ->where('categories.key', 'status')->where('statuses.key', 'active')
-                ->select('product_variants.sku', 'product_variants.size', 'product_variants.color')->first();
-
-            if (! $variant) {
-                throw ValidationException::withMessages(['variant_id' => 'Select an active variant for the chosen product.']);
-            }
-        }
-
-        $availableVariants = DB::table('product_variants')
-            ->join('master_data_items as statuses', 'statuses.id', '=', 'product_variants.variant_status_id')
-            ->join('master_data_categories as categories', 'categories.id', '=', 'statuses.master_data_category_id')
-            ->where('product_variants.product_id', $product->id)
-            ->where('categories.key', 'status')->where('statuses.key', 'active')->exists();
-        if ($availableVariants && ! $variant) {
-            throw ValidationException::withMessages(['variant_id' => 'Choose a variant for the selected product.']);
-        }
-
         return [
             'product_id' => (int) $product->id,
-            'variant_id' => $variant ? (int) $data['variant_id'] : null,
+            'variant_id' => null,
             'product_name' => $product->product_name,
-            'product_variant_label' => $variant ? implode(' · ', array_filter([$variant->sku, $variant->size, $variant->color])) : null,
+            'product_variant_label' => null,
         ];
+    }
+
+    public function rawMaterialsForOwner(int $ownerUserId): array
+    {
+        return DB::table('raw_materials as materials')
+            ->leftJoin('measurement_units as units', 'units.id', '=', 'materials.measurement_unit_id')
+            ->where('materials.business_owner_id', $ownerUserId)
+            ->orderBy('materials.material_name')
+            ->get([
+                'materials.id', 'materials.material_name', 'materials.material_code',
+                'materials.total_stock', 'units.unit_symbol', 'units.unit_name',
+            ])->map(fn ($material): array => [
+                'id' => (int) $material->id,
+                'name' => $material->material_name,
+                'code' => $material->material_code,
+                'unit' => $material->unit_symbol ?: $material->unit_name ?: '',
+                'stock' => (float) $material->total_stock,
+            ])->all();
+    }
+
+    private function materialSnapshots(int $ownerUserId, array $materials): array
+    {
+        $requestedByStock = [];
+
+        return collect($materials)->map(function (array $material, int $index) use ($ownerUserId, &$requestedByStock): array {
+            $stock = DB::table('raw_materials as materials')
+                ->leftJoin('measurement_units as units', 'units.id', '=', 'materials.measurement_unit_id')
+                ->where('materials.business_owner_id', $ownerUserId)
+                ->where('materials.id', (int) ($material['raw_material_id'] ?? 0))
+                ->first([
+                    'materials.id', 'materials.material_name', 'materials.total_stock', 'units.unit_symbol', 'units.unit_name',
+                ]);
+
+            if (! $stock) {
+                throw ValidationException::withMessages([
+                    'materials' => 'Choose a raw material that belongs to this business.',
+                ]);
+            }
+
+            $quantity = (float) $material['quantity'];
+            $alreadyRequested = (float) ($requestedByStock[$stock->id] ?? 0);
+            $available = (float) $stock->total_stock;
+            if ($alreadyRequested + $quantity > $available + 0.0001) {
+                throw ValidationException::withMessages([
+                    "materials.{$index}.quantity" => 'Required quantity exceeds available stock. Available: ' . number_format(max(0, $available - $alreadyRequested), 3) . ' ' . ($stock->unit_symbol ?: $stock->unit_name ?: '') . '.',
+                ]);
+            }
+            $requestedByStock[$stock->id] = $alreadyRequested + $quantity;
+
+            return [
+                'raw_material_id' => (int) $stock->id,
+                'name' => $stock->material_name,
+                'quantity' => $quantity,
+                'unit' => $stock->unit_symbol ?: $stock->unit_name ?: '',
+            ];
+        })->values()->all();
     }
 
     private function assertApprovedEmployee(int $ownerUserId, int $employeeId): void

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Web;
 use App\Http\Controllers\Controller;
 use App\Services\SupplierMaterialListings;
 use Illuminate\Http\Request;
+use Illuminate\Http\RedirectResponse;
 
 class SupplierMaterialListingController extends Controller
 {
@@ -28,6 +29,15 @@ class SupplierMaterialListingController extends Controller
         );
 
         return view('supplier.material_listings', $data);
+    }
+
+    public function markNotificationsRead(Request $request, string $roleSlug): RedirectResponse
+    {
+        $this->supplierMaterialListings->markListingNotificationsRead((int) $request->user()->getKey());
+
+        return redirect()->route('role.supplier.material-listings.index', [
+            'roleSlug' => $roleSlug,
+        ]);
     }
 
     /** The base route ID lookup selects roleSlug on this role-prefixed route. */

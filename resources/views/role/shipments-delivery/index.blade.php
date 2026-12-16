@@ -57,14 +57,13 @@
             </div>
 
             <div class="overflow-x-auto">
-                <table class="w-full min-w-[1050px] text-left text-sm">
+                <table class="w-full min-w-[900px] text-left text-sm">
                     <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
                         <tr>
                             <th class="px-5 py-4 font-semibold">RFQ / Quotation</th>
                             <th class="px-5 py-4 font-semibold">Buyer</th>
                             <th class="px-5 py-4 font-semibold">Materials</th>
                             <th class="px-5 py-4 font-semibold">Accepted Amount</th>
-                            <th class="px-5 py-4 font-semibold">Delivery</th>
                             <th class="px-5 py-4 font-semibold">Transfer Status</th>
                             <th class="px-5 py-4 text-right font-semibold">Action</th>
                         </tr>
@@ -91,7 +90,6 @@
                                                         </span>
                                                     </template>
                                                 </div>
-                                                <p class="mt-1 text-xs font-medium text-slate-600" x-text="`Amount: ${formatMoney(item.total)}`"></p>
                                             </div>
                                         </template>
                                     </div>
@@ -100,10 +98,6 @@
                                 <td class="whitespace-nowrap px-5 py-4">
                                     <p class="font-semibold text-slate-800" x-text="formatMoney(shipment.accepted_amount)"></p>
                                     <p class="mt-1 text-xs text-slate-500" x-text="`Total: ${formatMoney(shipment.total_amount)}`"></p>
-                                </td>
-                                <td class="px-5 py-4">
-                                    <p class="text-slate-700" x-text="formatDate(shipment.delivery_date)"></p>
-                                    <p class="mt-1 max-w-[220px] text-xs leading-5 text-slate-500" x-text="shipment.delivery_address || 'Address not provided'"></p>
                                 </td>
                                 <td class="px-5 py-4">
                                     <span class="inline-flex rounded-full px-2.5 py-1 text-xs font-semibold" :class="shipment.transfer_status === 'transferred' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'" x-text="shipment.transfer_status === 'transferred' ? 'Transferred' : 'Ready to Transfer'"></span>
@@ -121,7 +115,7 @@
                             </tr>
                         </template>
                         <tr x-show="filteredShipments.length === 0">
-                            <td colspan="7" class="px-6 py-16 text-center">
+                            <td colspan="6" class="px-6 py-16 text-center">
                                 <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-400"><x-icon name="package-check" class="h-6 w-6" /></div>
                                 <p class="mt-3 font-semibold text-slate-800">No paid material requests found</p>
                                 <p class="mt-1 text-sm text-slate-500">Requests appear here after you accept the buyer’s payment.</p>
@@ -131,51 +125,6 @@
                 </table>
             </div>
             <div class="border-t border-slate-100 px-5 py-3 text-xs text-slate-500"><span x-text="`Showing ${filteredShipments.length} of ${shipments.length} paid material requests`"></span></div>
-        </section>
-
-        <section class="overflow-hidden rounded-2xl border border-violet-200 bg-white shadow-sm">
-            <div class="border-b border-violet-100 bg-violet-50/60 px-5 py-4">
-                <h2 class="font-bold text-slate-900">Damage replacement shipments</h2>
-                <p class="mt-1 text-sm text-slate-600">Replacement deliveries requested by business owners. Mark each shipment transferred when it leaves your facility.</p>
-            </div>
-            <div class="divide-y divide-slate-100">
-                @forelse ($replacementDeliveries as $delivery)
-                    <article class="space-y-3 p-5">
-                        <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                            <div>
-                                <div class="flex flex-wrap items-center gap-2">
-                                    <h3 class="font-semibold text-slate-900">{{ $delivery['reference'] }}</h3>
-                                    <span class="rounded-full px-2.5 py-1 text-xs font-semibold {{ $delivery['status'] === 'received' ? 'bg-emerald-50 text-emerald-700' : ($delivery['status'] === 'transferred' ? 'bg-blue-50 text-blue-700' : 'bg-amber-50 text-amber-700') }}">{{ $delivery['status'] === 'ready_to_transfer' ? 'Ready to transfer' : ($delivery['status'] === 'transferred' ? 'Transferred' : 'Received by business') }}</span>
-                                </div>
-                                <p class="mt-1 text-sm text-slate-600">{{ $delivery['rfq_number'] }} · {{ $delivery['business_name'] }}</p>
-                                <p class="mt-1 text-xs text-slate-500">Created {{ \Illuminate\Support\Carbon::parse($delivery['created_at'], 'UTC')->timezone('Asia/Yangon')->format('M j, Y g:i A') }}{{ $delivery['transferred_at'] ? ' · Transferred ' . \Illuminate\Support\Carbon::parse($delivery['transferred_at'], 'UTC')->timezone('Asia/Yangon')->format('M j, Y g:i A') : '' }}{{ $delivery['received_at'] ? ' · Received ' . \Illuminate\Support\Carbon::parse($delivery['received_at'], 'UTC')->timezone('Asia/Yangon')->format('M j, Y g:i A') : '' }}</p>
-                            </div>
-                            @if ($delivery['status'] === 'ready_to_transfer')
-                                <form method="POST" action="{{ route('role.damage-reports.deliveries.transfer', ['roleSlug' => $roleSlug, 'delivery' => $delivery['id']]) }}">
-                                    @csrf
-                                    <button type="submit" class="rounded-lg bg-violet-700 px-4 py-2.5 text-xs font-semibold text-white hover:bg-violet-800">Mark transferred</button>
-                                </form>
-                            @endif
-                        </div>
-                        @if ($delivery['owner_note'])
-                            <p class="rounded-lg bg-violet-50 px-3 py-2 text-sm text-violet-900"><span class="font-semibold">Business owner note:</span> {{ $delivery['owner_note'] }}</p>
-                        @endif
-                        @if ($delivery['supplier_note'])
-                            <p class="text-sm text-slate-600"><span class="font-semibold">Delivery note:</span> {{ $delivery['supplier_note'] }}</p>
-                        @endif
-                        <div class="grid gap-2 sm:grid-cols-2">
-                            @foreach ($delivery['items'] as $item)
-                                <div class="rounded-lg bg-slate-50 px-3 py-2 text-sm">
-                                    <p class="font-semibold text-slate-800">{{ $item['name'] }}</p>
-                                    <p class="mt-0.5 text-xs text-slate-600">Sent {{ number_format($item['sent_quantity'], 3) }} {{ $item['unit'] }} · Accepted {{ number_format($item['accepted_quantity'], 3) }} · Rejected {{ number_format($item['rejected_quantity'], 3) }}</p>
-                                </div>
-                            @endforeach
-                        </div>
-                    </article>
-                @empty
-                    <p class="px-5 py-8 text-center text-sm text-slate-500">Replacement shipments will appear here after you create them from a damage report.</p>
-                @endforelse
-            </div>
         </section>
 
         <div x-show="transferOpen" x-cloak x-transition.opacity @click.self="closeTransfer()" @keydown.escape.window="closeTransfer()" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4" style="display:none" role="dialog" aria-modal="true" aria-labelledby="transfer-modal-title">
@@ -251,11 +200,6 @@
                 },
                 formatMoney(amount) {
                     return 'MMK ' + Number(amount || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-                },
-                formatDate(value) {
-                    if (!value) return '—';
-                    const date = new Date(value + 'T00:00:00');
-                    return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
                 },
                 formatDateTime(value) {
                     if (!value) return '';

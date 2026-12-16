@@ -18,6 +18,7 @@ class BusinessManagement extends Common
     {
         return [
             'platformData' => $this->businesses->businessManagementData(),
+            'roleSlug' => (string) request()->route('roleSlug', ''),
         ];
     }
 }

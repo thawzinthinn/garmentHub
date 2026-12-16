@@ -18,6 +18,17 @@ class MarketplaceMonitoring extends Common
     {
         return [
             'platformData' => $this->monitoring->marketplaceMonitoringData(),
+            'roleSlug' => (string) request()->route('roleSlug', ''),
         ];
+    }
+
+    public function removeListing(int $listingId, int $adminUserId, string $reason): void
+    {
+        $this->monitoring->removeListing($listingId, $adminUserId, $reason);
+    }
+
+    public function approveListing(int $listingId, int $adminUserId): void
+    {
+        $this->monitoring->approveListing($listingId, $adminUserId);
     }
 }

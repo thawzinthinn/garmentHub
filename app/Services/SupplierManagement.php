@@ -18,6 +18,7 @@ class SupplierManagement extends Common
     {
         return [
             'platformData' => $this->suppliers->supplierManagementData(),
+            'roleSlug' => (string) request()->route('roleSlug', ''),
         ];
     }
 }

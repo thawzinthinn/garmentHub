@@ -35,6 +35,8 @@ class SupplierMaterialListings extends Common
     public function getSupplierListingPageData(int $userId): array
     {
         $supplierProfile = $this->getSupplierProfile($userId);
+        $this->supplierMaterialListing->syncListingDecisionNotifications($userId);
+        $notifications = $this->supplierMaterialListing->supplierListingNotifications($userId);
         $statusCategoryId = MasterDataCategory::query()
             ->where('key', 'status')
             ->value('id');
@@ -42,6 +44,8 @@ class SupplierMaterialListings extends Common
         return [
             'supplierProfile' => $supplierProfile,
             'listings' => $this->getSupplierListings($supplierProfile->id),
+            'listingNotifications' => $notifications,
+            'unreadListingNotificationCount' => $notifications->whereNull('read_at')->count(),
             'categories' => MaterialCategory::query()
                 ->where('is_active', true)
                 ->orderBy('category_name')
@@ -59,6 +63,11 @@ class SupplierMaterialListings extends Common
                 ->orderBy('color_name')
                 ->get(),
         ];
+    }
+
+    public function markListingNotificationsRead(int $userId): int
+    {
+        return $this->supplierMaterialListing->markSupplierListingNotificationsRead($userId);
     }
 
     /** Return the supplier profile ID for an authenticated user. */

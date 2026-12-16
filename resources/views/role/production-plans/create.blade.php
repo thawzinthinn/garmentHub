@@ -22,7 +22,7 @@
             @if ($errors->any())
                 <div class="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700"><p class="font-semibold">Please correct the following:</p><ul class="mt-2 list-inside list-disc">@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>
             @endif
-                <form method="POST" action="{{ route('role.production-plans.store', ['roleSlug' => request()->route('roleSlug')]) }}" x-data="{ materials: [] }" class="space-y-5">
+                <form method="POST" action="{{ route('role.production-plans.store', ['roleSlug' => request()->route('roleSlug')]) }}" x-data="{ materials: [], rawMaterials: @js($rawMaterials) }" class="space-y-5">
                 @csrf
             <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
                 <div class="mb-6 flex items-start gap-3 border-b border-slate-100 pb-5">
@@ -49,18 +49,17 @@
             </section>
 
             <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
-                <div class="mb-6 flex items-start gap-3 border-b border-slate-100 pb-5">
+                    <div class="mb-6 flex items-start gap-3 border-b border-slate-100 pb-5">
                     <span class="rounded-xl bg-amber-50 p-2.5 text-amber-600"><x-icon name="boxes" class="h-5 w-5" /></span>
-                    <div><h2 class="font-bold text-slate-900">Required Materials</h2><p class="mt-1 text-sm text-slate-500">Enter the total material requirements for this production plan.</p></div>
-                    <button type="button" @click="materials.push({name:'', quantity:'', unit:''})" class="ml-auto inline-flex items-center gap-2 rounded-lg border border-purple-200 px-3 py-2 text-sm font-semibold text-purple-700 hover:bg-purple-50"><x-icon name="plus" class="h-4 w-4" />Add material</button>
+                    <div><h2 class="font-bold text-slate-900">Required Materials</h2><p class="mt-1 text-sm text-slate-500">Choose materials from this business’s raw materials and enter the total amount needed for the plan.</p></div>
+                    <button type="button" @click="materials.push({raw_material_id:'', quantity:''})" class="ml-auto inline-flex items-center gap-2 rounded-lg border border-purple-200 px-3 py-2 text-sm font-semibold text-purple-700 hover:bg-purple-50"><x-icon name="plus" class="h-4 w-4" />Add material</button>
                 </div>
-                <template x-for="(material, index) in materials" :key="index"><div class="mb-3 grid gap-4 rounded-xl border border-slate-200 bg-slate-50/70 p-4 md:grid-cols-[1.5fr_1fr_1fr_auto] md:items-end">
-                    <label><span class="mb-1.5 block text-xs font-semibold text-slate-600">Material</span><input :name="`materials[${index}][name]`" x-model="material.name" maxlength="180" class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm" placeholder="Material name"></label>
-                    <label><span class="mb-1.5 block text-xs font-semibold text-slate-600">Required Quantity</span><input :name="`materials[${index}][quantity]`" x-model="material.quantity" type="number" min="0.001" step="0.001" class="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm" placeholder="Total amount needed"></label>
-                    <label><span class="mb-1.5 block text-xs font-semibold text-slate-600">Unit</span><input :name="`materials[${index}][unit]`" x-model="material.unit" maxlength="30" class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm" placeholder="kg, meter, piece"></label>
+                <template x-for="(material, index) in materials" :key="index"><div class="mb-3 grid gap-4 rounded-xl border border-slate-200 bg-slate-50/70 p-4 md:grid-cols-[1.5fr_1fr_auto] md:items-end">
+                    <label><span class="mb-1.5 block text-xs font-semibold text-slate-600">Raw Material</span><select :name="`materials[${index}][raw_material_id]`" x-model="material.raw_material_id" required class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm"><option value="">Select a raw material</option><template x-for="rawMaterial in rawMaterials" :key="rawMaterial.id"><option :value="rawMaterial.id" x-text="`${rawMaterial.name} · ${rawMaterial.unit} · ${Number(rawMaterial.stock).toFixed(3)} available`"></option></template></select></label>
+                    <label><span class="mb-1.5 block text-xs font-semibold text-slate-600">Total Required Quantity</span><input :name="`materials[${index}][quantity]`" x-model.number="material.quantity" type="number" min="0.001" step="0.001" :max="rawMaterials.find(item => String(item.id) === String(material.raw_material_id))?.stock ?? null" required class="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm" placeholder="Total amount needed"><span x-show="material.raw_material_id && Number(material.quantity || 0) > Number(rawMaterials.find(item => String(item.id) === String(material.raw_material_id))?.stock ?? 0)" x-cloak class="mt-1 block text-xs font-medium text-rose-700">Required quantity exceeds available stock (<span x-text="Number(rawMaterials.find(item => String(item.id) === String(material.raw_material_id))?.stock ?? 0).toFixed(3)"></span> available).</span></label>
                     <button type="button" @click="materials.splice(index, 1)" aria-label="Remove material" class="rounded-lg p-2.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600"><x-icon name="trash-2" class="h-4 w-4" /></button>
                 </div></template>
-                <p class="mt-3 text-xs text-slate-400">Enter the total amount required for the complete production quantity. No per-product calculation is applied.</p>
+                <p class="mt-3 text-xs text-slate-400">Enter the total amount required for the complete production quantity. No per-product calculation is applied. Only materials already listed in this business’s Raw Materials are available.</p>
             </section>
 
             <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">

@@ -170,7 +170,7 @@
                             data-phone="{{ $business->business_phone ?: 'Not provided' }}"
                             data-joined="{{ $business->created_at ? \Illuminate\Support\Carbon::parse($business->created_at)->format('M d, Y') : '—' }}"
                             data-status="{{ $business->status ?: 'Unknown' }}"
-                            data-status-url="{{ route('role.businesses.status.update', ['roleSlug' => $roleSlug, 'business' => $business->id]) }}"
+                            data-status-url="{{ $business->id ? route('role.businesses.status.update', ['roleSlug' => $roleSlug, 'business' => $business->id]) : '' }}"
                             data-initials="{{ $business->initials ?: 'BU' }}">
                             <td class="px-5 py-4">
                                 <div class="flex items-center gap-3">

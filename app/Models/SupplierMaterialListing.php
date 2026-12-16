@@ -43,6 +43,12 @@ class SupplierMaterialListing extends BaseModel
             'material_catalog_id'
         );
     }
+
+    public function reviewStatus(): BelongsTo
+    {
+        return $this->belongsTo(MasterDataItem::class, 'listing_review_status_id');
+    }
+
     public function media()
     {
         return $this->morphMany(Media::class, 'mediable');

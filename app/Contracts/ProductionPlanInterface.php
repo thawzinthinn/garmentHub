@@ -8,6 +8,8 @@ interface ProductionPlanInterface extends BaseInterface
 
     public function productsForOwner(int $ownerUserId): array;
 
+    public function rawMaterialsForOwner(int $ownerUserId): array;
+
     public function createAssignedPlan(int $ownerUserId, array $data): \App\Models\AssignedProductionPlan;
 
     public function updateForOwner(int $planId, int $ownerUserId, array $data): \App\Models\AssignedProductionPlan;

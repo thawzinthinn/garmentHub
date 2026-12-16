@@ -88,6 +88,122 @@ class RawMaterialRepository extends BaseRepository implements RawMaterialInterfa
         })->all();
     }
 
+    public function inventoryOverviewForOwner(int $ownerId): array
+    {
+        $materials = DB::table('raw_materials as inventory')
+            ->join('material_catalog as catalog', 'catalog.id', '=', 'inventory.material_catalog_id')
+            ->leftJoin('material_categories as categories', 'categories.id', '=', 'catalog.material_category_id')
+            ->leftJoin('measurement_units as units', 'units.id', '=', 'inventory.measurement_unit_id')
+            ->where('inventory.business_owner_id', $ownerId)
+            ->orderBy('inventory.material_name')
+            ->get([
+                'inventory.id', 'inventory.material_code', 'inventory.material_name', 'inventory.total_stock',
+                'inventory.reorder_level', 'categories.category_name', 'units.unit_symbol', 'units.unit_name',
+            ])->map(function ($item): array {
+                $quantity = (float) $item->total_stock;
+                $minimum = (float) $item->reorder_level > 0 ? (float) $item->reorder_level : 50.0;
+
+                return [
+                    'id' => (int) $item->id,
+                    'code' => $item->material_code,
+                    'name' => $item->material_name,
+                    'category' => $item->category_name ?: 'Uncategorized',
+                    'quantity' => $quantity,
+                    'minimum' => $minimum,
+                    'maximum' => max($minimum * 2, $quantity, 1),
+                    'unit' => $item->unit_symbol ?: $item->unit_name ?: 'units',
+                    'status' => $quantity <= 0 ? 'Out of Stock' : ($quantity < 50 || $quantity <= $minimum ? 'Low Stock' : 'In Stock'),
+                ];
+            })->all();
+
+        $receiptMovements = DB::table('rfq_goods_receipt_items as receipt_items')
+            ->join('rfq_goods_receipts as receipts', 'receipts.id', '=', 'receipt_items.goods_receipt_id')
+            ->join('quotation_items as quote_items', 'quote_items.id', '=', 'receipt_items.quotation_item_id')
+            ->join('rfq_items as requested_items', 'requested_items.id', '=', 'quote_items.rfq_item_id')
+            ->join('material_catalog as catalog', 'catalog.id', '=', 'requested_items.material_catalog_id')
+            ->join('quotations', 'quotations.id', '=', 'receipts.quotation_id')
+            ->join('rfq_recipients as recipients', 'recipients.id', '=', 'quotations.rfq_recipient_id')
+            ->leftJoin('rfqs', 'rfqs.id', '=', 'recipients.rfq_id')
+            ->leftJoin('supplier_profiles as suppliers', 'suppliers.id', '=', 'recipients.supplier_profile_id')
+            ->where('receipts.business_owner_id', $ownerId)
+            ->where('receipt_items.accepted_quantity', '>', 0)
+            ->orderByDesc('receipts.received_at')
+            ->limit(20)
+            ->get([
+                'receipt_items.id', 'receipt_items.accepted_quantity as quantity', 'receipts.received_at as occurred_at',
+                'catalog.material_name', 'rfqs.rfq_number', 'suppliers.supplier_name',
+            ])->map(fn ($movement): array => [
+                'id' => 'receipt-' . $movement->id,
+                'material' => $movement->material_name,
+                'reference' => $movement->rfq_number ?: 'Supplier receipt',
+                'type' => 'Received',
+                'quantity' => (float) $movement->quantity,
+                'date' => $movement->occurred_at,
+                'counterparty' => $movement->supplier_name ?: 'Supplier',
+            ]);
+
+        $replacementMovements = DB::table('rfq_damage_replacement_delivery_items as replacement_items')
+            ->join('rfq_damage_replacement_deliveries as deliveries', 'deliveries.id', '=', 'replacement_items.delivery_id')
+            ->join('rfq_goods_receipt_items as receipt_items', 'receipt_items.id', '=', 'replacement_items.goods_receipt_item_id')
+            ->join('quotation_items as quote_items', 'quote_items.id', '=', 'receipt_items.quotation_item_id')
+            ->join('rfq_items as requested_items', 'requested_items.id', '=', 'quote_items.rfq_item_id')
+            ->join('material_catalog as catalog', 'catalog.id', '=', 'requested_items.material_catalog_id')
+            ->leftJoin('supplier_profiles as suppliers', 'suppliers.id', '=', 'deliveries.supplier_profile_id')
+            ->where('deliveries.business_owner_id', $ownerId)
+            ->where('deliveries.status', 'received')
+            ->where('replacement_items.accepted_quantity', '>', 0)
+            ->orderByDesc('deliveries.received_at')
+            ->limit(20)
+            ->get([
+                'replacement_items.id', 'replacement_items.accepted_quantity as quantity',
+                'deliveries.received_at as occurred_at', 'deliveries.reference', 'catalog.material_name',
+                'suppliers.supplier_name',
+            ])->map(fn ($movement): array => [
+                'id' => 'replacement-' . $movement->id,
+                'material' => $movement->material_name,
+                'reference' => $movement->reference,
+                'type' => 'Replacement',
+                'quantity' => (float) $movement->quantity,
+                'date' => $movement->occurred_at,
+                'counterparty' => $movement->supplier_name ?: 'Supplier',
+            ]);
+
+        $usageMovements = DB::table('assigned_plan_material_usages as usages')
+            ->join('assigned_production_plans as plans', 'plans.id', '=', 'usages.production_plan_id')
+            ->where('plans.business_owner_id', $ownerId)
+            ->orderByDesc('usages.used_on')->orderByDesc('usages.id')
+            ->limit(20)
+            ->get([
+                'usages.id', 'usages.material_name', 'usages.quantity_used as quantity', 'usages.unit',
+                'usages.used_on as occurred_at', 'plans.plan_number',
+            ])->map(fn ($movement): array => [
+                'id' => 'usage-' . $movement->id,
+                'material' => $movement->material_name,
+                'reference' => $movement->plan_number,
+                'type' => 'Used',
+                'quantity' => (float) $movement->quantity,
+                'date' => $movement->occurred_at,
+                'counterparty' => 'Production',
+            ]);
+
+        $movements = $receiptMovements->concat($replacementMovements)->concat($usageMovements)
+            ->sortByDesc('date')->take(12)->values()->map(function (array $movement): array {
+                $movement['date'] = \Illuminate\Support\Carbon::parse($movement['date'])->format('M j, Y');
+                return $movement;
+            })->all();
+
+        return [
+            'materials' => $materials,
+            'movements' => $movements,
+            'summary' => [
+                'total' => count($materials),
+                'low' => count(array_filter($materials, fn (array $item): bool => $item['status'] === 'Low Stock')),
+                'out' => count(array_filter($materials, fn (array $item): bool => $item['status'] === 'Out of Stock')),
+                'in_stock' => count(array_filter($materials, fn (array $item): bool => $item['status'] === 'In Stock')),
+            ],
+        ];
+    }
+
     public function stockHistoryForEmployee(int $employeeId, ?int $materialId = null, array $filters = []): array
     {
         $materials = $this->model->newQuery()

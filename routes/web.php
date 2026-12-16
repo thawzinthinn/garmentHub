@@ -6,6 +6,7 @@ use App\Http\Controllers\Web\ColorController;
 use App\Http\Controllers\Web\CustomerController;
 use App\Http\Controllers\Web\DashboardController;
 use App\Http\Controllers\Web\BusinessStatusController;
+use App\Http\Controllers\Web\SupplierStatusController;
 use App\Http\Controllers\Web\MessageController;
 use App\Http\Controllers\Web\MasterDataCategoryController;
 use App\Http\Controllers\Web\MasterDataItemController;
@@ -190,6 +191,21 @@ Route::middleware(['auth', 'resolve.role.dashboard', 'share.active.role'])
             'index',
         ])->name('marketplace-monitoring.index');
 
+        Route::post('/marketplace-monitoring/listings/{listing}/remove', [
+            MarketplaceMonitoringController::class,
+            'removeListing',
+        ])->whereNumber('listing')->middleware('can:manage system permissions')->name('marketplace-monitoring.listings.remove');
+
+        Route::post('/marketplace-monitoring/listings/{listing}/approve', [
+            MarketplaceMonitoringController::class,
+            'approveListing',
+        ])->whereNumber('listing')->middleware('can:manage system permissions')->name('marketplace-monitoring.listings.approve');
+
+        Route::get('/reports-activity-logs/export', [
+            ReportsAnalyticsController::class,
+            'export',
+        ])->name('reports-activity-logs.export');
+
         Route::get('/reports-activity-logs', [
             ReportsAnalyticsController::class,
             'index',
@@ -358,8 +374,20 @@ Route::middleware(['auth', 'resolve.role.dashboard', 'share.active.role'])
             ->middleware('can:manage system permissions')
             ->name('businesses.status.update');
 
+        Route::post('/suppliers/{supplier}/status', [SupplierStatusController::class, 'updateStatus'])
+            ->whereNumber('supplier')
+            ->middleware('can:manage system permissions')
+            ->name('suppliers.status.update');
+
 
         // Supplier Material Listings
+        Route::post(
+            '/supplier-material-listings/notifications/read',
+            [SupplierMaterialListingController::class, 'markNotificationsRead']
+        )
+            ->middleware('can:manage material listings')
+            ->name('supplier.material-listings.notifications.read');
+
         Route::get(
             '/supplier-material-listings',
             [SupplierMaterialListingController::class, 'index']

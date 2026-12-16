@@ -39,6 +39,11 @@ class RawMaterials extends Common
         return $this->materials->stockBalancesForEmployee($employeeId);
     }
 
+    public function inventoryOverviewForOwner(int $ownerId): array
+    {
+        return $this->materials->inventoryOverviewForOwner($ownerId);
+    }
+
     public function lowStockMaterialsForEmployee(int $employeeId): array
     {
         $materials = collect($this->materials->stockBalancesForEmployee($employeeId));

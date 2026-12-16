@@ -18,11 +18,69 @@
                     </p>
                 </div>
 
-                <button type="button" onclick="openAddModal()"
-                    class="rounded-xl bg-violet-700 px-5 py-3 text-sm font-semibold text-white hover:bg-violet-800">
-                    + Add material
-                </button>
+                <div class="flex flex-wrap items-center gap-3">
+                    <button type="button" onclick="openSupplierNotifications()" aria-label="Open notifications"
+                        class="relative rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50">
+                        <span class="inline-flex items-center gap-2">
+                            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-width="1.8" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 00-4.5-5.8V4a1.5 1.5 0 00-3 0v1.2A6 6 0 006 11v3.2a2 2 0 01-.6 1.4L4 17h5m6 0a3 3 0 01-6 0" /></svg>
+                            Notifications
+                        </span>
+                        @if (($unreadListingNotificationCount ?? 0) > 0)
+                            <span class="absolute -right-2 -top-2 min-w-5 rounded-full bg-rose-600 px-1.5 py-0.5 text-[10px] font-bold leading-4 text-white">{{ $unreadListingNotificationCount }}</span>
+                        @endif
+                    </button>
+                    <button type="button" onclick="openAddModal()"
+                        class="rounded-xl bg-violet-700 px-5 py-3 text-sm font-semibold text-white hover:bg-violet-800">
+                        + Add material
+                    </button>
+                </div>
             </div>
+
+            {{-- Listing decision notifications --}}
+            <div id="supplier-notification-overlay" class="fixed inset-0 z-[70] hidden bg-slate-950/50 backdrop-blur-[2px]" onclick="closeSupplierNotifications()"></div>
+            <aside id="supplier-notification-sidebar" role="dialog" aria-modal="true" aria-labelledby="supplier-notification-title"
+                class="fixed inset-y-0 right-0 z-[80] flex w-full max-w-md translate-x-full flex-col bg-white shadow-2xl transition-transform duration-300">
+                <div class="flex items-center justify-between border-b border-slate-100 px-5 py-5">
+                    <div>
+                        <h2 id="supplier-notification-title" class="text-lg font-bold text-slate-900">Notifications</h2>
+                        <p class="mt-1 text-xs text-slate-500">Updates about your material listings.</p>
+                    </div>
+                    <button type="button" onclick="closeSupplierNotifications()" aria-label="Close notifications"
+                        class="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-width="1.8" d="m18 6-12 12M6 6l12 12" /></svg>
+                    </button>
+                </div>
+                <div class="flex-1 space-y-3 overflow-y-auto p-5">
+                    @forelse ($listingNotifications ?? collect() as $notification)
+                        @php
+                            $wasRejected = str_contains(strtolower($notification->title), 'rejected');
+                        @endphp
+                        <article class="rounded-xl border p-4 {{ $wasRejected ? 'border-rose-200 bg-rose-50/70' : 'border-emerald-200 bg-emerald-50/70' }} {{ $notification->read_at ? 'opacity-80' : '' }}">
+                            <div class="flex items-start justify-between gap-3">
+                                <h3 class="text-sm font-semibold {{ $wasRejected ? 'text-rose-900' : 'text-emerald-900' }}">{{ $notification->title }}</h3>
+                                @if (!$notification->read_at)
+                                    <span class="shrink-0 rounded-full bg-white px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-violet-700">New</span>
+                                @endif
+                            </div>
+                            <p class="mt-2 whitespace-pre-line text-sm leading-6 {{ $wasRejected ? 'text-rose-800' : 'text-emerald-800' }}">{{ $notification->message }}</p>
+                            <time class="mt-3 block text-xs text-slate-500" datetime="{{ \Illuminate\Support\Carbon::parse($notification->created_at)->toIso8601String() }}">{{ \Illuminate\Support\Carbon::parse($notification->created_at)->diffForHumans() }}</time>
+                        </article>
+                    @empty
+                        <div class="rounded-xl border border-dashed border-slate-300 px-5 py-10 text-center">
+                            <p class="text-sm font-semibold text-slate-800">No listing notifications yet</p>
+                            <p class="mt-1 text-xs leading-5 text-slate-500">Approval and rejection updates will appear here.</p>
+                        </div>
+                    @endforelse
+                </div>
+                @if (($unreadListingNotificationCount ?? 0) > 0)
+                    <div class="border-t border-slate-100 p-5">
+                        <form method="POST" action="{{ route('role.supplier.material-listings.notifications.read', ['roleSlug' => request()->route('roleSlug', 'supplier')]) }}">
+                            @csrf
+                            <button type="submit" class="w-full rounded-lg bg-violet-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-violet-800">Mark all as read</button>
+                        </form>
+                    </div>
+                @endif
+            </aside>
 
             {{-- Messages --}}
             @if (session('success'))
@@ -174,32 +232,24 @@
                                     </td>
 
                                     <td class="px-5 py-4">
-                                        @if ($listing->rejection_reason)
+                                        @if ($listing->reviewStatus?->key === 'rejected')
                                             <div class="space-y-2">
                                                 <span
                                                     class="inline-flex rounded-full bg-red-50 px-3 py-1 text-xs font-semibold text-red-700">
                                                     Rejected
                                                 </span>
-
-                                                <div class="max-w-xs rounded-lg border border-red-200 bg-red-50 p-3">
-                                                    <p class="text-xs font-semibold text-red-800">
-                                                        Admin's rejection reason
-                                                    </p>
-
-                                                    <p class="mt-1 whitespace-pre-line text-xs text-red-700">
-                                                        {{ $listing->rejection_reason }}
-                                                    </p>
-                                                </div>
+                                                <button type="button" onclick="openSupplierNotifications()"
+                                                    class="block text-xs font-semibold text-violet-700 hover:text-violet-900">View notification</button>
                                             </div>
-                                        @elseif ($listing->reviewed_at === null)
+                                        @elseif ($listing->reviewStatus?->key === 'approved')
                                             <span
-                                                class="inline-flex rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700">
-                                                Pending review
+                                                class="inline-flex rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
+                                                Accepted
                                             </span>
                                         @else
                                             <span
-                                                class="inline-flex rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
-                                                Reviewed
+                                                class="inline-flex rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700">
+                                                Pending review
                                             </span>
                                         @endif
                                     </td>
@@ -872,5 +922,23 @@
 
             input.files = dataTransfer.files;
         }
+
+        function openSupplierNotifications() {
+            const sidebar = document.getElementById('supplier-notification-sidebar');
+            const overlay = document.getElementById('supplier-notification-overlay');
+            overlay.classList.remove('hidden');
+            requestAnimationFrame(() => sidebar.classList.remove('translate-x-full'));
+            document.body.classList.add('overflow-hidden');
+        }
+
+        function closeSupplierNotifications() {
+            document.getElementById('supplier-notification-sidebar').classList.add('translate-x-full');
+            document.getElementById('supplier-notification-overlay').classList.add('hidden');
+            document.body.classList.remove('overflow-hidden');
+        }
+
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape') closeSupplierNotifications();
+        });
     </script>
 @endsection

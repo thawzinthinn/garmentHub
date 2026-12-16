@@ -14,6 +14,8 @@ class ProductionPlans
 
     public function productsForOwner(int $ownerUserId): array { return $this->plans->productsForOwner($ownerUserId); }
 
+    public function rawMaterialsForOwner(int $ownerUserId): array { return $this->plans->rawMaterialsForOwner($ownerUserId); }
+
     public function getModelInstance(): AssignedProductionPlan { return $this->plans->getModelInstance(); }
 
     public function getRelations(): array { return $this->plans->getRelations(); }
@@ -41,6 +43,7 @@ class ProductionPlans
         return [
             'employees' => $this->approvedEmployees($ownerId),
             'products' => $this->productsForOwner($ownerId),
+            'rawMaterials' => $this->rawMaterialsForOwner($ownerId),
         ];
     }
 
