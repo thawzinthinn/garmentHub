@@ -70,6 +70,34 @@ class SupplierMaterialListings extends Common
         return $this->supplierMaterialListing->markSupplierListingNotificationsRead($userId);
     }
 
+    public function getNotificationPageData(int $userId): array
+    {
+        $this->supplierMaterialListing->syncRelevantNotifications($userId);
+        $notifications = $this->supplierMaterialListing->notificationsForUser($userId);
+
+        return [
+            'notifications' => $notifications,
+            'unreadCount' => $notifications->whereNull('read_at')->count(),
+        ];
+    }
+
+    public function markAllUserNotificationsRead(int $userId): int
+    {
+        return $this->supplierMaterialListing->markUserNotificationsRead($userId);
+    }
+
+    public function markNotificationRead(int $userId, int $notificationId): int
+    {
+        return $this->supplierMaterialListing->markNotificationRead($userId, $notificationId);
+    }
+
+    public function unreadNotificationsCount(int $userId): int
+    {
+        $this->supplierMaterialListing->syncRelevantNotifications($userId);
+
+        return $this->supplierMaterialListing->unreadNotificationsCount($userId);
+    }
+
     /** Return the supplier profile ID for an authenticated user. */
     public function getSupplierProfileId(int $userId): int
     {

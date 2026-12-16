@@ -53,6 +53,7 @@ use App\Repositories\RfqRepository;
 use App\Repositories\UserRepository;
 use App\Repositories\roleRepository;
 use App\Services\configFiles;
+use App\Services\SupplierMaterialListings;
 use Illuminate\Support\ServiceProvider;
 use App\Contracts\SupplierMaterialListingInterface;
 use App\Contracts\SupplierPaymentProfileInterface;
@@ -102,5 +103,14 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         require_once app_path('Support/helpers.php');
+
+        view()->composer('layouts.navigation', function ($view): void {
+            $user = auth()->user();
+            $unreadCount = $user && !$user->can('manage system permissions')
+                ? app(SupplierMaterialListings::class)->unreadNotificationsCount((int) $user->getKey())
+                : 0;
+
+            $view->with('unreadNotificationCount', $unreadCount);
+        });
     }
 }

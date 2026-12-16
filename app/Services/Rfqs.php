@@ -29,6 +29,35 @@ class Rfqs extends Common
         ];
     }
 
+    public function paymentPageData(int $rfqId, int $ownerUserId, string $roleSlug): array
+    {
+        $rfq = collect($this->rfqRepository->businessOwnerRfqData($ownerUserId)['ownerRfqs'])
+            ->firstWhere('id', $rfqId);
+        abort_unless($rfq, 404);
+
+        $quotation = collect($rfq['quotations'])->first(function (array $quote): bool {
+            $available = (float) ($quote['total_amount'] ?? 0)
+                - (float) ($quote['paid_amount'] ?? 0)
+                - (float) ($quote['pending_amount'] ?? 0);
+
+            return $available > 0.009;
+        });
+        abort_unless($quotation, 404);
+
+        $quotation['available_amount'] = max(
+            0,
+            (float) $quotation['total_amount']
+                - (float) $quotation['paid_amount']
+                - (float) $quotation['pending_amount']
+        );
+
+        return [
+            'rfq' => $rfq,
+            'quotation' => $quotation,
+            'roleSlug' => $roleSlug,
+        ];
+    }
+
     public function create(array $data): Model
     {
         $items = Arr::pull($data, 'items', []);

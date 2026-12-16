@@ -75,6 +75,18 @@
                     <span :class="{ 'lg:hidden': sidebarCollapsed }">Dashboard</span>
                 </a>
             @endif
+            @unless (auth()->user()->can('manage system permissions'))
+                <a href="{{ route('notifications.index') }}" @click="sidebarOpen = false" aria-label="Notifications{{ ($unreadNotificationCount ?? 0) > 0 ? ', ' . $unreadNotificationCount . ' unread' : '' }}" @class([
+                    'sidebar-link',
+                    'sidebar-link-active' => request()->routeIs('notifications.*'),
+                ]) :title="sidebarCollapsed ? 'Notifications' : null">
+                    <x-icon name="bell" class="h-[18px] w-[18px] shrink-0" />
+                    <span :class="{ 'lg:hidden': sidebarCollapsed }">Notifications</span>
+                    @if (($unreadNotificationCount ?? 0) > 0)
+                        <span class="ml-auto inline-flex min-w-5 items-center justify-center rounded-full bg-rose-600 px-1.5 py-0.5 text-[10px] font-bold leading-4 text-white" :class="{ 'lg:absolute lg:-right-1 lg:-top-1 lg:ml-0': sidebarCollapsed }">{{ $unreadNotificationCount }}</span>
+                    @endif
+                </a>
+            @endunless
             {{-- Role-scoped links need an active role. Hide them while previewing
                  the dashboard without authentication so route() never receives a
                  missing roleSlug. --}}

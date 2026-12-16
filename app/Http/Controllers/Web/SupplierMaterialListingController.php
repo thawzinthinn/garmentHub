@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Services\SupplierMaterialListings;
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\View\View;
 
 class SupplierMaterialListingController extends Controller
 {
@@ -38,6 +39,37 @@ class SupplierMaterialListingController extends Controller
         return redirect()->route('role.supplier.material-listings.index', [
             'roleSlug' => $roleSlug,
         ]);
+    }
+
+    public function notificationCenter(Request $request): View
+    {
+        abort_if($request->user()->can('manage system permissions'), 404);
+
+        return view('notifications.index', $this->supplierMaterialListings->getNotificationPageData(
+            (int) $request->user()->getKey()
+        ));
+    }
+
+    public function markAllNotificationsRead(Request $request): RedirectResponse
+    {
+        abort_if($request->user()->can('manage system permissions'), 404);
+
+        $this->supplierMaterialListings->markAllUserNotificationsRead((int) $request->user()->getKey());
+
+        return redirect()->route('notifications.index');
+    }
+
+    public function markNotificationRead(Request $request, int $notification): RedirectResponse
+    {
+        abort_if($request->user()->can('manage system permissions'), 404);
+
+        $updated = $this->supplierMaterialListings->markNotificationRead(
+            (int) $request->user()->getKey(),
+            $notification
+        );
+        abort_unless($updated, 404);
+
+        return redirect()->route('notifications.index');
     }
 
     /** The base route ID lookup selects roleSlug on this role-prefixed route. */

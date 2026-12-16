@@ -39,22 +39,42 @@ use App\Http\Controllers\Web\LowStockMaterialRequestController;
 use App\Http\Controllers\Web\FinishedGoodsController;
 use App\Http\Controllers\Web\WageLedgerController;
 use App\Support\AdminDashboardAccess;
+use App\Services\SupplierMarketplace;
 use App\Models\SupplierProfile;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    $suppliers = SupplierProfile::latest()
+Route::get('/', function (SupplierMarketplace $marketplace) {
+    $suppliers = SupplierProfile::query()
+        ->with('user.media')
+        ->withCount(['materialListings as material_listings_count' => fn ($listings) =>
+            $listings->whereDoesntHave('reviewStatus', fn ($status) => $status->where('key', 'rejected'))
+        ])
+        ->whereHas('status', fn ($status) => $status->where('key', 'active'))
+        ->latest()
         ->take(6)
         ->get();
 
-    return view('home', compact('suppliers'));
+    $materials = $marketplace->getFeaturedPublicMaterialListings();
+
+    $supplierCount = SupplierProfile::query()
+        ->whereHas('status', fn ($status) => $status->where('key', 'active'))
+        ->count();
+    $materialCount = \App\Models\SupplierMaterialListing::query()
+        ->whereHas('supplierProfile.status', fn ($status) => $status->where('key', 'active'))
+        ->whereHas('reviewStatus', fn ($status) => $status->where('key', 'approved'))
+        ->count();
+
+    return view('home', compact('suppliers', 'materials', 'supplierCount', 'materialCount'));
 })->name('home');
 
 Route::get('/supplier-marketplace', [
     SupplierMarketplaceController::class,
     'index'
 ])->name('supplier.marketplace.public');
+
+Route::get('/materials', [SupplierMarketplaceController::class, 'materials'])
+    ->name('materials.public');
 
 
 /*
@@ -64,6 +84,17 @@ Route::get('/supplier-marketplace', [
 */
 
 Route::middleware(['auth', 'verified'])->group(function () {
+
+    Route::get('/notifications', [SupplierMaterialListingController::class, 'notificationCenter'])
+        ->middleware('share.active.role')
+        ->name('notifications.index');
+    Route::post('/notifications/read', [SupplierMaterialListingController::class, 'markAllNotificationsRead'])
+        ->middleware('share.active.role')
+        ->name('notifications.read');
+    Route::post('/notifications/{notification}/read', [SupplierMaterialListingController::class, 'markNotificationRead'])
+        ->whereNumber('notification')
+        ->middleware('share.active.role')
+        ->name('notifications.read-one');
 
     Route::get('/customers', [CustomerController::class, 'index'])
         ->name('customers.index');
@@ -578,6 +609,10 @@ Route::middleware(['auth', 'resolve.role.dashboard', 'share.active.role'])
     ->group(function (): void {
         Route::get('/rfqs', [RfqController::class, 'index'])
             ->name('rfqs.index');
+
+        Route::get('/rfqs/{id}/payment', [RfqController::class, 'paymentPage'])
+            ->whereNumber('id')
+            ->name('rfqs.payment');
     });
 
 

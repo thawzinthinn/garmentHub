@@ -10,6 +10,8 @@ use App\Services\RfqPaymentService;
 use App\Services\Rfqs;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\View\View;
 
 class RfqController extends Controller
 {
@@ -32,7 +34,19 @@ class RfqController extends Controller
         ], 201);
     }
 
-    public function recordPayment(RecordRfqPaymentRequest $request, int $id): JsonResponse
+    public function paymentPage(Request $request, string $roleSlug, int $id): View
+    {
+        $rfq = $this->service->findById($id);
+        $this->authorize('view', $rfq);
+
+        return view('rfqs.payment', $this->service->paymentPageData(
+            $id,
+            (int) $request->user()->getKey(),
+            $roleSlug
+        ));
+    }
+
+    public function recordPayment(RecordRfqPaymentRequest $request, int $id): JsonResponse|RedirectResponse
     {
         $rfqModel = Rfq::query()->findOrFail($id);
         $this->authorize('view', $rfqModel);
@@ -44,6 +58,11 @@ class RfqController extends Controller
             $data,
             $request->file('screenshot')
         );
+
+        if (!$request->expectsJson()) {
+            return redirect()->route('rfqs.index', ['roleSlug' => (string) ($request->input('roleSlug') ?: $request->route('roleSlug'))])
+                ->with('status', __('Payment record saved and awaiting supplier verification.'));
+        }
 
         return response()->json(['message' => __('Payment record saved.'), 'id' => $transactionId]);
     }

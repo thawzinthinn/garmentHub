@@ -29,6 +29,11 @@ class SupplierProfile extends BaseModel
         return $this->belongsTo(User::class);
     }
 
+    public function status(): BelongsTo
+    {
+        return $this->belongsTo(MasterDataItem::class, 'supplier_status_id');
+    }
+
     public function paymentProfile(): HasOne
     {
         return $this->hasOne(SupplierPaymentProfile::class, 'supplier_profile_id')

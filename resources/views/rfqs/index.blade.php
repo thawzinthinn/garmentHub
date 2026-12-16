@@ -237,7 +237,7 @@
                                 <td x-show="rfq._itemIndex === 0" :rowspan="rfq._itemCount" class="whitespace-nowrap px-2 py-3 text-right">
                                     <div class="flex items-center justify-end gap-1">
                                         <button type="button" x-show="canMakePayment(rfq)"
-                                            @click="openDetails(rfq)"
+                                            @click="goToPaymentPage(rfq)"
                                             class="inline-flex h-8 items-center rounded-lg bg-green-600 px-2 text-[11px] font-semibold text-white shadow-sm transition hover:bg-green-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:ring-offset-2">
                                             {{ __('Make Payment') }}
                                         </button>
@@ -558,7 +558,7 @@
                         {{-- Close Button --}}
                         <div class="flex justify-end gap-2">
                             <button type="button" x-show="canMakePayment(selectedRfq)"
-                                @click="openPaymentModal()"
+                                @click="goToPaymentPage()"
                                 class="rounded-xl bg-green-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-green-700">
                                 {{ __('Make Payment') }}
                             </button>
@@ -573,163 +573,6 @@
                 </section>
             </div>
         </template>
-
-        {{-- Separate Payment Modal (third dialog) --}}
-        <div x-show="paymentModalOpen" x-cloak
-            class="fixed inset-0 z-[70] flex items-center justify-center overflow-y-auto p-4 sm:p-6"
-            @keydown.escape.window="closePaymentModal()">
-
-            <div class="absolute inset-0 bg-slate-950/70 backdrop-blur-sm" @click="closePaymentModal()"></div>
-
-            <section x-show="paymentModalOpen" x-transition:enter="transition ease-out duration-200"
-                x-transition:enter-start="translate-y-4 scale-95 opacity-0"
-                x-transition:enter-end="translate-y-0 scale-100 opacity-100"
-                x-transition:leave="transition ease-in duration-150"
-                x-transition:leave-start="translate-y-0 scale-100 opacity-100"
-                x-transition:leave-end="translate-y-4 scale-95 opacity-0"
-                class="relative z-10 my-auto max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-white shadow-2xl">
-
-                {{-- Payment Modal Header --}}
-                <div
-                    class="flex items-start justify-between border-b border-slate-100 bg-gradient-to-r from-green-50 to-white px-6 py-5">
-                    <div>
-                        <div class="flex flex-wrap items-center gap-2">
-                            <span class="rounded-lg bg-green-100 px-3 py-1 text-xs font-bold text-green-700"
-                                x-text="selectedRfq?.ref || ''"></span>
-                            <span
-                                class="rounded-full bg-green-50 px-3 py-1 text-xs font-semibold text-green-700 ring-1 ring-inset ring-green-200">
-                                {{ __('Payment') }}
-                            </span>
-                        </div>
-                        <h2 class="mt-3 text-xl font-bold tracking-tight text-slate-900">
-                            {{ __('Make Payment') }}
-                        </h2>
-                        <p class="mt-1 text-sm text-slate-500">
-                            {{ __('Enter the transaction details for this supplier payment.') }}
-                        </p>
-                    </div>
-
-                    <button type="button" @click="closePaymentModal()"
-                        class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xl text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
-                        aria-label="{{ __('Close') }}">
-                        ×
-                    </button>
-                </div>
-
-                {{-- Selected RFQ Summary --}}
-                <div class="border-b border-slate-100 bg-slate-50 px-6 py-4">
-                    <div class="grid gap-3 sm:grid-cols-2">
-                        <div>
-                            <p class="text-xs font-medium text-slate-500">{{ __('Supplier') }}</p>
-                            <p class="mt-1 text-sm font-semibold text-slate-900" x-text="selectedRfq?.supplier || '—'">
-                            </p>
-                        </div>
-                        <div>
-                            <p class="text-xs font-medium text-slate-500">{{ __('Material / Item') }}</p>
-                            <p class="mt-1 text-sm font-semibold text-slate-900" x-text="selectedRfq?.item || '—'"></p>
-                        </div>
-                        <div>
-                            <p class="text-xs font-medium text-slate-500">{{ __('Quotation Total') }}</p>
-                            <p class="mt-1 text-sm font-semibold text-slate-900" x-text="formatMoney(selectedPaymentQuotation?.total_amount)"></p>
-                        </div>
-                        <div>
-                            <p class="text-xs font-medium text-slate-500">{{ __('Remaining Balance') }}</p>
-                            <p class="mt-1 text-sm font-bold text-violet-700" x-text="formatMoney(selectedPaymentQuotation?.remaining_amount)"></p>
-                        </div>
-                    </div>
-                </div>
-
-                {{-- Payment Form --}}
-                <form class="space-y-5 p-6" @submit.prevent="submitPayment()">
-                    <div class="grid gap-4 sm:grid-cols-2">
-                        <label class="text-sm font-semibold text-slate-700">
-                            {{ __('Amount paid') }} <span class="text-red-500">*</span>
-                            <input type="number" min="0.01" step="0.01" required
-                                :max="availablePaymentAmount(selectedPaymentQuotation)"
-                                x-model="paymentRecord.amount"
-                                placeholder="0.00"
-                                class="mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 font-normal outline-none transition focus:border-green-500 focus:ring-2 focus:ring-green-100">
-                            <span class="mt-1 block text-xs font-normal text-slate-500">
-                                Remaining balance: <span class="font-semibold text-slate-700" x-text="formatMoney(selectedPaymentQuotation?.remaining_amount)"></span>
-                            </span>
-                            <span x-show="selectedPaymentQuotation?.pending_amount > 0"
-                                class="block text-xs font-normal text-amber-700">
-                                Pending supplier verification: <span x-text="formatMoney(selectedPaymentQuotation?.pending_amount)"></span>
-                            </span>
-                        </label>
-
-                        <label class="text-sm font-semibold text-slate-700">
-                            {{ __('Payment method') }} <span class="text-red-500">*</span>
-                            <select required x-model="paymentRecord.method"
-                                class="mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 font-normal outline-none transition focus:border-green-500 focus:ring-2 focus:ring-green-100">
-                                <option value="">{{ __('Select method') }}</option>
-                                <template x-for="method in (selectedPaymentQuotation?.methods || [])"
-                                    :key="method">
-                                    <option :value="method" x-text="method"></option>
-                                </template>
-                            </select>
-                            <template x-for="payment in (selectedPaymentQuotation?.payment_options || []).filter(option => option.payment_name === paymentRecord.method)" :key="payment.id">
-                                <div class="mt-3 rounded-xl border border-green-100 bg-green-50/60 p-3 font-normal">
-                                    <p class="font-semibold text-slate-900" x-text="payment.payment_name"></p>
-                                    <p class="mt-1 text-xs text-slate-600" x-text="'Account holder: ' + payment.account_holder_name"></p>
-                                    <p class="text-xs text-slate-600" x-text="'Account number: ' + payment.account_number"></p>
-                                    <img x-show="payment.image_url" :src="payment.image_url" :alt="payment.payment_name + ' payment QR'" class="mt-3 h-36 w-36 rounded-lg border border-slate-200 bg-white object-contain p-2">
-                                </div>
-                            </template>
-                        </label>
-
-                        <label class="text-sm font-semibold text-slate-700">
-                            {{ __('Transaction reference') }}
-                            <input type="text" x-model="paymentRecord.reference" maxlength="150"
-                                placeholder="{{ __('Enter transaction ID or reference') }}"
-                                class="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 font-normal outline-none transition focus:border-green-500 focus:ring-2 focus:ring-green-100">
-                        </label>
-
-                        <label class="text-sm font-semibold text-slate-700">
-                            {{ __('Payment date') }} <span class="text-red-500">*</span>
-                            <input type="date" required x-model="paymentRecord.date"
-                                class="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 font-normal outline-none transition focus:border-green-500 focus:ring-2 focus:ring-green-100">
-                        </label>
-                    </div>
-
-                    <label
-                        class="block cursor-pointer rounded-xl border-2 border-dashed border-green-200 bg-green-50/50 p-6 text-center transition hover:border-green-400 hover:bg-green-50">
-                        <span
-                            class="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-white text-green-600 shadow-sm">
-                            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
-                                    d="M12 16V4m0 0L7 9m5-5 5 5M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3" />
-                            </svg>
-                        </span>
-                        <span class="mt-3 block text-sm font-semibold text-slate-800">
-                            {{ __('Upload transaction screenshot') }}
-                        </span>
-                        <span class="mt-1 block text-xs text-slate-500">
-                            {{ __('PNG or JPG, maximum 5 MB') }}
-                        </span>
-                        <input type="file" accept="image/png,image/jpeg" class="mt-3 block w-full text-sm"
-                            @change="setPaymentScreenshot($event)">
-                        <img x-show="paymentRecord.preview" :src="paymentRecord.preview"
-                            alt="Transaction screenshot preview"
-                            class="mx-auto mt-4 max-h-48 rounded-lg border border-slate-200 bg-white object-contain p-1">
-                        <span x-show="paymentRecord.fileName" class="mt-2 block text-xs font-medium text-slate-600"
-                            x-text="paymentRecord.fileName"></span>
-                    </label>
-
-
-                    <div class="flex flex-col-reverse gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:justify-end">
-                        <button type="button" @click="closePaymentModal()"
-                            class="rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">
-                            {{ __('Cancel') }}
-                        </button>
-                        <button type="submit"
-                            class="inline-flex items-center justify-center gap-2 rounded-xl bg-green-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2">
-                            {{ __('Submit Payment') }}
-                        </button>
-                    </div>
-                </form>
-            </section>
-        </div>
 
         {{-- Create RFQ Modal --}}
         <div x-show="composerOpen" x-cloak
@@ -916,19 +759,7 @@
             composerOpen: false,
             detailsOpen: false,
             selectedRfq: null,
-            selectedPaymentQuotation: null,
-            paymentModalOpen: false,
-            paymentRecordUrlTemplate: @js(route('rfqs.payment-records.store', ['id' => '__ID__'])),
-            paymentSubmitting: false,
-            paymentRecord: {
-                amount: '',
-                method: '',
-                reference: '',
-                date: '',
-                file: null,
-                fileName: '',
-                preview: ''
-            },
+            paymentPageUrlTemplate: @js(route('rfqs.payment', ['roleSlug' => $roleSlug, 'id' => '__ID__'])),
             toast: '',
             toastVisible: false,
             form: {
@@ -1065,110 +896,16 @@
             },
             openDetails(rfq) {
                 this.selectedRfq = rfq;
-                this.paymentModalOpen = false;
-                this.paymentRecord = {
-                    amount: '',
-                    method: rfq.quotations?.[0]?.methods?.[0] || '',
-                    reference: '',
-                    date: new Date().toISOString().slice(0, 10),
-                    fileName: '',
-                    preview: ''
-                };
                 this.detailsOpen = true;
             },
-            openPaymentModal() {
-                if (!this.selectedRfq || !this.canMakePayment(this.selectedRfq)) {
+            goToPaymentPage(rfq = this.selectedRfq) {
+                if (!rfq || !this.canMakePayment(rfq)) {
                     this.showToast('A quotation must be received before making payment.');
                     return;
                 }
 
-                this.selectedPaymentQuotation = this.selectedRfq.quotations.find(quotation =>
-                    this.availablePaymentAmount(quotation) > 0.009
-                );
-                this.paymentRecord.method = this.selectedPaymentQuotation?.methods?.[0] || '';
-
-                this.paymentModalOpen = true;
+                window.location.href = this.paymentPageUrlTemplate.replace('__ID__', encodeURIComponent(rfq.id));
             },
-            closePaymentModal() {
-                this.paymentModalOpen = false;
-            },
-            async submitPayment() {
-                if (!this.paymentRecord.amount || Number(this.paymentRecord.amount) <= 0) {
-                    this.showToast('Enter a valid payment amount.');
-                    return;
-                }
-
-                if (!this.paymentRecord.method || !this.paymentRecord.date) {
-                    this.showToast('Complete the payment method and date.');
-                    return;
-                }
-                if (!this.paymentRecord.file) {
-                    this.showToast('Upload the transaction screenshot.');
-                    return;
-                }
-                const quotation = this.selectedPaymentQuotation;
-                if (!quotation?.id) {
-                    this.showToast('No supplier quotation is attached to this RFQ.');
-                    return;
-                }
-                if (Number(this.paymentRecord.amount) > this.availablePaymentAmount(quotation) + 0.009) {
-                    this.showToast('Payment exceeds the remaining balance.');
-                    return;
-                }
-                if (this.paymentSubmitting) return;
-                this.paymentSubmitting = true;
-                const body = new FormData();
-                body.append('quotation_id', quotation.id);
-                body.append('amount', this.paymentRecord.amount);
-                body.append('payment_method', this.paymentRecord.method);
-                body.append('transaction_reference', this.paymentRecord.reference || '');
-                body.append('paid_at', this.paymentRecord.date);
-                body.append('screenshot', this.paymentRecord.file);
-                try {
-                    const url = this.paymentRecordUrlTemplate.replace('__ID__', encodeURIComponent(this.selectedRfq.id));
-                    const response = await fetch(url, {
-                        method: 'POST', credentials: 'same-origin', body,
-                        headers: {
-                            'Accept': 'application/json',
-                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content ?? '',
-                            'X-Requested-With': 'XMLHttpRequest'
-                        }
-                    });
-                    const result = await response.json();
-                    if (!response.ok) {
-                        const message = Object.values(result.errors || {}).flat()[0];
-                        throw new Error(message || result.message || 'Unable to save payment record.');
-                    }
-                    this.showToast(result.message || 'Payment record saved.');
-                    quotation.pending_amount = Number(quotation.pending_amount || 0) + Number(this.paymentRecord.amount);
-                    if (quotation.paid_amount > 0) {
-                        quotation.payment_status = 'Partially Paid';
-                        this.selectedRfq.status = 'Partially Paid';
-                    } else {
-                        quotation.payment_status = 'Payment Under Review';
-                        this.selectedRfq.status = 'Payment Under Review';
-                    }
-                    this.paymentModalOpen = false;
-                } catch (error) {
-                    this.showToast(error.message || 'Unable to save payment record.');
-                } finally {
-                    this.paymentSubmitting = false;
-                }
-            },
-            setPaymentScreenshot(event) {
-                const file = event.target.files?.[0];
-                if (!file) return;
-                if (!['image/png', 'image/jpeg'].includes(file.type) || file.size > 5 * 1024 * 1024) {
-                    event.target.value = '';
-                    this.showToast('Choose a PNG or JPG image up to 5 MB.');
-                    return;
-                }
-                this.paymentRecord.fileName = file.name;
-                this.paymentRecord.file = file;
-                this.paymentRecord.preview = URL.createObjectURL(file);
-            },
-
-
             async deleteRfq(rfq) {
                 if (!rfq || !rfq.id) {
                     this.showToast('Invalid RFQ record.');

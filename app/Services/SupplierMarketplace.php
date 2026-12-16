@@ -18,4 +18,19 @@ class SupplierMarketplace extends Common
     {
         return $this->marketplace->marketplacePageData();
     }
+
+    public function getPublicSupplierProfiles(?string $search = null)
+    {
+        return $this->marketplace->publicSupplierProfiles($search);
+    }
+
+    public function getFeaturedPublicMaterialListings()
+    {
+        return $this->marketplace->featuredPublicMaterialListings();
+    }
+
+    public function getPublicMaterialListingPageData(?string $search = null, ?string $category = null): array
+    {
+        return $this->marketplace->publicMaterialListingPageData($search, $category);
+    }
 }

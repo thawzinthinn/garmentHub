@@ -49,6 +49,11 @@ class SupplierMaterialListing extends BaseModel
         return $this->belongsTo(MasterDataItem::class, 'listing_review_status_id');
     }
 
+    public function availabilityStatus(): BelongsTo
+    {
+        return $this->belongsTo(MasterDataItem::class, 'availability_status_id');
+    }
+
     public function media()
     {
         return $this->morphMany(Media::class, 'mediable');

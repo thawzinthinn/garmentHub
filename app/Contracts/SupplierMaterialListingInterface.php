@@ -30,4 +30,16 @@ interface SupplierMaterialListingInterface extends BaseInterface
     public function syncListingDecisionNotifications(int $userId): void;
 
     public function markSupplierListingNotificationsRead(int $userId): int;
+
+    public function syncSupplierWorkflowNotifications(int $userId): void;
+
+    public function syncRelevantNotifications(int $userId): void;
+
+    public function notificationsForUser(int $userId): Collection;
+
+    public function markUserNotificationsRead(int $userId): int;
+
+    public function markNotificationRead(int $userId, int $notificationId): int;
+
+    public function unreadNotificationsCount(int $userId): int;
 }

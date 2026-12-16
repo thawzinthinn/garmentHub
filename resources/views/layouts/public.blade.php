@@ -54,7 +54,7 @@
                 </a>
 
                 {{-- MATERIALS --}}
-                <a href="{{ route('home') }}#materials"
+                <a href="{{ route('materials.public') }}"
                     class="text-sm font-medium text-slate-600 transition hover:text-violet-700">
                     {{ __('Materials') }}
                 </a>
@@ -179,7 +179,7 @@
                             {{ __('Suppliers') }}
                         </a>
 
-                        <a href="{{ route('home') }}#materials"
+                        <a href="{{ route('materials.public') }}"
                             class="rounded-lg px-3 py-2.5 text-sm text-slate-600 hover:bg-violet-50 hover:text-violet-700">
                             {{ __('Materials') }}
                         </a>
@@ -258,6 +258,7 @@
         @yield('content')
     </main>
 
+    @unless (request()->routeIs('supplier.marketplace.public'))
     {{-- FOOTER --}}
     <footer class="bg-slate-950 text-slate-300">
         <div class="mx-auto max-w-7xl px-5 py-14 lg:px-8">
@@ -289,9 +290,9 @@
                     <h3 class="mb-4 text-sm font-bold text-white">{{ __('Explore') }}</h3>
 
                     <ul class="space-y-3 text-sm text-slate-400">
-                        <li><a href="{{ route('home') }}#suppliers"
+                        <li><a href="{{ route('supplier.marketplace.public') }}"
                                 class="hover:text-violet-400">{{ __('Suppliers') }}</a></li>
-                        <li><a href="{{ route('home') }}#materials"
+                        <li><a href="{{ route('materials.public') }}"
                                 class="hover:text-violet-400">{{ __('Materials') }}</a></li>
                         <li><a href="{{ route('home') }}#how-it-works"
                                 class="hover:text-violet-400">{{ __('How It Works') }}</a></li>
@@ -321,6 +322,7 @@
 
         </div>
     </footer>
+    @endunless
 
 </body>
 
