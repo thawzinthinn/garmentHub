@@ -48,6 +48,7 @@ class GarmentHubPermissionSeeder extends Seeder
         'view goods receiving',
         'view inventory',
         'view raw materials',
+        'view finished goods',
         'view products',
         'view manufacturing',
         'view customers',
@@ -63,6 +64,7 @@ class GarmentHubPermissionSeeder extends Seeder
     ];
 
     private const EMPLOYER_PERMISSIONS = [
+        'view employee wages',
         'view goods receiving',
         'view raw materials',
         'view finished goods',

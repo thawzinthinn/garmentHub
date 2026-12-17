@@ -24,4 +24,14 @@ class FinishedGoods extends Common
     {
         return $this->goods->finishedGoodsDataForEmployee((int) auth()->id());
     }
+
+    public function productHistoryForEmployee(int $employeeId, string $productKey): ?array
+    {
+        return $this->goods->productHistoryForEmployee($employeeId, $productKey);
+    }
+
+    public function transferCompletedPlan(int $planId, int $employeeId): void
+    {
+        $this->goods->transferCompletedPlan($planId, $employeeId);
+    }
 }

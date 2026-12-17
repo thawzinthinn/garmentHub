@@ -9,6 +9,7 @@ use Illuminate\Support\Str;
 use App\Services\ProductionPlans;
 use App\Services\RawMaterials;
 use App\Services\ReportsAnalytics;
+use App\Services\AccessRequests;
 
 class DashboardController
 {
@@ -16,7 +17,8 @@ class DashboardController
         private readonly \App\Services\DashboardService $dashboard,
         private readonly ProductionPlans $productionPlans,
         private readonly RawMaterials $rawMaterials,
-        private readonly ReportsAnalytics $reportsAnalytics
+        private readonly ReportsAnalytics $reportsAnalytics,
+        private readonly AccessRequests $accessRequests
     )
     {
     }
@@ -31,11 +33,18 @@ class DashboardController
 
         $user = request()->user();
 
-        if (
-            $user->account_type === 'employee'
-            && !$this->dashboard->employeeHasApprovedBusinessAccess((int) $user->getKey())
-        ) {
-            return view('dashboards.employee-pending');
+        if ($user->account_type === 'employee') {
+            $employeeAccessStatus = $this->dashboard->employeeBusinessAccessStatus((int) $user->getKey());
+
+            if ($employeeAccessStatus !== 'approved') {
+                return view('dashboards.employee-pending', [
+                    'employeeApprovalPending' => true,
+                    'employeeApprovalStatus' => $employeeAccessStatus,
+                    'employeeAvailableBusinessOwners' => in_array($employeeAccessStatus, ['rejected', 'removed'], true)
+                        ? $this->accessRequests->availableBusinessOwnersForEmployee((int) $user->getKey())
+                        : [],
+                ]);
+            }
         }
 
         $platformAdmin = $user->can('manage system permissions');
@@ -83,9 +92,15 @@ class DashboardController
             && Str::beforeLast($roleSlug, '--') === 'employer'
         );
 
+        $isEmployeeWagePage = (
+            $module === 'employee-wages'
+            && request()->user()->account_type === 'employee'
+        );
+
         // Check permission for all other modules.
         abort_unless(
             $isEmployerReportsPreview
+            || $isEmployeeWagePage
             || request()->user()->can($moduleConfig['permission']),
             403
         );
@@ -96,6 +111,9 @@ class DashboardController
 
         // Default view comes from config/dashboard.php.
         $moduleView = $moduleConfig['view'];
+        if ($module === 'finished-goods' && Str::beforeLast($roleSlug, '--') === 'business-owner') {
+            $moduleView = 'business_owner.finished_goods';
+        }
 
         // Default page data.
         $viewData = [
@@ -142,6 +160,10 @@ class DashboardController
                 }, $savedPlans);
         }
 
+        if ($module === 'finished-goods') {
+            $viewData['finishedGoods'] = $this->productionPlans->finishedGoodsForOwner((int) request()->user()->getKey());
+        }
+
         if ($module === 'inventory-overview') {
             $viewData['inventoryOverview'] = $this->rawMaterials->inventoryOverviewForOwner((int) request()->user()->getKey());
         }
@@ -151,7 +173,9 @@ class DashboardController
         }
 
         if ($module === 'raw-materials') {
-            $viewData['materialPlans'] = $this->productionPlans->materialUsageForEmployee((int) request()->user()->getKey());
+            $employeeId = (int) request()->user()->getKey();
+            $viewData['materialPlans'] = $this->productionPlans->materialUsageForEmployee($employeeId);
+            $viewData['materialStockBalances'] = $this->rawMaterials->stockBalancesForEmployee($employeeId);
         }
 
         if ($module === 'daily-reports') {
@@ -184,4 +208,4 @@ class DashboardController
 
 
 
-}
+    }

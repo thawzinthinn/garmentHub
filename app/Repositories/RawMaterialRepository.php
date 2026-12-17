@@ -20,8 +20,11 @@ class RawMaterialRepository extends BaseRepository implements RawMaterialInterfa
         return $this->model->newQuery()
             ->where(function ($query): void {
                 $userId = (int) auth()->id();
-                $query->whereIn('business_owner_id', $this->approvedOwnerIds($userId))
-                    ->orWhere('business_owner_id', $userId);
+                $query->where('business_owner_id', $userId)
+                    ->orWhere(function ($employeeMaterials) use ($userId): void {
+                        $employeeMaterials
+                            ->whereIn('business_owner_id', $this->approvedOwnerIds($userId));
+                    });
             })
             ->orderBy('material_name')
             ->paginate(20);
@@ -29,11 +32,7 @@ class RawMaterialRepository extends BaseRepository implements RawMaterialInterfa
 
     public function stockBalancesForEmployee(int $employeeId): array
     {
-        $materials = $this->model->newQuery()
-            ->where(function ($query) use ($employeeId): void {
-                $query->whereIn('business_owner_id', $this->approvedOwnerIds($employeeId))
-                    ->orWhere('business_owner_id', $employeeId);
-            })
+        $materials = $this->employeeMaterialsQuery($employeeId)
             ->with('measurementUnit:id,unit_symbol,unit_name')
             ->orderBy('material_name')
             ->get();
@@ -61,7 +60,7 @@ class RawMaterialRepository extends BaseRepository implements RawMaterialInterfa
             ->keyBy(fn ($line): string => $line->business_owner_id . ':' . $line->material_catalog_id);
 
         $latestRequests = DB::table('low_stock_material_requests')
-            ->where('employee_id', $employeeId)
+            ->whereIn('raw_material_id', $materials->pluck('id'))
             ->orderByDesc('id')
             ->get(['raw_material_id', 'status'])
             ->unique('raw_material_id')
@@ -206,11 +205,7 @@ class RawMaterialRepository extends BaseRepository implements RawMaterialInterfa
 
     public function stockHistoryForEmployee(int $employeeId, ?int $materialId = null, array $filters = []): array
     {
-        $materials = $this->model->newQuery()
-            ->where(function ($query) use ($employeeId): void {
-                $query->whereIn('business_owner_id', $this->approvedOwnerIds($employeeId))
-                    ->orWhere('business_owner_id', $employeeId);
-            })
+        $materials = $this->employeeMaterialsQuery($employeeId)
             ->with('measurementUnit:id,unit_symbol,unit_name')
             ->orderBy('material_name')
             ->get();
@@ -416,5 +411,17 @@ class RawMaterialRepository extends BaseRepository implements RawMaterialInterfa
             ->where('statuses.key', 'approved')
             ->whereNotNull('access_requests.business_owner_id')
             ->select('access_requests.business_owner_id');
+    }
+
+    private function employeeMaterialsQuery(int $employeeId)
+    {
+        return $this->model->newQuery()
+            ->where(function ($query) use ($employeeId): void {
+                $query->where('business_owner_id', $employeeId)
+                    ->orWhere(function ($employeeMaterials) use ($employeeId): void {
+                        $employeeMaterials
+                            ->whereIn('business_owner_id', $this->approvedOwnerIds($employeeId));
+                    });
+            });
     }
 }

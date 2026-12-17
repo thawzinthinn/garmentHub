@@ -85,6 +85,9 @@ Route::get('/materials', [SupplierMarketplaceController::class, 'materials'])
 
 Route::middleware(['auth', 'verified'])->group(function () {
 
+    Route::post('/employee/join-requests', [AccessRequestController::class, 'requestToJoin'])
+        ->name('employee.join-requests.store');
+
     Route::get('/notifications', [SupplierMaterialListingController::class, 'notificationCenter'])
         ->middleware('share.active.role')
         ->name('notifications.index');
@@ -253,6 +256,9 @@ Route::middleware(['auth', 'resolve.role.dashboard', 'share.active.role'])
             'review',
         ])->whereNumber('accessRequest')->name('access-requests.review');
 
+        Route::delete('/employees/{employee}', [AccessRequestController::class, 'removeEmployee'])
+            ->whereNumber('employee')->name('employees.remove');
+
         Route::get('/production-plans', [ProductionPlanController::class, 'index'])
             ->name('production-plans.index');
 
@@ -274,6 +280,8 @@ Route::middleware(['auth', 'resolve.role.dashboard', 'share.active.role'])
             ->whereNumber('plan')->name('production-plans.progress');
         Route::get('/employee-wages', [WageLedgerController::class, 'index'])
             ->name('employee-wages.index');
+        Route::post('/employee-wages/{entry}/accept', [WageLedgerController::class, 'acceptEntry'])
+            ->whereNumber('entry')->name('employee-wages.accept');
         Route::post('/employee-wages', [WageLedgerController::class, 'store'])
             ->name('employee-wages.store');
         Route::put('/employee-wages/{entry}', [WageLedgerController::class, 'updateEntry'])
@@ -519,7 +527,13 @@ Route::middleware(['auth', 'resolve.role.dashboard', 'share.active.role'])
         Route::get('/low-stock-alerts/{requestId}/marketplace', [LowStockMaterialRequestController::class, 'toMarketplace'])
             ->whereNumber('requestId')->middleware('can:view inventory')->name('low-stock-alerts.marketplace');
         Route::get('/finished-goods', [FinishedGoodsController::class, 'index'])
-            ->middleware('can:view finished goods')->name('finished-goods.index');
+            ->name('finished-goods.index');
+        Route::get('/finished-goods/products/{productKey}', [FinishedGoodsController::class, 'productHistory'])
+            ->name('finished-goods.product-history');
+        Route::post('/finished-goods/{plan}/transfer', [FinishedGoodsController::class, 'transfer'])
+            ->whereNumber('plan')->name('finished-goods.transfer');
+        Route::post('/finished-goods/{plan}/{decision}', [FinishedGoodsController::class, 'respond'])
+            ->whereNumber('plan')->whereIn('decision', ['accept', 'reject'])->name('finished-goods.respond');
 
         Route::get('/{module}', [
             DashboardController::class,

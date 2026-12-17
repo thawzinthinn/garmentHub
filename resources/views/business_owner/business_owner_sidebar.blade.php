@@ -97,6 +97,7 @@
                     {{ __('Employees') }}
                 </span>
             </a>
+
         @endcan
 
         @can('view employee wages')
@@ -150,6 +151,12 @@
                 <span :class="{ 'lg:hidden': sidebarCollapsed }">
                     {{ __('Production Plans') }}
                 </span>
+            </a>
+
+            <a href="{{ $moduleLink('finished-goods') }}" @click="sidebarOpen = false"
+                class="sidebar-link {{ request()->routeIs('role.module') && request()->route('module') === 'finished-goods' ? 'active' : '' }}">
+                <x-icon name="package-check" class="h-[18px] w-[18px] shrink-0" />
+                <span :class="{ 'lg:hidden': sidebarCollapsed }">{{ __('Finished Goods') }}</span>
             </a>
         @endcan
 

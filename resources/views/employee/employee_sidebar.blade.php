@@ -45,6 +45,19 @@
     </nav>
 @endcanany
 
+@if (auth()->user()->account_type === 'employee')
+    <p class="sidebar-label mt-8" :class="{ 'lg:hidden': sidebarCollapsed }">{{ __('Compensation') }}</p>
+    <nav class="space-y-1" aria-label="{{ __('Compensation') }}">
+        <a href="{{ $moduleLink('employee-wages') }}" @click="sidebarOpen = false" @class([
+            'sidebar-link',
+            'sidebar-link-active' => request()->routeIs('role.employee-wages.*') || (request()->routeIs('role.module') && request()->route('module') === 'employee-wages'),
+        ]) :title="sidebarCollapsed ? 'My wages' : null">
+            <x-icon name="wallet" class="h-[18px] w-[18px] shrink-0" />
+            <span :class="{ 'lg:hidden': sidebarCollapsed }">{{ __('My wages') }}</span>
+        </a>
+    </nav>
+@endif
+
 {{-- INVENTORY MANAGEMENT --}}
 
 @canany([

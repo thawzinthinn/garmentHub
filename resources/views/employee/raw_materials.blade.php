@@ -1,13 +1,38 @@
 @extends('layouts.app')
 
-@section('title', 'Assigned Raw Materials')
+@section('title', 'Raw Materials')
 
 @section('content')
     <div class="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
-        <div><p class="text-sm font-medium text-purple-700">Production / Materials</p><h1 class="mt-1 text-2xl font-bold text-slate-900">Assigned Raw Materials</h1><p class="mt-1 text-sm text-slate-500">View materials required for your production plans and record what you use each day.</p></div>
+        <div><p class="text-sm font-medium text-purple-700">Inventory Management</p><h1 class="mt-1 text-2xl font-bold text-slate-900">Raw Materials</h1><p class="mt-1 text-sm text-slate-500">View your approved business inventory, review stock movements, and track materials used on your production plans.</p></div>
 
         @if (session('status'))<div class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{{ session('status') }}</div>@endif
         @if ($errors->any())<div class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">{{ $errors->first() }}</div>@endif
+
+        <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <div class="border-b border-slate-100 px-5 py-4">
+                <h2 class="font-semibold text-slate-900">Available business inventory</h2>
+                <p class="mt-1 text-sm text-slate-500">Current stock for materials belonging to your approved business.</p>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full min-w-[760px] text-left text-sm">
+                    <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500"><tr><th class="px-5 py-3">Material</th><th class="px-5 py-3">Current stock</th><th class="px-5 py-3">Last received</th><th class="px-5 py-3">Status</th><th class="px-5 py-3 text-right">Details</th></tr></thead>
+                    <tbody class="divide-y divide-slate-100">
+                        @forelse (($materialStockBalances ?? []) as $stock)
+                            <tr>
+                                <td class="px-5 py-4"><p class="font-semibold text-slate-900">{{ $stock['name'] }}</p><p class="mt-0.5 text-xs text-slate-500">{{ $stock['code'] }}</p></td>
+                                <td class="px-5 py-4 font-semibold tabular-nums text-slate-900">{{ number_format($stock['total_stock'], 3) }} {{ $stock['unit'] }}</td>
+                                <td class="px-5 py-4 text-slate-600">{{ $stock['last_received_at'] ? \Illuminate\Support\Carbon::parse($stock['last_received_at'], 'UTC')->timezone('Asia/Yangon')->format('M j, Y') : 'No receipt yet' }}</td>
+                                <td class="px-5 py-4">@if ((float) $stock['total_stock'] <= 0)<span class="rounded-full bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700">Out of stock</span>@elseif ($stock['is_low_stock'])<span class="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700">Low stock</span>@else<span class="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">In stock</span>@endif</td>
+                                <td class="px-5 py-4"><div class="flex justify-end gap-2"><a href="{{ route('role.raw-materials.history', ['roleSlug' => request()->route('roleSlug'), 'material' => $stock['id']]) }}" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">Stock history</a>@if ($stock['is_low_stock'])<a href="{{ route('role.raw-materials.request.create', ['roleSlug' => request()->route('roleSlug'), 'material' => $stock['id']]) }}" class="rounded-lg bg-violet-700 px-3 py-2 text-xs font-semibold text-white hover:bg-violet-800">Request stock</a>@endif</div></td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="5" class="px-5 py-12 text-center"><p class="font-semibold text-slate-800">No raw materials in business inventory</p><p class="mt-1 text-sm text-slate-500">Materials will appear here after the business owner adds inventory.</p></td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </section>
 
         @forelse (($materialPlans ?? []) as $plan)
             <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">

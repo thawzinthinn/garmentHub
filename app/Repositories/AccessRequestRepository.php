@@ -117,6 +117,25 @@ class AccessRequestRepository extends BaseRepository implements AccessRequestInt
             ->all();
     }
 
+    public function availableBusinessOwnersForEmployee(int $employeeId): array
+    {
+        $requestedOwnerIds = DB::table('business_access_requests as requests')
+            ->leftJoin('businesses', 'businesses.id', '=', 'requests.business_id')
+            ->where('requests.user_id', $employeeId)
+            ->get(['requests.business_owner_id', 'businesses.owner_user_id'])
+            ->flatMap(fn (object $request): array => array_filter([
+                $request->business_owner_id ? (int) $request->business_owner_id : null,
+                $request->owner_user_id ? (int) $request->owner_user_id : null,
+            ]))
+            ->unique()
+            ->all();
+
+        return array_values(array_filter(
+            $this->businessesForEmployeeRegistration(),
+            fn (array $business): bool => ! \in_array($business['id'], $requestedOwnerIds, true)
+        ));
+    }
+
     public function createEmployeeRegistrationRequest(int $userId, int $businessOwnerId): void
     {
         $ownerExists = DB::table('users as owners')
@@ -127,6 +146,20 @@ class AccessRequestRepository extends BaseRepository implements AccessRequestInt
             })
             ->exists();
         abort_unless($ownerExists, 422, 'The selected business owner is not available for employee registration.');
+
+        $alreadyRequested = DB::table('business_access_requests as requests')
+            ->leftJoin('businesses as requested_business', 'requested_business.id', '=', 'requests.business_id')
+            ->where('requests.user_id', $userId)
+            ->where(fn ($query) => $query
+                ->where('requests.business_owner_id', $businessOwnerId)
+                ->orWhere('requested_business.owner_user_id', $businessOwnerId))
+            ->exists();
+
+        if ($alreadyRequested) {
+            throw ValidationException::withMessages([
+                'business_owner_id' => 'You already have a join request with this business owner.',
+            ]);
+        }
 
         $businessId = DB::table('businesses')
             ->where('owner_user_id', $businessOwnerId)
@@ -160,11 +193,11 @@ class AccessRequestRepository extends BaseRepository implements AccessRequestInt
         ]);
     }
 
-    public function reviewRequest(int $requestId, int $ownerUserId, string $decision): void
+    public function reviewRequest(int $requestId, int $ownerUserId, string $decision): array
     {
         abort_unless(in_array($decision, ['approved', 'rejected'], true), 422);
 
-        DB::transaction(function () use ($requestId, $ownerUserId, $decision): void {
+        return DB::transaction(function () use ($requestId, $ownerUserId, $decision): array {
             $accessRequest = DB::table('business_access_requests as requests')
                 ->leftJoin('businesses', 'businesses.id', '=', 'requests.business_id')
                 ->where('requests.id', $requestId)
@@ -172,7 +205,7 @@ class AccessRequestRepository extends BaseRepository implements AccessRequestInt
                     ->where('requests.business_owner_id', $ownerUserId)
                     ->orWhere('businesses.owner_user_id', $ownerUserId))
                 ->lockForUpdate()
-                ->select('requests.*')
+                ->select('requests.*', 'businesses.business_name')
                 ->first();
 
             abort_unless($accessRequest, 404);
@@ -245,6 +278,76 @@ class AccessRequestRepository extends BaseRepository implements AccessRequestInt
                 'reviewed_at' => now(),
                 'updated_at' => now(),
             ]);
+
+            $employee = DB::table('users')
+                ->where('id', $accessRequest->user_id)
+                ->first(['email', 'first_name', 'middle_name', 'last_name']);
+            $businessOwner = DB::table('users')
+                ->where('id', $ownerUserId)
+                ->first(['first_name', 'middle_name', 'last_name']);
+
+            abort_unless(
+                $employee !== null && $employee->email !== null && $employee->email !== '',
+                500,
+                'The employee email address is not available.'
+            );
+            abort_unless($businessOwner !== null, 500, 'The business owner account is not available.');
+
+            $businessOwnerName = trim(implode(' ', array_filter([
+                $businessOwner->first_name,
+                $businessOwner->middle_name,
+                $businessOwner->last_name,
+            ])));
+
+            return [
+                'employee_email' => $employee->email,
+                'employee_name' => trim(implode(' ', array_filter([
+                    $employee->first_name,
+                    $employee->middle_name,
+                    $employee->last_name,
+                ]))),
+                'business_owner_name' => $businessOwnerName ?: 'the business owner',
+                'business_name' => $accessRequest->business_name,
+                'decision' => $decision,
+            ];
+        });
+    }
+
+    public function removeEmployee(int $employeeId, int $ownerUserId): void
+    {
+        DB::transaction(function () use ($employeeId, $ownerUserId): void {
+            $approvedStatusId = DB::table('master_data_items as items')
+                ->join('master_data_categories as categories', 'categories.id', '=', 'items.master_data_category_id')
+                ->where('categories.key', 'status')->where('items.key', 'approved')->value('items.id');
+            $rejectedStatusId = DB::table('master_data_items as items')
+                ->join('master_data_categories as categories', 'categories.id', '=', 'items.master_data_category_id')
+                ->where('categories.key', 'status')->where('items.key', 'rejected')->value('items.id');
+
+            abort_unless($approvedStatusId && $rejectedStatusId, 500, 'Employee access status is not configured.');
+
+            $requestIds = DB::table('business_access_requests')
+                ->where('user_id', $employeeId)
+                ->where('business_owner_id', $ownerUserId)
+                ->where('request_status_id', $approvedStatusId)
+                ->whereIn('requested_business_role_id', function ($query): void {
+                    $query->select('id')->from('roles')->where('name', 'employer')->where('guard_name', 'web');
+                })
+                ->lockForUpdate()
+                ->pluck('id');
+
+            abort_if($requestIds->isEmpty(), 404);
+
+            DB::table('business_access_requests')->whereIn('id', $requestIds)->update([
+                'request_status_id' => $rejectedStatusId,
+                'request_reason' => 'Access removed by business owner.',
+                'reviewed_by' => $ownerUserId,
+                'reviewed_at' => now(),
+                'updated_at' => now(),
+            ]);
+
+            DB::table('business_memberships')->whereIn('id', function ($query) use ($requestIds): void {
+                $query->select('membership_id')->from('business_access_requests')->whereIn('id', $requestIds)->whereNotNull('membership_id');
+            })->update(['left_at' => now(), 'updated_at' => now()]);
         });
     }
 

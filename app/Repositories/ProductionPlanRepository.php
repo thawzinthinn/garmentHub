@@ -127,9 +127,23 @@ class ProductionPlanRepository extends BaseRepository implements ProductionPlanI
                     'product_id' => null,
                     'variant_id' => null,
                     'product_name' => trim((string) $data['product_name']),
-                    'product_variant_label' => null,
+                    'product_variant_label' => implode(' · ', array_filter([
+                        ! empty($data['product_size']) ? 'Size: ' . trim($data['product_size']) : null,
+                        ! empty($data['product_color']) ? 'Color: ' . trim($data['product_color']) : null,
+                    ])),
                 ];
-            $materials = $this->materialSnapshots($ownerUserId, $data['materials'] ?? []);
+            $configurationMaterials = collect($data['configurations'] ?? [])->flatMap(function (array $configuration): array {
+                return collect($configuration['materials'] ?? [])->map(fn (array $material): array => $material + [
+                    'product_size' => $configuration['size'] ?? null,
+                    'product_color' => $configuration['color'] ?? null,
+                ])->all();
+            })->all();
+            $materials = $this->materialSnapshots($ownerUserId, $configurationMaterials);
+            foreach ($materials as $index => &$materialSnapshot) {
+                $materialSnapshot['size'] = $configurationMaterials[$index]['product_size'] ?: null;
+                $materialSnapshot['color'] = $configurationMaterials[$index]['product_color'] ?: null;
+            }
+            unset($materialSnapshot);
 
             return $this->model->newQuery()->create([
                 'business_owner_id' => $ownerUserId,
@@ -139,7 +153,7 @@ class ProductionPlanRepository extends BaseRepository implements ProductionPlanI
                 'product_id' => $product['product_id'],
                 'variant_id' => $product['variant_id'],
                 'product_variant_label' => $product['product_variant_label'],
-                'quantity' => $data['quantity'],
+                'quantity' => collect($data['configurations'] ?? [])->sum(fn (array $configuration): int => (int) $configuration['quantity']),
                 'priority' => $data['priority'],
                 'start_date' => $data['start_date'],
                 'expected_completion_date' => $data['expected_completion_date'],
@@ -248,6 +262,60 @@ class ProductionPlanRepository extends BaseRepository implements ProductionPlanI
     public function plansForOwner(int $ownerUserId): array
     {
         return $this->planQuery()->where('plans.business_owner_id', $ownerUserId)->latest('plans.created_at')->get()->map(fn ($plan) => $this->formatPlan($plan))->all();
+    }
+
+    public function finishedGoodsForOwner(int $ownerUserId): array
+    {
+        return DB::table('assigned_production_plans as plans')
+            ->join('production_plan_daily_outputs as outputs', 'outputs.production_plan_id', '=', 'plans.id')
+            ->join('users as employees', 'employees.id', '=', 'plans.employee_id')
+            ->where('plans.business_owner_id', $ownerUserId)
+            ->where('plans.status', 'completed')
+            ->whereNotNull('plans.finished_goods_transferred_at')
+            ->groupBy('plans.id', 'plans.plan_number', 'plans.product_name', 'plans.product_variant_label', 'plans.finished_goods_transfer_status', 'employees.first_name', 'employees.middle_name', 'employees.last_name')
+            ->orderByDesc(DB::raw('MAX(outputs.work_date)'))
+            ->get([
+                'plans.id', 'plans.plan_number', 'plans.product_name', 'plans.product_variant_label',
+                'plans.finished_goods_transfer_status',
+                'employees.first_name', 'employees.middle_name', 'employees.last_name',
+            ])
+            ->map(function ($transfer): array {
+                $totals = DB::table('production_plan_daily_outputs')->where('production_plan_id', $transfer->id)
+                    ->selectRaw('SUM(quantity_completed) as quantity, MAX(work_date) as work_date')->first();
+
+                return [
+                    'id' => (int) $transfer->id,
+                    'work_date' => (string) $totals->work_date,
+                    'quantity' => (int) $totals->quantity,
+                    'plan_number' => $transfer->plan_number,
+                    'product' => $transfer->product_name,
+                    'variant' => $transfer->product_variant_label,
+                    'status' => $transfer->finished_goods_transfer_status ?: 'pending',
+                    'employee' => trim(implode(' ', array_filter([$transfer->first_name, $transfer->middle_name, $transfer->last_name]))),
+                ];
+            })->all();
+    }
+
+    public function respondToFinishedGoodsTransfer(int $planId, int $ownerUserId, string $decision): void
+    {
+        if (! in_array($decision, ['accepted', 'rejected'], true)) {
+            throw ValidationException::withMessages(['decision' => 'Choose accept or reject for this transfer.']);
+        }
+
+        DB::transaction(function () use ($planId, $ownerUserId, $decision): void {
+            $plan = DB::table('assigned_production_plans')->where('id', $planId)
+                ->where('business_owner_id', $ownerUserId)->lockForUpdate()->first();
+            abort_unless($plan && $plan->finished_goods_transferred_at !== null, 404);
+
+            if ($plan->finished_goods_transfer_status !== 'pending') {
+                throw ValidationException::withMessages(['decision' => 'This finished goods transfer has already been reviewed.']);
+            }
+
+            DB::table('assigned_production_plans')->where('id', $planId)->update([
+                'finished_goods_transfer_status' => $decision,
+                'updated_at' => now(),
+            ]);
+        });
     }
 
     public function plansForEmployee(int $employeeId): array

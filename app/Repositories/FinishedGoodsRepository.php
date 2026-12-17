@@ -4,6 +4,7 @@ namespace App\Repositories;
 
 use App\Contracts\FinishedGoodsInterface;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class FinishedGoodsRepository extends BaseRepository implements FinishedGoodsInterface
 {
@@ -17,6 +18,30 @@ class FinishedGoodsRepository extends BaseRepository implements FinishedGoodsInt
         // The base controller calls getIndexData() for the employee-scoped
         // stock and history; keep this generic cache payload empty.
         return collect();
+    }
+
+    public function transferCompletedPlan(int $planId, int $employeeId): void
+    {
+        DB::transaction(function () use ($planId, $employeeId): void {
+            $plan = DB::table('assigned_production_plans')->where('id', $planId)
+                ->where('employee_id', $employeeId)->lockForUpdate()->first();
+            abort_unless($plan, 404);
+
+            $completedQuantity = (int) DB::table('production_plan_daily_outputs')
+                ->where('production_plan_id', $planId)->sum('quantity_completed');
+            if ($plan->status !== 'completed' || $completedQuantity < (int) $plan->quantity) {
+                throw ValidationException::withMessages(['transfer' => 'Only a fully completed production plan can be transferred.']);
+            }
+            if ($plan->finished_goods_transferred_at !== null) {
+                throw ValidationException::withMessages(['transfer' => 'This production plan has already been transferred to the business owner.']);
+            }
+
+            DB::table('assigned_production_plans')->where('id', $planId)->update([
+                'finished_goods_transferred_at' => now(),
+                'finished_goods_transfer_status' => 'pending',
+                'updated_at' => now(),
+            ]);
+        });
     }
 
     public function finishedGoodsDataForEmployee(int $employeeId): array
@@ -104,6 +129,7 @@ class FinishedGoodsRepository extends BaseRepository implements FinishedGoodsInt
 
             $movements[] = [
                 'id' => (int) $output->id,
+                'production_plan_id' => (int) $output->production_plan_id,
                 'product_key' => $key,
                 'product_name' => $output->product_name,
                 'variant' => $output->product_variant_label,
@@ -139,6 +165,18 @@ class FinishedGoodsRepository extends BaseRepository implements FinishedGoodsInt
                 'receipt_count' => collect($movements)->where('status', 'received')->count(),
             ],
             'roleSlug' => (string) request()->route('roleSlug'),
+        ];
+    }
+
+    public function productHistoryForEmployee(int $employeeId, string $productKey): ?array
+    {
+        $data = $this->finishedGoodsDataForEmployee($employeeId);
+        $product = collect($data['products'])->firstWhere('key', $productKey);
+        if (!$product) return null;
+        return [
+            'product' => $product,
+            'records' => collect($data['history'])->where('product_key', $productKey)->values(),
+            'roleSlug' => $data['roleSlug'],
         ];
     }
 

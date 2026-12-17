@@ -403,21 +403,35 @@ class DamageReplacementRepository implements DamageReplacementInterface
             ->join('rfqs as employee_rfqs', 'employee_rfqs.id', '=', 'employee_recipients.rfq_id')
             ->leftJoin('businesses as employee_businesses', 'employee_businesses.id', '=', 'employee_rfqs.business_id')
             ->where(function ($scope) use ($employeeId): void {
-                // The employee who inspected and reported this damaged receipt must be able
-                // to receive its replacement, even for owner-only RFQs with no business join.
-                $scope->where('receipts.received_by', $employeeId)
+                $scope->where(function ($ownHistory) use ($employeeId): void {
+                    $ownHistory->where('receipts.received_by', $employeeId)
+                        ->whereNotExists(function ($assignments): void {
+                            $assignments->selectRaw('1')
+                                ->from('employee_task_assignments')
+                                ->whereColumn('employee_task_assignments.task_id', 'deliveries.id')
+                                ->where('employee_task_assignments.task_type', 'replacement_delivery');
+                        });
+                })
                     ->orWhereExists(function ($query) use ($employeeId): void {
                         $query->selectRaw('1')
-                            ->from('business_access_requests as access_requests')
-                            ->join('master_data_items as statuses', 'statuses.id', '=', 'access_requests.request_status_id')
-                            ->join('master_data_categories as categories', 'categories.id', '=', 'statuses.master_data_category_id')
-                            ->where('access_requests.user_id', $employeeId)
-                            ->where('categories.key', 'status')
-                            ->where('statuses.key', 'approved')
-                            ->where(function ($membership): void {
-                                $membership->whereColumn('access_requests.business_id', 'employee_rfqs.business_id')
-                                    ->orWhereColumn('access_requests.business_owner_id', 'employee_businesses.owner_user_id')
-                                    ->orWhereColumn('access_requests.business_owner_id', 'employee_rfqs.created_by');
+                            ->from('employee_task_assignments as assignments')
+                            ->whereColumn('assignments.task_id', 'deliveries.id')
+                            ->whereColumn('assignments.business_owner_id', 'deliveries.business_owner_id')
+                            ->where('assignments.task_type', 'replacement_delivery')
+                            ->where('assignments.employee_id', $employeeId)
+                            ->whereExists(function ($membership) use ($employeeId): void {
+                                $membership->selectRaw('1')
+                                    ->from('business_access_requests as access_requests')
+                                    ->join('master_data_items as statuses', 'statuses.id', '=', 'access_requests.request_status_id')
+                                    ->join('master_data_categories as categories', 'categories.id', '=', 'statuses.master_data_category_id')
+                                    ->where('access_requests.user_id', $employeeId)
+                                    ->where('categories.key', 'status')
+                                    ->where('statuses.key', 'approved')
+                                    ->where(function ($business) {
+                                        $business->whereColumn('access_requests.business_id', 'employee_rfqs.business_id')
+                                            ->orWhereColumn('access_requests.business_owner_id', 'employee_businesses.owner_user_id')
+                                            ->orWhereColumn('access_requests.business_owner_id', 'employee_rfqs.created_by');
+                                    });
                             });
                     });
             });
