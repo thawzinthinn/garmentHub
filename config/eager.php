@@ -99,7 +99,7 @@ return [
         'material' => ['label' => 'material_name'],
         'colors' => ['label' => 'color_name'],
         'eager_load' => [
-            'supplierProfile:id,user_id,supplier_name,supplier_code',
+            'supplierProfile:id,user_id,supplier_name,supplier_code,description',
             'material:id,material_category_id,measurement_unit_id,material_name,material_code,description',
             'colors:id,color_name,color_code',
             'media:id,mediable_id,mediable_type,url,original_filename,mime_type,size,uploaded_at',

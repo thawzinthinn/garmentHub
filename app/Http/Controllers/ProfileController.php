@@ -198,6 +198,20 @@ class ProfileController extends Controller
 
         $request->user()->save();
 
+        if ($request->filled('supplier_name') && $request->user()->hasRole('Supplier')) {
+            $supplierProfile = DB::table('supplier_profiles')
+                ->where('user_id', $request->user()->id);
+
+            if ($supplierProfile->exists()) {
+                $validated = $request->validated();
+                $supplierProfile->update([
+                    'supplier_name' => $validated['supplier_name'],
+                    'description' => $validated['description'] ?? null,
+                    'updated_at' => now(),
+                ]);
+            }
+        }
+
         return Redirect::to($this->profileUrl($roleSlug))->with('status', 'profile-updated');
     }
 

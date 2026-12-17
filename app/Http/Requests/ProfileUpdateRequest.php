@@ -31,6 +31,8 @@ class ProfileUpdateRequest extends FormRequest
                 'max:30',
                 Rule::unique(User::class, 'phone')->ignore($this->user()->id),
             ],
+            'supplier_name' => ['sometimes', 'required', 'string', 'max:180'],
+            'description' => ['sometimes', 'nullable', 'string'],
         ];
     }
 }

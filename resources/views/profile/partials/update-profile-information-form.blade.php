@@ -1,73 +1,98 @@
 <section>
-    <header>
-        <h2 class="text-lg font-medium text-gray-900">
-            {{ __('Profile Information') }}
-        </h2>
-
-        <p class="mt-1 text-sm text-gray-600">
-            {{ __("Update your name, phone number, and email address.") }}
-        </p>
-    </header>
+    <div class="mb-6 flex items-center gap-3">
+        <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-violet-50 text-violet-700">
+            <x-icon name="user-round" class="h-5 w-5" />
+        </span>
+        <div>
+            <h2 class="text-lg font-semibold text-slate-900">{{ __('Profile information') }}</h2>
+            <p class="mt-1 text-sm text-slate-500">{{ __('Update your personal and role information.') }}</p>
+        </div>
+    </div>
 
     <form id="send-verification" method="post" action="{{ route('verification.send') }}">
         @csrf
     </form>
 
-    <form method="post" action="{{ ($roleDashboard ?? false) ? route('role.profile.update', ['roleSlug' => $roleSlugs[$activeRole->id]]) : route('profile.update') }}" class="mt-6 space-y-5">
+    <form method="post" action="{{ ($roleDashboard ?? false) ? route('role.profile.update', ['roleSlug' => $roleSlugs[$activeRole->id]]) : route('profile.update') }}" class="space-y-6">
         @csrf
         @method('patch')
 
-        <div class="grid gap-5 sm:grid-cols-2">
+        <div class="grid gap-5 md:grid-cols-2">
             <div>
-                <x-input-label for="name" :value="__('Name')" />
-                <x-text-input id="name" name="name" type="text" class="mt-1 block w-full" :value="old('name', $user->name)" required autofocus autocomplete="name" />
+                <label for="name" class="field-label">{{ __('Full name') }}</label>
+                <input id="name" name="name" type="text" value="{{ old('name', $user->name) }}" required autofocus autocomplete="name" class="input-control">
                 <x-input-error class="mt-2" :messages="$errors->get('name')" />
             </div>
 
             <div>
-                <x-input-label for="phone" :value="__('Phone Number')" />
-                <x-text-input id="phone" name="phone" type="tel" class="mt-1 block w-full" :value="old('phone', $user->phone)" autocomplete="tel" inputmode="tel" maxlength="30" placeholder="+95 9..." />
-                <p class="mt-1 text-xs text-gray-500">{{ __('Include your country code if applicable.') }}</p>
+                <label for="phone" class="field-label">{{ __('Phone number') }}</label>
+                <input id="phone" name="phone" type="tel" value="{{ old('phone', $user->phone) }}" autocomplete="tel" inputmode="tel" maxlength="30" placeholder="+95 9..." class="input-control">
+                <p class="mt-1 text-xs text-slate-500">{{ __('Include your country code if applicable.') }}</p>
                 <x-input-error class="mt-2" :messages="$errors->get('phone')" />
             </div>
         </div>
 
         <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" name="email" type="email" class="mt-1 block w-full" :value="old('email', $user->email)" required autocomplete="username" />
+            <label for="email" class="field-label">{{ __('Email address') }}</label>
+            <input id="email" name="email" type="email" value="{{ old('email', $user->email) }}" required autocomplete="username" class="input-control">
             <x-input-error class="mt-2" :messages="$errors->get('email')" />
 
             @if ($user instanceof \Illuminate\Contracts\Auth\MustVerifyEmail && ! $user->hasVerifiedEmail())
-                <div>
-                    <p class="text-sm mt-2 text-gray-800">
-                        {{ __('Your email address is unverified.') }}
+                <p class="mt-2 text-sm text-slate-700">
+                    {{ __('Your email address is unverified.') }}
+                    <button form="send-verification" class="ml-1 font-medium text-violet-700 hover:text-violet-900">
+                        {{ __('Send verification email') }}
+                    </button>
+                </p>
+            @endif
+        </div>
 
-                        <button form="send-verification" class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
-                            {{ __('Click here to re-send the verification email.') }}
-                        </button>
-                    </p>
-
-                    @if (session('status') === 'verification-link-sent')
-                        <p class="mt-2 font-medium text-sm text-green-600">
-                            {{ __('A new verification link has been sent to your email address.') }}
-                        </p>
-                    @endif
+        @if ($isSupplier && $supplierProfile)
+            <div class="border-t border-slate-200 pt-6">
+                <div class="mb-5 flex items-center gap-3">
+                    <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-700">
+                        <x-icon name="building-2" class="h-5 w-5" />
+                    </span>
+                    <div>
+                        <h3 class="text-base font-semibold text-slate-900">{{ __('Supplier information') }}</h3>
+                        <p class="mt-1 text-sm text-slate-500">{{ __('Manage the details shown in your supplier profile.') }}</p>
+                    </div>
                 </div>
-            @endif
+
+                <div class="grid gap-5 md:grid-cols-2">
+                    <div>
+                        <label for="supplier_name" class="field-label">{{ __('Supplier name') }}</label>
+                        <input id="supplier_name" name="supplier_name" type="text" value="{{ old('supplier_name', $supplierProfile->supplier_name) }}" required maxlength="180" class="input-control">
+                        <x-input-error class="mt-2" :messages="$errors->get('supplier_name')" />
+                    </div>
+
+                    <div>
+                        <label for="supplier_code" class="field-label">{{ __('Supplier code') }}</label>
+                        <input id="supplier_code" type="text" value="{{ $supplierProfile->supplier_code }}" readonly class="input-control bg-slate-50 text-slate-500">
+                        <p class="mt-1 text-xs text-slate-500">{{ __('Generated by the system and cannot be changed.') }}</p>
+                    </div>
+                </div>
+
+                <div class="mt-5">
+                    <label for="supplier_status" class="field-label">{{ __('Supplier status') }}</label>
+                    <input id="supplier_status" type="text" value="{{ $supplierProfile->status_label ?? 'Not specified' }}" readonly class="input-control bg-slate-50 text-slate-500">
+                    <p class="mt-1 text-xs text-slate-500">{{ __('Managed by the system.') }}</p>
+                </div>
+
+                <div class="mt-5">
+                    <label for="description" class="field-label">{{ __('Description') }}</label>
+                    <textarea id="description" name="description" rows="4" class="input-control resize-y">{{ old('description', $supplierProfile->description) }}</textarea>
+                    <x-input-error class="mt-2" :messages="$errors->get('description')" />
+                </div>
+            </div>
+        @endif
+
+        <div class="flex items-center justify-end border-t border-slate-200 pt-5">
+            <button type="submit" class="btn-primary min-w-36">{{ __('Save changes') }}</button>
         </div>
 
-        <div class="flex items-center gap-4">
-            <x-primary-button>{{ __('Save') }}</x-primary-button>
-
-            @if (session('status') === 'profile-updated')
-                <p
-                    x-data="{ show: true }"
-                    x-show="show"
-                    x-transition
-                    x-init="setTimeout(() => show = false, 2000)"
-                    class="text-sm text-gray-600"
-                >{{ __('Saved.') }}</p>
-            @endif
-        </div>
+        @if (session('status') === 'profile-updated')
+            <p x-data="{ show: true }" x-show="show" x-init="setTimeout(() => show = false, 2500)" class="text-right text-sm font-medium text-emerald-700">{{ __('Changes saved successfully.') }}</p>
+        @endif
     </form>
 </section>

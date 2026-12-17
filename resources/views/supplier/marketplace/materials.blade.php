@@ -57,6 +57,15 @@
                                     @endforeach
                                 </div>
                             @endif
+                            @if ($marketplaceRoleSlug)
+                                <a href="{{ route('supplier.marketplace.index', ['roleSlug' => $marketplaceRoleSlug, 'add_material' => $listing->id]) }}" class="mt-5 flex w-full items-center justify-center rounded-xl bg-[#51000E] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#6b0012] focus:outline-none focus:ring-2 focus:ring-[#51000E] focus:ring-offset-2">
+                                    {{ __('Add to RFQ Cart') }}
+                                </a>
+                            @elseif (!auth()->check())
+                                <a href="{{ route('login') }}" class="mt-5 flex w-full items-center justify-center rounded-xl border border-[#51000E] px-4 py-3 text-sm font-semibold text-[#51000E] transition hover:bg-rose-50 focus:outline-none focus:ring-2 focus:ring-[#51000E] focus:ring-offset-2">
+                                    {{ __('Sign in to request a quote') }}
+                                </a>
+                            @endif
                         </div>
                     </article>
                 @empty

@@ -51,7 +51,13 @@ class SupplierMarketplaceRepository extends BaseRepository implements SupplierMa
     public function publicSupplierProfiles(?string $search = null)
     {
         return SupplierProfile::query()
-            ->with('user.media')
+            ->with([
+                'user.media',
+                'user.addresses' => fn ($addresses) => $addresses
+                    ->with(['country', 'state', 'district', 'township', 'ward', 'street'])
+                    ->orderByDesc('is_default')
+                    ->latest(),
+            ])
             ->whereHas('status', fn ($status) => $status->where('key', 'active'))
             ->withCount(['materialListings as material_listings_count' => fn ($listings) =>
                 $listings->whereDoesntHave('reviewStatus', fn ($status) => $status->where('key', 'rejected'))

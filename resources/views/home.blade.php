@@ -150,8 +150,9 @@
             }
 
             #gh-home .gh-button-primary {
-                background: var(--gh-plum);
-                color: #fff;
+                border-color: #51000E;
+                background: #51000E;
+                color: white;
             }
 
             #gh-home .gh-button-primary:hover {
@@ -161,14 +162,14 @@
             }
 
             #gh-home .gh-button-outline {
-                border-color: rgba(81, 0, 14, .32);
-                background: transparent;
-                color: var(--gh-plum);
+                border-color: #51000E;
+                background: #51000E;
+                color: white;
             }
 
             #gh-home .gh-button-outline:hover {
-                border-color: var(--gh-plum);
-                background: var(--gh-plum);
+                border-color: #51000E;
+                background: #51000E;
                 color: white;
             }
 
@@ -360,7 +361,7 @@
             /* SUPPLIERS */
 
             #gh-home .gh-suppliers {
-                padding: 105px 0;
+                padding: 64px 0;
                 background: var(--gh-lilac-light);
             }
 
@@ -400,7 +401,7 @@
                 padding: 0 20px;
                 border: 0;
                 border-radius: 3px;
-                background: var(--gh-plum);
+                background: #51000E;
                 color: white;
                 cursor: pointer;
                 font-size: 12px;
@@ -464,12 +465,12 @@
                 gap: 7px;
                 padding: 0 16px;
                 border-radius: 8px;
-                background: var(--gh-purple);
+                background: #51000E;
                 transition: background .2s ease;
             }
 
             #gh-home .gh-supplier-search-form button:hover {
-                background: var(--gh-plum);
+                background: #51000E;
             }
 
             #gh-home .gh-supplier-search-form button svg {
@@ -580,7 +581,7 @@
             /* MATERIALS */
 
             #gh-home .gh-materials {
-                padding: 105px 0;
+                padding: 64px 0;
                 background: white;
             }
 
@@ -588,7 +589,7 @@
                 display: grid;
                 grid-template-columns: repeat(3, 1fr);
                 gap: 25px;
-                margin-top: 47px;
+                margin-top: 32px;
             }
 
             #gh-home .gh-material-card {
@@ -906,7 +907,7 @@
                 #gh-home .gh-materials,
                 #gh-home .gh-workflow,
                 #gh-home .gh-about {
-                    padding: 72px 0;
+                    padding: 48px 0;
                 }
 
                 #gh-home .gh-section-top {
@@ -931,7 +932,7 @@
                 #gh-home .gh-material-grid {
                     grid-template-columns: 1fr;
                     gap: 35px;
-                    margin-top: 35px;
+                    margin-top: 28px;
                 }
 
                 #gh-home .gh-material-image-wrap img {

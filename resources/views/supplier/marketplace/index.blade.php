@@ -137,58 +137,73 @@
             <div class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
                 <template x-for="supplier in suppliers" :key="supplier.id">
                     <article
-                        class="marketplace-card overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+                        class="marketplace-card group flex h-full flex-col overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:border-violet-200 hover:shadow-xl hover:shadow-violet-950/[0.08]">
 
-                        <div class="px-5 pt-5">
-                            <div
-                                class="flex h-16 w-16 items-center justify-center overflow-hidden rounded-full border border-slate-200 bg-slate-50 text-lg font-bold text-purple-700">
-                                <template x-if="supplier.image">
-                                    <img :src="supplier.image" :alt="supplier.name" class="h-full w-full object-cover">
-                                </template>
-                                <template x-if="!supplier.image">
-                                    <span x-text="supplier.initials"></span>
-                                </template>
+                        <div class="relative isolate overflow-hidden bg-gradient-to-br from-violet-50 via-white to-indigo-50 px-6 py-6">
+                            <div class="pointer-events-none absolute -right-10 -top-14 -z-10 h-40 w-40 rounded-full bg-violet-200/40 blur-3xl"></div>
+                            <div class="pointer-events-none absolute -bottom-16 left-1/3 -z-10 h-32 w-32 rounded-full bg-indigo-200/30 blur-3xl"></div>
+                            <div class="flex items-center gap-4">
+                                <div
+                                    class="flex h-[4.5rem] w-[4.5rem] shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-white bg-white text-lg font-bold text-violet-700 shadow-md shadow-violet-900/10 ring-1 ring-violet-100">
+                                    <template x-if="supplier.image">
+                                        <img :src="supplier.image" :alt="supplier.name" class="h-full w-full object-cover">
+                                    </template>
+                                    <template x-if="!supplier.image">
+                                        <span class="bg-gradient-to-br from-violet-50 to-indigo-100 px-2 py-5" x-text="supplier.initials"></span>
+                                    </template>
+                                </div>
+                                <div class="min-w-0 flex-1">
+                                    <span class="inline-flex items-center gap-1.5 rounded-full border border-violet-100 bg-white/80 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-violet-700">
+                                        <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+                                        Supplier
+                                    </span>
+                                    <h3 class="mt-2 truncate text-lg font-bold tracking-tight text-slate-900" x-text="supplier.name"></h3>
+                                    <p class="mt-1 flex min-w-0 items-center gap-1.5 truncate text-sm text-slate-500">
+                                        <svg class="h-3.5 w-3.5 shrink-0 text-slate-400" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                            <path d="M10 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm-6 6a6 6 0 1 1 12 0H4Z" />
+                                        </svg>
+                                        <span class="truncate" x-text="supplier.contactName || 'Supplier contact'"></span>
+                                    </p>
+                                    <span x-show="supplier.verified"
+                                        class="mt-2 inline-flex rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-semibold text-emerald-700">
+                                        Verified supplier
+                                    </span>
+                                </div>
                             </div>
                         </div>
 
-                        <div class="px-5 pb-5 pt-4">
-                            <div class="flex items-start justify-between gap-2">
-                                <h3 class="truncate text-base font-bold text-slate-900" x-text="supplier.name"></h3>
-
-                                <span x-show="supplier.verified"
-                                    class="shrink-0 rounded-full bg-green-50 px-2.5 py-1 text-[10px] font-semibold text-green-700">
-                                    Verified
-                                </span>
-                            </div>
-
-                            <p class="mt-2 min-h-10 text-sm leading-5 text-slate-500"
+                        <div class="flex flex-1 flex-col px-6 pb-6 pt-5">
+                            <p class="min-h-12 text-sm leading-6 text-slate-600"
                                 x-text="supplier.description || 'No supplier description available yet.'"></p>
 
-                            <div class="mt-4">
-                                <p class="mb-2 text-[11px] font-semibold uppercase tracking-wide text-slate-400">
-                                    Material Categories
+                            <div class="mt-5 border-t border-slate-100 pt-4">
+                                <p class="mb-3 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400">
+                                    <svg class="h-4 w-4 text-violet-500" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                        <path d="M3 4a1 1 0 0 1 1-1h5v5H3V4Zm8-1h5a1 1 0 0 1 1 1v5h-6V3ZM3 10h6v7H4a1 1 0 0 1-1-1v-6Zm8 0h6v6a1 1 0 0 1-1 1h-5v-7Z" />
+                                    </svg>
+                                    Materials offered
                                 </p>
 
-                                <div class="flex min-h-7 flex-wrap gap-2">
+                                <div class="flex min-h-8 flex-wrap gap-2">
                                     <template x-if="supplier.categories">
                                         <template x-for="category in supplier.categories.split(',')" :key="category">
                                             <span
-                                                class="rounded-full bg-purple-50 px-3 py-1 text-xs font-medium text-purple-700"
+                                                class="rounded-full border border-violet-100 bg-violet-50/80 px-3 py-1.5 text-xs font-semibold text-violet-700 transition group-hover:border-violet-200"
                                                 x-text="category.trim()"></span>
                                         </template>
                                     </template>
 
                                     <template x-if="!supplier.categories">
-                                        <span class="text-xs text-slate-400">No categories available</span>
+                                        <span class="text-xs text-slate-400">Categories coming soon</span>
                                     </template>
                                 </div>
                             </div>
 
-                            <div class="mt-5 border-t border-slate-100 pt-4">
+                            <div class="mt-auto border-t border-slate-100 pt-5">
                                 <button type="button" @click="viewSupplier(supplier)"
-                                    class="flex w-full items-center justify-center gap-2 rounded-xl bg-purple-700 px-4 py-3 text-sm font-semibold text-white transition hover:bg-purple-800 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2">
-                                    View Supplier Profile
-                                    <span aria-hidden="true">→</span>
+                                    class="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-700 to-indigo-600 px-4 py-3.5 text-sm font-semibold text-white shadow-sm shadow-violet-900/15 transition hover:from-violet-800 hover:to-indigo-700 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:ring-offset-2">
+                                    View supplier profile
+                                    <span class="transition-transform group-hover:translate-x-1" aria-hidden="true">→</span>
                                 </button>
                             </div>
                         </div>
@@ -305,88 +320,74 @@
             </div>
 
             <!-- MATERIAL CARDS -->
-            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                <template x-for="material in paginatedMaterials" :key="material.id">
-                    <article class="marketplace-card rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+            <div class="grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-2 xl:grid-cols-3">
+                <template x-for="(material, index) in paginatedMaterials" :key="material.id">
+                    <article class="group flex h-full flex-col">
+                        <button type="button" @click="viewDetails(material)"
+                            class="relative block aspect-[4/4.5] w-full overflow-hidden bg-violet-50 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2"
+                            :aria-label="'View details for ' + material.name">
+                            <template x-if="material.image">
+                                <img :src="material.image" :alt="material.name"
+                                    class="h-full w-full object-cover transition duration-500 group-hover:scale-105">
+                            </template>
+                            <template x-if="!material.image">
+                                <div class="flex h-full w-full items-center justify-center bg-gradient-to-br from-violet-50 to-indigo-100 text-6xl text-violet-300"
+                                    aria-hidden="true" x-text="material.icon"></div>
+                            </template>
+                            <span class="absolute bottom-3 right-3 flex h-9 w-9 items-center justify-center bg-white text-sm font-semibold text-violet-900 shadow-sm"
+                                x-text="String((currentPage - 1) * perPage + index + 1).padStart(2, '0')"></span>
+                            <span class="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1 text-[11px] font-semibold text-violet-800 shadow-sm"
+                                x-text="material.category"></span>
+                        </button>
 
-                        <div class="flex gap-3">
-                            <div
-                                class="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-slate-100 text-purple-700">
-                                <template x-if="material.image">
-                                    <img :src="material.image" :alt="material.name"
-                                        class="h-full w-full object-cover">
-                                </template>
-                                <template x-if="!material.image">
-                                    <span class="text-2xl" x-text="material.icon"></span>
-                                </template>
+                        <div class="flex flex-1 flex-col pt-4">
+                            <div class="flex items-start justify-between gap-3">
+                                <button type="button" @click="viewDetails(material)"
+                                    class="min-w-0 text-left font-serif text-2xl leading-tight text-slate-900 transition hover:text-violet-800"
+                                    x-text="material.name"></button>
+                                <span x-show="material.verified"
+                                    class="mt-1 shrink-0 rounded-full bg-emerald-50 px-2 py-1 text-[10px] font-semibold text-emerald-700">Verified</span>
                             </div>
 
-                            <div class="min-w-0 flex-1">
-                                <div class="mb-2">
-                                    <span x-show="material.verified"
-                                        class="rounded-full bg-green-50 px-2 py-1 text-[10px] font-semibold text-green-700">
-                                        Verified Supplier
-                                    </span>
-                                    <span x-show="!material.verified"
-                                        class="rounded-full bg-slate-100 px-2 py-1 text-[10px] font-semibold text-slate-500">
-                                        Supplier
-                                    </span>
-                                </div>
-
-                                <h3 class="truncate text-sm font-bold text-slate-900" x-text="material.name"></h3>
-                                <p class="mt-1 truncate text-xs text-slate-500" x-text="material.supplier"></p>
-                                <p class="mt-1 text-xs text-slate-400" x-text="material.category"></p>
-                                <div class="mt-2 flex flex-wrap gap-1.5">
-                                    <template x-if="material.colors.length === 0">
-                                        <span class="text-xs text-slate-400">No colors listed</span>
-                                    </template>
-                                    <template x-for="color in material.colors" :key="color.id">
-                                        <span
-                                            class="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2 py-1 text-[11px] text-slate-600">
-                                            <span class="h-3 w-3 rounded-full border border-slate-300"
-                                                :style="'background-color: ' + color.code"></span>
-                                            <span x-text="color.name"></span>
-                                        </span>
-                                    </template>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="mt-4 border-t border-slate-100 pt-3">
-                            <p class="text-lg font-bold text-slate-900">
+                            <p class="mt-2 text-xs leading-5 text-slate-500">
+                                <span x-text="material.supplier"></span>
+                                <span aria-hidden="true"> · </span>
                                 <template x-if="material.price !== null">
                                     <span>
-                                        <span x-text="Number(material.price).toLocaleString()"></span>
-                                        <span class="text-xs font-medium text-slate-500"
-                                            x-text="'MMK / ' + material.unit"></span>
+                                        <span x-text="'MMK ' + Number(material.price).toLocaleString()"></span>
+                                        <span x-text="' / ' + material.unit"></span>
                                     </span>
                                 </template>
                                 <template x-if="material.price === null">
-                                    <span class="text-sm font-semibold text-slate-500">Price on request</span>
+                                    <span>Price on request</span>
                                 </template>
                             </p>
 
+                            <div class="mt-3 flex flex-wrap gap-1.5" x-show="material.colors.length">
+                                <template x-for="color in material.colors" :key="color.id">
+                                    <span class="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2 py-1 text-[11px] text-slate-600">
+                                        <span class="h-3 w-3 rounded-full border border-slate-300" :style="'background-color: ' + color.code"></span>
+                                        <span x-text="color.name"></span>
+                                    </span>
+                                </template>
+                            </div>
+
                             <p class="mt-2 text-xs text-slate-500" x-text="'Minimum order: ' + material.minimum"></p>
-                            <p class="mt-1 text-xs text-slate-500" x-text="'Availability: ' + material.stock"></p>
-                        </div>
 
-                        <div class="mt-4 grid grid-cols-2 gap-2">
-                            <button type="button" @click="addToCart(material)"
-                                :disabled="cart.some(item => item.id === material.id)"
-                                :class="cart.some(item => item.id === material.id) ?
-                                    'bg-green-700 cursor-default' :
-                                    'bg-purple-700 hover:bg-purple-800'"
-                                class="rounded-lg px-3 py-2.5 text-xs font-semibold text-white transition disabled:opacity-90">
-                                <span
-                                    x-text="cart.some(item => item.id === material.id)
-                                ? '✓ In RFQ Cart'
-                                : '+ Add to RFQ Cart'"></span>
-                            </button>
-
-                            <button type="button" @click="viewDetails(material)"
-                                class="rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-xs font-semibold text-slate-700 transition hover:border-purple-300 hover:bg-purple-50 hover:text-purple-800">
-                                View Details
-                            </button>
+                            <div class="mt-auto grid grid-cols-2 gap-2 pt-4">
+                                <button type="button" @click="addToCart(material)"
+                                    :disabled="cart.some(item => item.id === material.id)"
+                                    :class="cart.some(item => item.id === material.id) ?
+                                        'bg-emerald-700 cursor-default' :
+                                        'bg-violet-800 hover:bg-violet-900'"
+                                    class="rounded-xl px-3 py-2.5 text-xs font-semibold text-white transition disabled:opacity-90">
+                                    <span x-text="cart.some(item => item.id === material.id) ? '✓ In RFQ Cart' : '+ Add to RFQ Cart'"></span>
+                                </button>
+                                <button type="button" @click="viewDetails(material)"
+                                    class="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-semibold text-slate-700 transition hover:border-violet-300 hover:bg-violet-50 hover:text-violet-800">
+                                    View Details
+                                </button>
+                            </div>
                         </div>
                     </article>
                 </template>
@@ -487,6 +488,23 @@
                             <p class="mt-2 text-sm leading-6 text-slate-600"
                                 x-text="selectedSupplierProfile?.description || 'This supplier has not added a description yet.'">
                             </p>
+                        </div>
+
+                        <div class="grid gap-4 sm:grid-cols-2">
+                            <div class="rounded-xl border border-slate-200 p-5">
+                                <h4 class="text-sm font-bold text-slate-900">Contact Person</h4>
+                                <p class="mt-2 text-sm text-slate-600" x-text="selectedSupplierProfile?.contactName || 'Not provided'"></p>
+                            </div>
+
+                            <div class="rounded-xl border border-slate-200 p-5">
+                                <h4 class="text-sm font-bold text-slate-900">Email Address</h4>
+                                <p class="mt-2 break-all text-sm text-slate-600" x-text="selectedSupplierProfile?.email || 'Not provided'"></p>
+                            </div>
+
+                            <div class="rounded-xl border border-slate-200 p-5 sm:col-span-2">
+                                <h4 class="text-sm font-bold text-slate-900">Phone Number</h4>
+                                <p class="mt-2 text-sm text-slate-600" x-text="selectedSupplierProfile?.phone || 'Not provided'"></p>
+                            </div>
                         </div>
 
                         <div class="rounded-xl border border-slate-200 p-5">
@@ -1035,6 +1053,9 @@
                 'name' => $supplier->supplier_name,
                 'initials' => strtoupper(substr($supplier->supplier_name, 0, 2)),
                 'image' => $profileMedia?->url ? route('supplier.profile-image', $supplier->user) : null,
+                'contactName' => $supplier->user?->name ?? '',
+                'email' => $supplier->user?->email ?? '',
+                'phone' => $supplier->user?->phone ?? '',
                 'location' => 'Location not provided',
                 'verified' => false,
                 'categories' => $categories->implode(', '),
@@ -1096,6 +1117,21 @@
 
                 init() {
                     this.restoreCart();
+
+                    const url = new URL(window.location.href);
+                    const requestedMaterialId = Number(url.searchParams.get('add_material'));
+
+                    if (Number.isSafeInteger(requestedMaterialId) && requestedMaterialId > 0) {
+                        const material = this.materials.find(item => item.id === requestedMaterialId);
+
+                        if (material) {
+                            this.addToCart(material);
+                            this.cartOpen = true;
+                        }
+
+                        url.searchParams.delete('add_material');
+                        window.history.replaceState({}, '', url);
+                    }
                 },
 
                 get stats() {
