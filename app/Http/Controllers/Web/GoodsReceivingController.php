@@ -7,6 +7,7 @@ use App\Http\Requests\ConfirmGoodsReceiptRequest;
 use App\Models\Quotation;
 use App\Services\GoodsReceiving;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\JsonResponse;
 use Illuminate\View\View;
 
 class GoodsReceivingController extends Controller
@@ -17,6 +18,24 @@ class GoodsReceivingController extends Controller
     {
         parent::__construct($receiving);
         $this->receiving = $receiving;
+    }
+
+    public function index(): JsonResponse|View
+    {
+        $modelClass = $this->receiving->getModelInstance()::class;
+        $this->authorize('viewAny', $modelClass);
+        $role = current_role() ?? 'guest';
+        $items = $this->receiving->allByRole($role);
+        $extraData = $this->receiving->getIndexData();
+        $serviceName = strtolower(class_basename($this->receiving));
+        $viewData = array_merge(
+            [$serviceName => $this->formatModelData($items)],
+            $extraData
+        );
+
+        return $this->isApiRequest()
+            ? $this->apiResponse($viewData)
+            : view($this->getBladePath(), $viewData);
     }
 
     public function details(string $roleSlug, int $quotation): View

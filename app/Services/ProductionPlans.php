@@ -74,6 +74,13 @@ class ProductionPlans
 
     public function forOwner(int $ownerUserId): array { return $this->plans->plansForOwner($ownerUserId); }
 
+    public function finishedGoodsForOwner(int $ownerUserId): array { return $this->plans->finishedGoodsForOwner($ownerUserId); }
+
+    public function respondToFinishedGoodsTransfer(int $planId, int $ownerUserId, string $decision): void
+    {
+        $this->plans->respondToFinishedGoodsTransfer($planId, $ownerUserId, $decision);
+    }
+
     public function forEmployee(int $employeeId): array { return $this->plans->plansForEmployee($employeeId); }
 
     public function recordDailyOutput(int $planId, int $employeeId, string $workDate, int $quantity): void

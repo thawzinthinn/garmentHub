@@ -27,6 +27,11 @@ class DashboardService
         return $this->repository->employeeHasApprovedBusinessAccess($userId);
     }
 
+    public function employeeBusinessAccessStatus(int $userId): string
+    {
+        return $this->repository->employeeBusinessAccessStatus($userId);
+    }
+
 
 
     public function businessOwnerPurchaseOrderOverview(int $userId): array { return $this->repository->businessOwnerPurchaseOrderOverview($userId); }

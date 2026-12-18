@@ -9,7 +9,7 @@ class WageLedgerEntryPolicy
 {
     public function viewAny(User $user): bool
     {
-        return $user->can('view employee wages');
+        return $user->account_type === 'employee' || $user->can('view employee wages');
     }
 
     public function view(User $user, WageLedgerEntry $entry): bool
@@ -32,4 +32,11 @@ class WageLedgerEntryPolicy
     {
         return $this->view($user, $entry);
     }
+
+    public function accept(User $user, WageLedgerEntry $entry): bool
+    {
+        return $user->account_type === 'employee'
+            && (int) $entry->employee_id === (int) $user->getKey();
+    }
+
 }

@@ -32,6 +32,39 @@ class DashboardRepository
             ->exists();
     }
 
+    public function employeeBusinessAccessStatus(int $userId): string
+    {
+        if ($this->employeeHasApprovedBusinessAccess($userId)) {
+            return 'approved';
+        }
+
+        $latestRequestStatus = DB::table('business_access_requests as requests')
+            ->join('master_data_items as statuses', 'statuses.id', '=', 'requests.request_status_id')
+            ->join('master_data_categories as categories', 'categories.id', '=', 'statuses.master_data_category_id')
+            ->where('categories.key', 'status')
+            ->where('requests.user_id', $userId)
+            ->orderByDesc('requests.updated_at')
+            ->orderByDesc('requests.id')
+            ->value('statuses.key');
+
+        if ($latestRequestStatus === 'rejected') {
+            $latestRequestReason = DB::table('business_access_requests as requests')
+                ->join('master_data_items as statuses', 'statuses.id', '=', 'requests.request_status_id')
+                ->join('master_data_categories as categories', 'categories.id', '=', 'statuses.master_data_category_id')
+                ->where('categories.key', 'status')
+                ->where('requests.user_id', $userId)
+                ->orderByDesc('requests.updated_at')
+                ->orderByDesc('requests.id')
+                ->value('requests.request_reason');
+
+            if ($latestRequestReason === 'Access removed by business owner.') {
+                return 'removed';
+            }
+        }
+
+        return $latestRequestStatus === 'rejected' ? 'rejected' : 'pending';
+    }
+
     public function platformCounts(): array
     {
         return [

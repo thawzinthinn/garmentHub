@@ -6,7 +6,7 @@
 
     @php($employees = $employees ?? [])
 
-    <div x-data="employeePage(@js($employees))" class="space-y-6">
+    <div x-data="employeePage(@js($employees), @js(route('role.employees.remove', ['roleSlug' => $roleSlug, 'employee' => '__EMPLOYEE__'])))" class="space-y-6">
         <!-- Page Header -->
         <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
@@ -450,7 +450,7 @@
     </div>
 
     <script>
-        function employeePage(initialEmployees) {
+        function employeePage(initialEmployees, removeUrlTemplate) {
             return {
                 employees: initialEmployees,
 
@@ -551,13 +551,21 @@
 
                 removeEmployee() {
                     if (!this.selectedEmployee) return;
-
-                    this.employees = this.employees.filter(
-                        employee => employee.id !== this.selectedEmployee.id
-                    );
-
-                    this.selectedEmployee = null;
-                    this.showRemoveModal = false;
+                    const employee = this.selectedEmployee;
+                    fetch(removeUrlTemplate.replace('__EMPLOYEE__', employee.id), {
+                        method: 'DELETE',
+                        headers: {
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                            'Accept': 'application/json',
+                        },
+                    }).then(async response => {
+                        if (!response.ok) throw new Error('Unable to remove employee.');
+                        this.employees = this.employees.filter(item => item.id !== employee.id);
+                        this.selectedEmployee = null;
+                        this.showRemoveModal = false;
+                    }).catch(() => {
+                        window.alert('Unable to remove this employee. Please refresh and try again.');
+                    });
                 },
             };
         }

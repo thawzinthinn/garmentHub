@@ -42,6 +42,7 @@ class WageLedgerRepository extends BaseRepository implements WageLedgerInterface
         $entry = $this->findById($id);
         $this->assertApprovedEmployee($ownerId, (int) ($data['employee_id'] ?? $entry->employee_id));
         unset($data['business_owner_id']);
+        $data['employee_accepted_at'] = null;
         $entry->update($data);
 
         return $entry->refresh();
@@ -85,7 +86,39 @@ class WageLedgerRepository extends BaseRepository implements WageLedgerInterface
                 'date' => $entry->work_date->toDateString(),
                 'amount' => (float) $entry->amount,
                 'notes' => $entry->notes,
+                'accepted_at' => $entry->employee_accepted_at?->toIso8601String(),
             ])->all();
+    }
+
+    public function entriesForEmployee(int $employeeId): array
+    {
+        return $this->query()->with('owner:id,first_name,middle_name,last_name')
+            ->where('employee_id', $employeeId)->orderByDesc('work_date')->orderByDesc('id')->get()
+            ->map(fn (WageLedgerEntry $entry): array => [
+                'id' => (int) $entry->id,
+                'business_owner' => trim(implode(' ', array_filter([
+                    $entry->owner?->first_name,
+                    $entry->owner?->middle_name,
+                    $entry->owner?->last_name,
+                ]))),
+                'date' => $entry->work_date->toDateString(),
+                'amount' => (float) $entry->amount,
+                'notes' => $entry->notes,
+                'accepted_at' => $entry->employee_accepted_at?->toIso8601String(),
+            ])->all();
+    }
+
+    public function employeeEntry(int $entryId, int $employeeId): WageLedgerEntry
+    {
+        return $this->query()->where('employee_id', $employeeId)->findOrFail($entryId);
+    }
+
+    public function acceptForEmployee(int $entryId, int $employeeId): void
+    {
+        $entry = $this->employeeEntry($entryId, $employeeId);
+        if ($entry->employee_accepted_at === null) {
+            $entry->forceFill(['employee_accepted_at' => now()])->save();
+        }
     }
 
     private function assertApprovedEmployee(int $ownerId, int $employeeId): void

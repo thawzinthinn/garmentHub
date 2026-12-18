@@ -58,7 +58,7 @@
                         <div class="mt-3 divide-y divide-slate-100 rounded-xl border border-slate-200">
                             @foreach ($materials as $material)
                                 <div class="flex items-center justify-between gap-4 px-4 py-3 text-sm">
-                                    <span class="font-medium text-slate-700">{{ $material['name'] ?? 'Material' }}</span>
+                                    <span class="font-medium text-slate-700">{{ $material['name'] ?? 'Material' }} @if(!empty($material['size']) || !empty($material['color']))<span class="mt-1 block text-xs font-normal text-slate-500">@if(!empty($material['size']))Size: {{ $material['size'] }} @endif @if(!empty($material['color']))Color: {{ $material['color'] }}@endif</span>@endif</span>
                                     <span class="text-slate-600">{{ number_format((float) ($material['quantity'] ?? 0), 3) }} {{ $material['unit'] ?? '' }}</span>
                                 </div>
                             @endforeach
@@ -68,6 +68,7 @@
             </section>
 
             @if ((int) auth()->id() === (int) $data->employee_id)
+                @if ($remaining > 0)
                 <form method="POST" action="{{ route('role.production-plans.progress', ['roleSlug' => request()->route('roleSlug'), 'plan' => $data->id]) }}" class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
                     @csrf
                     <div class="border-b border-slate-100 bg-slate-50/60 px-6 py-5 sm:px-8">
@@ -176,6 +177,30 @@
                     </button>
                 </div>
                 </form>
+                @else
+                    <section class="rounded-2xl border border-emerald-200 bg-emerald-50 p-6 shadow-sm sm:p-8">
+                        <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                            <div>
+                                <h2 class="text-lg font-bold text-emerald-900">Production plan completed</h2>
+                                <p class="mt-1 text-sm text-emerald-800">The full target of {{ number_format($target) }} pieces has been completed.</p>
+                            </div>
+                            @if ($data->finished_goods_transferred_at)
+                                @php($transferStatus = $data->finished_goods_transfer_status ?: 'pending')
+                                <span @class([
+                                    'inline-flex w-fit rounded-full bg-white px-3 py-2 text-sm font-semibold',
+                                    'text-amber-700' => $transferStatus === 'pending',
+                                    'text-emerald-700' => $transferStatus === 'accepted',
+                                    'text-rose-700' => $transferStatus === 'rejected',
+                                ])>{{ ucfirst($transferStatus) }} by business owner</span>
+                            @else
+                                <form method="POST" action="{{ route('role.finished-goods.transfer', ['roleSlug' => request()->route('roleSlug'), 'plan' => $data->id]) }}">
+                                    @csrf
+                                    <button type="submit" class="inline-flex items-center justify-center rounded-xl bg-emerald-700 px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-emerald-800">Transfer finished goods to owner</button>
+                                </form>
+                            @endif
+                        </div>
+                    </section>
+                @endif
             @endif
         </div>
     </div>

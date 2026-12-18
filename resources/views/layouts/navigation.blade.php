@@ -18,6 +18,7 @@
         };
 @endphp
 
+@unless (($employeeApprovalStatus ?? null) === 'removed')
 <div x-cloak x-show="sidebarOpen" x-transition.opacity @click="sidebarOpen = false"
     class="fixed inset-0 z-40 bg-slate-950/40 lg:hidden" aria-hidden="true"></div>
 
@@ -36,6 +37,7 @@
     </div>
 
     <div class="flex-1 overflow-y-auto px-3 py-5">
+        @unless ($employeeApprovalPending ?? false)
         @if (isset($availableRoles) && $availableRoles->count() > 1)
             <label for="active-role-switcher" class="sidebar-label">Active role</label>
             <form method="POST" action="{{ route('active-role.update') }}" class="mb-5">
@@ -108,6 +110,8 @@
             @include('supplier.supplier_sidebar')
         @elseif (auth()->user()->can('view reports'))
             @include('business_owner.business_owner_sidebar')
+        @elseif (auth()->user()->account_type === 'employee')
+            @include('employee.employee_sidebar')
         @elseif (auth()->user()->can('view production tasks'))
             @include('employee.employee_sidebar')
         @else
@@ -137,6 +141,7 @@
                 </a>
             </nav>
         @endif
+        @endunless
 
     </div>
 
@@ -158,3 +163,4 @@
         </div>
     </div>
 </aside>
+@endunless

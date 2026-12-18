@@ -35,8 +35,11 @@ services:
             - laravel
         command: >
             sh -lc "
-              php artisan migrate --force &&
-              php artisan db:seed --force &&
+              mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views storage/logs bootstrap/cache &&
+              chown -R www-data:www-data storage bootstrap/cache &&
+              chmod -R ug+rwX storage bootstrap/cache &&
+              su -s /bin/sh www-data -c 'php artisan migrate --force' &&
+              su -s /bin/sh www-data -c 'php artisan db:seed --force' &&
               exec php-fpm
             "
 

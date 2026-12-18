@@ -19,6 +19,12 @@ class WageLedgerController extends Controller
         $modelClass = $this->service->getModelInstance()::class;
         $this->authorize('viewAny', $modelClass);
 
+        if (request()->user()->account_type === 'employee') {
+            return view('employee.employee_wages', [
+                'wages' => $this->service->entriesForEmployee((int) request()->user()->getKey()),
+            ]);
+        }
+
         // Wage rows are private to the current owner, so don't use the shared
         // role-only cache key used by the generic base index action.
         $items = $this->service->allByRole(current_role() ?? 'guest');
@@ -31,6 +37,16 @@ class WageLedgerController extends Controller
         return $this->isApiRequest()
             ? $this->apiResponse($viewData)
             : view($this->getBladePath(), $viewData);
+    }
+
+    public function acceptEntry(Request $request, string $roleSlug, int $entry): RedirectResponse
+    {
+        $wageEntry = $this->service->employeeEntry($entry, (int) $request->user()->getKey());
+        $this->authorize('accept', $wageEntry);
+        $this->service->acceptForEmployee($entry, (int) $request->user()->getKey());
+
+        return redirect()->route('role.employee-wages.index', ['roleSlug' => $roleSlug])
+            ->with('success', 'Wage entry accepted.');
     }
 
     protected function generateResponse(array $data = [], ?string $message = null)

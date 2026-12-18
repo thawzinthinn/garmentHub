@@ -29,9 +29,13 @@
         </a>
         @include('layouts.navigation')
 
-        <div class="min-h-screen transition-[padding] duration-200 lg:pl-64" :class="{ 'lg:pl-[5.5rem]': sidebarCollapsed }">
+        <div @class([
+            'min-h-screen transition-[padding] duration-200',
+            'lg:pl-64' => ($employeeApprovalStatus ?? null) !== 'removed',
+        ]) :class="{ 'lg:pl-[5.5rem]': sidebarCollapsed && {{ ($employeeApprovalStatus ?? null) === 'removed' ? 'false' : 'true' }} }">
             <header class="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 backdrop-blur">
                 <div class="flex min-h-[4.5rem] items-center gap-4 px-4 sm:px-6 lg:px-8">
+                    @unless (($employeeApprovalStatus ?? null) === 'removed')
                     <button
                         type="button"
                         @click="if (window.innerWidth < 1024) { sidebarOpen = !sidebarOpen } else { sidebarCollapsed = !sidebarCollapsed; localStorage.setItem('sidebar-collapsed', sidebarCollapsed) }"
@@ -41,6 +45,7 @@
                     >
                         <x-icon name="panel-left" class="h-5 w-5" />
                     </button>
+                    @endunless
 
                     <div class="min-w-0 flex-1">
                         <nav aria-label="Breadcrumb" class="hidden text-xs font-medium text-slate-500 sm:block">

@@ -117,14 +117,24 @@ class LowStockMaterialRequestController extends Controller
             ->where('materials.id', $materialId)
             ->where(function ($query) use ($employeeId): void {
                 $query->where('materials.business_owner_id', $employeeId)
-                    ->orWhereIn('materials.business_owner_id', DB::table('business_access_requests as access_requests')
-                        ->join('master_data_items as statuses', 'statuses.id', '=', 'access_requests.request_status_id')
-                        ->join('master_data_categories as categories', 'categories.id', '=', 'statuses.master_data_category_id')
-                        ->where('access_requests.user_id', $employeeId)
-                        ->where('categories.key', 'status')
-                        ->where('statuses.key', 'approved')
-                        ->whereNotNull('access_requests.business_owner_id')
-                        ->select('access_requests.business_owner_id'));
+                    ->orWhere(function ($employeeMaterials) use ($employeeId): void {
+                        $employeeMaterials
+                            ->whereIn('materials.business_owner_id', DB::table('business_access_requests as access_requests')
+                                ->join('master_data_items as statuses', 'statuses.id', '=', 'access_requests.request_status_id')
+                                ->join('master_data_categories as categories', 'categories.id', '=', 'statuses.master_data_category_id')
+                                ->where('access_requests.user_id', $employeeId)
+                                ->where('categories.key', 'status')
+                                ->where('statuses.key', 'approved')
+                                ->whereNotNull('access_requests.business_owner_id')
+                                ->select('access_requests.business_owner_id'))
+                            ->whereExists(function ($assignments) use ($employeeId): void {
+                                $assignments->selectRaw('1')
+                                    ->from('employee_task_assignments')
+                                    ->whereColumn('employee_task_assignments.task_id', 'materials.id')
+                                    ->where('employee_task_assignments.task_type', 'raw_material')
+                                    ->where('employee_task_assignments.employee_id', $employeeId);
+                            });
+                    });
             })
             ->first([
                 'materials.id', 'materials.business_owner_id', 'materials.material_name', 'materials.material_code',

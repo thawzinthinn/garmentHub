@@ -11,6 +11,8 @@ use App\Models\District;
 use App\Models\State;
 use App\Models\Township;
 use App\Support\AdminDashboardAccess;
+use App\Services\DashboardService;
+use App\Services\AccessRequests;
 use App\Traits\HasMedia;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
@@ -40,6 +42,21 @@ class ProfileController extends Controller
         }
 
         $user = $request->user();
+        if ($user->account_type === 'employee') {
+            $employeeAccessStatus = app(DashboardService::class)
+                ->employeeBusinessAccessStatus((int) $user->getKey());
+
+            if ($employeeAccessStatus !== 'approved') {
+                return view('dashboards.employee-pending', [
+                    'employeeApprovalPending' => true,
+                    'employeeApprovalStatus' => $employeeAccessStatus,
+                    'employeeAvailableBusinessOwners' => in_array($employeeAccessStatus, ['rejected', 'removed'], true)
+                        ? app(AccessRequests::class)->availableBusinessOwnersForEmployee((int) $user->getKey())
+                        : [],
+                ]);
+            }
+        }
+
         $user->loadMissing(['roles', 'media']);
 
         // Personal addresses

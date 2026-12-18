@@ -20,6 +20,10 @@ interface ProductionPlanInterface extends BaseInterface
 
     public function plansForOwner(int $ownerUserId): array;
 
+    public function finishedGoodsForOwner(int $ownerUserId): array;
+
+    public function respondToFinishedGoodsTransfer(int $planId, int $ownerUserId, string $decision): void;
+
     public function plansForEmployee(int $employeeId): array;
 
     public function deleteForOwner(int $planId, int $ownerUserId): void;
