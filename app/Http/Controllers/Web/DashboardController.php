@@ -19,7 +19,7 @@ class DashboardController
         private readonly ProductionPlans $productionPlans,
         private readonly RawMaterials $rawMaterials,
         private readonly ReportsAnalytics $reportsAnalytics,
-        private readonly SupplierDashboardData $supplierDashboardData
+        private readonly SupplierDashboardData $supplierDashboardData,
         private readonly AccessRequests $accessRequests
     )
     {
