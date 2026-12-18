@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Contracts\GoodsReceivingInterface;
 use App\Models\Quotation;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class GoodsReceiptReports extends Common
 {
@@ -43,8 +44,20 @@ class GoodsReceiptReports extends Common
                 'rejected_quantity' => (float) $unitItems->sum('rejected_quantity'),
             ])->values()->all();
 
+        $receiptCollection = collect($receipts);
+        $perPage = 2;
+        $page = LengthAwarePaginator::resolveCurrentPage();
+        $receiptPages = new LengthAwarePaginator(
+            $receiptCollection->forPage($page, $perPage)->values(),
+            $receiptCollection->count(),
+            $perPage,
+            $page,
+            ['path' => LengthAwarePaginator::resolveCurrentPath(), 'query' => request()->query()]
+        );
+
         return [
             'receipts' => $receipts,
+            'receiptPages' => $receiptPages,
             'totalsByUnit' => $totalsByUnit,
             'summary' => [
                 'receipt_count' => count($receipts),

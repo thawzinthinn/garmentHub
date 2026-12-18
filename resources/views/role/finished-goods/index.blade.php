@@ -12,17 +12,32 @@
 
         <section class="grid gap-4 sm:grid-cols-3">
             <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-                <p class="text-sm font-medium text-slate-500">Products on your plans</p>
+                <div class="flex items-start justify-between gap-3">
+                    <p class="text-sm font-medium text-slate-500">Products on your plans</p>
+                    <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-700">
+                        <x-icon name="clipboard-list" class="h-5 w-5" />
+                    </span>
+                </div>
                 <p class="mt-2 text-3xl font-bold tabular-nums text-slate-900">{{ number_format($summary['product_count']) }}</p>
                 <p class="mt-1 text-xs text-slate-500">Distinct assigned products</p>
             </article>
             <article class="rounded-2xl border border-emerald-100 bg-emerald-50 p-5 shadow-sm">
-                <p class="text-sm font-medium text-emerald-800">Current finished stock</p>
+                <div class="flex items-start justify-between gap-3">
+                    <p class="text-sm font-medium text-emerald-800">Current finished stock</p>
+                    <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/70 text-emerald-700">
+                        <x-icon name="package-check" class="h-5 w-5" />
+                    </span>
+                </div>
                 <p class="mt-2 text-3xl font-bold tabular-nums text-emerald-900">{{ number_format($summary['total_stock']) }} <span class="text-base font-semibold">pcs</span></p>
                 <p class="mt-1 text-xs text-emerald-800">Output dated today or earlier</p>
             </article>
             <article class="rounded-2xl border border-blue-100 bg-blue-50 p-5 shadow-sm">
-                <p class="text-sm font-medium text-blue-800">Produced today</p>
+                <div class="flex items-start justify-between gap-3">
+                    <p class="text-sm font-medium text-blue-800">Produced today</p>
+                    <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/70 text-blue-700">
+                        <x-icon name="activity" class="h-5 w-5" />
+                    </span>
+                </div>
                 <p class="mt-2 text-3xl font-bold tabular-nums text-blue-900">{{ number_format($summary['today_received']) }} <span class="text-base font-semibold">pcs</span></p>
                 <p class="mt-1 text-xs text-blue-800">From today's recorded production output</p>
             </article>

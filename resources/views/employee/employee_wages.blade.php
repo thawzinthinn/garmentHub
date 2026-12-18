@@ -15,17 +15,32 @@
         </div>
 
         <div class="grid gap-4 sm:grid-cols-3">
-            <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-                <p class="text-sm text-slate-500">{{ __('Total entries') }}</p>
-                <p class="mt-2 text-2xl font-bold text-slate-900">{{ count($wages) }}</p>
+            <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+                <div class="flex items-start justify-between gap-3">
+                    <p class="text-sm text-slate-500">{{ __('Total entries') }}</p>
+                    <span class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-600">
+                        <x-icon name="clipboard-list" class="h-4 w-4" />
+                    </span>
+                </div>
+                <p class="mt-2 text-xl font-bold text-slate-900">{{ count($wages) }}</p>
             </div>
-            <div class="rounded-2xl border border-amber-200 bg-amber-50 p-5 shadow-sm">
-                <p class="text-sm text-amber-800">{{ __('Waiting for your acceptance') }}</p>
-                <p class="mt-2 text-2xl font-bold text-amber-900">{{ $pendingWages->count() }}</p>
+            <div class="rounded-2xl border border-amber-200 bg-amber-50 p-4 shadow-sm">
+                <div class="flex items-start justify-between gap-3">
+                    <p class="text-sm text-amber-800">{{ __('Waiting for your acceptance') }}</p>
+                    <span class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-amber-100 text-amber-700">
+                        <x-icon name="clock-3" class="h-4 w-4" />
+                    </span>
+                </div>
+                <p class="mt-2 text-xl font-bold text-amber-900">{{ $pendingWages->count() }}</p>
             </div>
-            <div class="rounded-2xl border border-emerald-200 bg-emerald-50 p-5 shadow-sm">
-                <p class="text-sm text-emerald-800">{{ __('Accepted wages') }}</p>
-                <p class="mt-2 text-2xl font-bold text-emerald-900">{{ number_format((float) $acceptedTotal, 2) }}</p>
+            <div class="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 shadow-sm">
+                <div class="flex items-start justify-between gap-3">
+                    <p class="text-sm text-emerald-800">{{ __('Accepted wages') }}</p>
+                    <span class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700">
+                        <x-icon name="wallet" class="h-4 w-4" />
+                    </span>
+                </div>
+                <p class="mt-2 text-xl font-bold text-emerald-900">{{ number_format((float) $acceptedTotal, 2) }}</p>
             </div>
         </div>
 

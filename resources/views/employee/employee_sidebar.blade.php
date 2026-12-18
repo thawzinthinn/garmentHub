@@ -143,7 +143,7 @@
                     'sidebar-link-active' => request()->routeIs('role.employee-low-stock-alerts.index'),
                 ])>
 
-                <x-icon name="triangle-alert" class="h-[18px] w-[18px] shrink-0" />
+                <x-icon name="alert-triangle" class="h-[18px] w-[18px] shrink-0" />
 
                 <span :class="{ 'lg:hidden': sidebarCollapsed }">
                     {{ __('Low Stock Alerts') }}

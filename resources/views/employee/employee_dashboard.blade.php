@@ -23,7 +23,7 @@
                     {{ now()->format('l, F j, Y') }}
                 </p>
 
-                <h1 class="mt-2 text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
+                <h1 class="mt-2 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
                     {{ __('Welcome') }}, {{ $firstName }}!
                 </h1>
 

@@ -30,19 +30,6 @@
                 </button>
             </div>
 
-            {{-- Reporting Period --}}
-            <div
-                class="flex flex-col justify-between gap-2 rounded-lg border border-gray-200 bg-white px-4 py-3 sm:flex-row sm:items-center">
-                <div class="flex items-center gap-2 text-sm text-gray-600">
-                    <i class="fa-regular fa-calendar text-blue-600"></i>
-                    <span class="font-medium">Production Overview</span>
-                </div>
-
-                <p class="text-xs text-gray-400">
-                    Based on available production records
-                </p>
-            </div>
-
             {{-- KPI Cards --}}
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
 
@@ -50,7 +37,7 @@
                 <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
                     <div class="flex items-center justify-between">
                         <div class="flex h-11 w-11 items-center justify-center rounded-lg bg-blue-50 text-blue-700">
-                            <i class="fa-solid fa-clipboard-list text-lg"></i>
+                            <x-icon name="clipboard-list" class="h-5 w-5" />
                         </div>
 
                         <span class="text-xs font-medium text-gray-400">
@@ -73,7 +60,7 @@
                 <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
                     <div class="flex items-center justify-between">
                         <div class="flex h-11 w-11 items-center justify-center rounded-lg bg-blue-50 text-blue-700">
-                            <i class="fa-solid fa-bullseye text-lg"></i>
+                            <x-icon name="layers" class="h-5 w-5" />
                         </div>
 
                         <span class="text-xs font-medium text-gray-400">
@@ -96,7 +83,7 @@
                 <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
                     <div class="flex items-center justify-between">
                         <div class="flex h-11 w-11 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700">
-                            <i class="fa-solid fa-boxes-stacked text-lg"></i>
+                            <x-icon name="package-check" class="h-5 w-5" />
                         </div>
 
                         <span class="text-xs font-medium text-gray-400">
@@ -119,7 +106,7 @@
                 <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
                     <div class="flex items-center justify-between">
                         <div class="flex h-11 w-11 items-center justify-center rounded-lg bg-amber-50 text-amber-700">
-                            <i class="fa-solid fa-chart-pie text-lg"></i>
+                            <x-icon name="activity" class="h-5 w-5" />
                         </div>
 
                         <span class="text-xs font-medium text-gray-400">
@@ -250,14 +237,18 @@
                                     class="w-full rounded-lg border border-gray-300 py-2.5 pl-9 pr-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 sm:w-64">
                             </div>
 
-                            <select x-model="statusFilter"
-                                class="rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
-                                <option value="all">All Statuses</option>
-                                <option value="Completed">Completed</option>
-                                <option value="In Progress">In Progress</option>
-                                <option value="Pending">Pending</option>
-                                <option value="Delayed">Delayed</option>
-                            </select>
+                            <div class="relative shrink-0">
+                                <select x-model="statusFilter"
+                                    class="appearance-none rounded-lg border-2 border-slate-500 bg-slate-50 px-3 py-2.5 pr-9 text-sm font-semibold text-slate-900 shadow-sm outline-none focus:border-blue-700 focus:ring-2 focus:ring-blue-200">
+                                    <option value="all">All Statuses</option>
+                                    <option value="Completed">Completed</option>
+                                    <option value="In Progress">In Progress</option>
+                                    <option value="Pending">Pending</option>
+                                    <option value="Delayed">Delayed</option>
+                                </select>
+                                <i aria-hidden="true"
+                                    class="fa-solid fa-chevron-down pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-700"></i>
+                            </div>
 
                         </div>
                     </div>
@@ -321,7 +312,7 @@
 
                                     <td class="whitespace-nowrap px-6 py-4 text-right">
                                         <button type="button" @click="viewOrder(order)"
-                                            class="font-semibold text-blue-700 transition hover:text-blue-900">
+                                            class="neutral-action rounded-md bg-transparent px-1 py-1 font-semibold text-blue-700 transition hover:bg-transparent hover:text-blue-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2">
                                             View Details
                                         </button>
                                     </td>
@@ -409,7 +400,7 @@
                             </div>
 
                             <button type="button" @click="viewOrder(order)"
-                                class="w-full rounded-lg border border-blue-200 py-2.5 text-sm font-semibold text-blue-700 transition hover:bg-blue-50">
+                                class="neutral-action w-full rounded-lg border border-blue-200 py-2.5 text-sm font-semibold text-blue-700 transition hover:bg-blue-50">
                                 View Details
                             </button>
 
@@ -474,8 +465,8 @@
                     </div>
 
                     <button type="button" @click="showDetails = false" aria-label="Close details"
-                        class="rounded-lg p-2 text-gray-400 transition hover:bg-gray-100 hover:text-gray-700">
-                        <i class="fa-solid fa-xmark text-lg"></i>
+                        class="neutral-action rounded-lg bg-transparent p-2 text-gray-400 transition hover:bg-gray-100 hover:text-gray-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-400 focus-visible:ring-offset-2">
+                        <x-icon name="x" class="h-5 w-5" />
                     </button>
 
                 </div>

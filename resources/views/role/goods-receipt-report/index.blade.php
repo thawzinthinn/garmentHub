@@ -73,10 +73,10 @@
         <section class="space-y-4">
             <div>
                 <h2 class="text-lg font-bold text-slate-900">Receipt details</h2>
-                <p class="mt-1 text-sm text-slate-500">Each receipt shows who recorded it and the quantity decision for every material line.</p>
+                <p class="mt-1 text-sm text-slate-500">Each page shows up to two receipts, including who recorded them and the quantity decision for every material line.</p>
             </div>
 
-            @forelse ($receipts as $receipt)
+            @forelse ($receiptPages as $receipt)
                 <article class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
                     <header class="flex flex-col gap-3 border-b border-slate-100 px-5 py-4 sm:flex-row sm:items-start sm:justify-between sm:px-6">
                         <div>
@@ -183,6 +183,40 @@
                     <p class="mx-auto mt-1 max-w-md text-sm text-slate-500">When an employer records a supplier delivery, its accepted and rejected quantities will appear in this report.</p>
                 </div>
             @endforelse
+            @if ($receiptPages->hasPages())
+                <div class="flex flex-col gap-3 pt-2 sm:flex-row sm:items-center sm:justify-between">
+                    <p class="text-sm text-slate-500">
+                        Showing {{ $receiptPages->firstItem() }}–{{ $receiptPages->lastItem() }} of {{ $receiptPages->total() }} receipts
+                    </p>
+                    <nav role="navigation" aria-label="Pagination">
+                        <div class="flex items-center gap-1.5">
+                            @if ($receiptPages->onFirstPage())
+                                <span aria-disabled="true" aria-label="Previous page" class="inline-flex h-9 w-9 cursor-not-allowed items-center justify-center rounded-xl bg-blue-300 text-white">
+                                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 18-6-6 6-6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                                </span>
+                            @else
+                                <a href="{{ $receiptPages->previousPageUrl() }}" rel="prev" aria-label="Previous page" class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-blue-400 text-white transition hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-300">
+                                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 18-6-6 6-6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                                </a>
+                            @endif
+
+                            <span aria-current="page" class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-blue-700 text-sm font-semibold text-white">
+                                {{ $receiptPages->currentPage() }}
+                            </span>
+
+                            @if ($receiptPages->hasMorePages())
+                                <a href="{{ $receiptPages->nextPageUrl() }}" rel="next" aria-label="Next page" class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-blue-400 text-white transition hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-300">
+                                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                                </a>
+                            @else
+                                <span aria-disabled="true" aria-label="Next page" class="inline-flex h-9 w-9 cursor-not-allowed items-center justify-center rounded-xl bg-blue-300 text-white">
+                                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                                </span>
+                            @endif
+                        </div>
+                    </nav>
+                </div>
+            @endif
         </section>
     </div>
 @endsection

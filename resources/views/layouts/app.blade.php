@@ -36,10 +36,28 @@
             @php
                 $isBusinessOwnerContext = request()->route('roleSlug') === 'business-owner'
                     || (($activeRole ?? null) && ($roleSlugs[$activeRole->id] ?? null) === 'business-owner');
+                $activeRoleSlug = (($activeRole ?? null) && isset($roleSlugs[$activeRole->id]))
+                    ? $roleSlugs[$activeRole->id]
+                    : request()->route('roleSlug');
+                $isEmployeeContext = (is_string($activeRoleSlug)
+                        && (\Illuminate\Support\Str::startsWith($activeRoleSlug, 'employee')
+                            || \Illuminate\Support\Str::startsWith($activeRoleSlug, 'employer')))
+                    || (auth()->user() && auth()->user()->account_type === 'employee');
+                $breadcrumbRoleLabel = $isEmployeeContext
+                    ? __('Employee')
+                    : (($activeRole ?? null) ? \Illuminate\Support\Str::headline($activeRole->name) : null);
+                $breadcrumbCurrentLabel = trim($__env->yieldContent('hidePageTitleAndDescription')) === 'true'
+                    ? __('Dashboard')
+                    : trim($__env->yieldContent('title', 'Dashboard'));
+                if ($isEmployeeContext
+                    && (request()->routeIs('role.dashboard')
+                        || (request()->routeIs('role.module') && request()->route('module') === 'production-tasks'))) {
+                    $breadcrumbCurrentLabel = __('Production Plans');
+                }
                 $hidePageTitleAndDescription = $isBusinessOwnerContext
                     || trim($__env->yieldContent('hidePageTitleAndDescription')) === 'true';
             @endphp
-            <header class="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 backdrop-blur">
+            <header class="sticky top-0 z-30 bg-white/90 backdrop-blur">
                 <div class="flex min-h-[4.5rem] items-center gap-4 px-4 sm:px-6 lg:px-8">
                     @unless (($employeeApprovalStatus ?? null) === 'removed')
                     <button
@@ -55,16 +73,16 @@
 
                     <div class="min-w-0 flex-1">
                         <nav aria-label="Breadcrumb"
-                            class="hidden {{ $hidePageTitleAndDescription ? 'text-sm font-semibold' : 'text-xs font-medium' }} text-slate-500 sm:block">
-                            @if ($activeRole ?? false)
-                                <a href="{{ route('role.dashboard', ['roleSlug' => $roleSlugs[$activeRole->id]]) }}" class="hover:text-slate-800">{{ \Illuminate\Support\Str::headline($activeRole->name) }}</a>
+                            class="hidden {{ $hidePageTitleAndDescription ? 'text-base font-bold' : 'text-sm font-bold' }} text-slate-500 no-underline sm:block">
+                            @if ($breadcrumbRoleLabel)
+                                <a href="{{ route('role.dashboard', ['roleSlug' => $activeRoleSlug]) }}" class="no-underline hover:text-slate-800">{{ $breadcrumbRoleLabel }}</a>
                             @elseif (auth()->user()->can('access-admin-dashboard'))
-                                <a href="{{ route('dashboard') }}" class="hover:text-slate-800">Admin workspace</a>
+                                <a href="{{ route('dashboard') }}" class="no-underline hover:text-slate-800">Admin workspace</a>
                             @else
-                                <a href="{{ route('home') }}" class="hover:text-slate-800">Home</a>
+                                <a href="{{ route('home') }}" class="no-underline hover:text-slate-800">Home</a>
                             @endcan
                             <span class="mx-1.5 text-slate-300">/</span>
-                            <span class="text-slate-700">{{ trim($__env->yieldContent('hidePageTitleAndDescription')) === 'true' ? __('Dashboard') : trim($__env->yieldContent('title', 'Dashboard')) }}</span>
+                            <span class="text-slate-700">{{ $breadcrumbCurrentLabel }}</span>
                         </nav>
                         @if (!$hidePageTitleAndDescription)
                             <div class="flex items-center gap-3">

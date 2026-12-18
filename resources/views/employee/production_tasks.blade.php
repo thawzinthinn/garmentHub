@@ -1,5 +1,7 @@
 @extends('layouts.app')
 
+@section('title', 'Production Plans')
+
 @section('content')
     <div x-data="productionManagementPage()" class="min-h-screen bg-gray-50 px-4 py-6 sm:px-6 lg:px-8">
         <div class="mx-auto max-w-7xl space-y-6">
@@ -18,8 +20,19 @@
                     <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
                         <div class="flex items-center justify-between">
                             <p class="text-sm font-medium text-gray-500" x-text="item.label"></p>
-                            <span class="rounded-lg bg-blue-100 p-2 text-blue-700">
-                                <i :class="item.icon"></i>
+                            <span class="inline-flex items-center justify-center rounded-lg bg-blue-100 p-2 text-blue-700">
+                                <template x-if="item.icon === 'clipboard-list'">
+                                    <x-icon name="clipboard-list" class="h-5 w-5" />
+                                </template>
+                                <template x-if="item.icon === 'layers'">
+                                    <x-icon name="layers" class="h-5 w-5" />
+                                </template>
+                                <template x-if="item.icon === 'activity'">
+                                    <x-icon name="activity" class="h-5 w-5" />
+                                </template>
+                                <template x-if="item.icon === 'check-circle'">
+                                    <x-icon name="check-circle" class="h-5 w-5" />
+                                </template>
                             </span>
                         </div>
                         <p class="mt-3 text-2xl font-bold text-gray-900" x-text="item.value"></p>
@@ -37,7 +50,7 @@
                         <button type="button" @click="activeTab = 'plans'"
                             :class="activeTab === 'plans' ? 'border-blue-600 text-blue-700' :
                                 'border-transparent text-gray-500'"
-                            class="border-b-2 px-1 py-3 text-sm font-semibold">
+                            class="neutral-action border-b-2 bg-transparent px-1 py-3 text-sm font-semibold hover:bg-transparent">
                             <i class="fas fa-clipboard-list mr-2"></i>
                             Production Plans
                             <span class="ml-2 rounded-full bg-gray-100 px-2 py-0.5 text-xs" x-text="plans.length"></span>
@@ -48,14 +61,7 @@
 
                 {{-- PRODUCTION PLANS --}}
                 <div>
-                    <div class="border-b border-gray-100 p-4">
-                        <h2 class="text-base font-semibold text-gray-900">Assigned Production Plans</h2>
-                        <p class="mt-1 text-sm text-gray-500">
-                            View production plans assigned to you by your Business Owner.
-                        </p>
-                    </div>
-
-                    <div class="p-4">
+                    <div class="flex justify-end border-b border-gray-100 p-4">
                         <input type="text" x-model="planSearch" placeholder="Search production plans..."
                             class="w-full max-w-md rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100">
                     </div>
@@ -525,25 +531,25 @@
                             label: 'Assigned Plans',
                             value: this.plans.length,
                             description: 'Plans assigned by Business Owner',
-                            icon: 'fas fa-clipboard-list'
+                            icon: 'clipboard-list'
                         },
                         {
                             label: 'Total Tasks',
                             value: this.tasks.length,
                             description: 'Tasks under assigned plans',
-                            icon: 'fas fa-tasks'
+                            icon: 'layers'
                         },
                         {
                             label: 'In Progress',
                             value: this.countTasks('in_progress'),
                             description: 'Currently being worked on',
-                            icon: 'fas fa-spinner'
+                            icon: 'activity'
                         },
                         {
                             label: 'Completed Tasks',
                             value: this.countTasks('completed'),
                             description: 'Tasks marked as completed',
-                            icon: 'fas fa-check-circle'
+                            icon: 'check-circle'
                         }
                     ];
                 },

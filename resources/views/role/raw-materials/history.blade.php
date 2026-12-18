@@ -11,34 +11,10 @@
             Back to Raw Materials
         </a>
 
-        <header
-            class="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-7">
-            <div>
-                <p class="text-sm font-semibold text-blue-700">Inventory management</p>
-                <h1 class="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-                    {{ $selectedMaterial ? $selectedMaterial['name'] . ' history' : 'Stock movement history' }}
-                </h1>
-                <p class="mt-2 max-w-2xl text-sm text-slate-600">
-                    @if ($selectedMaterial)
-                        Accepted deliveries for {{ $selectedMaterial['name'] }}, newest first. Review accepted and rejected quantities and the stock balance after each receipt.
-                    @else
-                        Accepted deliveries across all materials, newest first. Search by material, supplier, or transfer reference.
-                    @endif
-                </p>
-            </div>
-
-            <div class="shrink-0 rounded-xl border border-blue-100 bg-blue-50 px-5 py-4">
-                <p class="text-xs font-semibold uppercase tracking-wide text-blue-700">Matching movements</p>
-                <p class="mt-1 text-2xl font-bold tabular-nums text-slate-900">
-                    {{ number_format($history->total()) }}
-                </p>
-            </div>
-        </header>
-
         {{-- Single search bar --}}
-        <section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+        <section class="flex justify-end">
             <form method="GET" action="{{ $selectedMaterial ? route('role.raw-materials.history', ['roleSlug' => $roleSlug, 'material' => $selectedMaterial['id']]) : route('role.raw-materials.history.all', ['roleSlug' => $roleSlug]) }}"
-                class="flex flex-col gap-2 sm:flex-row">
+                class="flex w-full flex-col gap-2 sm:ml-auto sm:max-w-2xl sm:flex-row">
                 <label for="stock-history-search" class="sr-only">Search stock movements</label>
 
                 <div class="relative min-w-0 flex-1">
@@ -47,11 +23,12 @@
 
                     <input id="stock-history-search" type="search" name="search" value="{{ $filters['search'] }}"
                         placeholder="Search material, supplier, or transfer reference..."
-                        class="w-full rounded-xl border border-slate-200 bg-white py-3 pl-10 pr-4 text-sm text-slate-800 placeholder:text-slate-400 transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100">
+                        class="w-full rounded-xl border border-slate-300 bg-white py-3 pl-10 pr-4 text-sm text-slate-800 placeholder:text-slate-400 shadow-sm transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100">
                 </div>
 
                 <button type="submit"
-                    class="inline-flex min-h-[46px] items-center justify-center rounded-xl bg-blue-700 px-6 py-3 text-sm font-semibold text-white transition hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                    class="inline-flex min-h-[46px] shrink-0 items-center justify-center gap-2 rounded-xl bg-blue-700 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                    <x-icon name="search" class="h-4 w-4" />
                     Search
                 </button>
 

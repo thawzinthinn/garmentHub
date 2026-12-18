@@ -133,9 +133,25 @@
                     @endif
 
                     @if (count($materialUsage['materials']))
-                        <div class="mt-5 grid gap-3 border-t border-slate-100 pt-5 sm:grid-cols-2">
-                            <label><span class="mb-1 block text-xs font-semibold text-slate-600">Material use date</span><input type="date" name="used_on" value="{{ old('used_on', now()->toDateString()) }}" max="{{ now()->toDateString() }}" class="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"></label>
-                            <label><span class="mb-1 block text-xs font-semibold text-slate-600">Usage notes</span><input type="text" name="notes" value="{{ old('notes') }}" maxlength="1000" placeholder="Optional note" class="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"></label>
+                        <div class="mt-5 grid gap-4 border-t border-slate-100 pt-5 sm:grid-cols-2 lg:grid-cols-3">
+                            <label>
+                                <span class="mb-1.5 block text-xs font-semibold text-slate-600">Material use date</span>
+                                <input type="date" name="used_on" value="{{ old('used_on', now()->toDateString()) }}" max="{{ now()->toDateString() }}"
+                                    class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100">
+                            </label>
+                            <label>
+                                <span class="mb-1.5 block text-xs font-semibold text-slate-600">Usage notes <span class="font-normal text-slate-400">(optional)</span></span>
+                                <input type="text" name="notes" value="{{ old('notes') }}" maxlength="1000" placeholder="Add a note"
+                                    class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100">
+                            </label>
+                            @if ($remaining > 0)
+                                <input type="hidden" name="work_date" value="{{ now()->toDateString() }}">
+                                <label>
+                                    <span class="mb-1.5 block text-xs font-semibold text-slate-600">Quantity completed</span>
+                                    <input type="number" name="quantity_completed" value="{{ old('quantity_completed') }}" min="1" max="{{ $remaining }}" placeholder="Up to {{ $remaining }} pcs"
+                                        class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100">
+                                </label>
+                            @endif
                         </div>
                     @endif
 
@@ -157,18 +173,18 @@
                 </section>
             @endif
 
-                <section class="px-6 py-6 sm:px-8">
-                    <h2 class="font-bold text-slate-900">Daily output</h2>
-                    <p class="mt-1 text-sm text-slate-600">Add finished units to this same production entry, up to {{ number_format($remaining) }} pieces.</p>
-                    @if ($remaining > 0)
-                        <div class="mt-5 grid gap-4 sm:grid-cols-[1fr_1fr] sm:items-end">
-                            <label><span class="mb-1.5 block text-sm font-semibold text-slate-700">Work date</span><input type="date" name="work_date" value="{{ old('work_date', now()->toDateString()) }}" min="{{ now()->toDateString() }}" class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"></label>
-                            <label><span class="mb-1.5 block text-sm font-semibold text-slate-700">Quantity completed</span><input type="number" name="quantity_completed" value="{{ old('quantity_completed') }}" min="1" max="{{ $remaining }}" placeholder="Up to {{ $remaining }} pcs" class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"></label>
+                @if ($remaining > 0 && (! $materialUsage || count($materialUsage['materials']) === 0))
+                    <section class="px-6 py-6 sm:px-8">
+                        <div class="grid gap-4 sm:grid-cols-2">
+                            <input type="hidden" name="work_date" value="{{ now()->toDateString() }}">
+                            <label>
+                                <span class="mb-1.5 block text-xs font-semibold text-slate-600">Quantity completed</span>
+                                <input type="number" name="quantity_completed" value="{{ old('quantity_completed') }}" min="1" max="{{ $remaining }}" placeholder="Up to {{ $remaining }} pcs"
+                                    class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100">
+                            </label>
                         </div>
-                    @else
-                        <div class="mt-4 rounded-xl border border-emerald-200 bg-white p-4 text-sm font-medium text-emerald-800">This production plan has reached its planned quantity.</div>
-                    @endif
-                </section>
+                    </section>
+                @endif
                     </div>
                 <div class="flex flex-col gap-3 border-t border-slate-100 bg-slate-50/60 px-6 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-8">
                     <p class="text-sm text-slate-500">Enter at least one material quantity or a daily output.</p>
