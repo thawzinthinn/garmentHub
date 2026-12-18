@@ -3,8 +3,8 @@
 @section('title', 'Damage Report Details')
 
 @section('content')
-    <div class="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
-        <a href="{{ route('role.damage-reports.index', ['roleSlug' => $roleSlug]) }}" class="text-sm font-semibold text-violet-700 hover:text-violet-900">← Back to Damage Reports</a>
+    <div class="min-h-[calc(100vh-4.5rem)] space-y-6 bg-[#f1f2f4] p-4 sm:p-6 lg:p-8">
+        <a href="{{ route('role.damage-reports.index', ['roleSlug' => $roleSlug]) }}" class="text-sm font-semibold text-blue-700 hover:text-blue-900">← Back to Damage Reports</a>
         @if (session('status'))
             <div class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{{ session('status') }}</div>
         @endif
@@ -13,12 +13,12 @@
         @endif
 
         <header class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
-            <p class="text-sm font-semibold text-violet-700">{{ $report['rfq_number'] }}</p>
+            <p class="text-sm font-semibold text-blue-700">{{ $report['rfq_number'] }}</p>
             <h1 class="mt-1 text-2xl font-bold text-slate-900">Business damage report</h1>
             <p class="mt-2 text-sm text-slate-600">Business: <span class="font-semibold text-slate-900">{{ $report['business_name'] }}</span></p>
             <p class="mt-1 text-xs text-slate-500">Requested {{ \Illuminate\Support\Carbon::parse($report['requested_at'], 'UTC')->timezone('Asia/Yangon')->format('M j, Y g:i A') }}</p>
             @if ($report['owner_note'])
-                <div class="mt-4 rounded-xl border border-violet-100 bg-violet-50 p-4 text-sm text-violet-900"><span class="font-semibold">Business owner note:</span> {{ $report['owner_note'] }}</div>
+                <div class="mt-4 rounded-xl border border-blue-100 bg-blue-50 p-4 text-sm text-blue-900"><span class="font-semibold">Business owner note:</span> {{ $report['owner_note'] }}</div>
             @endif
         </header>
 
@@ -54,7 +54,7 @@
                     @if ($delivery['status'] === 'ready_to_transfer')
                         <form method="POST" action="{{ route('role.damage-reports.deliveries.transfer', ['roleSlug' => $roleSlug, 'delivery' => $delivery['id']]) }}" class="mt-3">
                             @csrf
-                            <button type="submit" class="rounded-lg bg-violet-700 px-4 py-2 text-xs font-semibold text-white hover:bg-violet-800">Mark transferred</button>
+                            <button type="submit" class="rounded-lg bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800">Mark transferred</button>
                         </form>
                     @elseif ($delivery['transferred_at'])
                         <p class="mt-2 text-xs text-blue-700">Transferred {{ \Illuminate\Support\Carbon::parse($delivery['transferred_at'], 'UTC')->timezone('Asia/Yangon')->format('M j, Y g:i A') }}</p>
@@ -71,7 +71,7 @@
         </section>
 
         @if (collect($report['lines'])->sum('remaining_quantity') > 0)
-            <form method="POST" action="{{ route('role.damage-reports.deliveries.store', ['roleSlug' => $roleSlug, 'receipt' => $report['id']]) }}" class="space-y-4 rounded-2xl border border-violet-200 bg-white p-5 shadow-sm sm:p-6">
+            <form method="POST" action="{{ route('role.damage-reports.deliveries.store', ['roleSlug' => $roleSlug, 'receipt' => $report['id']]) }}" class="space-y-4 rounded-2xl border border-blue-200 bg-white p-5 shadow-sm sm:p-6">
                 @csrf
                 <div>
                     <h2 class="font-semibold text-slate-900">Create replacement delivery</h2>
@@ -89,7 +89,7 @@
                 <label class="block text-sm font-medium text-slate-700">Delivery note <span class="font-normal text-slate-400">(optional)</span>
                     <textarea name="supplier_note" maxlength="1000" rows="3" class="mt-1.5 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm" placeholder="Add dispatch details or a note for the receiving employee">{{ old('supplier_note') }}</textarea>
                 </label>
-                <div class="flex justify-end"><button type="submit" class="rounded-lg bg-violet-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-violet-800">Create new delivery &amp; shipment</button></div>
+                <div class="flex justify-end"><button type="submit" class="rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-800">Create new delivery &amp; shipment</button></div>
             </form>
         @else
             <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-medium text-emerald-800">All reported damaged quantities have replacement deliveries accepted by the business.</div>

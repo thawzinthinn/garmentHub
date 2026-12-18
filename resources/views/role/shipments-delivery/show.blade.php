@@ -3,8 +3,9 @@
 @section('title', 'Shipment Details')
 
 @section('content')
-    <main class="mx-auto max-w-6xl space-y-4 px-4 py-5 sm:px-6 lg:px-8">
-        <a href="{{ route('role.shipments-delivery.index', ['roleSlug' => $roleSlug]) }}" class="inline-flex items-center gap-2 text-sm font-semibold text-violet-700 hover:text-violet-900"><span aria-hidden="true">&larr;</span> Shipments &amp; Delivery</a>
+    <main class="min-h-[calc(100vh-4.5rem)] space-y-6 bg-[#f1f2f4] p-4 sm:p-6 lg:p-8">
+        <div class="space-y-6">
+        <a href="{{ route('role.shipments-delivery.index', ['roleSlug' => $roleSlug]) }}" class="inline-flex items-center gap-2 text-sm font-semibold text-blue-700 hover:text-blue-900"><span aria-hidden="true">&larr;</span> Shipments &amp; Delivery</a>
 
         @if (session('status'))
             <div class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">{{ session('status') }}</div>
@@ -14,9 +15,9 @@
         @endif
 
         <article class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-            <header class="flex flex-col gap-4 bg-gradient-to-r from-violet-50 via-white to-white px-5 py-6 sm:flex-row sm:items-center sm:justify-between sm:px-7">
+            <header class="flex flex-col gap-4 bg-gradient-to-r from-blue-50 via-white to-white px-5 py-6 sm:flex-row sm:items-center sm:justify-between sm:px-7">
                 <div>
-                    <p class="text-xs font-bold uppercase tracking-wider text-violet-700">Shipment details</p>
+                    <p class="text-xs font-bold uppercase tracking-wider text-blue-700">Shipment details</p>
                     <h1 class="mt-1 text-2xl font-bold tracking-tight text-slate-900">{{ $shipment['rfq_ref'] }}</h1>
                     <p class="mt-1 text-sm text-slate-600"><span class="font-medium">{{ $shipment['quotation_ref'] }}</span><span class="px-2 text-slate-300">&middot;</span>{{ $shipment['buyer'] }}</p>
                 </div>
@@ -60,7 +61,7 @@
                                     </div>
                                 @endif
                             </div>
-                            <div class="rounded-lg bg-violet-50 px-3.5 py-2.5 sm:min-w-48 sm:text-right"><p class="text-xs font-semibold uppercase tracking-wide text-violet-700">Amount</p><p class="mt-0.5 font-bold tabular-nums text-slate-900">MMK {{ number_format($item['total'], 2) }}</p></div>
+                            <div class="rounded-lg bg-blue-50 px-3.5 py-2.5 sm:min-w-48 sm:text-right"><p class="text-xs font-semibold uppercase tracking-wide text-blue-700">Amount</p><p class="mt-0.5 font-bold tabular-nums text-slate-900">MMK {{ number_format($item['total'], 2) }}</p></div>
                         </div>
                     @endforeach
                 </div>
@@ -101,22 +102,22 @@
                     @endif
 
                     @if ($shipment['goods_receipt']['response'])
-                        <div class="border-t border-violet-100 bg-violet-50 px-5 py-4 sm:px-7">
+                        <div class="border-t border-blue-100 bg-blue-50 px-5 py-4 sm:px-7">
                             <div class="flex flex-wrap items-start justify-between gap-3">
                                 <div>
-                                    <p class="text-xs font-semibold uppercase tracking-wide text-violet-700">Your response</p>
-                                    <p class="mt-1 font-semibold text-violet-950">{{ match ($shipment['goods_receipt']['response']) {
+                                    <p class="text-xs font-semibold uppercase tracking-wide text-blue-700">Your response</p>
+                                    <p class="mt-1 font-semibold text-blue-950">{{ match ($shipment['goods_receipt']['response']) {
                                         'confirm_remaining_delivery' => 'Confirmed remaining delivery',
                                         'partial_delivery' => 'Partial delivery',
                                         'unable_to_deliver_now' => 'Unable to deliver now',
                                         default => \Illuminate\Support\Str::headline($shipment['goods_receipt']['response']),
                                     } }}</p>
                                     @if ($shipment['goods_receipt']['response_note'])
-                                        <p class="mt-1 text-sm text-violet-800">{{ $shipment['goods_receipt']['response_note'] }}</p>
+                                        <p class="mt-1 text-sm text-blue-800">{{ $shipment['goods_receipt']['response_note'] }}</p>
                                     @endif
                                 </div>
                                 @if ($shipment['goods_receipt']['expected_remaining_delivery_date'])
-                                    <p class="text-sm font-semibold text-violet-900">Expected remaining delivery: {{ \Illuminate\Support\Carbon::parse($shipment['goods_receipt']['expected_remaining_delivery_date'])->format('M j, Y') }}</p>
+                                    <p class="text-sm font-semibold text-blue-900">Expected remaining delivery: {{ \Illuminate\Support\Carbon::parse($shipment['goods_receipt']['expected_remaining_delivery_date'])->format('M j, Y') }}</p>
                                 @endif
                             </div>
                         </div>
@@ -143,19 +144,19 @@
                                             'partial_delivery' => 'Partial delivery',
                                             'unable_to_deliver_now' => 'Unable to deliver now',
                                         ] as $value => $label)
-                                            <label class="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-700 transition hover:border-violet-300 has-[:checked]:border-violet-500 has-[:checked]:bg-violet-50">
-                                                <input type="radio" name="delivery_response" value="{{ $value }}" @checked(old('delivery_response', $shipment['goods_receipt']['response']) === $value) required class="text-violet-700 focus:ring-violet-500">
+                                            <label class="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-700 transition hover:border-blue-300 has-[:checked]:border-blue-500 has-[:checked]:bg-blue-50">
+                                                <input type="radio" name="delivery_response" value="{{ $value }}" @checked(old('delivery_response', $shipment['goods_receipt']['response']) === $value) required class="text-blue-700 focus:ring-blue-500">
                                                 <span>{{ $label }}</span>
                                             </label>
                                         @endforeach
                                     </div>
                                 </fieldset>
                                 <div class="space-y-3">
-                                    <label class="block"><span class="mb-1.5 block text-sm font-semibold text-slate-800">Expected date for remaining quantity</span><input type="date" name="expected_remaining_delivery_date" value="{{ old('expected_remaining_delivery_date', $shipment['goods_receipt']['expected_remaining_delivery_date']) }}" min="{{ now()->toDateString() }}" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-100"></label>
-                                    <label class="block"><span class="mb-1.5 block text-sm font-semibold text-slate-800">Note <span class="font-normal text-slate-400">(optional)</span></span><textarea name="delivery_response_note" rows="3" maxlength="1000" placeholder="Add a short delivery update" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-100">{{ old('delivery_response_note', $shipment['goods_receipt']['response_note']) }}</textarea></label>
+                                    <label class="block"><span class="mb-1.5 block text-sm font-semibold text-slate-800">Expected date for remaining quantity</span><input type="date" name="expected_remaining_delivery_date" value="{{ old('expected_remaining_delivery_date', $shipment['goods_receipt']['expected_remaining_delivery_date']) }}" min="{{ now()->toDateString() }}" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"></label>
+                                    <label class="block"><span class="mb-1.5 block text-sm font-semibold text-slate-800">Note <span class="font-normal text-slate-400">(optional)</span></span><textarea name="delivery_response_note" rows="3" maxlength="1000" placeholder="Add a short delivery update" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">{{ old('delivery_response_note', $shipment['goods_receipt']['response_note']) }}</textarea></label>
                                 </div>
                             </div>
-                            <div class="flex justify-end border-t border-slate-100 pt-4"><button type="submit" class="rounded-xl bg-violet-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-800">{{ $shipment['goods_receipt']['response'] ? 'Update response' : 'Send response' }}</button></div>
+                                    <div class="flex justify-end border-t border-slate-100 pt-4"><button type="submit" class="rounded-xl bg-gradient-to-b from-[#005BFF] to-[#004FE0] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:from-[#004FE0] hover:to-[#003FB8]">{{ $shipment['goods_receipt']['response'] ? 'Update response' : 'Send response' }}</button></div>
                         </form>
                     @else
                         <p class="border-t border-emerald-100 bg-emerald-50 px-5 py-4 text-sm font-medium text-emerald-800 sm:px-7">All ordered quantities have been accepted.</p>
@@ -165,5 +166,6 @@
                 @endif
             </section>
         </article>
+        </div>
     </main>
 @endsection

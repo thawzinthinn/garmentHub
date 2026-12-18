@@ -21,9 +21,9 @@ class SupplierMaterialListingRepository extends BaseRepository implements Suppli
     /**
      * Retrieve listings belonging to a supplier.
      */
-    public function getSupplierListings(int $supplierProfileId): Builder
+    public function getSupplierListings(int $supplierProfileId, ?string $search = null): Builder
     {
-        return $this->query()
+        $query = $this->query()
             ->with([
                 'supplierProfile.user.media',
                 'material.category',
@@ -34,6 +34,16 @@ class SupplierMaterialListingRepository extends BaseRepository implements Suppli
             ])
             ->where('supplier_profile_id', $supplierProfileId)
             ->latest();
+
+        if ($search !== null && trim($search) !== '') {
+            $term = trim($search);
+            $query->whereHas('material', function ($materialQuery) use ($term) {
+                $materialQuery->where('material_name', 'like', "%{$term}%")
+                    ->orWhere('material_code', 'like', "%{$term}%");
+            });
+        }
+
+        return $query;
     }
 
     /**
@@ -509,6 +519,16 @@ class SupplierMaterialListingRepository extends BaseRepository implements Suppli
             ->where('user_id', $userId)
             ->latest('created_at')
             ->latest('id')
+            ->get(['id', 'title', 'message', 'related_type', 'related_id', 'read_at', 'created_at']);
+    }
+
+    public function recentNotificationsForUser(int $userId, int $limit = 5): Collection
+    {
+        return DB::table('notifications')
+            ->where('user_id', $userId)
+            ->latest('created_at')
+            ->latest('id')
+            ->limit($limit)
             ->get(['id', 'title', 'message', 'related_type', 'related_id', 'read_at', 'created_at']);
     }
 

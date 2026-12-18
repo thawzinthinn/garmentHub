@@ -3,10 +3,9 @@
 @section('title', 'Damaged Material Reports')
 
 @section('content')
-    <div class="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+    <div class="min-h-[calc(100vh-4.5rem)] space-y-6 bg-[#f1f2f4] p-4 sm:p-6 lg:p-8">
         <header>
-            <p class="text-sm font-semibold text-violet-700">Supplier Workspace</p>
-            <h1 class="mt-1 text-2xl font-bold text-slate-900">Damaged Material Reports</h1>
+            <h1 class="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Damaged Material Reports</h1>
             <p class="mt-1 text-sm text-slate-600">Review owner-approved damage reports and record replacement shipments.</p>
         </header>
 
@@ -21,7 +20,7 @@
                         <p class="mt-1 text-sm text-slate-600">Business: {{ $report['business_name'] }}</p>
                         <p class="mt-1 text-xs text-slate-500">Request received {{ \Illuminate\Support\Carbon::parse($report['requested_at'], 'UTC')->timezone('Asia/Yangon')->format('M j, Y g:i A') }}</p>
                     </div>
-                    <a href="{{ route('role.damage-reports.show', ['roleSlug' => $roleSlug, 'receipt' => $report['id']]) }}" class="inline-flex w-fit rounded-lg bg-violet-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-violet-800">Review report</a>
+                    <a href="{{ route('role.damage-reports.show', ['roleSlug' => $roleSlug, 'receipt' => $report['id']]) }}" class="inline-flex w-fit rounded-lg bg-gradient-to-b from-[#005BFF] to-[#004FE0] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:from-[#004FE0] hover:to-[#003FB8]">Review report</a>
                 </div>
                 <div class="mt-4 space-y-2">
                     @foreach ($report['lines'] as $line)

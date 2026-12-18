@@ -11,7 +11,7 @@
         })->values()->all();
     @endphp
 
-    <div class="min-h-screen space-y-6 bg-slate-50 p-4 sm:p-6" x-data="{
+    <div class="min-h-[calc(100vh-4.5rem)] space-y-6 bg-[#f1f2f4] p-4 sm:p-6 lg:p-8" x-data="{
         orders: @js($orders),
         buyerPaymentConfirmations: @js($buyerPaymentConfirmations ?? []),
         activeTab: 'payment-history',
@@ -156,7 +156,7 @@
         statusClass(status) {
             const classes = {
                 'Awaiting Confirmation': 'bg-amber-50 text-amber-700 ring-amber-200',
-                'Confirmed': 'bg-violet-50 text-violet-700 ring-violet-200',
+                'Confirmed': 'bg-blue-50 text-blue-700 ring-blue-200',
                 'Processing': 'bg-blue-50 text-blue-700 ring-blue-200',
                 'Ready to Ship': 'bg-cyan-50 text-cyan-700 ring-cyan-200',
                 'Shipped': 'bg-indigo-50 text-indigo-700 ring-indigo-200',
@@ -471,24 +471,7 @@
         }
     }" x-cloak>
 
-        <!-- PAGE HEADER -->
-        <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-            <div>
-                <p class="text-sm font-semibold text-violet-600">Supplier Workspace</p>
-                <h1 class="mt-1 text-2xl font-bold tracking-tight text-slate-900">Payment History</h1>
-                <p class="mt-1 text-sm text-slate-500">
-                    Review buyer payment confirmations and your verification decisions.
-                </p>
-            </div>
-            <div
-                class="flex items-center gap-2 rounded-xl border border-violet-100 bg-violet-50 px-4 py-3 text-sm text-violet-700">
-                <svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.003 12.003 0 003 9c0 5.591 3.824 10.292 9 11.622C17.176 19.292 21 14.591 21 9c0-1.042-.133-2.052-.382-3.016z" />
-                </svg>
-                <span>Order and payment management</span>
-            </div>
-        </div>
+
 
         <!-- PURCHASE ORDERS TAB -->
         <div x-show="activeTab === 'orders'" x-cloak class="space-y-6">
@@ -509,10 +492,10 @@
                 <div class="flex flex-col gap-3 lg:flex-row">
                     <input type="search" x-model.debounce.250ms="search"
                         placeholder="Search PO, RFQ, business, material or delivery address..."
-                        class="min-w-0 flex-1 rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-100">
+                        class="min-w-0 flex-1 rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
                     <div class="flex flex-col gap-2 sm:flex-row">
                         <select x-model="statusFilter"
-                            class="min-w-[220px] rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-violet-500">
+                            class="min-w-[220px] rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-blue-500">
                             <option value="All Order Statuses">All Order Statuses</option>
                             <option value="In Fulfillment">In Fulfillment</option>
                             <template x-for="status in statuses" :key="status">
@@ -549,11 +532,11 @@
                         </thead>
                         <tbody class="divide-y divide-slate-100">
                             <template x-for="payment in buyerPaymentConfirmations" :key="'buyer-payment-' + payment.id">
-                                <tr class="bg-violet-50/40 hover:bg-violet-50">
+                                <tr class="bg-blue-50/40 hover:bg-blue-50">
                                     <td class="px-5 py-4">
-                                        <p class="font-semibold text-violet-700" x-text="payment.rfq_number"></p>
+                                        <p class="font-semibold text-blue-700" x-text="payment.rfq_number"></p>
                                         <p class="mt-1 text-xs text-slate-500" x-text="payment.material_name"></p>
-                                        <span class="mt-1 inline-flex rounded-full bg-violet-100 px-2 py-0.5 text-[10px] font-semibold text-violet-700">Buyer Payment</span>
+                                        <span class="mt-1 inline-flex rounded-full bg-blue-100 px-2 py-0.5 text-[10px] font-semibold text-blue-700">Buyer Payment</span>
                                     </td>
                                     <td class="px-5 py-4 font-medium text-slate-700" x-text="payment.business_name || payment.buyer_name || '—'"></td>
                                     <td class="whitespace-nowrap px-5 py-4 text-slate-600" x-text="formatDate(payment.paid_at)"></td>
@@ -566,7 +549,7 @@
                                     <td class="px-5 py-4 text-xs text-slate-600">
                                         <p><span class="font-semibold">Method:</span> <span x-text="payment.payment_method"></span></p>
                                         <p class="mt-1"><span class="font-semibold">Reference:</span> <span x-text="payment.transaction_reference || '—'"></span></p>
-                                        <a class="mt-1 inline-block font-semibold text-violet-700 hover:underline"
+                                        <a class="mt-1 inline-block font-semibold text-blue-700 hover:underline"
                                             :href="payment.screenshot_url" target="_blank" rel="noopener">View screenshot</a>
                                     </td>
                                     <td class="px-5 py-4 text-right">
@@ -590,7 +573,7 @@
                             <template x-for="order in filteredOrders" :key="order.ref">
                                 <tr class="hover:bg-slate-50">
                                     <td class="px-5 py-4">
-                                        <p class="font-semibold text-violet-700" x-text="order.ref"></p>
+                                        <p class="font-semibold text-blue-700" x-text="order.ref"></p>
                                         <p class="mt-1 text-xs text-slate-400" x-text="order.rfq_ref"></p>
                                         <p class="mt-1 text-xs text-slate-500" x-text="order.item"></p>
                                     </td>
@@ -616,7 +599,7 @@
                                     </td>
                                     <td class="px-5 py-4 text-right">
                                         <button type="button" @click="openDetails(order)"
-                                            class="rounded-lg px-3 py-2 font-semibold text-violet-700 hover:bg-violet-50">View
+                                            class="rounded-lg px-3 py-2 font-semibold text-blue-700 hover:bg-blue-50">View
                                             Details →</button>
                                     </td>
                                 </tr>
@@ -651,7 +634,7 @@
                 </p>
             </div>
 
-            <div class="rounded-2xl border border-violet-100 bg-violet-50 p-4 text-sm leading-6 text-violet-900">
+            <div class="rounded-2xl border border-blue-100 bg-blue-50 p-4 text-sm leading-6 text-blue-900">
                 <p class="font-semibold">Automatic buyer notification</p>
                 <p class="mt-1">
                     In the live system, saving these details will publish them to the Business Owner's PO page
@@ -672,7 +655,7 @@
                         :key="order.ref">
                         <div class="flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center">
                             <div>
-                                <p class="font-semibold text-violet-700" x-text="order.ref"></p>
+                                <p class="font-semibold text-blue-700" x-text="order.ref"></p>
                                 <p class="mt-1 text-sm font-medium text-slate-800" x-text="order.business"></p>
                                 <p class="mt-1 text-xs text-slate-500" x-text="order.item + ' · ' + order.quantity"></p>
                                 <p class="mt-2 text-sm font-bold text-slate-900" x-text="formatMoney(order.amount)"></p>
@@ -680,7 +663,7 @@
                                     <template x-for="method in (order.accepted_payment_methods || [])"
                                         :key="method">
                                         <span
-                                            class="rounded-full bg-violet-50 px-2.5 py-1 text-xs font-medium text-violet-700"
+                                            class="rounded-full bg-blue-50 px-2.5 py-1 text-xs font-medium text-blue-700"
                                             x-text="method"></span>
                                     </template>
                                     <span x-show="!order.accepted_payment_methods?.length"
@@ -693,7 +676,7 @@
                                         'bg-amber-50 text-amber-700'"
                                     x-text="order.payment_instructions_status"></span>
                                 <button type="button" @click="openPaymentInstruction(order)"
-                                    class="rounded-xl bg-violet-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-violet-700"
+                                    class="rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
                                     x-text="order.payment_instructions_status === 'Sent' ? 'Update Instructions' : 'Configure Payment Methods'"></button>
                             </div>
                         </div>
@@ -710,7 +693,7 @@
             </div>
             <input type="search" x-model="instructionHistorySearch"
                 placeholder="Search PO reference, RFQ, business or payment method..."
-                class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-100">
+                class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
             <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
                 <div class="overflow-x-auto">
                     <table class="w-full min-w-[900px] text-left text-sm">
@@ -728,7 +711,7 @@
                             <template x-for="item in filteredPaymentInstructionHistory" :key="item.instruction_id">
                                 <tr class="hover:bg-slate-50">
                                     <td class="px-5 py-4">
-                                        <p class="font-semibold text-violet-700" x-text="item.order_ref"></p>
+                                        <p class="font-semibold text-blue-700" x-text="item.order_ref"></p>
                                         <p class="mt-1 text-xs text-slate-400" x-text="item.rfq_ref"></p>
                                     </td>
                                     <td class="px-5 py-4 font-medium text-slate-700" x-text="item.business"></td>
@@ -736,16 +719,16 @@
                                         <div class="flex max-w-xs flex-wrap gap-1">
                                             <template x-for="method in item.methods" :key="method">
                                                 <span
-                                                    class="rounded-full bg-violet-50 px-2.5 py-1 text-xs font-medium text-violet-700"
+                                                    class="rounded-full bg-blue-50 px-2.5 py-1 text-xs font-medium text-blue-700"
                                                     x-text="method"></span>
                                             </template>
                                         </div>
                                         <p class="mt-2 max-w-sm text-xs text-slate-500" x-text="item.details"></p>
                                         <p x-show="item.qr_file" class="mt-1 text-xs text-slate-500">
-                                            QR: <span class="font-medium text-violet-700" x-text="item.qr_file"></span>
+                                            QR: <span class="font-medium text-blue-700" x-text="item.qr_file"></span>
                                         </p>
                                         <p x-show="item.voucher_file" class="mt-1 text-xs text-slate-500">
-                                            Voucher: <span class="font-medium text-violet-700"
+                                            Voucher: <span class="font-medium text-blue-700"
                                                 x-text="item.voucher_file"></span>
                                         </p>
                                     </td>
@@ -772,29 +755,35 @@
 
         <!-- PAYMENT HISTORY TAB -->
         <div x-show="activeTab === 'payment-history'" x-cloak class="space-y-5">
-            {{-- <div>
-                <h2 class="text-xl font-bold text-slate-900">Payment History</h2>
-                <p class="mt-1 text-sm text-slate-500">Review buyer-submitted payment confirmations and your verification
-                    decisions.</p>
-            </div> --}}
+            <div>
+                <h1 class="text-2xl font-bold text-slate-900 sm:text-3xl">Payment history</h1>
+                <p class="mt-1 text-sm text-slate-500">Review payment confirmations and track verification decisions.</p>
+            </div>
             <div class="grid gap-4 sm:grid-cols-3">
-                <div class="rounded-2xl border border-slate-200 bg-white p-5">
+                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                     <p class="text-sm text-slate-500">Total Payment Records</p>
                     <p class="mt-2 text-2xl font-bold text-slate-900" x-text="paymentHistory.length"></p>
                 </div>
-                <div class="rounded-2xl border border-slate-200 bg-white p-5">
+                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                     <p class="text-sm text-slate-500">Awaiting Verification</p>
                     <p class="mt-2 text-2xl font-bold text-amber-600" x-text="pendingVerificationCount"></p>
                 </div>
-                <div class="rounded-2xl border border-slate-200 bg-white p-5">
+                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                     <p class="text-sm text-slate-500">Verified Amount</p>
                     <p class="mt-2 text-2xl font-bold text-green-700" x-text="formatMoney(totalVerifiedPayments)"></p>
                 </div>
             </div>
-            <input type="search" x-model="paymentHistorySearch"
-                placeholder="Search PO, business, method, transaction reference or status..."
-                class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-100">
             <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+                <div class="flex flex-col gap-3 border-b border-slate-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div class="shrink-0">
+                        <h2 class="font-semibold text-slate-900">Payment records</h2>
+                        <p class="mt-1 text-sm text-slate-500">Buyer-submitted payments and verification status.</p>
+                    </div>
+                    <input type="search" x-model.debounce.250ms="paymentHistorySearch"
+                        placeholder="Search PO, business, method or reference..."
+                        aria-label="Search payment history"
+                        class="w-full min-w-0 rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-100 sm:max-w-lg">
+                </div>
                 <div class="overflow-x-auto">
                     <table class="w-full min-w-[1050px] text-left text-sm">
                         <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
@@ -813,7 +802,7 @@
                                 :key="payment.order_ref + '-' + payment.id">
                                 <tr class="hover:bg-slate-50">
                                     <td class="px-5 py-4">
-                                        <p class="font-semibold text-violet-700" x-text="payment.order_ref"></p>
+                                        <p class="font-semibold text-blue-700" x-text="payment.order_ref"></p>
                                         <p class="mt-1 text-xs text-slate-400" x-text="payment.rfq_ref"></p>
                                     </td>
                                     <td class="px-5 py-4 font-medium text-slate-700" x-text="payment.business"></td>
@@ -822,7 +811,7 @@
                                     <td class="px-5 py-4">
                                         <p class="font-medium text-slate-800" x-text="payment.method"></p>
                                         <p class="mt-1 text-xs text-slate-500" x-text="payment.reference"></p>
-                                        <a x-show="payment.receipt" class="mt-1 inline-block text-xs font-semibold text-violet-700 hover:underline"
+                                        <a x-show="payment.receipt" class="mt-1 inline-block text-xs font-semibold text-blue-700 hover:underline"
                                             :href="payment.receipt" target="_blank" rel="noopener">View screenshot</a>
                                     </td>
                                     <td class="whitespace-nowrap px-5 py-4 font-semibold text-slate-900"
@@ -979,7 +968,7 @@
                                 <template x-for="method in (selectedOrder?.accepted_payment_methods || [])"
                                     :key="method">
                                     <span
-                                        class="rounded-full bg-violet-50 px-3 py-1.5 text-xs font-semibold text-violet-700"
+                                        class="rounded-full bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700"
                                         x-text="method"></span>
                                 </template>
                             </div>
@@ -1029,7 +1018,7 @@
                                 </div>
                                 <div class="sm:col-span-2" x-show="selectedOrder?.payment_method_details?.qr_file">
                                     <p class="text-xs text-slate-500">QR Code File</p>
-                                    <p class="mt-1 text-sm font-medium text-violet-700"
+                                    <p class="mt-1 text-sm font-medium text-blue-700"
                                         x-text="selectedOrder?.payment_method_details?.qr_file"></p>
                                     <img x-show="selectedOrder?.payment_method_details?.qr_preview"
                                         :src="selectedOrder?.payment_method_details?.qr_preview"
@@ -1038,7 +1027,7 @@
                                 </div>
                                 <div class="sm:col-span-2" x-show="selectedOrder?.payment_method_details?.voucher_file">
                                     <p class="text-xs text-slate-500">Payment Voucher</p>
-                                    <p class="mt-1 text-sm font-medium text-violet-700"
+                                    <p class="mt-1 text-sm font-medium text-blue-700"
                                         x-text="selectedOrder?.payment_method_details?.voucher_file"></p>
                                 </div>
                             </div>
@@ -1049,7 +1038,7 @@
                         </div>
                         <button type="button" x-show="selectedOrder && selectedOrder.status !== 'Rejected'"
                             @click="openPaymentInstruction(selectedOrder)"
-                            class="mt-4 rounded-xl bg-violet-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-violet-700"
+                            class="mt-4 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
                             x-text="selectedOrder?.payment_instructions_status === 'Sent' ? 'Update Payment Instructions' : 'Configure Payment Instructions'"></button>
                     </section>
 
@@ -1082,7 +1071,7 @@
                                         </div>
                                         <div>
                                             <p class="text-xs text-slate-500">Receipt</p>
-                                            <p class="mt-1 font-medium text-violet-700"
+                                            <p class="mt-1 font-medium text-blue-700"
                                                 x-text="payment.receipt || 'No receipt provided'"></p>
                                         </div>
                                         <div>
@@ -1096,7 +1085,7 @@
                                         class="mt-3 rounded-lg bg-slate-50 p-3 text-sm text-slate-700"
                                         x-text="payment.buyer_note"></p>
                                     <p x-show="payment.supplier_note"
-                                        class="mt-2 rounded-lg bg-violet-50 p-3 text-sm text-violet-900"
+                                        class="mt-2 rounded-lg bg-blue-50 p-3 text-sm text-blue-900"
                                         x-text="payment.supplier_note"></p>
                                     <div class="mt-3 flex flex-wrap gap-2">
                                         <button type="button" @click="openPaymentDetails(selectedOrder, payment)"
@@ -1104,7 +1093,7 @@
                                             Payment Details</button>
                                         <button type="button" x-show="payment.status === 'Under Review'"
                                             @click="openVerification(selectedOrder, payment)"
-                                            class="rounded-lg bg-violet-600 px-3 py-2 text-xs font-semibold text-white hover:bg-violet-700">Review
+                                            class="rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white hover:bg-blue-700">Review
                                             Payment</button>
                                     </div>
                                 </div>
@@ -1119,7 +1108,7 @@
                     </section>
                     <section x-show="selectedOrder?.supplier_response">
                         <h3 class="mb-2 text-sm font-semibold text-slate-900">Supplier Response</h3>
-                        <p class="rounded-xl border border-violet-100 bg-violet-50 p-4 text-sm leading-6 text-violet-900"
+                        <p class="rounded-xl border border-blue-100 bg-blue-50 p-4 text-sm leading-6 text-blue-900"
                             x-text="selectedOrder?.supplier_response"></p>
                     </section>
                     <div x-show="selectedOrder?.status === 'Awaiting Confirmation'"
@@ -1139,7 +1128,7 @@
                             class="rounded-xl border border-red-200 bg-white px-5 py-2.5 text-sm font-semibold text-red-600 hover:bg-red-50">Reject
                             Order</button>
                         <button type="button" @click="openAction('confirm')"
-                            class="rounded-xl bg-violet-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-violet-700">Confirm
+                            class="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700">Confirm
                             Order</button>
                     </div>
                 </div>
@@ -1175,10 +1164,10 @@
                         </p>
                     </div>
 
-                    <div class="rounded-xl bg-violet-50 p-4">
-                        <p class="text-xs font-semibold uppercase tracking-wide text-violet-700">Purchase Order Total</p>
-                        <p class="mt-1 text-xl font-bold text-violet-900" x-text="formatMoney(selectedOrder?.amount)"></p>
-                        <p class="mt-1 text-xs text-violet-700"
+                    <div class="rounded-xl bg-blue-50 p-4">
+                        <p class="text-xs font-semibold uppercase tracking-wide text-blue-700">Purchase Order Total</p>
+                        <p class="mt-1 text-xl font-bold text-blue-900" x-text="formatMoney(selectedOrder?.amount)"></p>
+                        <p class="mt-1 text-xs text-blue-700"
                             x-text="'Agreed payment terms: ' + (selectedOrder?.payment_terms || 'Not specified')"></p>
                     </div>
 
@@ -1186,45 +1175,45 @@
                         <label class="mb-3 block text-sm font-semibold text-slate-700">Accepted Payment Methods *</label>
                         <div class="grid gap-3 sm:grid-cols-2">
                             <label
-                                class="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 p-3 hover:border-violet-300">
+                                class="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 p-3 hover:border-blue-300">
                                 <input type="checkbox" value="KBZPay"
                                     x-model="paymentInstruction.accepted_payment_methods"
-                                    class="rounded border-slate-300 text-violet-600 focus:ring-violet-500">
+                                    class="rounded border-slate-300 text-blue-600 focus:ring-blue-500">
                                 <span class="text-sm font-medium text-slate-700">KBZPay</span>
                             </label>
                             <label
-                                class="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 p-3 hover:border-violet-300">
+                                class="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 p-3 hover:border-blue-300">
                                 <input type="checkbox" value="WavePay"
                                     x-model="paymentInstruction.accepted_payment_methods"
-                                    class="rounded border-slate-300 text-violet-600 focus:ring-violet-500">
+                                    class="rounded border-slate-300 text-blue-600 focus:ring-blue-500">
                                 <span class="text-sm font-medium text-slate-700">WavePay</span>
                             </label>
                             <label
-                                class="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 p-3 hover:border-violet-300">
+                                class="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 p-3 hover:border-blue-300">
                                 <input type="checkbox" value="Other Mobile Wallet"
                                     x-model="paymentInstruction.accepted_payment_methods"
-                                    class="rounded border-slate-300 text-violet-600 focus:ring-violet-500">
+                                    class="rounded border-slate-300 text-blue-600 focus:ring-blue-500">
                                 <span class="text-sm font-medium text-slate-700">Other Mobile Wallet</span>
                             </label>
                             <label
-                                class="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 p-3 hover:border-violet-300">
+                                class="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 p-3 hover:border-blue-300">
                                 <input type="checkbox" value="Bank Transfer"
                                     x-model="paymentInstruction.accepted_payment_methods"
-                                    class="rounded border-slate-300 text-violet-600 focus:ring-violet-500">
+                                    class="rounded border-slate-300 text-blue-600 focus:ring-blue-500">
                                 <span class="text-sm font-medium text-slate-700">Bank Transfer</span>
                             </label>
                             <label
-                                class="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 p-3 hover:border-violet-300">
+                                class="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 p-3 hover:border-blue-300">
                                 <input type="checkbox" value="Cash"
                                     x-model="paymentInstruction.accepted_payment_methods"
-                                    class="rounded border-slate-300 text-violet-600 focus:ring-violet-500">
+                                    class="rounded border-slate-300 text-blue-600 focus:ring-blue-500">
                                 <span class="text-sm font-medium text-slate-700">Cash</span>
                             </label>
                             <label
-                                class="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 p-3 hover:border-violet-300 sm:col-span-2">
+                                class="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 p-3 hover:border-blue-300 sm:col-span-2">
                                 <input type="checkbox" value="Cash on Delivery"
                                     x-model="paymentInstruction.accepted_payment_methods"
-                                    class="rounded border-slate-300 text-violet-600 focus:ring-violet-500">
+                                    class="rounded border-slate-300 text-blue-600 focus:ring-blue-500">
                                 <span class="text-sm font-medium text-slate-700">Cash on Delivery (COD)</span>
                             </label>
                         </div>
@@ -1237,12 +1226,12 @@
                         <h3 class="text-sm font-semibold text-slate-800">Bank Transfer Details</h3>
                         <input type="text" x-model="paymentInstruction.bank_name"
                             placeholder="Bank name (e.g. KBZ Bank)"
-                            class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm focus:border-violet-500 focus:outline-none">
+                            class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm focus:border-blue-500 focus:outline-none">
                         <input type="text" x-model="paymentInstruction.account_name" placeholder="Account holder name"
-                            class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm focus:border-violet-500 focus:outline-none">
+                            class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm focus:border-blue-500 focus:outline-none">
                         <input type="text" x-model="paymentInstruction.account_number"
                             placeholder="Bank account number"
-                            class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm focus:border-violet-500 focus:outline-none">
+                            class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm focus:border-blue-500 focus:outline-none">
                     </div>
 
                     <div x-show="paymentInstruction.accepted_payment_methods.includes('KBZPay')"
@@ -1250,9 +1239,9 @@
                         <h3 class="text-sm font-semibold text-slate-800">KBZPay Details</h3>
                         <input type="text" x-model="paymentInstruction.account_name"
                             placeholder="KBZPay account owner name"
-                            class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm focus:border-violet-500 focus:outline-none">
+                            class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm focus:border-blue-500 focus:outline-none">
                         <input type="text" x-model="paymentInstruction.kpay_phone" placeholder="KBZPay phone number"
-                            class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm focus:border-violet-500 focus:outline-none">
+                            class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm focus:border-blue-500 focus:outline-none">
                     </div>
 
                     <div x-show="paymentInstruction.accepted_payment_methods.includes('WavePay')"
@@ -1260,10 +1249,10 @@
                         <h3 class="text-sm font-semibold text-slate-800">WavePay Details</h3>
                         <input type="text" x-model="paymentInstruction.account_name"
                             placeholder="WavePay account owner name"
-                            class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm focus:border-violet-500 focus:outline-none">
+                            class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm focus:border-blue-500 focus:outline-none">
                         <input type="text" x-model="paymentInstruction.wavepay_phone"
                             placeholder="WavePay phone number"
-                            class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm focus:border-violet-500 focus:outline-none">
+                            class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm focus:border-blue-500 focus:outline-none">
                     </div>
 
                     <div x-show="paymentInstruction.accepted_payment_methods.includes('Other Mobile Wallet')"
@@ -1271,13 +1260,13 @@
                         <h3 class="text-sm font-semibold text-slate-800">Other Wallet Details</h3>
                         <input type="text" x-model="paymentInstruction.other_method_name"
                             placeholder="Wallet or payment service name"
-                            class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm focus:border-violet-500 focus:outline-none">
+                            class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm focus:border-blue-500 focus:outline-none">
                         <input type="text" x-model="paymentInstruction.other_payment_account"
                             placeholder="Account or wallet owner name"
-                            class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm focus:border-violet-500 focus:outline-none">
+                            class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm focus:border-blue-500 focus:outline-none">
                         <input type="text" x-model="paymentInstruction.other_payment_phone"
                             placeholder="Wallet phone number or account ID"
-                            class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm focus:border-violet-500 focus:outline-none">
+                            class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm focus:border-blue-500 focus:outline-none">
                     </div>
 
                     <div x-show="paymentInstruction.accepted_payment_methods.includes('Cash')"
@@ -1302,7 +1291,7 @@
                             A QR image is required when you select KBZPay, WavePay or another mobile wallet.
                             Use a PNG or JPEG image.
                         </p>
-                        <p class="mt-1 text-xs text-slate-500">Selected file: <span class="font-medium text-violet-700"
+                        <p class="mt-1 text-xs text-slate-500">Selected file: <span class="font-medium text-blue-700"
                                 x-text="paymentInstruction.qr_file || 'No file selected'"></span></p>
                         <img x-show="paymentInstruction.qr_preview" :src="paymentInstruction.qr_preview"
                             alt="Selected payment QR code"
@@ -1314,7 +1303,7 @@
                         <input type="file" accept=".pdf,image/png,image/jpeg" @change="handleVoucherFile($event)"
                             class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm">
                         <p class="mt-1 text-xs text-slate-500">
-                            Selected file: <span class="font-medium text-violet-700"
+                            Selected file: <span class="font-medium text-blue-700"
                                 x-text="paymentInstruction.voucher_file || 'No voucher selected'"></span>
                         </p>
                     </div>
@@ -1324,7 +1313,7 @@
                             Instructions</label>
                         <textarea rows="3" maxlength="1000" x-model="paymentInstruction.supplier_note"
                             placeholder="Explain how the buyer should make payment, what reference to include, or where cash should be collected..."
-                            class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-100"></textarea>
+                            class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"></textarea>
                     </div>
 
                     <div class="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-800">
@@ -1338,7 +1327,7 @@
                     <button type="button" @click="cancelPaymentInstruction()"
                         class="rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-100">Cancel</button>
                     <button type="button" @click="savePaymentInstruction()"
-                        class="rounded-xl bg-violet-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-violet-700"
+                        class="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
                         x-text="paymentInstructionAccepting ? 'Accept Order & Send Instructions' : 'Save and Share Instructions'"></button>
                 </div>
             </div>
@@ -1351,21 +1340,21 @@
             style="display:none" role="dialog" aria-modal="true" aria-labelledby="payment-details-title">
             <div x-show="paymentDetailsOpen" x-transition
                 class="flex max-h-[94vh] w-full max-w-2xl flex-col overflow-hidden rounded-t-2xl bg-white shadow-2xl sm:max-h-[92vh] sm:rounded-2xl">
-                <header class="flex shrink-0 items-start justify-between gap-4 border-b border-slate-100 bg-gradient-to-r from-violet-50 via-white to-white px-5 py-4 sm:px-6">
+                <header class="flex shrink-0 items-start justify-between gap-4 border-b border-slate-100 bg-gradient-to-r from-blue-50 via-white to-white px-5 py-4 sm:px-6">
                     <div class="min-w-0">
-                        <p class="text-[11px] font-semibold uppercase tracking-wider text-violet-700">Payment record</p>
+                        <p class="text-[11px] font-semibold uppercase tracking-wider text-blue-700">Payment record</p>
                         <h2 id="payment-details-title" class="mt-1 text-lg font-bold text-slate-900">Payment Confirmation Details</h2>
                         <p class="mt-1 truncate text-sm font-medium text-slate-600" x-text="selectedOrder?.ref"></p>
                     </div>
                     <button type="button" @click="paymentDetailsOpen = false"
-                        class="shrink-0 rounded-lg p-2 text-slate-400 transition hover:bg-white hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
+                        class="shrink-0 rounded-lg p-2 text-slate-400 transition hover:bg-white hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
                         aria-label="Close payment details">
                         <x-icon name="x" class="h-5 w-5" />
                     </button>
                 </header>
                 <div class="min-h-0 flex-1 space-y-5 overflow-y-auto p-5 sm:p-6" x-show="selectedPayment">
-                    <section class="rounded-2xl border border-violet-100 bg-violet-50 p-4 sm:p-5">
-                        <p class="text-xs font-semibold uppercase tracking-wide text-violet-700">Payment amount</p>
+                    <section class="rounded-2xl border border-blue-100 bg-blue-50 p-4 sm:p-5">
+                        <p class="text-xs font-semibold uppercase tracking-wide text-blue-700">Payment amount</p>
                         <p class="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl"
                             x-text="formatMoney(selectedPayment?.amount)"></p>
                     </section>
@@ -1402,7 +1391,7 @@
                             <h3 class="text-sm font-semibold text-slate-900">Receipt</h3>
                             <a x-show="selectedPayment?.receipt" :href="selectedPayment?.receipt"
                                 target="_blank" rel="noopener"
-                                class="inline-flex items-center gap-1.5 text-xs font-semibold text-violet-700 hover:text-violet-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
+                                class="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-700 hover:text-blue-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
                                 aria-label="Open receipt image in a new tab">
                                 Open full image
                                 <x-icon name="arrow-up-right" class="h-3.5 w-3.5" />
@@ -1410,7 +1399,7 @@
                         </div>
                         <a x-show="selectedPayment?.receipt" :href="selectedPayment?.receipt"
                             target="_blank" rel="noopener"
-                            class="group block overflow-hidden rounded-xl border border-slate-200 bg-slate-50 p-2 transition hover:border-violet-200 hover:bg-violet-50/40"
+                            class="group block overflow-hidden rounded-xl border border-slate-200 bg-slate-50 p-2 transition hover:border-blue-200 hover:bg-blue-50/40"
                             aria-label="Open receipt image in a new tab">
                             <img :src="selectedPayment?.receipt" alt="Buyer payment receipt"
                                 class="mx-auto max-h-80 w-full rounded-lg object-contain">
@@ -1426,9 +1415,9 @@
                         <p class="mt-2 text-sm leading-6 text-slate-700"
                             x-text="selectedPayment?.buyer_note || 'No buyer note.'"></p>
                     </section>
-                    <section class="rounded-xl border border-violet-100 bg-violet-50 p-4">
-                        <h3 class="text-xs font-semibold uppercase tracking-wide text-violet-700">Supplier verification note</h3>
-                        <p class="mt-2 text-sm leading-6 text-violet-900"
+                    <section class="rounded-xl border border-blue-100 bg-blue-50 p-4">
+                        <h3 class="text-xs font-semibold uppercase tracking-wide text-blue-700">Supplier verification note</h3>
+                        <p class="mt-2 text-sm leading-6 text-blue-900"
                             x-text="selectedPayment?.supplier_note || 'No verification note yet.'"></p>
                     </section>
                 </div>
@@ -1457,7 +1446,7 @@
                 <div class="mt-5">
                     <label class="mb-2 block text-sm font-medium text-slate-700">Verification Decision</label>
                     <select x-model="verification.status"
-                        class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-violet-500">
+                        class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-blue-500">
                         <option value="Verified">Verified - Payment received</option>
                         <option value="Rejected">Rejected - Payment not received</option>
                     </select>
@@ -1468,7 +1457,7 @@
                     <textarea rows="3" maxlength="1000" x-model="verification.note"
                         :placeholder="verification.status === 'Verified' ? 'Optional verification note...' :
                             'Explain why this payment is rejected...'"
-                        class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-violet-500"></textarea>
+                        class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-blue-500"></textarea>
                 </div>
                 <div class="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-800">
                     Only mark a payment as verified after checking the actual transaction in your bank or mobile wallet

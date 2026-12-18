@@ -1,14 +1,15 @@
 @extends('layouts.app')
 @section('title', 'Payment Account Details')
 @section('content')
-    <div class="mx-auto max-w-5xl space-y-6">
+    <div class="min-h-[calc(100vh-4.5rem)] bg-[#f1f2f4] p-4 sm:p-6 lg:p-8">
+      <div class="mx-auto max-w-5xl space-y-6">
         <header class="flex flex-wrap items-end justify-between gap-4">
             <div>
-                <a href="{{ route('supplier.payment_profiles.index', ['roleSlug' => $roleSlug]) }}" class="text-sm font-semibold text-violet-700">← Payment Accounts</a>
+                <a href="{{ route('supplier.payment_profiles.index', ['roleSlug' => $roleSlug]) }}" class="text-sm font-semibold text-[#005BFF] hover:text-[#004FE0]">← Payment accounts</a>
                 <h1 class="mt-3 text-2xl font-bold text-slate-900">{{ $profileData['payment_name'] ?: 'Payment Account' }}</h1>
                 <p class="mt-1 text-sm text-slate-500">Account details that buyers see for quotations where you selected this account.</p>
             </div>
-            <a href="{{ route('supplier.payment_profiles.edit', ['roleSlug' => $roleSlug, 'profile' => $profile->id]) }}" class="rounded-xl bg-violet-600 px-5 py-3 text-sm font-semibold text-white">Edit Account</a>
+            <a href="{{ route('supplier.payment_profiles.edit', ['roleSlug' => $roleSlug, 'profile' => $profile->id]) }}" class="rounded-xl bg-gradient-to-b from-[#005BFF] to-[#004FE0] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:from-[#004FE0] hover:to-[#003FB8]">Edit account</a>
         </header>
 
         <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
@@ -25,5 +26,6 @@
                 </div>
             @endif
         </section>
+      </div>
     </div>
 @endsection

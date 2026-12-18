@@ -10,6 +10,8 @@
     <meta name="description"
         content="GarmentHub connects garment manufacturing, inventory management, business operations and B2B supplier marketplace in one platform.">
 
+    <link rel="preconnect" href="https://fonts.bunny.net">
+    <link href="https://fonts.bunny.net/css?family=poppins:400,500,600,700&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 

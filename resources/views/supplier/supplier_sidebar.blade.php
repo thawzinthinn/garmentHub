@@ -13,9 +13,10 @@
                             @class([
                                 'sidebar-link',
                                 'sidebar-link-active' =>
-                                    request()->routeIs('role.module') &&
-                                    request()->route('module') === 'supplier-material-listings',
-                            ]) :title="sidebarCollapsed ? 'Material Listings' : null">
+                                    request()->routeIs('role.supplier.material-listings.*', 'supplier.material-listings.*') ||
+                                    (request()->routeIs('role.module') &&
+                                    request()->route('module') === 'supplier-material-listings'),
+                            ])>
                             <x-icon name="layers" class="h-[18px] w-[18px] shrink-0" />
                             <span :class="{ 'lg:hidden': sidebarCollapsed }">Material Listings</span>
                         </a>
@@ -28,7 +29,7 @@
                                     request()->routeIs('supplier.material_requests.index') ||
                                     (request()->routeIs('role.module') &&
                                     request()->route('module') === 'supplier-material-requests'),
-                            ]) :title="sidebarCollapsed ? 'Material Requests' : null">
+                            ])>
                             <x-icon name="mail" class="h-[18px] w-[18px] shrink-0" />
                             <span :class="{ 'lg:hidden': sidebarCollapsed }">Material Requests</span>
                         </a>
@@ -39,8 +40,7 @@
                             'sidebar-link-active' =>
                                 request()->routeIs('purchase-orders.index') ||
                                 (request()->routeIs('role.module') && request()->route('module') === 'purchase-orders'),
-                        ])
-                            :title="sidebarCollapsed ? 'Payment History' : null">
+                        ])>
                             <x-icon name="layout-dashboard" class="h-[18px] w-[18px] shrink-0" />
                             <span :class="{ 'lg:hidden': sidebarCollapsed }">Payment History</span>
                         </a>
@@ -50,7 +50,7 @@
                             @class([
                                 'sidebar-link',
                                 'sidebar-link-active' => request()->routeIs('supplier.payment_profiles.*'),
-                            ]) :title="sidebarCollapsed ? 'Payment Profile' : null">
+                            ])>
                             <x-icon name="wallet" class="h-[18px] w-[18px] shrink-0" />
                             <span :class="{ 'lg:hidden': sidebarCollapsed }">Payment Profile</span>
                         </a>
@@ -60,7 +60,7 @@
                             @class([
                                 'sidebar-link',
                                 'sidebar-link-active' => request()->routeIs('role.shipments-delivery.*'),
-                            ]) :title="sidebarCollapsed ? 'Shipments & Delivery' : null">
+                            ])>
                             <x-icon name="activity" class="h-[18px] w-[18px] shrink-0" />
                             <span :class="{ 'lg:hidden': sidebarCollapsed }">Shipments &amp; Delivery</span>
                         </a>
@@ -68,7 +68,7 @@
                             @class([
                                 'sidebar-link',
                                 'sidebar-link-active' => request()->routeIs('role.damage-reports.*'),
-                            ]) :title="sidebarCollapsed ? 'Damage Reports' : null">
+                            ])>
                             <x-icon name="alert-triangle" class="h-[18px] w-[18px] shrink-0" />
                             <span :class="{ 'lg:hidden': sidebarCollapsed }">Damage Reports</span>
                         </a>

@@ -1,16 +1,13 @@
 @extends('layouts.app')
 
 @section('content')
-    <div class="min-h-screen bg-slate-50 px-4 py-8 sm:px-6 lg:px-8">
-        <div class="mx-auto max-w-7xl space-y-6">
+    <div class="min-h-[calc(100vh-4.5rem)] bg-[#f1f2f4] p-4 sm:p-6 lg:p-8">
+        <div class="space-y-6">
 
             {{-- Header --}}
             <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                    <span class="rounded-full bg-violet-50 px-3 py-1 text-xs font-semibold text-violet-700">
-                        Supplier workspace
-                    </span>
-                    <h1 class="mt-3 text-2xl font-bold text-slate-900 sm:text-3xl">
+                    <h1 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
                         Material listings
                     </h1>
                     <p class="mt-1 text-sm text-slate-500">
@@ -19,19 +16,9 @@
                 </div>
 
                 <div class="flex flex-wrap items-center gap-3">
-                    <button type="button" onclick="openSupplierNotifications()" aria-label="Open notifications"
-                        class="relative rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50">
-                        <span class="inline-flex items-center gap-2">
-                            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-width="1.8" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 00-4.5-5.8V4a1.5 1.5 0 00-3 0v1.2A6 6 0 006 11v3.2a2 2 0 01-.6 1.4L4 17h5m6 0a3 3 0 01-6 0" /></svg>
-                            Notifications
-                        </span>
-                        @if (($unreadListingNotificationCount ?? 0) > 0)
-                            <span class="absolute -right-2 -top-2 min-w-5 rounded-full bg-rose-600 px-1.5 py-0.5 text-[10px] font-bold leading-4 text-white">{{ $unreadListingNotificationCount }}</span>
-                        @endif
-                    </button>
                     <button type="button" onclick="openAddModal()"
-                        class="rounded-xl bg-violet-700 px-5 py-3 text-sm font-semibold text-white hover:bg-violet-800">
-                        + Add material
+                        class="rounded-xl bg-gradient-to-b from-[#005BFF] to-[#004FE0] px-5 py-3 text-sm font-semibold text-white shadow-[inset_0_1px_1px_rgba(255,255,255,0.12),0_3px_7px_rgba(0,0,0,0.08)] transition hover:from-[#004FE0] hover:to-[#003FB8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#005BFF] focus-visible:ring-offset-2">
+                        <span aria-hidden="true" class="mr-1 text-base">+</span>Add material
                     </button>
                 </div>
             </div>
@@ -59,7 +46,7 @@
                             <div class="flex items-start justify-between gap-3">
                                 <h3 class="text-sm font-semibold {{ $wasRejected ? 'text-rose-900' : 'text-emerald-900' }}">{{ $notification->title }}</h3>
                                 @if (!$notification->read_at)
-                                    <span class="shrink-0 rounded-full bg-white px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-violet-700">New</span>
+                                    <span class="shrink-0 rounded-full bg-white px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-blue-700">New</span>
                                 @endif
                             </div>
                             <p class="mt-2 whitespace-pre-line text-sm leading-6 {{ $wasRejected ? 'text-rose-800' : 'text-emerald-800' }}">{{ $notification->message }}</p>
@@ -76,7 +63,7 @@
                     <div class="border-t border-slate-100 p-5">
                         <form method="POST" action="{{ route('role.supplier.material-listings.notifications.read', ['roleSlug' => request()->route('roleSlug', 'supplier')]) }}">
                             @csrf
-                            <button type="submit" class="w-full rounded-lg bg-violet-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-violet-800">Mark all as read</button>
+                            <button type="submit" class="w-full rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-800">Mark all as read</button>
                         </form>
                     </div>
                 @endif
@@ -100,56 +87,21 @@
                 </div>
             @endif
 
-            {{-- Summary --}}
-            <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-                    <p class="text-sm text-slate-500">Total listings</p>
-                    <p class="mt-2 text-3xl font-bold text-slate-900">
-                        {{ $listings->total() }}
-                    </p>
-                </div>
-
-                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-                    <p class="text-sm text-slate-500">Current page</p>
-                    <p class="mt-2 text-3xl font-bold text-emerald-700">
-                        {{ $listings->count() }}
-                    </p>
-                </div>
-
-                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-                    <p class="text-sm text-slate-500">Pending review</p>
-                    <p class="mt-2 text-3xl font-bold text-amber-700">
-                        {{ $listings->where('reviewed_at', null)->count() }}
-                    </p>
-                </div>
-            </div>
-
-            {{-- Search --}}
-            <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-                <form method="GET" action="{{ request()->url() }}" class="flex flex-col gap-3 sm:flex-row">
-                    <input type="text" name="search" value="{{ request('search') }}"
-                        placeholder="Search material name or code..."
-                        class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm">
-
-                    <button type="submit"
-                        class="rounded-xl bg-violet-700 px-6 py-3 text-sm font-semibold text-white hover:bg-violet-800">
-                        Search
-                    </button>
-
-                    <a href="{{ request()->url() }}"
-                        class="rounded-xl border border-slate-200 px-6 py-3 text-center text-sm font-semibold text-slate-600 hover:bg-slate-50">
-                        Clear
-                    </a>
-                </form>
-            </div>
-
             {{-- Listings table --}}
             <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-                <div class="border-b border-slate-100 px-5 py-4">
-                    <h2 class="font-semibold text-slate-900">My materials</h2>
-                    <p class="mt-1 text-xs text-slate-500">
-                        Materials saved in your supplier account.
-                    </p>
+                <div class="flex flex-col gap-4 border-b border-slate-100 px-5 py-4 lg:flex-row lg:items-end lg:justify-between">
+                    <div class="shrink-0">
+                        <h2 class="font-semibold text-slate-900">My materials</h2>
+                        <p class="mt-1 text-xs text-slate-500">
+                            Materials saved in your supplier account.
+                        </p>
+                    </div>
+                    <div class="w-full lg:max-w-2xl">
+                        <input id="material-listing-search" type="search" name="search" value="{{ request('search') }}"
+                            placeholder="Search material name or code..."
+                            aria-label="Search material name or code"
+                            class="w-full min-w-0 rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm">
+                    </div>
                 </div>
 
                 <div class="overflow-x-auto">
@@ -167,9 +119,9 @@
                             </tr>
                         </thead>
 
-                        <tbody class="divide-y divide-slate-100">
+                        <tbody id="supplier-material-listings-body" class="divide-y divide-slate-100">
                             @forelse ($listings as $listing)
-                                <tr class="hover:bg-violet-50/30">
+                                <tr class="hover:bg-slate-50">
                                     <td class="px-5 py-4">
                                         <p class="font-semibold text-slate-900">
                                             {{ $listing->material?->material_name ?? 'Unknown material' }}
@@ -190,14 +142,6 @@
                                             @endforelse
                                         </div>
 
-                                        @if ($listing->media->isNotEmpty())
-                                            <div class="mt-3 flex flex-wrap gap-2">
-                                                @foreach ($listing->media as $photo)
-                                                    <img src="{{ asset('storage/' . $photo->url) }}" alt="Material photo"
-                                                        class="h-16 w-16 rounded-lg border border-slate-200 object-cover">
-                                                @endforeach
-                                            </div>
-                                        @endif
                                     </td>
 
                                     <td class="px-4 py-4 text-slate-600">
@@ -239,7 +183,7 @@
                                                     Rejected
                                                 </span>
                                                 <button type="button" onclick="openSupplierNotifications()"
-                                                    class="block text-xs font-semibold text-violet-700 hover:text-violet-900">View notification</button>
+                                                    class="block text-xs font-semibold text-blue-700 hover:text-blue-900">View notification</button>
                                             </div>
                                         @elseif ($listing->reviewStatus?->key === 'approved')
                                             <span
@@ -277,7 +221,7 @@
         )
         ->values(),
 ]))"
-                                                class="rounded-lg bg-violet-50 px-3 py-2 text-xs font-semibold text-violet-700 hover:bg-violet-100">
+                                                class="rounded-lg bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-100">
                                                 Edit
                                             </button>
 
@@ -301,7 +245,7 @@
                                 <tr>
                                     <td colspan="8" class="px-5 py-16 text-center">
                                         <p class="font-semibold text-slate-800">
-                                            No materials listed yet
+                                            {{ request('search') ? 'No matching materials found' : 'No materials listed yet' }}
                                         </p>
                                         <p class="mt-2 text-sm text-slate-500">
                                             Click “Add material” to post your first material.
@@ -313,7 +257,7 @@
                     </table>
                 </div>
 
-                <div class="border-t border-slate-100 px-5 py-4">
+                <div id="supplier-material-listings-pagination" class="border-t border-slate-100 px-5 py-4">
                     {{ $listings->links() }}
                 </div>
             </section>
@@ -458,7 +402,7 @@
                         <div id="colorOptions" class="flex flex-wrap gap-2">
                             @forelse ($colors as $color)
                                 <label
-                                    class="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 hover:border-violet-400">
+                                    class="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 hover:border-blue-400">
                                     <input type="checkbox" name="colors[]" value="{{ $color->id }}">
                                     <span class="h-5 w-5 rounded-full border border-slate-300"
                                         style="background-color: {{ $color->color_code }}"></span>
@@ -486,7 +430,7 @@
                                     class="h-10 w-full rounded-lg border border-slate-200 sm:w-16">
 
                                 <button type="button" id="addColorButton"
-                                    class="rounded-lg bg-violet-700 px-4 py-2 text-sm font-semibold text-white hover:bg-violet-800">
+                                    class="rounded-lg bg-gradient-to-b from-[#005BFF] to-[#004FE0] px-4 py-2 text-sm font-semibold text-white shadow-[inset_0_1px_1px_rgba(255,255,255,0.12),0_3px_7px_rgba(0,0,0,0.08)] transition hover:from-[#004FE0] hover:to-[#003FB8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#005BFF] focus-visible:ring-offset-2">
                                     + Add color
                                 </button>
                             </div>
@@ -520,7 +464,7 @@
                     </button>
 
                     <button type="submit" id="materialSubmitButton"
-                        class="rounded-xl bg-violet-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-violet-800">
+                        class="rounded-xl bg-gradient-to-b from-[#005BFF] to-[#004FE0] px-5 py-2.5 text-sm font-semibold text-white shadow-[inset_0_1px_1px_rgba(255,255,255,0.12),0_3px_7px_rgba(0,0,0,0.08)] transition hover:from-[#004FE0] hover:to-[#003FB8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#005BFF] focus-visible:ring-offset-2">
                         Save material
                     </button>
                 </div>
@@ -568,6 +512,58 @@
     </div>
 
     <script>
+        (() => {
+            const searchInput = document.getElementById('material-listing-search');
+            const resultsBody = document.getElementById('supplier-material-listings-body');
+            const pagination = document.getElementById('supplier-material-listings-pagination');
+            if (!searchInput || !resultsBody || !pagination) return;
+
+            let debounceTimer;
+            let activeRequest = null;
+
+            const loadListings = async (url, updateAddress = true) => {
+                activeRequest?.abort();
+                activeRequest = new AbortController();
+                try {
+                    const response = await fetch(url, {
+                        headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'text/html' },
+                        signal: activeRequest.signal,
+                    });
+                    if (!response.ok) throw new Error('Could not load listings.');
+
+                    const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+                    const nextBody = page.getElementById('supplier-material-listings-body');
+                    const nextPagination = page.getElementById('supplier-material-listings-pagination');
+                    if (!nextBody || !nextPagination) throw new Error('Listing results were unavailable.');
+
+                    resultsBody.replaceChildren(...Array.from(nextBody.childNodes, node => document.importNode(node, true)));
+                    pagination.replaceChildren(...Array.from(nextPagination.childNodes, node => document.importNode(node, true)));
+                    if (updateAddress) history.replaceState({}, '', url);
+                } catch (error) {
+                    if (error.name !== 'AbortError') window.location.assign(url);
+                }
+            };
+
+            searchInput.addEventListener('input', () => {
+                clearTimeout(debounceTimer);
+                debounceTimer = setTimeout(() => {
+                    const url = new URL(window.location.href);
+                    const query = searchInput.value.trim();
+                    if (query) url.searchParams.set('search', query);
+                    else url.searchParams.delete('search');
+                    url.searchParams.delete('page');
+                    loadListings(url.toString());
+                }, 250);
+            });
+
+            pagination.addEventListener('click', event => {
+                const link = event.target.closest('a[href]');
+                if (!link) return;
+                event.preventDefault();
+                loadListings(link.href);
+            });
+        })();
+
         const materialModal = document.getElementById('materialModal');
         const deleteModal = document.getElementById('deleteMaterialModal');
         const materialForm = document.getElementById('materialForm');
@@ -819,7 +815,7 @@
 
                 const label = document.createElement('label');
                 label.className =
-                    'flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 hover:border-violet-400';
+                    'flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 hover:border-blue-400';
 
                 const checkbox = document.createElement('input');
                 checkbox.type = 'checkbox';

@@ -21,19 +21,19 @@
             <label class="text-sm font-medium text-slate-700">
                 Payment name <span class="text-red-500">*</span>
                 <input name="payment_name" value="{{ old('payment_name', $profileData['payment_name'] ?? '') }}" required maxlength="100" placeholder="e.g. KBZPay, WavePay, KBZ Bank"
-                    class="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-100">
+                    class="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-[#005BFF] focus:ring-2 focus:ring-[#005BFF]/20">
                 @error('payment_name') <span class="mt-1 block text-sm text-red-600">{{ $message }}</span> @enderror
             </label>
             <label class="text-sm font-medium text-slate-700">
                 Account holder name <span class="text-red-500">*</span>
                 <input name="account_holder_name" value="{{ old('account_holder_name', $profileData['account_holder_name'] ?? '') }}" required maxlength="150" placeholder="Name shown on the account"
-                    class="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-100">
+                    class="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-[#005BFF] focus:ring-2 focus:ring-[#005BFF]/20">
                 @error('account_holder_name') <span class="mt-1 block text-sm text-red-600">{{ $message }}</span> @enderror
             </label>
             <label class="text-sm font-medium text-slate-700 sm:col-span-2">
                 Account number <span class="text-red-500">*</span>
                 <input name="account_number" value="{{ old('account_number', $profileData['account_number'] ?? '') }}" required maxlength="100" placeholder="Account number, phone number, or wallet ID"
-                    class="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-100">
+                    class="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-[#005BFF] focus:ring-2 focus:ring-[#005BFF]/20">
                 @error('account_number') <span class="mt-1 block text-sm text-red-600">{{ $message }}</span> @enderror
             </label>
         </div>
@@ -53,6 +53,6 @@
 
     <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
         <a href="{{ route('supplier.payment_profiles.index', ['roleSlug' => $roleSlug]) }}" class="rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-center text-sm font-semibold text-slate-700">Cancel</a>
-        <button type="submit" class="rounded-xl bg-violet-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-violet-700">{{ $editing ? 'Update Payment Account' : 'Save Payment Account' }}</button>
+        <button type="submit" class="rounded-xl bg-gradient-to-b from-[#005BFF] to-[#004FE0] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:from-[#004FE0] hover:to-[#003FB8]">{{ $editing ? 'Update Payment Account' : 'Save Payment Account' }}</button>
     </div>
 </form>

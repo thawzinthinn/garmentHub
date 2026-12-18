@@ -13,15 +13,15 @@
         }());
     </script>
     <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700&display=swap" rel="stylesheet">
+    <link href="https://fonts.bunny.net/css?family=poppins:400,500,600,700&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <link rel="icon" type="image/png" href="{{ asset('rbac-logo.png') }}?v=1">
 </head>
 <body class="min-h-screen bg-slate-50 font-sans text-slate-900 antialiased">
     <div
-        x-data="{ sidebarOpen: false, sidebarCollapsed: false, userMenuOpen: false }"
+        x-data="{ sidebarOpen: false, sidebarCollapsed: false, userMenuOpen: false, notificationsOpen: false }"
         x-init="sidebarCollapsed = localStorage.getItem('sidebar-collapsed') === 'true'"
-        @keydown.escape.window="sidebarOpen = false; userMenuOpen = false"
+        @keydown.escape.window="sidebarOpen = false; userMenuOpen = false; notificationsOpen = false"
         class="min-h-screen"
     >
         <a href="#main-content" class="sr-only z-50 rounded-md bg-white px-3 py-2 text-sm font-medium text-indigo-700 focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:ring-2 focus:ring-indigo-500">
@@ -76,6 +76,73 @@
                         <x-icon name="moon" class="h-5 w-5" x-show="!dark" />
                     </button>
 
+                    @unless (auth()->user()->can('manage system permissions'))
+                        <div class="relative" @click.outside="notificationsOpen = false">
+                            <button type="button"
+                                class="icon-button relative"
+                                @click="notificationsOpen = !notificationsOpen; userMenuOpen = false"
+                                :aria-expanded="notificationsOpen"
+                                aria-haspopup="true"
+                                aria-label="Notifications{{ ($unreadNotificationCount ?? 0) > 0 ? ', ' . $unreadNotificationCount . ' unread' : '' }}"
+                                title="Notifications">
+                                <x-icon name="bell" class="h-5 w-5" />
+                                @if (($unreadNotificationCount ?? 0) > 0)
+                                    <span class="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#005BFF] px-1 text-[9px] font-semibold leading-none text-white ring-2 ring-white">
+                                        {{ $unreadNotificationCount > 99 ? '99+' : $unreadNotificationCount }}
+                                    </span>
+                                @endif
+                            </button>
+
+                            <div x-cloak x-show="notificationsOpen" x-transition.origin.top.right
+                                class="fixed right-4 top-[4.75rem] z-50 w-[min(24rem,calc(100vw-2rem))] overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-2xl shadow-slate-900/10"
+                                role="menu" aria-label="Recent notifications">
+                                <div class="px-5 pb-2 pt-5">
+                                    <h2 class="text-base font-semibold text-slate-900">Notifications</h2>
+                                </div>
+
+                                <div class="max-h-[30rem] overflow-y-auto px-2 pb-2">
+                                    @forelse (($recentNotifications ?? collect()) as $notification)
+                                        @php($notificationSavedAt = \Illuminate\Support\Carbon::parse($notification->created_at, 'UTC')->timezone('Asia/Yangon'))
+                                        <a href="{{ route('notifications.index') }}" role="menuitem"
+                                            @click="notificationsOpen = false"
+                                            @class([
+                                                'group flex gap-3 rounded-2xl px-3 py-4 transition hover:bg-slate-50',
+                                                'bg-[#F5F8FF]/70 hover:bg-[#EEF4FF]' => ! $notification->read_at,
+                                            ])>
+                                            <span class="relative mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-full {{ in_array($notification->related_type, ['supplier_payment_confirmation', 'business_goods_receipt', 'employer_goods_receiving']) ? 'bg-emerald-50 text-emerald-700' : (in_array($notification->related_type, ['supplier_damage_report', 'business_material_request', 'employer_replacement_delivery']) ? 'bg-amber-50 text-amber-700' : 'bg-[#EAF2FF] text-[#005BFF]') }}">
+                                                @if (in_array($notification->related_type, ['supplier_payment_confirmation']))
+                                                    <x-icon name="wallet" class="h-5 w-5" />
+                                                @elseif (in_array($notification->related_type, ['supplier_material_request', 'business_rfq_response', 'business_rfq_decline']))
+                                                    <x-icon name="mail" class="h-5 w-5" />
+                                                @elseif (in_array($notification->related_type, ['supplier_damage_report', 'business_material_request', 'employer_replacement_delivery']))
+                                                    <x-icon name="alert-triangle" class="h-5 w-5" />
+                                                @elseif (in_array($notification->related_type, ['business_goods_receipt', 'employer_goods_receiving']))
+                                                    <x-icon name="check-circle" class="h-5 w-5" />
+                                                @else
+                                                    <x-icon name="bell" class="h-5 w-5" />
+                                                @endif
+                                                @unless ($notification->read_at)
+                                                    <span class="absolute right-0 top-0 h-3 w-3 rounded-full border-2 border-white bg-[#005BFF]" aria-label="Unread"></span>
+                                                @endunless
+                                            </span>
+                                            <span class="min-w-0 flex-1">
+                                                <span class="line-clamp-2 text-sm leading-5 text-slate-600"><span class="font-semibold text-slate-900">{{ $notification->title }}</span> {{ $notification->message }}</span>
+                                                <time class="mt-1.5 block text-xs text-slate-400" datetime="{{ $notificationSavedAt->toIso8601String() }}">{{ $notificationSavedAt->diffForHumans() }}</time>
+                                            </span>
+                                        </a>
+                                    @empty
+                                        <p class="px-3 py-8 text-center text-sm text-slate-500">You’re all caught up.</p>
+                                    @endforelse
+                                </div>
+
+                                <a href="{{ route('notifications.index') }}" @click="notificationsOpen = false"
+                                    class="block border-t border-slate-100 px-4 py-3 text-center text-sm font-semibold text-[#005BFF] transition hover:bg-slate-50">
+                                    View all notifications
+                                </a>
+                            </div>
+                        </div>
+                    @endunless
+
                     <div class="relative">
                         <button
                             type="button"
@@ -119,7 +186,11 @@
                 </div>
             </header>
 
-            <main id="main-content" class="mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+            <main id="main-content" @class([
+                'mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-6 sm:py-8 lg:px-8' => ! request()->routeIs('role.supplier.material-listings.*', 'supplier.material-listings.*', 'supplier.material_requests.*', 'purchase-orders.*', 'purchase-history.*', 'supplier.payment_profiles.*', 'role.shipments-delivery.*', 'notifications.*') && ! (request()->routeIs('role.dashboard') && auth()->user()->can('manage material listings') && ! auth()->user()->can('view reports')),
+                'w-full max-w-none min-h-screen p-0' => request()->routeIs('role.supplier.material-listings.*', 'supplier.material-listings.*', 'supplier.material_requests.*', 'purchase-orders.*', 'purchase-history.*', 'supplier.payment_profiles.*', 'role.shipments-delivery.*', 'notifications.*') || (request()->routeIs('role.dashboard') && auth()->user()->can('manage material listings') && ! auth()->user()->can('view reports')),
+                'bg-[#f1f2f4]' => request()->routeIs('role.supplier.material-listings.*', 'supplier.material-listings.*', 'supplier.material_requests.*', 'purchase-orders.*', 'purchase-history.*', 'supplier.payment_profiles.*', 'role.shipments-delivery.*', 'notifications.*') || (request()->routeIs('role.dashboard') && auth()->user()->can('manage material listings') && ! auth()->user()->can('view reports')),
+            ])>
                 @if (session('success'))
                     <div role="status" class="mb-6 flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
                         <x-icon name="check-circle" class="mt-0.5 h-5 w-5 shrink-0" />
@@ -140,6 +211,39 @@
             </main>
         </div>
     </div>
+    <div id="sidebar-hover-tooltip" role="tooltip" aria-hidden="true"
+        class="pointer-events-none fixed z-[100] hidden -translate-y-1/2 rounded-lg bg-slate-900 px-3 py-2 text-xs font-medium text-white shadow-lg"></div>
     @yield('scripts')
+    <script>
+        (() => {
+            const tooltip = document.getElementById('sidebar-hover-tooltip');
+            const sidebar = document.querySelector('aside[aria-label="Main navigation"]');
+            if (!tooltip || !sidebar) return;
+
+            const hideTooltip = () => tooltip.classList.add('hidden');
+
+            sidebar.addEventListener('mouseover', event => {
+                const link = event.target.closest('.sidebar-link');
+                if (!link || !sidebar.classList.contains('sidebar-collapsed') || window.innerWidth < 1024 || link.contains(event.relatedTarget)) return;
+
+                const label = link.querySelector('span')?.textContent.trim().replace(/\s+/g, ' ');
+                if (!label) return;
+
+                const bounds = link.getBoundingClientRect();
+                tooltip.textContent = label;
+                tooltip.style.left = `${sidebar.getBoundingClientRect().right + 8}px`;
+                tooltip.style.top = `${bounds.top + bounds.height / 2}px`;
+                tooltip.classList.remove('hidden');
+            });
+
+            sidebar.addEventListener('mouseout', event => {
+                const link = event.target.closest('.sidebar-link');
+                if (link && !link.contains(event.relatedTarget)) hideTooltip();
+            });
+
+            sidebar.addEventListener('mouseleave', hideTooltip);
+            window.addEventListener('resize', hideTooltip);
+        })();
+    </script>
 </body>
 </html>

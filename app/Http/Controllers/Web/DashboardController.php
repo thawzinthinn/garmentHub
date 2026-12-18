@@ -9,6 +9,7 @@ use Illuminate\Support\Str;
 use App\Services\ProductionPlans;
 use App\Services\RawMaterials;
 use App\Services\ReportsAnalytics;
+use App\Services\SupplierDashboardData;
 
 class DashboardController
 {
@@ -16,7 +17,8 @@ class DashboardController
         private readonly \App\Services\DashboardService $dashboard,
         private readonly ProductionPlans $productionPlans,
         private readonly RawMaterials $rawMaterials,
-        private readonly ReportsAnalytics $reportsAnalytics
+        private readonly ReportsAnalytics $reportsAnalytics,
+        private readonly SupplierDashboardData $supplierDashboardData
     )
     {
     }
@@ -45,6 +47,10 @@ class DashboardController
             $platformAdmin,
             $user->can('view reports')
         );
+
+        if (! $platformAdmin && ! $user->can('view reports') && $user->can('manage material listings')) {
+            $homeData['supplierDashboard'] = $this->supplierDashboardData->forUser((int) $user->getKey());
+        }
 
         if (! $platformAdmin && $user->can('view reports')) {
             $ownerId = (int) $user->getKey();

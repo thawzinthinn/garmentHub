@@ -14,8 +14,7 @@
                 'sidebar-link-active' =>
                     request()->routeIs('role.module') &&
                     request()->route('module') === 'production-tasks',
-            ])
-                :title="sidebarCollapsed ? 'Production Plans' : null">
+            ])>
 
                 <x-icon name="calendar-days" class="h-[18px] w-[18px] shrink-0" />
 
@@ -31,8 +30,7 @@
                 'sidebar-link-active' =>
                     request()->routeIs('role.module') &&
                     request()->route('module') === 'daily-reports',
-            ])
-                :title="sidebarCollapsed ? 'Production Reports' : null">
+            ])>
 
                 <x-icon name="chart-column" class="h-[18px] w-[18px] shrink-0" />
 
@@ -69,8 +67,7 @@
             <a href="{{ $moduleLink('raw-materials') }}" @click="sidebarOpen = false" @class([
                 'sidebar-link',
                 'sidebar-link-active' => request()->routeIs('role.raw-materials.*'),
-            ])
-                :title="sidebarCollapsed ? 'Raw Materials' : null">
+            ])>
 
                 <x-icon name="layers" class="h-[18px] w-[18px] shrink-0" />
 
@@ -88,8 +85,7 @@
                 'sidebar-link-active' =>
                     (request()->routeIs('role.module') && request()->route('module') === 'finished-goods') ||
                     request()->routeIs('role.finished-goods.*'),
-            ])
-                :title="sidebarCollapsed ? 'Finished Goods' : null">
+            ])>
 
                 <x-icon name="package" class="h-[18px] w-[18px] shrink-0" />
 
@@ -105,8 +101,7 @@
             <a href="{{ route('role.goods-receiving.index', ['roleSlug' => request()->route('roleSlug')]) }}" @click="sidebarOpen = false" @class([
                 'sidebar-link',
                 'sidebar-link-active' => request()->routeIs('role.goods-receiving.*'),
-            ])
-                :title="sidebarCollapsed ? 'Goods Receiving' : null">
+            ])>
 
                 <x-icon name="package-check" class="h-[18px] w-[18px] shrink-0" />
 
@@ -120,7 +115,7 @@
             <a href="{{ route('role.replacement-deliveries.index', ['roleSlug' => request()->route('roleSlug')]) }}" @click="sidebarOpen = false" @class([
                 'sidebar-link',
                 'sidebar-link-active' => request()->routeIs('role.replacement-deliveries.*'),
-            ]) :title="sidebarCollapsed ? 'Replacement Deliveries' : null">
+            ])>
                 <x-icon name="truck" class="h-[18px] w-[18px] shrink-0" />
                 <span :class="{ 'lg:hidden': sidebarCollapsed }">Replacement Deliveries</span>
             </a>
@@ -133,7 +128,7 @@
                 @class([
                     'sidebar-link',
                     'sidebar-link-active' => request()->routeIs('role.employee-low-stock-alerts.index'),
-                ]) :title="sidebarCollapsed ? 'Low Stock Alerts' : null">
+                ])>
 
                 <x-icon name="triangle-alert" class="h-[18px] w-[18px] shrink-0" />
 

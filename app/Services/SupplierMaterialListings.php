@@ -32,7 +32,7 @@ class SupplierMaterialListings extends Common
     /**
      * Build the data required by the supplier listings page.
      */
-    public function getSupplierListingPageData(int $userId): array
+    public function getSupplierListingPageData(int $userId, ?string $search = null): array
     {
         $supplierProfile = $this->getSupplierProfile($userId);
         $this->supplierMaterialListing->syncListingDecisionNotifications($userId);
@@ -43,7 +43,7 @@ class SupplierMaterialListings extends Common
 
         return [
             'supplierProfile' => $supplierProfile,
-            'listings' => $this->getSupplierListings($supplierProfile->id),
+            'listings' => $this->getSupplierListings($supplierProfile->id, $search),
             'listingNotifications' => $notifications,
             'unreadListingNotificationCount' => $notifications->whereNull('read_at')->count(),
             'categories' => MaterialCategory::query()
@@ -78,6 +78,17 @@ class SupplierMaterialListings extends Common
         return [
             'notifications' => $notifications,
             'unreadCount' => $notifications->whereNull('read_at')->count(),
+        ];
+    }
+
+    public function getRecentNotificationData(int $userId, int $limit = 5): array
+    {
+        $this->supplierMaterialListing->syncRelevantNotifications($userId);
+        $notifications = $this->supplierMaterialListing->recentNotificationsForUser($userId, $limit);
+
+        return [
+            'recentNotifications' => $notifications,
+            'unreadNotificationCount' => $this->supplierMaterialListing->unreadNotificationsCount($userId),
         ];
     }
 
@@ -131,11 +142,12 @@ class SupplierMaterialListings extends Common
     /**
      * Retrieve supplier listings.
      */
-    public function getSupplierListings(int $supplierProfileId)
+    public function getSupplierListings(int $supplierProfileId, ?string $search = null)
     {
         return $this->supplierMaterialListing
-            ->getSupplierListings($supplierProfileId)
-            ->paginate(10);
+            ->getSupplierListings($supplierProfileId, $search)
+            ->paginate(10)
+            ->withQueryString();
     }
 
     /**

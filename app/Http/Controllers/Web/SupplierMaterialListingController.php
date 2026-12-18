@@ -26,7 +26,8 @@ class SupplierMaterialListingController extends Controller
     public function index()
     {
         $data = $this->supplierMaterialListings->getSupplierListingPageData(
-            auth()->id()
+            auth()->id(),
+            request()->query('search')
         );
 
         return view('supplier.material_listings', $data);
@@ -59,7 +60,7 @@ class SupplierMaterialListingController extends Controller
         return redirect()->route('notifications.index');
     }
 
-    public function markNotificationRead(Request $request, int $notification): RedirectResponse
+    public function markNotificationRead(Request $request, int $notification)
     {
         abort_if($request->user()->can('manage system permissions'), 404);
 
@@ -68,6 +69,10 @@ class SupplierMaterialListingController extends Controller
             $notification
         );
         abort_unless($updated, 404);
+
+        if ($request->expectsJson()) {
+            return response()->json(['read' => true]);
+        }
 
         return redirect()->route('notifications.index');
     }

@@ -3,18 +3,18 @@
 @section('title', 'Supplier Payment Profile')
 
 @section('content')
-    <div class="space-y-6">
-        <header class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+    <div class="min-h-[calc(100vh-4.5rem)] space-y-6 bg-[#f1f2f4] p-4 sm:p-6 lg:p-8">
+      <div class="space-y-6">
+        <header class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <div>
-                <p class="text-sm font-semibold text-violet-700">Supplier Workspace</p>
-                <h1 class="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Payment Accounts</h1>
-                <p class="mt-2 max-w-2xl text-sm leading-6 text-slate-500">Manage the accounts buyers can choose when paying for an accepted quotation.</p>
+                <h1 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Payment accounts</h1>
+                <p class="mt-1 max-w-2xl text-sm leading-6 text-slate-500">Manage the accounts buyers can choose when paying for an accepted quotation.</p>
             </div>
-            <a href="{{ route('supplier.payment_profiles.create', ['roleSlug' => $roleSlug]) }}" class="rounded-xl bg-violet-600 px-5 py-3 text-sm font-semibold text-white">Create New Payment</a>
+            <a href="{{ route('supplier.payment_profiles.create', ['roleSlug' => $roleSlug]) }}" class="rounded-xl bg-gradient-to-b from-[#005BFF] to-[#004FE0] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:from-[#004FE0] hover:to-[#003FB8]">+ Add payment account</a>
         </header>
 
         @if (session('success'))
-            <div class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{{ session('success') }}</div>
+                <div class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{{ session('success') }}</div>
         @endif
 
         <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
@@ -36,7 +36,7 @@
                     </thead>
                     <tbody class="divide-y divide-slate-100">
                         @forelse ($profiles as $savedProfile)
-                            <tr class="hover:bg-violet-50/40">
+                            <tr class="hover:bg-blue-50/40">
                                 <td class="px-5 py-4 text-sm font-semibold text-slate-900">{{ data_get($savedProfile, 'details.payment_name') ?: ($savedProfile->methods[0] ?? 'Payment account') }}</td>
                                 <td class="px-5 py-4 text-sm text-slate-700">{{ data_get($savedProfile, 'details.account_holder_name') ?: '—' }}</td>
                                 <td class="px-5 py-4 text-sm text-slate-700">{{ data_get($savedProfile, 'details.account_number') ?: '—' }}</td>
@@ -51,7 +51,7 @@
                                 <td class="px-5 py-4 text-right">
                                     <div class="inline-flex gap-2">
                                         <a href="{{ route('supplier.payment_profiles.show', ['roleSlug' => $roleSlug, 'profile' => $savedProfile->id]) }}" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700">View</a>
-                                        <a href="{{ route('supplier.payment_profiles.edit', ['roleSlug' => $roleSlug, 'profile' => $savedProfile->id]) }}" class="rounded-lg bg-violet-600 px-3 py-2 text-xs font-semibold text-white">Edit</a>
+                                        <a href="{{ route('supplier.payment_profiles.edit', ['roleSlug' => $roleSlug, 'profile' => $savedProfile->id]) }}" class="rounded-lg bg-gradient-to-b from-[#005BFF] to-[#004FE0] px-3 py-2 text-xs font-semibold text-white shadow-sm transition hover:from-[#004FE0] hover:to-[#003FB8]">Edit</a>
                                     </div>
                                 </td>
                             </tr>
@@ -60,7 +60,7 @@
                                 <td colspan="6" class="px-6 py-12 text-center">
                                     <p class="font-semibold text-slate-900">No payment accounts yet</p>
                                     <p class="mt-1 text-sm text-slate-500">Add an account buyers can select when paying you.</p>
-                                    <a href="{{ route('supplier.payment_profiles.create', ['roleSlug' => $roleSlug]) }}" class="mt-4 inline-flex rounded-xl bg-violet-600 px-4 py-2.5 text-sm font-semibold text-white">Create New Payment</a>
+                                    <a href="{{ route('supplier.payment_profiles.create', ['roleSlug' => $roleSlug]) }}" class="mt-4 inline-flex rounded-xl bg-gradient-to-b from-[#005BFF] to-[#004FE0] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:from-[#004FE0] hover:to-[#003FB8]">Add payment account</a>
                                 </td>
                             </tr>
                         @endforelse
@@ -68,5 +68,6 @@
                 </table>
             </div>
         </section>
+      </div>
     </div>
 @endsection

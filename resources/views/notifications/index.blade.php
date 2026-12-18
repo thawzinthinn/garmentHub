@@ -44,97 +44,109 @@
         };
     @endphp
 
-    <main class="mx-auto max-w-5xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
-        <header class="relative overflow-hidden rounded-2xl border border-violet-100 bg-gradient-to-br from-violet-50 via-white to-indigo-50/60 p-5 shadow-sm sm:p-7">
-            <div class="absolute -right-10 -top-12 h-40 w-40 rounded-full bg-violet-100/60 blur-2xl" aria-hidden="true"></div>
-            <div class="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-                <div class="flex items-start gap-4">
-                    <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white text-violet-700 shadow-sm ring-1 ring-violet-100" aria-hidden="true"><x-icon name="bell" class="h-6 w-6" /></span>
-                    <div>
-                        <p class="text-xs font-bold uppercase tracking-wider text-violet-700">Your workspace</p>
-                        <h1 class="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Notifications</h1>
-                        <p class="mt-2 text-sm text-slate-600">Stay up to date with activity across your account and active roles.</p>
-                    </div>
-                </div>
-                <div class="relative flex flex-wrap items-center gap-3 sm:justify-end">
-                    <div class="rounded-xl border border-white/80 bg-white/80 px-4 py-2.5 shadow-sm">
-                        <p class="text-xs font-medium text-slate-500">Unread</p>
-                        <p class="mt-0.5 text-lg font-bold leading-5 text-violet-800">{{ number_format($unreadCount) }}</p>
-                    </div>
-                    @if ($unreadCount > 0)
-                        <form method="POST" action="{{ route('notifications.read') }}">
-                            @csrf
-                            <button type="submit" class="inline-flex items-center gap-2 rounded-xl bg-violet-700 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-800 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:ring-offset-2">
-                                <span aria-hidden="true">✓</span> Mark all read
-                            </button>
-                        </form>
-                    @endif
-                </div>
-            </div>
-        </header>
-
-        <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm" aria-labelledby="notification-list-title">
-            <div class="flex flex-col gap-2 border-b border-slate-100 bg-slate-50/70 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+    <main class="min-h-[calc(100vh-4.5rem)] bg-[#f1f2f4] p-4 sm:p-6 lg:p-8">
+        <div class="space-y-6">
+            <header class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                    <h2 id="notification-list-title" class="font-bold text-slate-900">Recent activity</h2>
-                    <p class="mt-0.5 text-sm text-slate-500">Updates and actions that may need your attention.</p>
+                    <h1 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Notifications</h1>
+                    <p class="mt-1 text-sm text-slate-500">Stay up to date with activity across your account and active roles.</p>
                 </div>
-                <span class="w-fit rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-600">{{ number_format($notifications->count()) }} {{ \Illuminate\Support\Str::plural('notification', $notifications->count()) }}</span>
-            </div>
+            </header>
 
-            @forelse ($notifications as $notification)
-                @php($url = $notificationLink($notification))
-                <article class="group relative flex flex-col gap-3 border-b border-slate-100 px-5 py-5 last:border-b-0 sm:flex-row sm:items-center sm:gap-4 sm:px-6 {{ $notification->read_at ? 'bg-white' : 'bg-violet-50/40' }}">
-                    @unless ($notification->read_at)
-                        <span class="absolute bottom-0 left-0 top-0 w-1 bg-violet-500" aria-hidden="true"></span>
-                    @endunless
-                    <span class="mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ring-1 ring-inset {{ in_array($notification->related_type, ['supplier_damage_report', 'business_material_request', 'employer_replacement_delivery']) ? 'bg-rose-50 text-rose-700 ring-rose-100' : (in_array($notification->related_type, ['supplier_payment_confirmation', 'business_goods_receipt', 'employer_goods_receiving']) ? 'bg-emerald-50 text-emerald-700 ring-emerald-100' : 'bg-violet-50 text-violet-700 ring-violet-100') }}" aria-hidden="true">
-                        @if (in_array($notification->related_type, ['supplier_damage_report', 'business_material_request', 'employer_replacement_delivery']))
-                            <x-icon name="alert-triangle" class="h-5 w-5" />
-                        @elseif (in_array($notification->related_type, ['supplier_payment_confirmation', 'business_goods_receipt', 'employer_goods_receiving']))
-                            <x-icon name="{{ in_array($notification->related_type, ['business_goods_receipt', 'employer_goods_receiving']) ? 'check-circle' : 'wallet' }}" class="h-5 w-5" />
-                        @elseif (in_array($notification->related_type, ['supplier_material_request', 'business_rfq_response', 'business_rfq_decline']))
-                            <x-icon name="mail" class="h-5 w-5" />
-                        @elseif ($notification->related_type === 'employer_production_plan')
-                            <x-icon name="activity" class="h-5 w-5" />
-                        @elseif ($notification->related_type === 'business_employee_join_request')
-                            <x-icon name="users" class="h-5 w-5" />
-                        @else
-                            <x-icon name="layers" class="h-5 w-5" />
-                        @endif
-                    </span>
-                    <div class="min-w-0 flex-1">
-                        <div class="flex flex-wrap items-center gap-2">
-                            <span class="rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-600 ring-1 ring-inset ring-slate-200">{{ $notificationLabel($notification->related_type) }}</span>
-                            @if (!$notification->read_at)
-                                <span class="inline-flex items-center gap-1.5 rounded-full bg-violet-100 px-2 py-1 text-[11px] font-semibold text-violet-800"><span class="h-1.5 w-1.5 rounded-full bg-violet-600" aria-hidden="true"></span>Unread</span>
+            <section class="space-y-3" aria-label="Notifications">
+                @forelse ($notifications as $notification)
+                    @php($url = $notificationLink($notification))
+                    @php($savedAt = \Illuminate\Support\Carbon::parse($notification->created_at, 'UTC')->timezone('Asia/Yangon'))
+                    <article data-notification-card data-is-read="{{ $notification->read_at ? 'true' : 'false' }}" data-read-url="{{ route('notifications.read-one', ['notification' => $notification->id]) }}" tabindex="{{ $notification->read_at ? '-1' : '0' }}" class="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white px-4 py-4 shadow-sm transition sm:flex-row sm:items-center sm:px-5 {{ $notification->read_at ? '' : 'notification-unread cursor-pointer bg-[#F5F8FF] ring-1 ring-inset ring-[#005BFF]/20 hover:bg-[#EEF4FF] hover:shadow-md' }}">
+                        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full {{ in_array($notification->related_type, ['supplier_damage_report', 'business_material_request', 'employer_replacement_delivery']) ? 'bg-rose-50 text-rose-700' : (in_array($notification->related_type, ['supplier_payment_confirmation', 'business_goods_receipt', 'employer_goods_receiving']) ? 'bg-emerald-50 text-emerald-700' : 'bg-[#EAF2FF] text-[#005BFF]') }}" aria-hidden="true">
+                            @if (in_array($notification->related_type, ['supplier_damage_report', 'business_material_request', 'employer_replacement_delivery']))
+                                <x-icon name="alert-triangle" class="h-5 w-5" />
+                            @elseif (in_array($notification->related_type, ['supplier_payment_confirmation', 'business_goods_receipt', 'employer_goods_receiving']))
+                                <x-icon name="{{ in_array($notification->related_type, ['business_goods_receipt', 'employer_goods_receiving']) ? 'check-circle' : 'wallet' }}" class="h-5 w-5" />
+                            @elseif (in_array($notification->related_type, ['supplier_material_request', 'business_rfq_response', 'business_rfq_decline']))
+                                <x-icon name="mail" class="h-5 w-5" />
+                            @elseif ($notification->related_type === 'employer_production_plan')
+                                <x-icon name="activity" class="h-5 w-5" />
+                            @elseif ($notification->related_type === 'business_employee_join_request')
+                                <x-icon name="users" class="h-5 w-5" />
+                            @else
+                                <x-icon name="layers" class="h-5 w-5" />
                             @endif
-                            <time class="text-xs text-slate-500" datetime="{{ \Illuminate\Support\Carbon::parse($notification->created_at, 'UTC')->toIso8601String() }}">{{ \Illuminate\Support\Carbon::parse($notification->created_at, 'UTC')->timezone('Asia/Yangon')->format('j M Y, g:i A') }}</time>
+                        </span>
+
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center gap-2">
+                                <h2 class="truncate font-semibold text-slate-900">{{ $notification->title }}</h2>
+                                @unless ($notification->read_at)
+                                    <span class="h-2 w-2 shrink-0 rounded-full bg-[#005BFF]" aria-label="Unread"></span>
+                                @endunless
+                            </div>
+                            <p class="mt-1 line-clamp-2 text-sm leading-5 text-slate-500">{{ $notification->message }}</p>
                         </div>
-                        <h3 class="mt-2 font-semibold text-slate-900">{{ $notification->title }}</h3>
-                        <p class="mt-1 whitespace-pre-line text-sm leading-6 text-slate-600">{{ $notification->message }}</p>
+
+                        <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3 sm:justify-end sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0">
+                            <time class="whitespace-nowrap text-xs text-slate-500" datetime="{{ $savedAt->toIso8601String() }}">Saved {{ $savedAt->diffForHumans() }}</time>
+                            <div class="flex items-center gap-2">
+                                @if ($url)
+                                    <a data-notification-view href="{{ $url }}" class="inline-flex items-center rounded-full bg-slate-100 px-4 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-200 focus:outline-none focus:ring-2 focus:ring-[#005BFF]">View</a>
+                                @endif
+                            </div>
+                        </div>
+                    </article>
+                @empty
+                    <div class="rounded-2xl border border-slate-200 bg-white px-6 py-14 text-center shadow-sm">
+                        <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#EAF2FF] text-[#005BFF]"><x-icon name="bell" class="h-6 w-6" /></span>
+                        <h2 class="mt-4 font-semibold text-slate-900">You’re all caught up</h2>
+                        <p class="mx-auto mt-1 max-w-sm text-sm leading-6 text-slate-500">There are no new notifications right now. Updates for your account will appear here.</p>
                     </div>
-                    <div class="flex shrink-0 items-center gap-2 self-end sm:self-center">
-                        @if ($url)
-                            <a href="{{ $url }}" class="inline-flex items-center gap-1.5 rounded-lg border border-violet-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-violet-700 transition hover:border-violet-300 hover:bg-violet-50 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:ring-offset-2">
-                                View details <span aria-hidden="true" class="transition-transform group-hover:translate-x-0.5">&rarr;</span>
-                            </a>
-                        @endif
-                        @unless ($notification->read_at)
-                            <form method="POST" action="{{ route('notifications.read-one', ['notification' => $notification->id]) }}">
-                                @csrf
-                                <button type="submit" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2">Mark read</button>
-                            </form>
-                        @endunless
-                    </div>
-                </article>
-            @empty
-                <div class="px-6 py-16 text-center">
-                    <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-violet-50 text-violet-600 ring-1 ring-inset ring-violet-100"><x-icon name="bell" class="h-6 w-6" /></span>
-                    <h3 class="mt-4 font-semibold text-slate-900">You’re all caught up</h3>
-                    <p class="mx-auto mt-1 max-w-sm text-sm leading-6 text-slate-500">There are no new notifications right now. Updates for your account will appear here.</p>
-                </div>
-            @endforelse
-        </section>
+                @endforelse
+            </section>
+        </div>
     </main>
+    <script>
+        document.querySelectorAll('[data-notification-card].notification-unread').forEach(card => {
+            const markAsRead = async () => {
+                if (card.dataset.isRead === 'true') return true;
+                try {
+                    const response = await fetch(card.dataset.readUrl, {
+                        method: 'POST',
+                        credentials: 'same-origin',
+                        headers: {
+                            'Accept': 'application/json',
+                            'X-Requested-With': 'XMLHttpRequest',
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
+                        },
+                    });
+                    if (!response.ok) return false;
+                    card.dataset.isRead = 'true';
+                    card.classList.remove('notification-unread', 'cursor-pointer', 'bg-[#F5F8FF]', 'ring-1', 'ring-inset', 'ring-[#005BFF]/20', 'hover:bg-[#EEF4FF]', 'hover:shadow-md');
+                    card.classList.add('bg-white');
+                    card.querySelector('[aria-label="Unread"]')?.remove();
+                    card.setAttribute('tabindex', '-1');
+                    return true;
+                } catch {
+                    return false;
+                }
+            };
+
+            card.addEventListener('click', async event => {
+                const viewLink = event.target.closest('[data-notification-view]');
+                if (viewLink) {
+                    event.preventDefault();
+                    const destination = viewLink.href;
+                    await markAsRead();
+                    window.location.assign(destination);
+                    return;
+                }
+                if (!event.target.closest('a, button, form')) await markAsRead();
+            });
+
+            card.addEventListener('keydown', async event => {
+                if (event.target === card && (event.key === 'Enter' || event.key === ' ')) {
+                    event.preventDefault();
+                    await markAsRead();
+                }
+            });
+        });
+    </script>
 @endsection

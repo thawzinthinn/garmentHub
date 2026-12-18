@@ -184,7 +184,7 @@
 
     @endphp
 
-    <div class="space-y-5 pb-8" x-data="{
+    <div class="min-h-[calc(100vh-4.5rem)] space-y-6 bg-[#f1f2f4] p-4 sm:p-6 lg:p-8" x-data="{
         requests: @js($incomingRfqRequests ?? []),
         history: @js($quotationHistory ?? []),
         supplierPaymentProfiles: @js($supplierPaymentProfiles ?? []),
@@ -194,8 +194,6 @@
         declineUrlTemplate: @js(route('supplier.rfqs.decline', ['rfqRecipient' => '__ID__'])),
         csrfToken: @js(csrf_token()),
         quoteSubmitting: false,
-    
-        activeTab: 'incoming',
     
         search: '',
         statusFilter: 'All Statuses',
@@ -224,14 +222,13 @@
         toastTimer: null,
     
         get filteredRequests() {
-            const keyword = this.search.toLowerCase().trim();
+            const keyword = String(this.search ?? '').toLowerCase().trim();
     
             return this.requests.filter(request => {
-                const matchesSearch = !keyword ||
-                    request.ref.toLowerCase().includes(keyword) ||
-                    request.business.toLowerCase().includes(keyword) ||
-                    request.item.toLowerCase().includes(keyword) ||
-                    request.category.toLowerCase().includes(keyword);
+                const searchableText = [request.ref, request.rfq_ref, request.business, request.item, request.category]
+                    .map(value => String(value ?? '').toLowerCase())
+                    .join(' ');
+                const matchesSearch = !keyword || searchableText.includes(keyword);
     
                 const matchesStatus =
                     this.statusFilter === 'All Statuses' ||
@@ -309,13 +306,13 @@
         statusClass(status) {
             const classes = {
                 'New': 'bg-blue-50 text-blue-700 ring-blue-200',
-                'Quotation Submitted': 'bg-violet-50 text-violet-700 ring-violet-200',
+                'Quotation Submitted': 'bg-blue-50 text-blue-700 ring-blue-200',
                 'Partially Paid': 'bg-amber-50 text-amber-700 ring-amber-200',
                 'Payment Under Review': 'bg-blue-50 text-blue-700 ring-blue-200',
                 'Paid': 'bg-green-50 text-green-700 ring-green-200',
                 'Accepted': 'bg-green-50 text-green-700 ring-green-200',
                 'Closed': 'bg-slate-100 text-slate-600 ring-slate-200',
-                'Submitted': 'bg-violet-50 text-violet-700 ring-violet-200',
+                'Submitted': 'bg-blue-50 text-blue-700 ring-blue-200',
                 'Accepted': 'bg-green-50 text-green-700 ring-green-200',
                 'Declined': 'bg-red-50 text-red-700 ring-red-200',
                 'Expired': 'bg-amber-50 text-amber-700 ring-amber-200',
@@ -323,16 +320,6 @@
             };
     
             return classes[status] || 'bg-slate-100 text-slate-600 ring-slate-200';
-        },
-    
-        setTab(tab) {
-            this.activeTab = tab;
-            this.search = '';
-            this.statusFilter = 'All Statuses';
-        },
-        resetFilters() {
-            this.search = '';
-            this.statusFilter = 'All Statuses';
         },
     
         openDetails(request) {
@@ -647,30 +634,18 @@
         }
     }" x-cloak>
 
-        <!-- PAGE INTRO -->
-        <div class="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-6">
-            <div class="flex items-start gap-4">
-                <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-violet-600 text-white shadow-sm">
-                    <x-icon name="mail" class="h-5 w-5" />
-                </div>
-                <div>
-                    <p class="text-sm font-semibold text-slate-900">Buyer opportunities</p>
-                    <p class="mt-1 max-w-xl text-sm leading-6 text-slate-500">
-                        Review new RFQs, submit competitive quotations and track buyer decisions from one place.
-                    </p>
-                </div>
+        <!-- PAGE HEADER -->
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+                <h1 class="text-2xl font-bold text-slate-900 sm:text-3xl">Material requests</h1>
+                <p class="mt-1 text-sm text-slate-500">Review buyer requests, submit quotations and track decisions.</p>
             </div>
-            <a href="{{ route('supplier.payment_profiles.index', ['roleSlug' => request()->route('roleSlug')]) }}"
-                class="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm hover:border-violet-200 hover:bg-violet-50 hover:text-violet-700">
-                <x-icon name="activity" class="h-4 w-4" />
-                Payment profile
-            </a>
         </div>
 
         <!-- SUMMARY CARDS -->
         <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <button type="button" @click="setTab('incoming'); statusFilter = 'All Statuses'"
-                class="group rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-sm transition hover:border-violet-200 hover:shadow-md sm:p-5">
+            <button type="button" @click="statusFilter = 'All Statuses'"
+                class="group rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-sm transition hover:border-blue-200 hover:shadow-md sm:p-5">
                 <div class="flex items-center justify-between">
                     <span class="text-xs font-semibold uppercase tracking-wide text-slate-500">Incoming</span>
                     <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-sky-50 text-sky-600">
@@ -681,9 +656,9 @@
                 <p class="mt-1 text-xs text-slate-500">Total RFQs</p>
             </button>
 
-            <button type="button" @click="setTab('incoming'); statusFilter = 'New'"
-                class="group rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-sm transition hover:border-violet-200 hover:shadow-md sm:p-5"
-                :class="statusFilter === 'New' ? 'ring-2 ring-violet-100' : ''">
+            <button type="button" @click="statusFilter = 'New'"
+                class="group rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-sm transition hover:border-blue-200 hover:shadow-md sm:p-5"
+                :class="statusFilter === 'New' ? 'ring-2 ring-blue-100' : ''">
                 <div class="flex items-center justify-between">
                     <span class="text-xs font-semibold uppercase tracking-wide text-slate-500">Needs action</span>
                     <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-50 text-amber-600">
@@ -694,21 +669,21 @@
                 <p class="mt-1 text-xs text-amber-700">Awaiting quotation</p>
             </button>
 
-            <button type="button" @click="setTab('incoming'); statusFilter = 'Quotation Submitted'"
-                class="group rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-sm transition hover:border-violet-200 hover:shadow-md sm:p-5"
-                :class="statusFilter === 'Quotation Submitted' ? 'ring-2 ring-violet-100' : ''">
+            <button type="button" @click="statusFilter = 'Quotation Submitted'"
+                class="group rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-sm transition hover:border-blue-200 hover:shadow-md sm:p-5"
+                :class="statusFilter === 'Quotation Submitted' ? 'ring-2 ring-blue-100' : ''">
                 <div class="flex items-center justify-between">
                     <span class="text-xs font-semibold uppercase tracking-wide text-slate-500">Submitted</span>
-                    <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-violet-50 text-violet-600">
+                    <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
                         <x-icon name="arrow-right" class="h-4 w-4" />
                     </span>
                 </div>
                 <p class="mt-3 text-2xl font-bold text-slate-900 sm:text-3xl" x-text="submittedCount"></p>
-                <p class="mt-1 text-xs text-violet-700">Buyer decision pending</p>
+                <p class="mt-1 text-xs text-blue-700">Buyer decision pending</p>
             </button>
 
-            <button type="button" @click="setTab('history'); statusFilter = 'Accepted'"
-                class="group rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-sm transition hover:border-violet-200 hover:shadow-md sm:p-5">
+            <button type="button" @click="statusFilter = 'Accepted'"
+                class="group rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-sm transition hover:border-blue-200 hover:shadow-md sm:p-5">
                 <div class="flex items-center justify-between">
                     <span class="text-xs font-semibold uppercase tracking-wide text-slate-500">Accepted</span>
                     <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
@@ -720,98 +695,18 @@
             </button>
         </div>
 
-        <!-- TABS -->
-        <div class="flex overflow-x-auto rounded-xl border border-slate-200 bg-slate-100 p-1">
-            <button type="button" @click="setTab('incoming')"
-                class="flex min-w-max flex-1 items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition"
-                :class="activeTab === 'incoming'
-                    ? 'bg-white text-violet-700 shadow-sm'
-                    : 'text-slate-500 hover:text-slate-800'">
-                <x-icon name="mail" class="h-4 w-4" />
-                Incoming Requests
-                <span class="rounded-md px-1.5 py-0.5 text-xs"
-                    :class="activeTab === 'incoming' ? 'bg-violet-50 text-violet-700' : 'bg-white text-slate-500'"
-                    x-text="requests.length"></span>
-            </button>
-
-            <button type="button" @click="setTab('history')"
-                class="flex min-w-max flex-1 items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition"
-                :class="activeTab === 'history'
-                    ? 'bg-white text-violet-700 shadow-sm'
-                    : 'text-slate-500 hover:text-slate-800'">
-                <x-icon name="clock-3" class="h-4 w-4" />
-                Quotation History
-                <span class="rounded-md px-1.5 py-0.5 text-xs"
-                    :class="activeTab === 'history' ? 'bg-violet-50 text-violet-700' : 'bg-white text-slate-500'"
-                    x-text="history.length"></span>
-            </button>
-        </div>
-
-        <!-- SEARCH AND FILTER -->
-        <div class="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
-            <div class="flex flex-col gap-3 lg:flex-row">
-                <div class="relative flex-1">
-                    <svg class="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" fill="none"
-                        stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M21 21l-5.2-5.2m1.7-5.3a7 7 0 11-14 0 7 7 0 0114 0z" />
-                    </svg>
-
-                    <input type="search" x-model.debounce.250ms="search"
-                        placeholder="Search RFQ, business or material..."
-                        class="w-full rounded-xl border border-slate-200 py-3 pl-11 pr-4 text-sm outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-100">
-                </div>
-
-                <div class="flex flex-col gap-2 sm:flex-row">
-                    <select x-model="statusFilter"
-                        class="min-w-[210px] rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-100">
-                        <option value="All Statuses">All Statuses</option>
-
-                        <template x-if="activeTab === 'incoming'">
-                            <optgroup label="Request Status">
-                                <option value="New">New</option>
-                                <option value="Quotation Submitted">Quotation Submitted</option>
-                                <option value="Partially Paid">Partially Paid</option>
-                                <option value="Payment Under Review">Payment Under Review</option>
-                                <option value="Paid">Paid</option>
-                                <option value="Closed">Closed</option>
-                            </optgroup>
-                        </template>
-
-                        <template x-if="activeTab === 'history'">
-                            <optgroup label="Quotation Status">
-                                <option value="Submitted">Submitted</option>
-                                <option value="Accepted">Accepted</option>
-                                <option value="Declined">Declined</option>
-                                <option value="Expired">Expired</option>
-                                <option value="Rejected by Supplier">Rejected by Supplier</option>
-                            </optgroup>
-                        </template>
-                    </select>
-
-                    <button type="button" @click="resetFilters()"
-                        class="rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-600 hover:bg-slate-50">
-                        Reset
-                    </button>
-                </div>
-            </div>
-        </div>
-
         <!-- INCOMING REQUESTS -->
-        <div x-show="activeTab === 'incoming'"
-            class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-            <div
-                class="flex flex-col justify-between gap-2 border-b border-slate-100 px-5 py-4 sm:flex-row sm:items-center">
-                <div>
+        <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <div class="flex flex-col gap-3 border-b border-slate-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+                <div class="shrink-0">
                     <h2 class="font-semibold text-slate-900">Incoming Material Requests</h2>
-                    <p class="mt-1 text-sm text-slate-500">
-                        Review buyer requirements and submit quotations.
-                    </p>
+                    <p class="mt-1 text-sm text-slate-500">Review buyer requirements and submit quotations.</p>
                 </div>
-
-                <span class="text-xs text-slate-500">
-                    <span x-text="filteredRequests.length"></span> results
-                </span>
+                <div class="flex min-w-0 flex-col gap-2 sm:w-[min(100%,32rem)] sm:flex-row sm:items-center">
+                    <input type="search" x-model.debounce.250ms="search" placeholder="Search RFQ, business or material..."
+                        aria-label="Search incoming material requests"
+                        class="w-full min-w-0 rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-100">
+                </div>
             </div>
 
             <div class="grid gap-3 p-4 sm:hidden">
@@ -819,7 +714,7 @@
                     <article class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
                         <div class="flex items-start justify-between gap-3">
                             <div>
-                                <p class="text-xs font-semibold text-violet-700" x-text="request.ref"></p>
+                                <p class="text-xs font-semibold text-blue-700" x-text="request.ref"></p>
                                 <h3 class="mt-1 font-semibold text-slate-900" x-text="request.item"></h3>
                                 <p class="mt-1 text-xs text-slate-500" x-text="request.business"></p>
                             </div>
@@ -846,7 +741,7 @@
                             </button>
                             <button type="button" x-show="request.status === 'New' && hasListedPrice(request)"
                                 @click="openQuotation(request)"
-                                class="flex-1 rounded-lg bg-violet-600 px-3 py-2.5 text-sm font-semibold text-white">
+                                class="flex-1 rounded-lg bg-gradient-to-b from-[#005BFF] to-[#004FE0] px-3 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:from-[#004FE0] hover:to-[#003FB8]">
                                 Submit quote
                             </button>
                         </div>
@@ -854,7 +749,6 @@
                 </template>
                 <div x-show="filteredRequests.length === 0" class="rounded-xl border border-dashed border-slate-200 px-5 py-10 text-center">
                     <p class="font-semibold text-slate-700">No material requests found</p>
-                    <button type="button" @click="resetFilters()" class="mt-2 text-sm font-semibold text-violet-700">Clear filters</button>
                 </div>
             </div>
 
@@ -867,7 +761,6 @@
                             <th class="px-5 py-4 font-semibold">Material</th>
                             <th class="px-5 py-4 font-semibold">Quantity</th>
                             <th class="px-5 py-4 font-semibold">Total / Balance</th>
-                            <th class="px-5 py-4 font-semibold">Deadline</th>
                             <th class="px-5 py-4 font-semibold">Status</th>
                             <th class="px-5 py-4 text-right font-semibold">Action</th>
                         </tr>
@@ -877,7 +770,7 @@
                         <template x-for="(request, index) in filteredRequests" :key="index">
                             <tr class="transition hover:bg-slate-50">
                                 <td class="whitespace-nowrap px-5 py-4">
-                                    <p class="font-semibold text-violet-700" x-text="request.ref"></p>
+                                    <p class="font-semibold text-blue-700" x-text="request.ref"></p>
                                     <p class="mt-1 text-xs text-slate-400" x-text="formatDate(request.date)"></p>
                                 </td>
 
@@ -913,13 +806,10 @@
                                     <p x-show="request.pending_amount > 0" class="text-xs text-amber-700">
                                         Pending verification <span x-text="formatMoney(request.pending_amount)"></span>
                                     </p>
-                                    <p x-show="request.quotation_total_amount !== null" class="text-xs font-semibold text-violet-700">
+                                    <p x-show="request.quotation_total_amount !== null" class="text-xs font-semibold text-blue-700">
                                         Left <span x-text="formatMoney(request.remaining_amount)"></span>
                                     </p>
                                 </td>
-
-                                <td class="whitespace-nowrap px-5 py-4 text-slate-600"
-                                    x-text="formatDate(request.deadline)"></td>
 
                                 <td class="px-5 py-4">
                                     <span
@@ -936,7 +826,7 @@
 
                                         <button type="button" x-show="request.status === 'New' && hasListedPrice(request)"
                                             @click="openQuotation(request)"
-                                            class="rounded-lg bg-violet-600 px-3 py-2 text-xs font-semibold text-white hover:bg-violet-700">
+                                            class="rounded-lg bg-gradient-to-b from-[#005BFF] to-[#004FE0] px-3 py-2 text-xs font-semibold text-white shadow-sm transition hover:from-[#004FE0] hover:to-[#003FB8]">
                                             Quote
                                         </button>
                                         <span x-show="request.status === 'New' && !hasListedPrice(request)"
@@ -949,157 +839,9 @@
                         </template>
 
                         <tr x-show="filteredRequests.length === 0">
-                            <td colspan="8" class="px-5 py-14 text-center">
+                            <td colspan="7" class="px-5 py-14 text-center">
                                 <p class="font-semibold text-slate-700">No material requests found</p>
-                                <p class="mt-1 text-sm text-slate-500">Try changing your search or filters.</p>
-                                <button type="button" @click="resetFilters()"
-                                    class="mt-3 text-sm font-semibold text-violet-700">
-                                    Clear filters
-                                </button>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-
-        <!-- QUOTATION HISTORY -->
-        <div x-show="activeTab === 'history'" style="display: none;"
-            class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-
-            <div
-                class="flex flex-col justify-between gap-2 border-b border-slate-100 px-5 py-4 sm:flex-row sm:items-center">
-                <div>
-                    <h2 class="font-semibold text-slate-900">Quotation History</h2>
-                    <p class="mt-1 text-sm text-slate-500">
-                        Track submitted quotations and Business Owner decisions.
-                    </p>
-                </div>
-
-                <span class="text-xs text-slate-500">
-                    <span x-text="filteredHistory.length"></span> results
-                </span>
-            </div>
-
-            <div class="grid gap-3 p-4 sm:hidden">
-                <template x-for="(item, index) in filteredHistory" :key="'history-mobile-' + index">
-                    <article class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-                        <div class="flex items-start justify-between gap-3">
-                            <div>
-                                <p class="text-xs font-semibold text-violet-700" x-text="item.rfq_ref"></p>
-                                <h3 class="mt-1 font-semibold text-slate-900" x-text="item.item"></h3>
-                                <p class="mt-1 text-xs text-slate-500" x-text="item.business"></p>
-                                <div class="mt-2 flex flex-wrap gap-1.5">
-                                    <template x-for="color in (item.colors || [])" :key="color.id">
-                                        <span class="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2 py-1 text-[11px] text-slate-600">
-                                            <span class="h-3 w-3 rounded-full border border-slate-300" :style="'background-color: ' + color.code"></span>
-                                            <span x-text="color.name"></span>
-                                        </span>
-                                    </template>
-                                    <span x-show="!item.colors?.length" class="text-xs text-slate-400">No colors listed</span>
-                                </div>
-                            </div>
-                            <span class="inline-flex whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-semibold ring-1 ring-inset"
-                                :class="statusClass(item.status)" x-text="item.status"></span>
-                        </div>
-                        <div class="mt-4 grid grid-cols-2 gap-3 rounded-lg bg-slate-50 p-3 text-xs">
-                            <div>
-                                <p class="text-slate-500">Unit price</p>
-                                <p class="mt-1 font-semibold text-slate-800" x-text="formatMoney(item.unit_price)"></p>
-                            </div>
-                            <div>
-                                <p class="text-slate-500">Quotation total</p>
-                                <p class="mt-1 font-semibold text-slate-800" x-text="formatMoney(item.total)"></p>
-                            </div>
-                        </div>
-                        <button type="button" @click="openQuotationDetails(item)"
-                            class="mt-3 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-semibold text-violet-700">
-                            View quotation
-                        </button>
-                    </article>
-                </template>
-                <div x-show="filteredHistory.length === 0" class="rounded-xl border border-dashed border-slate-200 px-5 py-10 text-center">
-                    <p class="font-semibold text-slate-700">No quotation history found</p>
-                </div>
-            </div>
-
-            <div class="hidden overflow-x-auto sm:block">
-                <table class="w-full min-w-[950px] text-left text-sm">
-                    <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
-                        <tr>
-                            <th class="px-5 py-4 font-semibold">RFQ Reference</th>
-                            <th class="px-5 py-4 font-semibold">Buyer Business</th>
-                            <th class="px-5 py-4 font-semibold">Material</th>
-                            <th class="px-5 py-4 font-semibold">Unit Price</th>
-                            <th class="px-5 py-4 font-semibold">Total Quotation</th>
-                            <th class="px-5 py-4 font-semibold">Payment Methods</th>
-                            <th class="px-5 py-4 font-semibold">Buyer Decision</th>
-                            <th class="px-5 py-4 text-right font-semibold">Action</th>
-                        </tr>
-                    </thead>
-
-                    <tbody class="divide-y divide-slate-100">
-                        <template x-for="(item, index) in filteredHistory" :key="index">
-                            <tr class="transition hover:bg-slate-50">
-                                <td class="whitespace-nowrap px-5 py-4">
-                                    <p class="font-semibold text-violet-700" x-text="item.rfq_ref"></p>
-                                    <p class="mt-1 text-xs text-slate-400" x-text="formatDate(item.submitted_at)"></p>
-                                </td>
-
-                                <td class="px-5 py-4 font-medium text-slate-800" x-text="item.business"></td>
-
-                                <td class="px-5 py-4 font-medium text-slate-800">
-                                    <p x-text="item.item"></p>
-                                    <div class="mt-2 flex flex-wrap gap-1.5">
-                                        <template x-for="color in (item.colors || [])" :key="color.id">
-                                            <span class="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2 py-1 text-[11px] text-slate-600">
-                                                <span class="h-3 w-3 rounded-full border border-slate-300" :style="'background-color: ' + color.code"></span>
-                                                <span x-text="color.name"></span>
-                                            </span>
-                                        </template>
-                                        <span x-show="!item.colors?.length" class="text-xs text-slate-400">No colors listed</span>
-                                    </div>
-                                </td>
-
-                                <td class="whitespace-nowrap px-5 py-4 text-slate-700"
-                                    x-text="formatMoney(item.unit_price)"></td>
-
-                                <td class="whitespace-nowrap px-5 py-4 font-semibold text-slate-900"
-                                    x-text="formatMoney(item.total)"></td>
-
-                                <td class="px-5 py-4">
-                                    <div class="flex max-w-[190px] flex-wrap gap-1">
-                                        <template x-for="method in (item.payment_methods || [])" :key="method">
-                                            <span class="rounded-full bg-violet-50 px-2 py-1 text-[11px] font-medium text-violet-700"
-                                                x-text="method"></span>
-                                        </template>
-                                        <span x-show="!item.payment_methods?.length" class="text-xs text-slate-400">
-                                            No method shared
-                                        </span>
-                                    </div>
-                                </td>
-
-                                <td class="px-5 py-4">
-                                    <span
-                                        class="inline-flex whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold ring-1 ring-inset"
-                                        :class="statusClass(item.status)" x-text="item.status"></span>
-                                </td>
-
-                                <td class="px-5 py-4 text-right">
-                                    <button type="button" @click="openQuotationDetails(item)"
-                                        class="rounded-lg px-3 py-2 text-xs font-semibold text-violet-700 hover:bg-violet-50">
-                                        View Details
-                                    </button>
-                                </td>
-                            </tr>
-                        </template>
-
-                        <tr x-show="filteredHistory.length === 0">
-                            <td colspan="8" class="px-5 py-14 text-center">
-                                <p class="font-semibold text-slate-700">No quotation history found</p>
-                                <p class="mt-1 text-sm text-slate-500">
-                                    Submitted quotations will appear here.
-                                </p>
+                                <p class="mt-1 text-sm text-slate-500">Try a different search or select another summary card.</p>
                             </td>
                         </tr>
                     </tbody>
@@ -1117,15 +859,15 @@
                 class="flex max-h-[94vh] w-full max-w-3xl flex-col overflow-hidden rounded-t-2xl bg-white shadow-2xl sm:max-h-[92vh] sm:rounded-2xl">
 
                 <div
-                    class="flex shrink-0 items-start justify-between gap-4 border-b border-slate-100 bg-gradient-to-r from-violet-50 via-white to-white px-5 py-4 sm:px-6">
+                    class="flex shrink-0 items-start justify-between gap-4 border-b border-slate-100 bg-gradient-to-r from-blue-50 via-white to-white px-5 py-4 sm:px-6">
                     <div class="min-w-0">
-                        <p class="text-[11px] font-semibold uppercase tracking-wider text-violet-700">Buyer request</p>
+                        <p class="text-[11px] font-semibold uppercase tracking-wider text-blue-700">Buyer request</p>
                         <h2 id="request-details-title" class="mt-1 text-lg font-bold text-slate-900">Material Request Details</h2>
                         <p class="mt-1 truncate text-sm font-medium text-slate-600" x-text="selectedRequest?.ref"></p>
                     </div>
 
                     <button type="button" @click="closeDetails()"
-                        class="shrink-0 rounded-lg p-2 text-slate-400 transition hover:bg-white hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
+                        class="shrink-0 rounded-lg p-2 text-slate-400 transition hover:bg-white hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
                         aria-label="Close">
                         <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -1182,15 +924,15 @@
                                 </p>
                             </div>
 
-                            <div class="rounded-xl bg-violet-50 p-3">
+                            <div class="rounded-xl bg-blue-50 p-3">
                                 <p class="text-xs text-slate-500">Total Amount</p>
-                                <p class="mt-1 text-sm font-bold text-violet-800"
+                                <p class="mt-1 text-sm font-bold text-blue-800"
                                     x-text="formatMoney(selectedRequest?.quotation_total_amount ?? requestTotalAmount(selectedRequest))"></p>
                                 <p class="mt-1 text-xs text-slate-500"
                                     x-text="'Paid ' + formatMoney(selectedRequest?.paid_amount)"></p>
                                 <p x-show="selectedRequest?.pending_amount > 0" class="text-xs text-amber-700"
                                     x-text="'Pending verification ' + formatMoney(selectedRequest?.pending_amount)"></p>
-                                <p class="text-xs font-semibold text-violet-700"
+                                <p class="text-xs font-semibold text-blue-700"
                                     x-text="'Left to pay ' + formatMoney(selectedRequest?.remaining_amount)"></p>
                             </div>
 
@@ -1230,7 +972,7 @@
                                     x-text="selectedRequest?.delivery_address"></p>
                             </div>
 
-                            <div class="rounded-xl bg-violet-50 p-3">
+                            <div class="rounded-xl bg-blue-50 p-3">
                                 <p class="text-xs text-slate-500">Preferred Payment Terms</p>
                                 <p class="mt-1 text-sm font-semibold text-slate-800"
                                     x-text="selectedRequest?.payment_preference"></p>
@@ -1245,9 +987,9 @@
                     </section>
 
                     <div x-show="selectedRequest?.status === 'Quotation Submitted'"
-                        class="rounded-xl border border-violet-100 bg-violet-50 p-4">
-                        <p class="text-sm font-semibold text-violet-900">Quotation already submitted</p>
-                        <p class="mt-1 text-sm text-violet-800">
+                        class="rounded-xl border border-blue-100 bg-blue-50 p-4">
+                        <p class="text-sm font-semibold text-blue-900">Quotation already submitted</p>
+                        <p class="mt-1 text-sm text-blue-800">
                             You can track the buyer's decision in the Quotation History section.
                         </p>
                     </div>
@@ -1276,7 +1018,7 @@
                         </button>
 
                         <button type="button" @click="openQuotation(selectedRequest)"
-                            class="rounded-xl bg-violet-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-violet-700">
+                            class="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700">
                             Submit Quotation
                         </button>
                     </div>
@@ -1294,15 +1036,15 @@
                 class="flex max-h-[94vh] w-full max-w-3xl flex-col overflow-hidden rounded-t-2xl bg-white shadow-2xl sm:max-h-[92vh] sm:rounded-2xl">
 
                 <div
-                    class="flex shrink-0 items-start justify-between gap-4 border-b border-slate-100 bg-gradient-to-r from-violet-50 via-white to-white px-5 py-4 sm:px-6">
+                    class="flex shrink-0 items-start justify-between gap-4 border-b border-slate-100 bg-gradient-to-r from-blue-50 via-white to-white px-5 py-4 sm:px-6">
                     <div class="min-w-0">
-                        <p class="text-[11px] font-semibold uppercase tracking-wider text-violet-700">Supplier response</p>
+                        <p class="text-[11px] font-semibold uppercase tracking-wider text-blue-700">Supplier response</p>
                         <h2 id="submit-quotation-title" class="mt-1 text-lg font-bold text-slate-900">Submit Quotation</h2>
                         <p class="mt-1 truncate text-sm font-medium text-slate-600" x-text="selectedRequest?.ref"></p>
                     </div>
 
                     <button type="button" @click="quotationOpen = false"
-                        class="shrink-0 rounded-lg p-2 text-slate-400 transition hover:bg-white hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
+                        class="shrink-0 rounded-lg p-2 text-slate-400 transition hover:bg-white hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
                         aria-label="Close">
                         <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -1314,14 +1056,14 @@
                 <div class="min-h-0 flex-1 space-y-6 overflow-y-auto p-5 sm:p-6">
 
                     <!-- REQUEST SUMMARY -->
-                    <div class="rounded-2xl border border-violet-100 bg-violet-50 p-4 sm:p-5">
-                        <p class="text-[11px] font-semibold uppercase tracking-wider text-violet-700">Quotation for</p>
+                    <div class="rounded-2xl border border-blue-100 bg-blue-50 p-4 sm:p-5">
+                        <p class="text-[11px] font-semibold uppercase tracking-wider text-blue-700">Quotation for</p>
                         <div class="mt-2 flex flex-wrap items-end justify-between gap-3">
                             <div>
-                                <p class="text-lg font-bold text-violet-950" x-text="selectedRequest?.item"></p>
-                                <p class="mt-1 text-sm text-violet-800" x-text="selectedRequest?.business"></p>
+                                <p class="text-lg font-bold text-blue-950" x-text="selectedRequest?.item"></p>
+                                <p class="mt-1 text-sm text-blue-800" x-text="selectedRequest?.business"></p>
                             </div>
-                            <span class="rounded-lg border border-violet-100 bg-white px-3 py-1.5 text-sm font-semibold text-violet-800">
+                            <span class="rounded-lg border border-blue-100 bg-white px-3 py-1.5 text-sm font-semibold text-blue-800">
                                 <span x-text="Number(selectedRequest?.quantity || 0).toLocaleString('en-US')"></span>
                                 <span x-text="selectedRequest?.unit"></span>
                             </span>
@@ -1332,7 +1074,7 @@
                         <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Supplier Available Colors</p>
                         <div class="mt-2 flex flex-wrap gap-1.5">
                             <template x-for="color in (selectedRequest?.colors || [])" :key="color.id">
-                                <span class="inline-flex items-center gap-1.5 rounded-full border border-violet-100 bg-white px-2.5 py-1.5 text-xs text-slate-700">
+                                <span class="inline-flex items-center gap-1.5 rounded-full border border-blue-100 bg-white px-2.5 py-1.5 text-xs text-slate-700">
                                     <span class="h-3.5 w-3.5 rounded-full border border-slate-300" :style="'background-color: ' + color.code"></span>
                                     <span x-text="color.name"></span>
                                 </span>
@@ -1354,11 +1096,11 @@
                                     x-text="formatMoney(selectedRequest?.unit_price)"></div>
                             </div>
 
-                            <div class="rounded-xl border border-violet-100 bg-violet-50 p-4">
+                            <div class="rounded-xl border border-blue-100 bg-blue-50 p-4">
                                 <label class="mb-2 block text-sm font-medium text-slate-700">
                                     RFQ Total Amount
                                 </label>
-                                <div class="mt-2 rounded-lg bg-white px-3 py-3 text-sm font-bold text-violet-800"
+                                <div class="mt-2 rounded-lg bg-white px-3 py-3 text-sm font-bold text-blue-800"
                                     x-text="formatMoney(selectedRequest?.rfq_total_amount)"></div>
                             </div>
                         </div>
@@ -1378,7 +1120,7 @@
                                     Estimated Delivery (Days) *
                                 </label>
                                 <input type="number" min="1" step="1" x-model="quotation.delivery_days"
-                                    class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-100">
+                                    class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
                             </div>
 
                             <div>
@@ -1387,7 +1129,7 @@
                                 </label>
                                 <input type="date" x-model="quotation.valid_until"
                                     :min="new Date().toISOString().slice(0, 10)"
-                                    class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-100">
+                                    class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
                             </div>
                         </div>
 
@@ -1406,7 +1148,7 @@
                             </label>
 
                             <select x-model="quotation.payment_terms"
-                                class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-100">
+                                class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
                                 <option value="Full Advance">Full Payment in Advance</option>
                                 <option value="Partial Advance">Partial Advance Payment</option>
                                 <option value="Payment on Delivery">Full Payment on Delivery</option>
@@ -1423,7 +1165,7 @@
                             <div class="flex items-center gap-3">
                                 <input type="number" min="1" max="99"
                                     x-model="quotation.advance_percentage"
-                                    class="w-32 rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-100">
+                                    class="w-32 rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
 
                                 <span class="text-sm font-medium text-slate-600">%</span>
 
@@ -1440,7 +1182,7 @@
                             </label>
 
                             <input type="number" min="1" step="1" x-model="quotation.credit_days"
-                                class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-100">
+                                class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
                         </div>
 
                         <div x-show="quotation.payment_terms === 'Custom'" class="mt-4">
@@ -1450,7 +1192,7 @@
 
                             <textarea rows="3" maxlength="1000" x-model="quotation.custom_terms"
                                 placeholder="Describe your proposed payment schedule..."
-                                class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-100"></textarea>
+                                class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"></textarea>
                         </div>
 
                     </section>
@@ -1466,7 +1208,7 @@
                             </div>
                             <button type="button"
                                 @click="window.location.href = paymentProfileUrl"
-                                class="text-xs font-semibold text-violet-700 hover:text-violet-900">
+                                class="text-xs font-semibold text-blue-700 hover:text-blue-900">
                                 Manage saved details
                             </button>
                         </div>
@@ -1476,7 +1218,7 @@
                             <template x-for="payment in supplierPaymentProfiles" :key="payment.id">
                                 <label class="flex cursor-pointer items-start gap-3 rounded-lg border border-emerald-200 bg-white p-3">
                                     <input type="checkbox" :value="String(payment.id)" x-model="quotation.payment_profile_ids"
-                                        class="mt-1 rounded border-slate-300 text-violet-600 focus:ring-violet-500">
+                                        class="mt-1 rounded border-slate-300 text-blue-600 focus:ring-blue-500">
                                     <span class="min-w-0 flex-1">
                                         <span class="block text-sm font-semibold text-slate-800" x-text="payment.payment_name"></span>
                                         <span class="mt-1 block text-xs text-slate-500" x-text="payment.account_holder_name + ' · ' + payment.account_number"></span>
@@ -1500,7 +1242,7 @@
 
                         <textarea rows="3" maxlength="2000" x-model="quotation.notes"
                             placeholder="Add product details, packaging information, transportation costs or other conditions..."
-                            class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-100"></textarea>
+                            class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"></textarea>
                     </section>
 
                     <div class="rounded-xl border border-amber-200 bg-amber-50 p-4">
@@ -1522,7 +1264,7 @@
 
                     <button type="button" @click="submitQuotation()" :disabled="quoteSubmitting"
                         :class="quoteSubmitting ? 'cursor-not-allowed opacity-60' : ''"
-                        class="rounded-xl bg-violet-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-violet-700">
+                        class="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700">
                         <span x-text="quoteSubmitting ? 'Submitting...' : 'Submit Quotation'"></span>
                     </button>
                 </div>

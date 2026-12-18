@@ -3,10 +3,10 @@
 @section('title', 'Shipments & Delivery')
 
 @section('content')
-    <div x-data="supplierShipmentsPage()" class="min-h-screen space-y-6 bg-slate-50/70 p-4 sm:p-6 lg:p-8">
+    <div x-data="supplierShipmentsPage()" class="min-h-[calc(100vh-4.5rem)] space-y-6 bg-[#f1f2f4] p-4 sm:p-6 lg:p-8">
         <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
-                <p class="text-sm font-semibold text-violet-700">Supplier Workspace</p>
+                <!-- <p class="text-sm font-semibold text-blue-700">Supplier Workspace</p> -->
                 <h1 class="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Shipments &amp; Delivery</h1>
                 <p class="mt-1 text-sm text-slate-500">Move paid or partially paid material requests into fulfillment and keep a transfer record.</p>
             </div>
@@ -46,13 +46,8 @@
                 <div class="flex flex-col gap-3 sm:flex-row">
                     <label>
                         <span class="sr-only">Search paid requests</span>
-                        <input type="search" x-model.debounce.200ms="search" placeholder="Search RFQ, buyer or material..." class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-100 sm:w-72">
+                        <input type="search" x-model.debounce.200ms="search" placeholder="Search RFQ, buyer or material..." class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 sm:w-72">
                     </label>
-                    <select x-model="statusFilter" aria-label="Filter by transfer status" class="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-600 outline-none focus:border-violet-500">
-                        <option value="all">All Transfer Statuses</option>
-                        <option value="ready_to_transfer">Ready to Transfer</option>
-                        <option value="transferred">Transferred</option>
-                    </select>
                 </div>
             </div>
 
@@ -72,7 +67,7 @@
                         <template x-for="shipment in filteredShipments" :key="shipment.id">
                             <tr class="align-top transition hover:bg-slate-50/80">
                                 <td class="px-5 py-4">
-                                    <p class="font-semibold text-violet-700" x-text="shipment.rfq_ref"></p>
+                                    <p class="font-semibold text-blue-700" x-text="shipment.rfq_ref"></p>
                                     <p class="mt-1 text-xs text-slate-500" x-text="shipment.quotation_ref"></p>
                                 </td>
                                 <td class="px-5 py-4 font-medium text-slate-700" x-text="shipment.buyer"></td>
@@ -104,10 +99,10 @@
                                     <p x-show="shipment.transferred_at" class="mt-1 text-xs text-slate-500" x-text="formatDateTime(shipment.transferred_at)"></p>
                                 </td>
                                 <td class="px-5 py-4 text-right">
-                                    <div class="flex flex-col items-end gap-2">
-                                        <a :href="detailUrlTemplate.replace('__ID__', shipment.id)" class="inline-flex items-center justify-center rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:border-violet-200 hover:bg-violet-50 hover:text-violet-700">View details</a>
-                                        <button type="button" x-show="shipment.transfer_status !== 'transferred'" @click="openTransfer(shipment)" class="inline-flex items-center gap-2 rounded-lg bg-violet-700 px-3 py-2 text-xs font-semibold text-white transition hover:bg-violet-800">
-                                            <x-icon name="truck" class="h-4 w-4" /> Mark Transferred
+                                    <div class="flex flex-row flex-wrap items-center justify-end gap-2">
+                                        <a :href="detailUrlTemplate.replace('__ID__', shipment.id)" class="inline-flex items-center justify-center rounded-lg border border-[#005BFF]/30 bg-[#005BFF]/5 px-3 py-2 text-xs font-semibold text-[#005BFF] transition hover:border-[#005BFF]/60 hover:bg-[#005BFF]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#005BFF]">View</a>
+                                        <button type="button" x-show="shipment.transfer_status !== 'transferred'" @click="openTransfer(shipment)" class="inline-flex items-center gap-2 rounded-lg bg-gradient-to-b from-[#005BFF] to-[#004FE0] px-3 py-2 text-xs font-semibold text-white shadow-sm transition hover:from-[#004FE0] hover:to-[#003FB8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#005BFF] focus-visible:ring-offset-2">
+                                            Transfer
                                         </button>
                                         <span x-show="shipment.transfer_status === 'transferred'" class="text-xs font-medium text-emerald-700">Transfer recorded</span>
                                     </div>
@@ -147,11 +142,11 @@
                     </div>
                     <label class="block">
                         <span class="mb-1.5 block text-sm font-semibold text-slate-700">Transfer note <span class="font-normal text-slate-400">(optional)</span></span>
-                        <textarea name="transfer_note" x-model="transferNote" rows="3" maxlength="1000" placeholder="Add a dispatch or handoff note..." class="w-full rounded-xl border border-slate-200 px-3.5 py-3 text-sm outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-100"></textarea>
+                        <textarea name="transfer_note" x-model="transferNote" rows="3" maxlength="1000" placeholder="Add a dispatch or handoff note..." class="w-full rounded-xl border border-slate-200 px-3.5 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"></textarea>
                     </label>
                     <div class="flex justify-end gap-3 border-t border-slate-100 pt-4">
                         <button type="button" @click="closeTransfer()" class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50">Cancel</button>
-                        <button type="submit" class="rounded-xl bg-violet-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-violet-800">Confirm Transfer</button>
+                        <button type="submit" class="rounded-xl bg-gradient-to-b from-[#005BFF] to-[#004FE0] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:from-[#004FE0] hover:to-[#003FB8]">Confirm Transfer</button>
                     </div>
                 </form>
             </div>
@@ -165,7 +160,6 @@
             return {
                 shipments: @js($shipments ?? []),
                 search: '',
-                statusFilter: 'all',
                 selectedShipment: null,
                 transferOpen: false,
                 transferNote: '',
@@ -178,8 +172,7 @@
                         const matchesSearch = !query || shipment.rfq_ref.toLowerCase().includes(query)
                             || shipment.quotation_ref.toLowerCase().includes(query)
                             || shipment.buyer.toLowerCase().includes(query) || itemMatches;
-                        const matchesStatus = this.statusFilter === 'all' || shipment.transfer_status === this.statusFilter;
-                        return matchesSearch && matchesStatus;
+                        return matchesSearch;
                     });
                 },
                 get readyCount() {

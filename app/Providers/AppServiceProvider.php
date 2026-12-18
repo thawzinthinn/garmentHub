@@ -104,13 +104,13 @@ class AppServiceProvider extends ServiceProvider
     {
         require_once app_path('Support/helpers.php');
 
-        view()->composer('layouts.navigation', function ($view): void {
+        view()->composer('layouts.app', function ($view): void {
             $user = auth()->user();
-            $unreadCount = $user && !$user->can('manage system permissions')
-                ? app(SupplierMaterialListings::class)->unreadNotificationsCount((int) $user->getKey())
-                : 0;
+            $notificationData = $user && !$user->can('manage system permissions')
+                ? app(SupplierMaterialListings::class)->getRecentNotificationData((int) $user->getKey())
+                : ['recentNotifications' => collect(), 'unreadNotificationCount' => 0];
 
-            $view->with('unreadNotificationCount', $unreadCount);
+            $view->with($notificationData);
         });
     }
 }
