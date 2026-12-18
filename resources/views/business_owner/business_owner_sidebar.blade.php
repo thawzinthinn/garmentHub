@@ -32,7 +32,7 @@
         @can('view purchase orders')
             <a href="{{ $moduleLink('purchase-orders') }}" @click="sidebarOpen = false"
                 class="sidebar-link {{ request()->routeIs('purchase-orders.index') ? 'active' : '' }}">
-                <x-icon name="layout-dashboard" class="h-[18px] w-[18px] shrink-0" />
+                <x-icon name="clock-3" class="h-[18px] w-[18px] shrink-0" />
                 <span :class="{ 'lg:hidden': sidebarCollapsed }">
                     {{ __('Payment History') }}
                 </span>
