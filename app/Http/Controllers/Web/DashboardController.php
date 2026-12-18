@@ -133,39 +133,6 @@ class DashboardController
             'monthlyOutput' => [],
         ];
 
-        if ($module === 'production-overview') {
-            $savedPlans = $this->productionPlans->forOwner((int) request()->user()->getKey());
-            $viewData['plans'] = array_map(function (array $plan): array {
-                    $status = $plan['progress'] >= 100
-                        ? 'Completed'
-                        : ($plan['progress'] > 0 ? 'In Progress' : 'Pending');
-                    if ($plan['progress'] < 100 && $plan['expected_completion_date'] < now()->toDateString()) {
-                        $status = 'Delayed';
-                    }
-
-                    return [
-                        'id' => $plan['plan_number'],
-                        'recordId' => $plan['id'],
-                        'product' => $plan['product_name'],
-                        'quantity' => $plan['planned_quantity'],
-                        'manager' => $plan['employee_name'],
-                        'priority' => $plan['priority'],
-                        'startDate' => $plan['start_date'],
-                        'expectedDate' => $plan['expected_completion_date'],
-                        'notes' => $plan['instructions'],
-                        'materials' => array_map(fn ($material): array => [
-                            'name' => $material['name'] ?? '',
-                            'perUnit' => $material['quantity'] ?? 0,
-                            'unit' => $material['unit'] ?? '',
-                            'required' => (float) ($material['quantity'] ?? 0),
-                        ], $plan['materials']),
-                        'progress' => $plan['progress'],
-                        'completedQuantity' => $plan['completed_quantity'],
-                        'status' => $status,
-                    ];
-                }, $savedPlans);
-        }
-
         if ($module === 'finished-goods') {
             $viewData['finishedGoods'] = $this->productionPlans->finishedGoodsForOwner((int) request()->user()->getKey());
         }

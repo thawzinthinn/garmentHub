@@ -3,8 +3,22 @@
 @section('title', __('Payment History'))
 
 @section('content')
-    <div class="space-y-6">
-        <header class="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:p-6">
+    <div x-data="{
+        proofModalOpen: false,
+        proofUrl: '',
+        proofRfqNumber: '',
+        openProof(url, rfqNumber) {
+            this.proofUrl = url;
+            this.proofRfqNumber = rfqNumber;
+            this.proofModalOpen = true;
+        },
+        closeProof() {
+            this.proofModalOpen = false;
+            this.proofUrl = '';
+            this.proofRfqNumber = '';
+        }
+    }" @keydown.escape.window="closeProof()" class="min-h-screen space-y-6 bg-slate-50 p-4 sm:p-6">
+        <header class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <div>
                 <p class="text-xs font-semibold uppercase tracking-wider text-blue-700">{{ __('Payments') }}</p>
                 <h1 class="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
@@ -13,10 +27,6 @@
                 <p class="mt-1 max-w-2xl text-sm leading-6 text-slate-500">
                     {{ __('Track buyer payments and supplier verification for your quotations.') }}
                 </p>
-            </div>
-            <div class="inline-flex w-fit items-center gap-2 rounded-xl bg-blue-50 px-3.5 py-2.5 text-sm font-semibold text-blue-700">
-                <x-icon name="activity" class="h-4 w-4" />
-                <span>{{ number_format($summary['records']) }} {{ __('records') }}</span>
             </div>
         </header>
 
@@ -66,7 +76,7 @@
         </section>
 
         <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm" aria-labelledby="buyer-payment-history-heading">
-            <div class="border-b border-slate-100 px-5 py-5 sm:px-6">
+            <div class="border-b border-slate-100 px-4 py-4">
                 <h2 id="buyer-payment-history-heading" class="text-base font-semibold text-slate-900">{{ __('Payment history') }}</h2>
                 <p class="mt-1 text-sm text-slate-500">{{ __('Payment records and supplier verification status for your quotations.') }}</p>
             </div>
@@ -118,12 +128,15 @@
                             <div>
                                 <span class="text-xs font-medium text-slate-600">{{ $payment->payment_status }}</span>
                             </div>
-                            <a href="{{ $payment->screenshot_url }}" target="_blank" rel="noopener"
-                                class="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-lg border border-blue-200 bg-white px-3 py-2 text-xs font-semibold text-blue-700 transition hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+                            <button type="button"
+                                @click="openProof($event.currentTarget.dataset.proofUrl, $event.currentTarget.dataset.rfqNumber)"
+                                data-proof-url="{{ $payment->screenshot_url }}"
+                                data-rfq-number="{{ $payment->rfq_number }}"
+                                class="neutral-action inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-lg border border-blue-200 bg-white px-3 py-2 text-xs font-semibold text-blue-700 transition hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
                                 aria-label="{{ __('View payment proof for :rfq', ['rfq' => $payment->rfq_number]) }}">
                                 <x-icon name="arrow-up-right" class="h-3.5 w-3.5" />
                                 {{ __('View proof') }}
-                            </a>
+                            </button>
                         </div>
                     </article>
                 @empty
@@ -136,20 +149,20 @@
                 <table class="w-full min-w-[1150px] text-left">
                     <thead class="bg-slate-50">
                         <tr class="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                            <th scope="col" class="px-4 py-3.5 sm:pl-6">{{ __('RFQ / Material') }}</th>
+                            <th scope="col" class="whitespace-nowrap px-4 py-3.5">{{ __('RFQ / Material') }}</th>
                             <th scope="col" class="whitespace-nowrap px-4 py-3.5">{{ __('Supplier') }}</th>
                             <th scope="col" class="whitespace-nowrap px-4 py-3.5">{{ __('Payment date') }}</th>
                             <th scope="col" class="whitespace-nowrap px-4 py-3.5 text-right">{{ __('Amount paid') }}</th>
                             <th scope="col" class="whitespace-nowrap px-4 py-3.5">{{ __('Balance') }}</th>
                             <th scope="col" class="px-4 py-3.5">{{ __('Method / Reference') }}</th>
                             <th scope="col" class="whitespace-nowrap px-4 py-3.5">{{ __('Status') }}</th>
-                            <th scope="col" class="w-[150px] whitespace-nowrap px-4 py-3.5 text-right sm:pr-6">{{ __('Proof') }}</th>
+                            <th scope="col" class="w-[150px] whitespace-nowrap px-4 py-3.5 text-right">{{ __('Proof') }}</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100">
                         @forelse ($buyerPaymentHistory as $payment)
                             <tr class="transition-colors hover:bg-blue-50/40">
-                                <td class="max-w-[220px] px-4 py-4 sm:pl-6">
+                                <td class="max-w-[220px] px-4 py-4">
                                     <p class="break-words text-sm font-semibold text-blue-700">{{ $payment->rfq_number }}</p>
                                     <p class="mt-1 text-xs text-slate-500">{{ $payment->material_name }}</p>
                                 </td>
@@ -174,18 +187,21 @@
                                     </span>
                                     <p class="mt-1 text-xs text-slate-500">{{ $payment->payment_status }}</p>
                                 </td>
-                                <td class="whitespace-nowrap px-4 py-4 text-right sm:pr-6">
-                                    <a href="{{ $payment->screenshot_url }}" target="_blank" rel="noopener"
-                                        class="inline-flex items-center gap-2 rounded-lg border border-blue-200 bg-white px-3 py-2 text-xs font-semibold text-blue-700 transition hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+                                <td class="whitespace-nowrap px-4 py-4 text-right">
+                                    <button type="button"
+                                        @click="openProof($event.currentTarget.dataset.proofUrl, $event.currentTarget.dataset.rfqNumber)"
+                                        data-proof-url="{{ $payment->screenshot_url }}"
+                                        data-rfq-number="{{ $payment->rfq_number }}"
+                                        class="neutral-action inline-flex items-center gap-2 rounded-lg border border-blue-200 bg-white px-3 py-2 text-xs font-semibold text-blue-700 transition hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
                                         aria-label="{{ __('View payment proof for :rfq', ['rfq' => $payment->rfq_number]) }}">
                                         <x-icon name="arrow-up-right" class="h-3.5 w-3.5" />
                                         {{ __('View proof') }}
-                                    </a>
+                                    </button>
                                 </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="8" class="px-6 py-10 text-center text-sm text-slate-500">
+                                <td colspan="8" class="px-4 py-10 text-center text-sm text-slate-500">
                                     {{ __('No buyer payments have been submitted yet.') }}
                                 </td>
                             </tr>
@@ -195,6 +211,31 @@
             </div>
         </section>
 
+        <template x-teleport="body">
+            <div x-show="proofModalOpen" x-cloak x-transition.opacity
+                class="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-950/70 p-4"
+                @click.self="closeProof()">
+            <section x-show="proofModalOpen" x-transition
+                class="flex h-[85vh] max-h-[85vh] w-fit max-w-[90vw] flex-col overflow-hidden rounded-2xl bg-white shadow-2xl"
+                role="dialog" aria-modal="true" aria-labelledby="payment-proof-title">
+                <header class="flex shrink-0 items-center justify-between border-b border-slate-200 px-5 py-3">
+                    <div class="min-w-0">
+                        <h2 id="payment-proof-title" class="font-semibold text-slate-900">{{ __('Payment proof') }}</h2>
+                        <p class="mt-0.5 truncate text-xs text-slate-500" x-text="proofRfqNumber"></p>
+                    </div>
+                    <button type="button" @click="closeProof()"
+                        class="neutral-action ml-4 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xl text-slate-500 transition hover:bg-slate-100"
+                        aria-label="{{ __('Close payment proof') }}">
+                        &times;
+                    </button>
+                </header>
+                <div class="flex min-h-0 w-fit max-w-[90vw] flex-1 items-center justify-center self-center bg-slate-100 p-3 sm:p-5">
+                    <img :src="proofUrl" :alt="'Payment proof for ' + proofRfqNumber"
+                        class="max-h-[75vh] max-w-[85vw] object-contain">
+                </div>
+            </section>
+            </div>
+        </template>
 
     </div>
 @endsection

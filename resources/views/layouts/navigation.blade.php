@@ -27,16 +27,14 @@
     :class="{ 'translate-x-0': sidebarOpen, '-translate-x-full': !sidebarOpen, 'lg:w-[5.5rem]': sidebarCollapsed, 'sidebar-collapsed': sidebarCollapsed }"
     aria-label="Main navigation">
     <div class="flex h-[4.5rem] items-center gap-3 border-b border-slate-200 px-5">
-        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-black text-white">
-            <x-icon name="check-circle" class="h-[18px] w-[18px]" />
-        </span>
+        <img src="{{ asset('images/logo.png') }}" alt="" class="h-14 w-14 shrink-0 rounded-lg object-contain">
         <span class="truncate text-sm font-semibold tracking-wide text-slate-900"
             :class="{ 'lg:hidden': sidebarCollapsed }">
             {{ auth()->user()->can('manage material listings') ? 'SupplyChain' : config('app.name', 'Workspace') }}
         </span>
     </div>
 
-    <div class="flex-1 overflow-y-auto px-3 py-5">
+    <div data-sidebar-scroll class="flex-1 overflow-y-auto pl-3 py-5 {{ auth()->user()->can('view reports') ? 'sidebar-scrollbar-hidden' : '' }}">
         @unless ($employeeApprovalPending ?? false)
         @if (isset($availableRoles) && $availableRoles->count() > 1)
             <label for="active-role-switcher" class="sidebar-label">Active role</label>
@@ -145,7 +143,7 @@
 
     </div>
 
-    <div class="border-t border-slate-200 p-3">
+    {{-- <div class="border-t border-slate-200 p-3">
         <div class="flex items-center gap-3 rounded-lg px-2 py-2">
             @if (auth()->user()->profileImage())
                 <img src="{{ route('profile.image', ['user' => auth()->user()]) }}" alt=""
@@ -161,11 +159,33 @@
                 <p class="truncate text-xs text-slate-500">{{ auth()->user()->email }}</p>
             </div>
         </div>
-    </div>
+    </div> --}}
 </aside>
 @endunless
 
 <script>
+    (() => {
+        const sidebarScroll = document.querySelector('[data-sidebar-scroll]');
+        if (!sidebarScroll) return;
+
+        const scrollStorageKey = 'main-sidebar-scroll-top';
+        try {
+            const savedScrollTop = Number(sessionStorage.getItem(scrollStorageKey));
+            if (Number.isFinite(savedScrollTop)) {
+                requestAnimationFrame(() => {
+                    sidebarScroll.scrollTop = savedScrollTop;
+                });
+            }
+
+            sidebarScroll.addEventListener('click', (event) => {
+                if (!event.target.closest('.sidebar-link')) return;
+                sessionStorage.setItem(scrollStorageKey, String(sidebarScroll.scrollTop));
+            });
+        } catch (error) {
+            // Keep normal sidebar navigation working when session storage is unavailable.
+        }
+    })();
+
     document.addEventListener('pointerover', (event) => {
         const link = event.target.closest('aside[aria-label="Main navigation"] .sidebar-link');
         if (!link) return;

@@ -37,19 +37,28 @@
         </section>
 
         <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-            <header class="flex flex-col gap-3 border-b border-slate-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6"><div><h2 class="font-bold text-slate-900">Raw-material balances</h2><p class="mt-1 text-sm text-slate-500">Current stock and reorder points for your business.</p></div><div class="flex flex-col gap-2 sm:flex-row"><input type="search" x-model="search" placeholder="Search name or code" class="rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"><select x-model="statusFilter" class="rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-700 focus:border-blue-500 focus:outline-none"><option value="all">All statuses</option><option value="In Stock">In stock</option><option value="Low Stock">Low stock</option><option value="Out of Stock">Out of stock</option></select></div></header>
-            <div class="overflow-x-auto"><table class="w-full min-w-[850px] text-left text-sm"><thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500"><tr><th class="px-5 py-3 font-semibold">Material</th><th class="px-5 py-3 font-semibold">Category</th><th class="px-5 py-3 font-semibold">Available</th><th class="px-5 py-3 font-semibold">Reorder level</th><th class="px-5 py-3 font-semibold">Status</th></tr></thead><tbody class="divide-y divide-slate-100">
-                <template x-for="item in filteredMaterials" :key="item.id"><tr class="hover:bg-slate-50"><td class="px-5 py-4"><p class="font-semibold text-slate-900" x-text="item.name"></p><p class="mt-0.5 text-xs text-slate-500" x-text="item.code"></p></td><td class="px-5 py-4 text-slate-600" x-text="item.category"></td><td class="px-5 py-4 font-semibold tabular-nums text-slate-900"><span x-text="formatQuantity(item.quantity)"></span> <span class="text-xs font-medium text-slate-500" x-text="item.unit"></span></td><td class="px-5 py-4 text-slate-600"><span x-text="formatQuantity(item.minimum)"></span> <span x-text="item.unit"></span></td><td class="px-5 py-4"><span class="rounded-full px-2.5 py-1 text-xs font-semibold" :class="item.status === 'Out of Stock' ? 'bg-rose-50 text-rose-700' : (item.status === 'Low Stock' ? 'bg-amber-50 text-amber-700' : 'bg-emerald-50 text-emerald-700')" x-text="item.status"></span></td></tr></template>
-                <tr x-show="filteredMaterials.length === 0"><td colspan="5" class="px-5 py-12 text-center text-sm text-slate-500">No materials match your search.</td></tr>
-            </tbody></table></div>
-        </section>
-
-        <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
             <header class="border-b border-slate-100 px-5 py-4 sm:px-6"><h2 class="font-bold text-slate-900">Recent stock movements</h2><p class="mt-1 text-sm text-slate-500">Goods receipts, replacement deliveries, and production material usage.</p></header>
             <div class="overflow-x-auto"><table class="w-full min-w-[800px] text-left text-sm"><thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500"><tr><th class="px-5 py-3 font-semibold">Date</th><th class="px-5 py-3 font-semibold">Material</th><th class="px-5 py-3 font-semibold">Reference</th><th class="px-5 py-3 font-semibold">Movement</th><th class="px-5 py-3 font-semibold">Quantity</th><th class="px-5 py-3 font-semibold">Source</th></tr></thead><tbody class="divide-y divide-slate-100">
-                <template x-for="movement in movements" :key="movement.id"><tr><td class="px-5 py-4 text-slate-600" x-text="movement.date"></td><td class="px-5 py-4 font-medium text-slate-800" x-text="movement.material"></td><td class="px-5 py-4 text-slate-600" x-text="movement.reference"></td><td class="px-5 py-4"><span class="rounded-full px-2.5 py-1 text-xs font-semibold" :class="movement.type === 'Used' ? 'bg-blue-50 text-blue-700' : (movement.type === 'Replacement' ? 'bg-blue-50 text-blue-700' : 'bg-emerald-50 text-emerald-700')" x-text="movement.type"></span></td><td class="px-5 py-4 font-semibold tabular-nums" :class="movement.type === 'Used' ? 'text-blue-700' : 'text-emerald-700'"><span x-text="movement.type === 'Used' ? '−' : '+'"></span><span x-text="formatQuantity(movement.quantity)"></span></td><td class="px-5 py-4 text-slate-600" x-text="movement.counterparty"></td></tr></template>
+                <template x-for="movement in paginatedMovements" :key="movement.id"><tr><td class="px-5 py-4 text-slate-600" x-text="movement.date"></td><td class="px-5 py-4 font-medium text-slate-800" x-text="movement.material"></td><td class="px-5 py-4 text-slate-600" x-text="movement.reference"></td><td class="px-5 py-4"><span class="rounded-full px-2.5 py-1 text-xs font-semibold" :class="movement.type === 'Used' ? 'bg-blue-50 text-blue-700' : (movement.type === 'Replacement' ? 'bg-blue-50 text-blue-700' : 'bg-emerald-50 text-emerald-700')" x-text="movement.type"></span></td><td class="px-5 py-4 font-semibold tabular-nums" :class="movement.type === 'Used' ? 'text-blue-700' : 'text-emerald-700'"><span x-text="movement.type === 'Used' ? '−' : '+'"></span><span x-text="formatQuantity(movement.quantity)"></span></td><td class="px-5 py-4 text-slate-600" x-text="movement.counterparty"></td></tr></template>
                 <tr x-show="movements.length === 0"><td colspan="6" class="px-5 py-12 text-center text-sm text-slate-500">No stock movements have been recorded yet.</td></tr>
             </tbody></table></div>
+            <div x-show="movements.length > 0" class="flex justify-end border-t border-slate-100 px-5 py-3">
+                <div class="flex items-center gap-1.5">
+                    <button type="button" class="neutral-action flex h-10 w-10 items-center justify-center rounded-xl bg-blue-400 text-white transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
+                        aria-label="Previous page" :disabled="movementPage <= 1" @click="previousMovementPage()">
+                        <svg aria-hidden="true" class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m15 18-6-6 6-6" />
+                        </svg>
+                    </button>
+                    <span aria-current="page" class="flex h-10 min-w-10 items-center justify-center rounded-xl bg-blue-600 px-3 text-sm font-semibold text-white" x-text="movementPage"></span>
+                    <button type="button" class="neutral-action flex h-10 w-10 items-center justify-center rounded-xl bg-blue-400 text-white transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
+                        aria-label="Next page" :disabled="movementPage >= movementPageCount" @click="nextMovementPage()">
+                        <svg aria-hidden="true" class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m9 18 6-6-6-6" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
         </section>
     </div>
 
@@ -58,9 +67,16 @@
             return {
                 materials: data.materials || [],
                 movements: data.movements || [],
+                movementPage: 1,
+                movementsPerPage: 7,
                 summary: data.summary || { total: 0, low: 0, out: 0, in_stock: 0 },
-                search: '',
-                statusFilter: 'all',
+                get movementPageCount() {
+                    return Math.max(1, Math.ceil(this.movements.length / this.movementsPerPage));
+                },
+                get paginatedMovements() {
+                    const start = (this.movementPage - 1) * this.movementsPerPage;
+                    return this.movements.slice(start, start + this.movementsPerPage);
+                },
                 get statusRows() {
                     return [
                         { label: 'In stock', count: this.summary.in_stock, color: 'bg-emerald-500' },
@@ -71,12 +87,11 @@
                 get healthItems() {
                     return [...this.materials].sort((a, b) => a.quantity - b.quantity).slice(0, 6);
                 },
-                get filteredMaterials() {
-                    const term = this.search.trim().toLowerCase();
-                    return this.materials.filter(item =>
-                        (!term || item.name.toLowerCase().includes(term) || item.code.toLowerCase().includes(term)) &&
-                        (this.statusFilter === 'all' || item.status === this.statusFilter)
-                    );
+                previousMovementPage() {
+                    if (this.movementPage > 1) this.movementPage--;
+                },
+                nextMovementPage() {
+                    if (this.movementPage < this.movementPageCount) this.movementPage++;
                 },
                 stockPercent(item) {
                     const maximum = Math.max(Number(item.maximum) || 0, Number(item.minimum) || 0, 1);

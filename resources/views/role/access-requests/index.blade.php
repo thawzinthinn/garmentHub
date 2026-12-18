@@ -186,7 +186,7 @@
                 <div class="flex items-center justify-between border-b border-slate-200 px-6 py-4">
                     <h3 class="text-lg font-bold text-slate-800">Request Details</h3>
                     <button @click="showDetailsModal = false"
-                        class="text-2xl text-slate-400 hover:text-slate-700">&times;</button>
+                        class="neutral-action bg-transparent text-2xl text-slate-400 hover:text-slate-700">&times;</button>
                 </div>
 
                 <template x-if="selectedRequest">

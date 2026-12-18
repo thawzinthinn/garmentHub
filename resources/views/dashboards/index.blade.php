@@ -22,6 +22,7 @@
     ? __('Your production overview for today.')
     : __('An overview of procurement,
     inventory, sales and production.')))
+@section('hidePageTitleAndDescription', $showBusinessOverview ? 'true' : 'false')
 
 @section('content')
     @if ($showPlatformOverview)

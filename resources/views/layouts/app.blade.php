@@ -33,6 +33,12 @@
             'min-h-screen transition-[padding] duration-200',
             'lg:pl-64' => ($employeeApprovalStatus ?? null) !== 'removed',
         ]) :class="{ 'lg:pl-[5.5rem]': sidebarCollapsed && {{ ($employeeApprovalStatus ?? null) === 'removed' ? 'false' : 'true' }} }">
+            @php
+                $isBusinessOwnerContext = request()->route('roleSlug') === 'business-owner'
+                    || (($activeRole ?? null) && ($roleSlugs[$activeRole->id] ?? null) === 'business-owner');
+                $hidePageTitleAndDescription = $isBusinessOwnerContext
+                    || trim($__env->yieldContent('hidePageTitleAndDescription')) === 'true';
+            @endphp
             <header class="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 backdrop-blur">
                 <div class="flex min-h-[4.5rem] items-center gap-4 px-4 sm:px-6 lg:px-8">
                     @unless (($employeeApprovalStatus ?? null) === 'removed')
@@ -48,7 +54,8 @@
                     @endunless
 
                     <div class="min-w-0 flex-1">
-                        <nav aria-label="Breadcrumb" class="hidden text-xs font-medium text-slate-500 sm:block">
+                        <nav aria-label="Breadcrumb"
+                            class="hidden {{ $hidePageTitleAndDescription ? 'text-sm font-semibold' : 'text-xs font-medium' }} text-slate-500 sm:block">
                             @if ($activeRole ?? false)
                                 <a href="{{ route('role.dashboard', ['roleSlug' => $roleSlugs[$activeRole->id]]) }}" class="hover:text-slate-800">{{ \Illuminate\Support\Str::headline($activeRole->name) }}</a>
                             @elseif (auth()->user()->can('access-admin-dashboard'))
@@ -57,21 +64,23 @@
                                 <a href="{{ route('home') }}" class="hover:text-slate-800">Home</a>
                             @endcan
                             <span class="mx-1.5 text-slate-300">/</span>
-                            <span class="text-slate-700">@yield('title', 'Dashboard')</span>
+                            <span class="text-slate-700">{{ trim($__env->yieldContent('hidePageTitleAndDescription')) === 'true' ? __('Dashboard') : trim($__env->yieldContent('title', 'Dashboard')) }}</span>
                         </nav>
-                        <div class="flex items-center gap-3">
-                            @hasSection('title')
-                                <h1 class="truncate text-base font-semibold tracking-tight text-slate-900 sm:text-lg">@yield('title')</h1>
-                            @elseif(isset($header))
-                                <div class="truncate text-base font-semibold tracking-tight text-slate-900 sm:text-lg">{{ $header }}</div>
-                            @else
-                                <h1 class="truncate text-base font-semibold tracking-tight text-slate-900 sm:text-lg">Dashboard</h1>
-                            @endif
-                            @hasSection('description')
-                                <span class="hidden h-4 border-l border-slate-200 sm:block"></span>
-                                <p class="hidden truncate text-sm text-slate-500 md:block">@yield('description')</p>
-                            @endif
-                        </div>
+                        @if (!$hidePageTitleAndDescription)
+                            <div class="flex items-center gap-3">
+                                @hasSection('title')
+                                    <h1 class="truncate text-base font-semibold tracking-tight text-slate-900 sm:text-lg">@yield('title')</h1>
+                                @elseif(isset($header))
+                                    <div class="truncate text-base font-semibold tracking-tight text-slate-900 sm:text-lg">{{ $header }}</div>
+                                @else
+                                    <h1 class="truncate text-base font-semibold tracking-tight text-slate-900 sm:text-lg">Dashboard</h1>
+                                @endif
+                                @hasSection('description')
+                                    <span class="hidden h-4 border-l border-slate-200 sm:block"></span>
+                                    <p class="hidden truncate text-sm text-slate-500 md:block">@yield('description')</p>
+                                @endif
+                            </div>
+                        @endif
                     </div>
 
                     <button type="button" class="icon-button" x-data="{ dark: document.documentElement.dataset.theme === 'dark' }"
@@ -92,7 +101,7 @@
                                 title="Notifications">
                                 <x-icon name="bell" class="h-5 w-5" />
                                 @if (($unreadNotificationCount ?? 0) > 0)
-                                    <span class="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#005BFF] px-1 text-[9px] font-semibold leading-none text-white ring-2 ring-white">
+                                    <span class="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[9px] font-semibold leading-none text-white ring-2 ring-white">
                                         {{ $unreadNotificationCount > 99 ? '99+' : $unreadNotificationCount }}
                                     </span>
                                 @endif

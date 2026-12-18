@@ -3,7 +3,12 @@
 @section('title', 'Finished Goods')
 
 @section('content')
-    @php($acceptedQuantity = collect($finishedGoods ?? [])->where('status', 'accepted')->sum('quantity'))
+    @php
+        $finishedGoods = collect($finishedGoods ?? []);
+        $acceptedQuantity = $finishedGoods->where('status', 'accepted')->sum('quantity');
+        $pendingTransfers = $finishedGoods->where('status', 'pending')->count();
+        $totalQuantity = $finishedGoods->sum('quantity');
+    @endphp
     <div class="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
         <header>
             <p class="text-sm font-semibold text-blue-700">Business Overview / Inventory</p>
@@ -11,10 +16,43 @@
             <p class="mt-2 text-sm text-slate-600">Review completed production transferred by your employees and accept or reject each plan.</p>
         </header>
 
-        <section class="rounded-2xl border border-emerald-100 bg-emerald-50 p-5 shadow-sm">
-            <p class="text-sm font-medium text-emerald-800">Accepted units</p>
-            <p class="mt-2 text-3xl font-bold tabular-nums text-emerald-950">{{ number_format($acceptedQuantity) }} <span class="text-sm font-medium">pieces</span></p>
-            <p class="mt-1 text-xs text-emerald-800">Accepted into your finished goods inventory.</p>
+        <section class="grid gap-4 sm:grid-cols-3">
+            <article class="rounded-2xl border border-emerald-100 bg-emerald-50/70 p-5 shadow-sm transition-shadow hover:shadow-md">
+                <div class="flex items-start justify-between gap-4">
+                    <div>
+                        <p class="text-sm font-medium text-emerald-800">Accepted units</p>
+                        <p class="mt-2 text-3xl font-bold tabular-nums text-emerald-950">{{ number_format($acceptedQuantity) }} <span class="text-sm font-medium">pieces</span></p>
+                    </div>
+                    <span class="rounded-xl bg-white/80 p-2.5 text-emerald-700">
+                        <x-icon name="check-circle" class="h-5 w-5" />
+                    </span>
+                </div>
+                <p class="mt-1 text-xs text-emerald-800">Accepted into your finished goods inventory.</p>
+            </article>
+            <article class="rounded-2xl border border-amber-100 bg-amber-50/70 p-5 shadow-sm transition-shadow hover:shadow-md">
+                <div class="flex items-start justify-between gap-4">
+                    <div>
+                        <p class="text-sm font-medium text-amber-800">Pending transfers</p>
+                        <p class="mt-2 text-3xl font-bold tabular-nums text-amber-950">{{ number_format($pendingTransfers) }} <span class="text-sm font-medium">transfers</span></p>
+                    </div>
+                    <span class="rounded-xl bg-white/80 p-2.5 text-amber-700">
+                        <x-icon name="clock-3" class="h-5 w-5" />
+                    </span>
+                </div>
+                <p class="mt-1 text-xs text-amber-800">Awaiting your review.</p>
+            </article>
+            <article class="rounded-2xl border border-blue-100 bg-blue-50/70 p-5 shadow-sm transition-shadow hover:shadow-md">
+                <div class="flex items-start justify-between gap-4">
+                    <div>
+                        <p class="text-sm font-medium text-blue-800">Total units</p>
+                        <p class="mt-2 text-3xl font-bold tabular-nums text-blue-950">{{ number_format($totalQuantity) }} <span class="text-sm font-medium">pieces</span></p>
+                    </div>
+                    <span class="rounded-xl bg-white/80 p-2.5 text-blue-700">
+                        <x-icon name="layers" class="h-5 w-5" />
+                    </span>
+                </div>
+                <p class="mt-1 text-xs text-blue-800">Across all finished goods transfers.</p>
+            </article>
         </section>
 
         @if (session('status'))

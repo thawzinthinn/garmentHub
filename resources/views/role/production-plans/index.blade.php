@@ -51,9 +51,18 @@
                         <x-icon name="search" class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                         <input type="search" data-plan-search placeholder="Search plans..." class="w-full rounded-xl border border-slate-200 py-2.5 pl-9 pr-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 sm:w-64">
                     </label>
-                    <select data-plan-status aria-label="Filter by status" class="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-600 outline-none focus:border-blue-500">
-                        <option value="all">All Statuses</option><option value="scheduled">Scheduled</option><option value="in_progress">In Progress</option><option value="completed">Completed</option><option value="delayed">Delayed</option><option value="cancelled">Cancelled</option>
-                    </select>
+                    <div class="relative">
+                        <select data-plan-status aria-label="Filter by status"
+                            class="w-full appearance-none rounded-xl border border-slate-200 bg-white py-2.5 pl-3 pr-9 text-sm text-slate-600 outline-none focus:border-blue-500">
+                            <option value="all">All Statuses</option><option value="scheduled">Scheduled</option><option value="in_progress">In Progress</option><option value="completed">Completed</option><option value="delayed">Delayed</option><option value="cancelled">Cancelled</option>
+                        </select>
+                        <svg aria-hidden="true"
+                            class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500"
+                            fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="m6 9 6 6 6-6" />
+                        </svg>
+                    </div>
                 </div>
             </div>
 
@@ -77,7 +86,7 @@
                                     'bg-amber-50 text-amber-700' => $plan['status'] === 'delayed',
                                 ])>{{ ucwords(str_replace('_', ' ', $plan['status'])) }}</span></td>
                                 <td class="px-5 py-4"><div class="flex items-center gap-2"><div class="h-2 w-24 overflow-hidden rounded-full bg-slate-100"><div class="h-full rounded-full bg-blue-600" style="width: {{ $plan['progress'] }}%"></div></div><span class="text-xs font-semibold text-slate-600">{{ $plan['progress'] }}%</span></div><p class="mt-1 text-xs text-slate-400">{{ number_format($plan['completed_quantity']) }} / {{ number_format($plan['planned_quantity']) }} pcs</p></td>
-                                <td class="px-5 py-4 text-right"><form method="POST" action="{{ route('role.production-plans.destroy', ['roleSlug' => request()->route('roleSlug'), 'plan' => $plan['id']]) }}" onsubmit="return confirm('Delete this production plan?')">@csrf @method('DELETE')<button type="submit" class="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50"><x-icon name="trash-2" class="h-3.5 w-3.5" />Delete</button></form></td>
+                                <td class="px-5 py-4 text-right"><form method="POST" action="{{ route('role.production-plans.destroy', ['roleSlug' => request()->route('roleSlug'), 'plan' => $plan['id']]) }}" onsubmit="return confirm('Delete this production plan?')">@csrf @method('DELETE')<button type="submit" class="neutral-action inline-flex items-center gap-1.5 rounded-lg border border-rose-600 bg-rose-600 px-3 py-2 text-xs font-semibold text-white hover:border-rose-700 hover:bg-rose-700"><x-icon name="trash-2" class="h-3.5 w-3.5" />Delete</button></form></td>
                             </tr>
                         @empty
                         <tr data-no-plans><td colspan="7" class="px-5 py-16 text-center">

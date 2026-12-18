@@ -549,7 +549,6 @@ Route::middleware(['auth', 'resolve.role.dashboard', 'share.active.role'])
 
                 'employees',
                 'employee-wages',
-                'production-overview',
                 'inventory-overview',
                 'low-stock-alerts',
                 'inventory',

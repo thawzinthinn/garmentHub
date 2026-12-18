@@ -15,16 +15,6 @@
                     Manage your business employees and their assigned roles.
                 </p>
             </div>
-
-            <div class="flex items-center gap-2">
-                <button type="button" @click="showJoinInfo = true"
-                    class="inline-flex items-center gap-2 rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800">
-                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-                    </svg>
-                    Add Employee
-                </button>
-            </div>
         </div>
 
         <!-- Summary Cards -->
@@ -124,21 +114,37 @@
                         </div>
 
                         <!-- Status Filter -->
-                        <select x-model="statusFilter"
-                            class="rounded-xl border border-slate-200 px-3 py-2.5 text-sm text-slate-600 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
-                            <option value="All">All Status</option>
-                            <option value="Active">Active</option>
-                            <option value="Inactive">Inactive</option>
-                        </select>
+                        <div class="relative">
+                            <select x-model="statusFilter"
+                                class="w-full appearance-none rounded-xl border border-slate-200 bg-white py-2.5 pl-3 pr-9 text-sm text-slate-600 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+                                <option value="All">All Status</option>
+                                <option value="Active">Active</option>
+                                <option value="Inactive">Inactive</option>
+                            </select>
+                            <svg aria-hidden="true"
+                                class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500"
+                                fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="m6 9 6 6 6-6" />
+                            </svg>
+                        </div>
 
                         <!-- Role Filter -->
-                        <select x-model="roleFilter"
-                            class="rounded-xl border border-slate-200 px-3 py-2.5 text-sm text-slate-600 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
-                            <option value="All">All Roles</option>
-                            <option value="Production & Inventory Manager">
-                                Production & Inventory Manager
-                            </option>
-                        </select>
+                        <div class="relative">
+                            <select x-model="roleFilter"
+                                class="w-full appearance-none rounded-xl border border-slate-200 bg-white py-2.5 pl-3 pr-9 text-sm text-slate-600 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+                                <option value="All">All Roles</option>
+                                <option value="Production & Inventory Manager">
+                                    Production & Inventory Manager
+                                </option>
+                            </select>
+                            <svg aria-hidden="true"
+                                class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500"
+                                fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="m6 9 6 6 6-6" />
+                            </svg>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -235,7 +241,7 @@
                                         </button>
 
                                         <button type="button" @click="confirmRemove(employee)" title="Remove employee"
-                                            class="icon-button rounded-lg p-2 text-slate-500 transition hover:bg-transparent hover:text-red-600">
+                                            class="icon-button rounded-lg p-2 text-red-600 transition hover:bg-transparent hover:text-red-700">
                                             <svg class="h-4 w-4" fill="none" stroke="currentColor"
                                                 viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -290,7 +296,7 @@
                         <p class="mt-1 text-sm text-slate-500">Employee information and membership.</p>
                     </div>
                     <button type="button" @click="showViewModal = false"
-                        class="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+                        class="neutral-action rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700">
                         <span class="text-xl">&times;</span>
                     </button>
                 </div>
@@ -422,31 +428,6 @@
             </div>
         </div>
 
-        <!-- Add Employee Information Modal -->
-        <div x-show="showJoinInfo" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
-            @click.self="showJoinInfo = false" @keydown.escape.window="showJoinInfo = false">
-            <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl" x-show="showJoinInfo" x-transition>
-                <div class="flex h-12 w-12 items-center justify-center rounded-full bg-blue-100 text-blue-700">
-                    <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-                    </svg>
-                </div>
-
-                <h3 class="mt-4 text-lg font-bold text-slate-900">Add an Employee</h3>
-                <p class="mt-2 text-sm leading-6 text-slate-500">
-                    Employees must register their own accounts and submit a request to join your business.
-                    You can review and approve their requests from the Join Requests page.
-                </p>
-
-                <div class="mt-6 flex justify-end">
-                    <button type="button" @click="showJoinInfo = false"
-                        class="rounded-xl bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-800">
-                        Got it
-                    </button>
-                </div>
-            </div>
-        </div>
-
     </div>
 
     <script>
@@ -461,8 +442,6 @@
                 showViewModal: false,
                 showEditModal: false,
                 showRemoveModal: false,
-                showJoinInfo: false,
-
                 selectedEmployee: null,
 
                 editForm: {

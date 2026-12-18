@@ -33,10 +33,7 @@
         <!-- PAGE HEADER -->
         <div class="mb-7 flex flex-wrap items-center justify-between gap-4">
             <div>
-                <p class="text-xs font-medium text-slate-400">
-                    Procurement / Supplier Marketplace
-                </p>
-                <h1 class="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+                <h1 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
                     Supplier Marketplace
                 </h1>
                 <p class="mt-2 text-sm text-slate-500">
@@ -71,164 +68,44 @@
             </template>
         </section>
 
-        <!-- SUPPLIER PROFILES -->
-        <section class="mb-9">
-            <div class="mb-5 flex flex-wrap items-end justify-between gap-2">
-                <div>
-                    <h2 class="text-xl font-bold text-slate-900">Our Suppliers</h2>
-                    <p class="mt-1 text-sm text-slate-500">
-                        Discover suppliers and explore the materials they offer.
-                    </p>
-                </div>
-                <span class="text-xs font-medium text-slate-400" x-text="suppliers.length + ' suppliers'"></span>
-            </div>
-
-            <div class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-                <template x-for="supplier in suppliers" :key="supplier.id">
-                    <article
-                        class="marketplace-card group flex h-full flex-col overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:border-blue-200 hover:shadow-xl hover:shadow-blue-950/[0.08]">
-
-                        <div class="relative isolate overflow-hidden bg-gradient-to-br from-blue-50 via-white to-indigo-50 px-6 py-6">
-                            <div class="pointer-events-none absolute -right-10 -top-14 -z-10 h-40 w-40 rounded-full bg-blue-200/40 blur-3xl"></div>
-                            <div class="pointer-events-none absolute -bottom-16 left-1/3 -z-10 h-32 w-32 rounded-full bg-indigo-200/30 blur-3xl"></div>
-                            <div class="flex items-center gap-4">
-                                <div
-                                    class="flex h-[4.5rem] w-[4.5rem] shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-white bg-white text-lg font-bold text-blue-700 shadow-md shadow-blue-900/10 ring-1 ring-blue-100">
-                                    <template x-if="supplier.image">
-                                        <img :src="supplier.image" :alt="supplier.name" class="h-full w-full object-cover">
-                                    </template>
-                                    <template x-if="!supplier.image">
-                                        <span class="bg-gradient-to-br from-blue-50 to-indigo-100 px-2 py-5" x-text="supplier.initials"></span>
-                                    </template>
-                                </div>
-                                <div class="min-w-0 flex-1">
-                                    <span class="inline-flex items-center gap-1.5 rounded-full border border-blue-100 bg-white/80 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-blue-700">
-                                        <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
-                                        Supplier
-                                    </span>
-                                    <h3 class="mt-2 truncate text-lg font-bold tracking-tight text-slate-900" x-text="supplier.name"></h3>
-                                    <p class="mt-1 flex min-w-0 items-center gap-1.5 truncate text-sm text-slate-500">
-                                        <svg class="h-3.5 w-3.5 shrink-0 text-slate-400" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                                            <path d="M10 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm-6 6a6 6 0 1 1 12 0H4Z" />
-                                        </svg>
-                                        <span class="truncate" x-text="supplier.contactName || 'Supplier contact'"></span>
-                                    </p>
-                                    <span x-show="supplier.verified"
-                                        class="mt-2 inline-flex rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-semibold text-emerald-700">
-                                        Verified supplier
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="flex flex-1 flex-col px-6 pb-6 pt-5">
-                            <p class="min-h-12 text-sm leading-6 text-slate-600"
-                                x-text="supplier.description || 'No supplier description available yet.'"></p>
-
-                            <div class="mt-5 border-t border-slate-100 pt-4">
-                                <p class="mb-3 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400">
-                                    <svg class="h-4 w-4 text-blue-500" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                                        <path d="M3 4a1 1 0 0 1 1-1h5v5H3V4Zm8-1h5a1 1 0 0 1 1 1v5h-6V3ZM3 10h6v7H4a1 1 0 0 1-1-1v-6Zm8 0h6v6a1 1 0 0 1-1 1h-5v-7Z" />
-                                    </svg>
-                                    Materials offered
-                                </p>
-
-                                <div class="flex min-h-8 flex-wrap gap-2">
-                                    <template x-if="supplier.categories">
-                                        <template x-for="category in supplier.categories.split(',')" :key="category">
-                                            <span
-                                                class="rounded-full border border-blue-100 bg-blue-50/80 px-3 py-1.5 text-xs font-semibold text-blue-700 transition group-hover:border-blue-200"
-                                                x-text="category.trim()"></span>
-                                        </template>
-                                    </template>
-
-                                    <template x-if="!supplier.categories">
-                                        <span class="text-xs text-slate-400">Categories coming soon</span>
-                                    </template>
-                                </div>
-                            </div>
-
-                            <div class="mt-auto border-t border-slate-100 pt-5">
-                                <button type="button" @click="viewSupplier(supplier)"
-                                    class="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-700 to-indigo-600 px-4 py-3.5 text-sm font-semibold text-white shadow-sm shadow-blue-900/15 transition hover:from-blue-800 hover:to-indigo-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
-                                    View supplier profile
-                                    <span class="transition-transform group-hover:translate-x-1" aria-hidden="true">&rarr;</span>
-                                </button>
-                            </div>
-                        </div>
-                    </article>
-                </template>
-            </div>
-
-            <div x-show="suppliers.length === 0"
-                class="rounded-xl border border-dashed border-slate-300 bg-white py-12 text-center">
-                <p class="text-sm font-semibold text-slate-700">No suppliers available yet</p>
-                <p class="mt-1 text-xs text-slate-400">Supplier profiles will appear here when listings are available.</p>
-            </div>
-        </section>
-
         <!-- AVAILABLE MATERIALS -->
         <section>
-            <div class="mb-5">
-                <h2 class="text-xl font-bold text-slate-900">Available Materials</h2>
-                <p class="mt-1 text-sm text-slate-500">
-                    Browse material listings and add items to your RFQ cart.
-                </p>
-            </div>
-
             <!-- FILTERS -->
-            <div class="mb-4 rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
-                <div class="flex flex-wrap items-center gap-2">
-
+            <div class="mb-6 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+                <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                    <label class="relative">
+                        <span class="sr-only">Search materials, suppliers, or categories</span>
+                        <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+                            viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+                            <circle cx="11" cy="11" r="7" stroke-width="1.8"></circle>
+                            <path d="m16 16 4 4" stroke-width="1.8" stroke-linecap="round"></path>
+                        </svg>
+                        <input type="search" x-model.debounce.250ms="search" @input="currentPage = 1"
+                            aria-label="Search materials, suppliers, or categories"
+                            placeholder="Search materials or suppliers"
+                            class="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-9 pr-3 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+                    </label>
                     <select x-model="selectedCategory" @change="currentPage = 1" aria-label="Filter by category"
-                        class="min-w-[150px] rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-xs text-slate-600 outline-none focus:border-blue-500">
+                        class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
                         <template x-for="category in categories" :key="category.name">
                             <option :value="category.name" x-text="category.name"></option>
                         </template>
                     </select>
 
                     <select x-model="selectedSupplier" @change="currentPage = 1" aria-label="Filter by supplier"
-                        class="min-w-[150px] rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-xs text-slate-600 outline-none focus:border-blue-500">
+                        class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
                         <option value="All Suppliers">All Suppliers</option>
                         <template x-for="supplier in suppliers" :key="supplier.id">
                             <option :value="supplier.name" x-text="supplier.name"></option>
                         </template>
                     </select>
-
-                    <select x-model="sortOrder" @change="currentPage = 1" aria-label="Sort materials"
-                        class="min-w-[150px] rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-xs text-slate-600 outline-none focus:border-blue-500">
-                        <option value="low">Price: Low to High</option>
-                        <option value="high">Price: High to Low</option>
-                        <option value="name">Name: A to Z</option>
-                    </select>
-
-                    <button type="button" @click="filtersOpen = !filtersOpen" :aria-expanded="filtersOpen"
-                        class="rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-blue-50 hover:text-blue-800">
-                        More Filters
-                        <span class="ml-1" x-text="filtersOpen ? '-' : '+'"></span>
-                    </button>
-
-                    <span class="ml-auto text-xs text-slate-400"
-                        x-text="'Showing ' + filteredMaterials.length + ' of ' + materials.length + ' materials'"></span>
-
-                    <button type="button" x-show="hasActiveFilters" @click="resetFilters()"
-                        class="clear-filters-button bg-white text-xs font-semibold text-blue-700 hover:bg-white hover:underline">
-                        Clear all
-                    </button>
                 </div>
 
-                <div x-show="filtersOpen" x-transition class="mt-4 flex flex-wrap gap-5 border-t border-slate-100 pt-4">
-                    <label class="flex items-center gap-2 text-xs text-slate-600">
-                        <input type="checkbox" x-model="verifiedOnly" @change="currentPage = 1"
-                            class="rounded border-slate-300 text-blue-700 focus:ring-blue-500">
-                        Verified suppliers only
-                    </label>
-
-                    <label class="flex items-center gap-2 text-xs text-slate-600">
-                        <input type="checkbox" x-model="availableOnly" @change="currentPage = 1"
-                            class="rounded border-slate-300 text-blue-700 focus:ring-blue-500">
-                        In-stock materials only
-                    </label>
+                <div x-show="hasActiveFilters" class="mt-4 flex justify-end border-t border-slate-100 pt-4">
+                    <button type="button" x-show="hasActiveFilters" @click="resetFilters()"
+                        class="clear-filters-button bg-white text-xs font-semibold text-blue-700 hover:bg-white hover:underline">
+                        Clear filters
+                    </button>
                 </div>
             </div>
 
@@ -645,9 +522,6 @@
                 <!-- HEADER -->
                 <div class="flex shrink-0 items-center justify-between border-b border-slate-200 px-5 py-4 sm:px-6">
                     <div>
-                        <p class="text-xs font-semibold uppercase tracking-wider text-blue-700">
-                            Procurement / New Request
-                        </p>
                         <h3 class="mt-1 text-xl font-bold tracking-tight text-slate-900">
                             Create Request for Quotation
                         </h3>
@@ -812,14 +686,11 @@
                                     <div class="border-t border-slate-200 p-4 sm:p-5">
                                         <div class="mb-4">
                                             <h5 class="text-sm font-bold text-slate-900">Delivery Details</h5>
-                                            <p class="mt-1 text-xs text-slate-500">
-                                                Specify where this supplier should deliver the materials.
-                                            </p>
                                         </div>
 
                                         <label class="block text-xs font-semibold text-slate-700">
-                                            Delivery Address
-                                            <textarea rows="3" x-model="getSupplierRfqDetails(group.id).delivery_address" required
+                                            <textarea rows="3" x-model="getSupplierRfqDetails(group.id).delivery_address"
+                                                aria-label="Delivery Address" required
                                                 placeholder="Enter the complete delivery address"
                                                 class="mt-1.5 w-full resize-y rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"></textarea>
                                         </label>
@@ -829,14 +700,11 @@
                                     <div class="border-t border-slate-200 p-4 sm:p-5">
                                         <div class="mb-4">
                                             <h5 class="text-sm font-bold text-slate-900">Commercial Terms</h5>
-                                            <p class="mt-1 text-xs text-slate-500">
-                                                Choose the payment preference for this supplier.
-                                            </p>
                                         </div>
 
                                         <label class="block text-xs font-semibold text-slate-700">
-                                            Payment Preference
-                                            <select x-model="getSupplierRfqDetails(group.id).payment_preference" required
+                                            <select x-model="getSupplierRfqDetails(group.id).payment_preference"
+                                                aria-label="Payment Preference" required
                                                 class="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
                                                 <option value="payment_on_delivery">Payment on Delivery</option>
                                                 <option value="full_advance">Full Advance</option>
@@ -848,7 +716,6 @@
 
                                         <label class="mt-4 block text-xs font-semibold text-slate-700">
                                             Additional Notes
-                                            <span class="font-normal text-slate-400">(Optional)</span>
                                             <textarea rows="2" x-model="getSupplierRfqDetails(group.id).notes"
                                                 placeholder="Add any additional notes for this supplier"
                                                 class="mt-1.5 w-full resize-y rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"></textarea>
@@ -920,7 +787,6 @@
                 sortOrder: 'low',
                 verifiedOnly: false,
                 availableOnly: false,
-                filtersOpen: false,
                 detailsOpen: false,
                 supplierProfileOpen: false,
                 rfqComposerOpen: false,

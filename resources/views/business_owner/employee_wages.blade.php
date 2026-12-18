@@ -11,7 +11,6 @@
     <div x-data="{ showRecordForm: {{ $errors->any() ? 'true' : 'false' }}, editingId: null }" class="mx-auto max-w-7xl space-y-6">
         <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-                <p class="text-sm font-medium text-blue-700">Employee Management / Wage Notebook</p>
                 <h1 class="mt-1 text-2xl font-bold text-slate-900">Employee Wage Notebook</h1>
                 <p class="mt-1 text-sm text-slate-500">Record wage payments and keep a dated ledger for each employee.</p>
             </div>
@@ -28,7 +27,7 @@
             <div class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">{{ $errors->first() }}</div>
         @endif
 
-        <div class="grid gap-4 sm:grid-cols-2">
+        <div x-show="!showRecordForm" x-cloak class="grid gap-4 sm:grid-cols-2">
             <div class="rounded-2xl border border-blue-100 bg-white p-5 shadow-sm"><p class="text-sm text-slate-500">Entries this month</p><p class="mt-2 text-2xl font-bold text-slate-900">{{ number_format($thisMonth, 2) }}</p></div>
             <div class="rounded-2xl border border-blue-100 bg-white p-5 shadow-sm"><p class="text-sm text-slate-500">All recorded wages</p><p class="mt-2 text-2xl font-bold text-blue-800">{{ number_format($total, 2) }}</p></div>
         </div>
@@ -52,14 +51,81 @@
             <section class="overflow-hidden rounded-2xl border border-blue-100 bg-white shadow-sm">
                 <div class="border-b border-slate-100 px-5 py-5"><h2 class="font-bold text-slate-900">Wage history</h2><p class="mt-1 text-sm text-slate-500">Manually recorded employee wage entries.</p></div>
                 <div class="overflow-x-auto">
-                    <table class="w-full min-w-[860px] text-left text-sm">
-                        <thead class="bg-blue-50/60 text-xs uppercase tracking-wider text-slate-500"><tr><th class="px-5 py-3.5">Date</th><th class="px-5 py-3.5">Employee</th><th class="px-5 py-3.5">Note</th><th class="px-5 py-3.5 text-right">Amount (MMK)</th><th class="px-5 py-3.5">Status</th><th class="px-5 py-3.5">Response date</th><th class="px-5 py-3.5 text-right">Actions</th></tr></thead>
+                    <table class="w-full text-left text-sm"
+                        :class="showRecordForm ? 'min-w-[640px]' : 'min-w-[860px]'">
+                        <thead class="bg-blue-50/60 text-xs uppercase tracking-wider text-slate-500">
+                            <tr>
+                                <th class="px-5 py-3.5">Date</th>
+                                <th class="px-5 py-3.5">Employee</th>
+                                <th class="px-5 py-3.5">Note</th>
+                                <th class="px-5 py-3.5 text-right">Amount (MMK)</th>
+                                <th class="px-5 py-3.5">Status</th>
+                                <th x-show="!showRecordForm" class="px-5 py-3.5">Response date</th>
+                                <th x-show="!showRecordForm" class="px-5 py-3.5 text-right">Actions</th>
+                            </tr>
+                        </thead>
                         <tbody class="divide-y divide-slate-100">
                             @forelse ($wages as $entry)
-                                <tr class="hover:bg-slate-50"><td class="whitespace-nowrap px-5 py-4 text-slate-600">{{ \Illuminate\Support\Carbon::parse($entry['date'])->format('d M Y') }}</td><td class="px-5 py-4 font-semibold text-slate-800">{{ $entry['employee'] }}</td><td class="max-w-xs px-5 py-4 text-slate-500">{{ $entry['notes'] ?: '—' }}</td><td class="whitespace-nowrap px-5 py-4 text-right font-bold text-slate-900">{{ number_format($entry['amount'], 2) }}</td><td class="whitespace-nowrap px-5 py-4">@if ($entry['accepted_at'] ?? null)<span class="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">Accepted</span>@else<span class="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700">Awaiting response</span>@endif</td><td class="whitespace-nowrap px-5 py-4 text-slate-600">{{ ($entry['accepted_at'] ?? null) ? \Illuminate\Support\Carbon::parse($entry['accepted_at'])->format('d M Y, H:i') : '—' }}</td><td class="whitespace-nowrap px-5 py-4 text-right"><div class="flex justify-end gap-2"><button type="button" @click="editingId = {{ $entry['id'] }}" class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Edit</button><form method="POST" action="{{ route('role.employee-wages.destroy', ['roleSlug' => request()->route('roleSlug'), 'entry' => $entry['id']]) }}" onsubmit="return confirm('Delete this wage entry?')">@csrf @method('DELETE')<button type="submit" class="rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50">Delete</button></form></div></td></tr>
-                                <tr x-show="editingId === {{ $entry['id'] }}" x-cloak class="bg-slate-50"><td colspan="7" class="px-5 py-4"><form method="POST" action="{{ route('role.employee-wages.update', ['roleSlug' => request()->route('roleSlug'), 'entry' => $entry['id']]) }}" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">@csrf @method('PUT')<select name="employee_id" required class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm">@foreach (($employees ?? []) as $employee)<option value="{{ $employee['id'] }}" @selected($entry['employee_id'] == $employee['id'])>{{ $employee['name'] }}</option>@endforeach</select><input type="date" name="work_date" required max="{{ now()->toDateString() }}" value="{{ $entry['date'] }}" class="rounded-lg border border-slate-200 px-3 py-2 text-sm"><input type="number" name="amount" required min="0.01" step="0.01" value="{{ $entry['amount'] }}" class="rounded-lg border border-slate-200 px-3 py-2 text-sm"><input type="text" name="notes" maxlength="2000" value="{{ $entry['notes'] }}" placeholder="Note" class="rounded-lg border border-slate-200 px-3 py-2 text-sm"><div class="flex gap-2"><button type="submit" class="rounded-lg bg-blue-700 px-3 py-2 text-xs font-semibold text-white">Save</button>                                <button type="button" @click="editingId = null" class="cancel-button rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600">Cancel</button></div></form></td></tr>
+                                <tr class="hover:bg-slate-50">
+                                    <td class="whitespace-nowrap px-5 py-4 text-slate-600">{{ \Illuminate\Support\Carbon::parse($entry['date'])->format('d M Y') }}</td>
+                                    <td class="px-5 py-4 font-semibold text-slate-800">{{ $entry['employee'] }}</td>
+                                    <td class="max-w-xs px-5 py-4 text-slate-500">{{ $entry['notes'] ?: '—' }}</td>
+                                    <td class="whitespace-nowrap px-5 py-4 text-right font-bold text-slate-900">{{ number_format($entry['amount'], 2) }}</td>
+                                    <td class="whitespace-nowrap px-5 py-4">
+                                        @if ($entry['accepted_at'] ?? null)
+                                            <span class="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">Accepted</span>
+                                        @else
+                                            <span class="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700">Awaiting response</span>
+                                        @endif
+                                    </td>
+                                    <td x-show="!showRecordForm" class="whitespace-nowrap px-5 py-4 text-slate-600">{{ ($entry['accepted_at'] ?? null) ? \Illuminate\Support\Carbon::parse($entry['accepted_at'])->format('d M Y, H:i') : '—' }}</td>
+                                    <td x-show="!showRecordForm" class="whitespace-nowrap px-5 py-4 text-right">
+                                        <div class="flex justify-end gap-2">
+                                            <button type="button" @click="editingId = {{ $entry['id'] }}"
+                                                class="neutral-action rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50">Edit</button>
+                                            <form method="POST" action="{{ route('role.employee-wages.destroy', ['roleSlug' => request()->route('roleSlug'), 'entry' => $entry['id']]) }}"
+                                                onsubmit="return confirm('Delete this wage entry?')">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit"
+                                                    class="neutral-action rounded-lg border border-rose-600 bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:border-rose-700 hover:bg-rose-700">Delete</button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr x-show="editingId === {{ $entry['id'] }}" x-cloak class="bg-slate-50">
+                                    <td :colspan="showRecordForm ? 5 : 7" class="px-5 py-4">
+                                        <form method="POST" action="{{ route('role.employee-wages.update', ['roleSlug' => request()->route('roleSlug'), 'entry' => $entry['id']]) }}"
+                                            class="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+                                            @csrf
+                                            @method('PUT')
+                                            <select name="employee_id" required class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm">
+                                                @foreach (($employees ?? []) as $employee)
+                                                    <option value="{{ $employee['id'] }}" @selected($entry['employee_id'] == $employee['id'])>{{ $employee['name'] }}</option>
+                                                @endforeach
+                                            </select>
+                                            <input type="date" name="work_date" required max="{{ now()->toDateString() }}" value="{{ $entry['date'] }}"
+                                                class="rounded-lg border border-slate-200 px-3 py-2 text-sm">
+                                            <input type="number" name="amount" required min="0.01" step="0.01" value="{{ $entry['amount'] }}"
+                                                class="rounded-lg border border-slate-200 px-3 py-2 text-sm">
+                                            <input type="text" name="notes" maxlength="2000" value="{{ $entry['notes'] }}" placeholder="Note"
+                                                class="rounded-lg border border-slate-200 px-3 py-2 text-sm">
+                                            <div class="flex gap-2">
+                                                <button type="submit" class="rounded-lg bg-blue-700 px-3 py-2 text-xs font-semibold text-white">Save</button>
+                                                <button type="button" @click="editingId = null"
+                                                    class="cancel-button rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600">Cancel</button>
+                                            </div>
+                                        </form>
+                                    </td>
+                                </tr>
                             @empty
-                                <tr><td colspan="7" class="px-5 py-16 text-center"><span class="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-blue-600"><x-icon name="notebook-pen" class="h-6 w-6" /></span><p class="mt-3 font-semibold text-slate-800">Your notebook is empty</p><p class="mt-1 text-sm text-slate-500">Add a wage entry to start your ledger.</p></td></tr>
+                                <tr>
+                                    <td :colspan="showRecordForm ? 5 : 7" class="px-5 py-16 text-center">
+                                        <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-blue-600"><x-icon name="notebook-pen" class="h-6 w-6" /></span>
+                                        <p class="mt-3 font-semibold text-slate-800">Your notebook is empty</p>
+                                        <p class="mt-1 text-sm text-slate-500">Add a wage entry to start your ledger.</p>
+                                    </td>
+                                </tr>
                             @endforelse
                         </tbody>
                     </table>

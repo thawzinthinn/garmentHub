@@ -102,7 +102,7 @@
 
         @can('view employee wages')
             <a href="{{ $moduleLink('employee-wages') }}" @click="sidebarOpen = false"
-                class="sidebar-link {{ request()->routeIs('role.module') && request()->route('module') === 'employee-wages' ? 'active' : '' }}">
+                class="sidebar-link {{ request()->routeIs('role.employee-wages.*') || (request()->routeIs('role.module') && request()->route('module') === 'employee-wages') ? 'active' : '' }}">
                 <x-icon name="wallet" class="h-[18px] w-[18px] shrink-0" />
                 <span :class="{ 'lg:hidden': sidebarCollapsed }">
                     {{ __('Employee Wages') }}
@@ -135,16 +135,7 @@
 
     <nav class="space-y-1" aria-label="{{ __('Business overview') }}">
 
-        {{-- Production Overview --}}
         @can('view manufacturing')
-            <a href="{{ $moduleLink('production-overview') }}" @click="sidebarOpen = false"
-                class="sidebar-link {{ request()->routeIs('role.module') && request()->route('module') === 'production-overview' ? 'active' : '' }}">
-                <x-icon name="activity" class="h-[18px] w-[18px] shrink-0" />
-                <span :class="{ 'lg:hidden': sidebarCollapsed }">
-                    {{ __('Production Overview') }}
-                </span>
-            </a>
-
             <a href="{{ $moduleLink('production-plans') }}" @click="sidebarOpen = false"
                 class="sidebar-link {{ request()->routeIs('role.production-plans.*') ? 'active' : '' }}">
                 <x-icon name="clipboard-list" class="h-[18px] w-[18px] shrink-0" />
@@ -154,7 +145,7 @@
             </a>
 
             <a href="{{ $moduleLink('finished-goods') }}" @click="sidebarOpen = false"
-                class="sidebar-link {{ request()->routeIs('role.module') && request()->route('module') === 'finished-goods' ? 'active' : '' }}">
+                class="sidebar-link {{ request()->routeIs('role.finished-goods.*') || (request()->routeIs('role.module') && request()->route('module') === 'finished-goods') ? 'active' : '' }}">
                 <x-icon name="package-check" class="h-[18px] w-[18px] shrink-0" />
                 <span :class="{ 'lg:hidden': sidebarCollapsed }">{{ __('Finished Goods') }}</span>
             </a>
@@ -167,6 +158,18 @@
                 <x-icon name="layers" class="h-[18px] w-[18px] shrink-0" />
                 <span :class="{ 'lg:hidden': sidebarCollapsed }">
                     {{ __('Inventory Overview') }}
+                </span>
+            </a>
+
+            <a href="{{ $moduleLink('raw-materials') }}" @click="sidebarOpen = false"
+                @class([
+                    'sidebar-link',
+                    'sidebar-link-active' => request()->routeIs('role.raw-materials.*'),
+                ])
+                @if (request()->routeIs('role.raw-materials.*')) aria-current="page" @endif>
+                <x-icon name="database" class="h-[18px] w-[18px] shrink-0" />
+                <span :class="{ 'lg:hidden': sidebarCollapsed }">
+                    {{ __('Raw Materials') }}
                 </span>
             </a>
 

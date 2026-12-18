@@ -58,6 +58,17 @@
 }
 
 @layer components {
+    .sidebar-scrollbar-hidden {
+        -ms-overflow-style: none;
+        overflow-x: hidden;
+        scrollbar-width: none;
+    }
+
+    .sidebar-scrollbar-hidden::-webkit-scrollbar {
+        width: 0;
+        height: 0;
+    }
+
     .sidebar-label {
         @apply mb-2 px-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500;
     }

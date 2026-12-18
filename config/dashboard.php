@@ -75,12 +75,6 @@ return [
         // BUSINESS OWNER - BUSINESS OVERVIEW
         // ==========================================
 
-        'production-overview' => [
-            'title' => 'Production Overview',
-            'permission' => 'view manufacturing',
-            'view' => 'business_owner.production_overview',
-        ],
-
         'inventory-overview' => [
             'title' => 'Inventory Overview',
             'permission' => 'view inventory',

@@ -16,43 +16,59 @@
             <p class="mt-2 max-w-3xl text-sm text-slate-600">Review regular and replacement supplier deliveries received by your employer team, including accepted and rejected quantities and stock balances.</p>
         </header>
 
-        <section class="grid gap-4 sm:grid-cols-3">
-            <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-                <p class="text-sm font-medium text-slate-500">Recorded receipts</p>
-                <p class="mt-2 text-3xl font-bold tabular-nums text-slate-900">{{ number_format($summary['receipt_count']) }}</p>
+        <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <article class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+                <div class="flex items-start justify-between gap-4">
+                    <div>
+                        <p class="text-sm font-medium text-slate-500">Recorded receipts</p>
+                        <p class="mt-2 text-2xl font-bold tabular-nums text-slate-900">{{ number_format($summary['receipt_count']) }}</p>
+                    </div>
+                    <span class="rounded-xl bg-blue-50 p-2 text-blue-700"><x-icon name="clipboard-check" class="h-5 w-5" /></span>
+                </div>
                 <p class="mt-1 text-xs text-slate-500">Supplier deliveries inspected</p>
             </article>
-            <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-                <p class="text-sm font-medium text-slate-500">Material lines</p>
-                <p class="mt-2 text-3xl font-bold tabular-nums text-slate-900">{{ number_format($summary['line_count']) }}</p>
+            <article class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+                <div class="flex items-start justify-between gap-4">
+                    <div>
+                        <p class="text-sm font-medium text-slate-500">Material lines</p>
+                        <p class="mt-2 text-2xl font-bold tabular-nums text-slate-900">{{ number_format($summary['line_count']) }}</p>
+                    </div>
+                    <span class="rounded-xl bg-indigo-50 p-2 text-indigo-700"><x-icon name="layers" class="h-5 w-5" /></span>
+                </div>
                 <p class="mt-1 text-xs text-slate-500">Individual items checked on receipt</p>
             </article>
-            <article class="rounded-2xl border border-rose-100 bg-rose-50 p-5 shadow-sm">
-                <p class="text-sm font-medium text-rose-800">Lines with rejected quantity</p>
-                <p class="mt-2 text-3xl font-bold tabular-nums text-rose-900">{{ number_format($summary['rejected_line_count']) }}</p>
+            <article class="rounded-2xl border border-rose-100 bg-rose-50 p-4 shadow-sm">
+                <div class="flex items-start justify-between gap-4">
+                    <div>
+                        <p class="text-sm font-medium text-rose-800">Lines with rejected quantity</p>
+                        <p class="mt-2 text-2xl font-bold tabular-nums text-rose-900">{{ number_format($summary['rejected_line_count']) }}</p>
+                    </div>
+                    <span class="rounded-xl bg-white/80 p-2 text-rose-700"><x-icon name="alert-triangle" class="h-5 w-5" /></span>
+                </div>
                 <p class="mt-1 text-xs text-rose-800">Review the rejection reason on each line</p>
             </article>
-        </section>
-
-        @if (count($totalsByUnit))
-            <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-                <div>
-                    <h2 class="font-semibold text-slate-900">Quantity totals by unit</h2>
-                    <p class="mt-1 text-sm text-slate-500">Totals stay grouped by unit so kilograms, meters, and pieces are not combined.</p>
+            <article class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+                <div class="flex items-start justify-between gap-4">
+                    <div>
+                        <h2 class="text-sm font-semibold text-slate-900">Quantity totals by unit</h2>
+                    </div>
+                    <span class="rounded-xl bg-emerald-50 p-2 text-emerald-700"><x-icon name="activity" class="h-5 w-5" /></span>
                 </div>
-                <div class="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                    @foreach ($totalsByUnit as $total)
-                        <article class="rounded-xl border border-slate-200 bg-slate-50 p-4">
-                            <p class="text-sm font-semibold text-slate-800">{{ $total['unit'] }}</p>
-                            <div class="mt-3 grid grid-cols-2 gap-3">
-                                <div><p class="text-xs text-slate-500">Accepted</p><p class="mt-1 font-bold tabular-nums text-emerald-700">{{ number_format($total['accepted_quantity'], 3) }}</p></div>
-                                <div><p class="text-xs text-slate-500">Rejected</p><p class="mt-1 font-bold tabular-nums text-rose-700">{{ number_format($total['rejected_quantity'], 3) }}</p></div>
+                <div class="mt-2 space-y-2">
+                    @forelse ($totalsByUnit as $total)
+                        <div class="border-t border-slate-100 pt-2 first:border-0 first:pt-0">
+                            <p class="text-xs font-semibold text-slate-800">{{ $total['unit'] }}</p>
+                            <div class="mt-1 grid grid-cols-2 gap-3">
+                                <div><p class="text-xs text-slate-500">Accepted</p><p class="mt-0.5 text-sm font-bold tabular-nums text-emerald-700">{{ number_format($total['accepted_quantity'], 3) }}</p></div>
+                                <div><p class="text-xs text-slate-500">Rejected</p><p class="mt-0.5 text-sm font-bold tabular-nums text-rose-700">{{ number_format($total['rejected_quantity'], 3) }}</p></div>
                             </div>
-                        </article>
-                    @endforeach
+                        </div>
+                    @empty
+                        <p class="text-sm text-slate-500">No quantity totals yet.</p>
+                    @endforelse
                 </div>
-            </section>
-        @endif
+            </article>
+        </section>
 
         <section class="space-y-4">
             <div>

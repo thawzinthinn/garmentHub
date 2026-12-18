@@ -52,7 +52,7 @@
 
             {{-- Compact Section Header --}}
             <div
-                class="flex flex-col justify-between gap-2 border-b border-slate-100 px-4 py-3 sm:flex-row sm:items-center">
+                class="flex flex-col justify-between gap-2 border-b border-slate-100 px-3 py-3 sm:flex-row sm:items-center">
                 <div>
                     <h2 class="text-sm font-bold text-slate-900">{{ __('Submitted RFQs') }}</h2>
                     <p class="mt-0.5 text-xs text-slate-500">
@@ -69,18 +69,18 @@
 
             {{-- Compact Table --}}
             <div class="overflow-x-auto">
-                <table class="w-full min-w-[1180px] table-fixed text-left text-xs xl:min-w-0">
+                <table class="w-full min-w-[1080px] table-fixed text-left text-xs xl:min-w-0">
 
                     <thead class="bg-slate-50 text-[10px] font-bold uppercase tracking-wider text-slate-500">
                         <tr>
-                            <th class="w-[15%] px-2 py-3">{{ __('RFQ / Material') }}</th>
-                            <th class="w-[8%] px-2 py-3">{{ __('Supplier') }}</th>
-                            <th class="w-[8%] px-2 py-3">{{ __('Quantity') }}</th>
-                            <th class="w-[15%] px-2 py-3">{{ __('Estimated Total (MMK)') }}</th>
-                            <th class="w-[9%] px-2 py-3">{{ __('Delivery Address') }}</th>
-                            <th class="w-[12%] px-2 py-3">{{ __('Payment') }}</th>
-                            <th class="w-[10%] px-2 py-3">{{ __('Status') }}</th>
-                            <th class="w-[15%] px-2 py-3 text-right">{{ __('Action') }}</th>
+                            <th class="w-[16%] px-3 py-3">{{ __('RFQ / Material') }}</th>
+                            <th class="w-[9%] px-3 py-3">{{ __('Supplier') }}</th>
+                            <th class="w-[9%] px-3 py-3">{{ __('Quantity') }}</th>
+                            <th class="w-[16%] px-3 py-3">{{ __('Estimated Total (MMK)') }}</th>
+                            <th class="w-[10%] px-3 py-3">{{ __('Delivery Address') }}</th>
+                            <th class="w-[13%] px-3 py-3">{{ __('Payment') }}</th>
+                            <th class="w-[11%] px-3 py-3">{{ __('Status') }}</th>
+                            <th class="w-[16%] px-3 py-3 text-right">{{ __('Action') }}</th>
                         </tr>
                     </thead>
 
@@ -90,7 +90,7 @@
                             <tr class="transition hover:bg-blue-50/40">
 
                                 {{-- RFQ / Material --}}
-                                <td class="px-2 py-3">
+                                <td class="px-3 py-3">
                                     <p class="font-bold text-blue-700" x-text="rfq.ref"></p>
                                     <div class="mt-1">
                                         <p class="max-w-[180px] truncate font-medium text-slate-800" :title="rfq.lineItem.name" x-text="rfq.lineItem.name"></p>
@@ -107,25 +107,25 @@
                                 </td>
 
                                 {{-- Supplier --}}
-                                <td x-show="rfq._itemIndex === 0" :rowspan="rfq._itemCount" class="px-2 py-3">
+                                <td x-show="rfq._itemIndex === 0" :rowspan="rfq._itemCount" class="px-3 py-3">
                                     <p class="max-w-[145px] truncate font-medium text-slate-700" :title="rfq.supplier"
                                         x-text="rfq.supplier"></p>
                                 </td>
 
                                 {{-- Quantity --}}
-                                <td class="px-2 py-3">
+                                <td class="px-3 py-3">
                                     <span class="inline-flex whitespace-nowrap rounded-md bg-slate-100 px-2 py-1 text-[11px] font-semibold text-slate-700" x-text="formatQuantity(rfq.lineItem.quantity, rfq.lineItem.unit)"></span>
                                 </td>
 
                                 {{-- Estimated total based on supplier listing prices at request time --}}
-                                <td class="whitespace-nowrap px-2 py-3 font-semibold text-slate-700"
+                                <td class="whitespace-nowrap px-3 py-3 font-semibold text-slate-700"
                                     >
                                     <p x-text="formatMoney(rfq.lineItem.amount)"></p>
                                     <p x-show="rfq._itemIndex === 0 && rfq.quotation_total_amount > 0" class="mt-1 text-[10px] font-medium text-blue-700" x-text="'RFQ balance: ' + formatMoney(rfq.remaining_amount)"></p>
                                 </td>
 
                                 {{-- Delivery Address --}}
-                                <td x-show="rfq._itemIndex === 0" :rowspan="rfq._itemCount" class="px-2 py-3">
+                                <td x-show="rfq._itemIndex === 0" :rowspan="rfq._itemCount" class="px-3 py-3">
                                     <div class="flex max-w-[180px] items-start gap-1.5">
                                         <svg class="mt-0.5 h-3.5 w-3.5 shrink-0 text-blue-500" fill="none"
                                             stroke="currentColor" viewBox="0 0 24 24">
@@ -140,21 +140,21 @@
                                 </td>
 
                                 {{-- Payment Preference --}}
-                                <td x-show="rfq._itemIndex === 0" :rowspan="rfq._itemCount" class="px-2 py-3">
+                                <td x-show="rfq._itemIndex === 0" :rowspan="rfq._itemCount" class="px-3 py-3">
                                     <span
                                         class="inline-flex max-w-[145px] rounded-md bg-blue-50 px-2 py-1 text-[10px] font-semibold leading-4 text-blue-700"
                                         x-text="rfq.payment_preference || '—'"></span>
                                 </td>
 
                                 {{-- Status --}}
-                                <td x-show="rfq._itemIndex === 0" :rowspan="rfq._itemCount" class="px-2 py-3">
+                                <td x-show="rfq._itemIndex === 0" :rowspan="rfq._itemCount" class="px-3 py-3">
                                     <span
                                         class="inline-flex whitespace-nowrap rounded-full px-1.5 py-1 text-[9px] font-semibold ring-1 ring-inset"
                                         :class="statusClass(rfq.status)" x-text="rfq.status"></span>
                                 </td>
 
                                 {{-- Action --}}
-                                <td x-show="rfq._itemIndex === 0" :rowspan="rfq._itemCount" class="whitespace-nowrap px-2 py-3 text-right">
+                                <td x-show="rfq._itemIndex === 0" :rowspan="rfq._itemCount" class="whitespace-nowrap px-3 py-3 text-right">
                                     <div class="flex items-center justify-end gap-1">
                                         <button type="button" x-show="canMakePayment(rfq)"
                                             @click="goToPaymentPage(rfq)"
@@ -179,7 +179,7 @@
 
                         {{-- Empty State --}}
                         <tr x-show="filteredRfqs.length === 0">
-                            <td colspan="9" class="px-4 py-12 text-center">
+                            <td colspan="8" class="px-3 py-12 text-center">
                                 <div
                                     class="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
                                     <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
