@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\Role;
 use App\Models\User;
 use App\Support\AdminDashboardAccess;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Laravel\Socialite\Facades\Socialite;
@@ -25,6 +27,17 @@ class OAuthController extends Controller
     {
         try {
             $providerUser = Socialite::driver('google')->user();
+
+            // Only use Google's email to sign in or link an existing account
+            // when Google has confirmed ownership of that address.
+            $emailVerified = $providerUser->user['email_verified']
+                ?? $providerUser->user['verified_email']
+                ?? false;
+
+            if (! filter_var($emailVerified, FILTER_VALIDATE_BOOLEAN)) {
+                return redirect()->route('login')
+                    ->withErrors(['oauth' => 'Google must verify your email address before you can sign in.']);
+            }
 
             return $this->loginOrRegister($providerUser, 'google');
         } catch (Throwable $exception) {
@@ -62,73 +75,58 @@ class OAuthController extends Controller
     // -------------------
     private function loginOrRegister($providerUser, $provider)
     {
-        if (! $providerUser->email) {
+        $email = strtolower(trim((string) $providerUser->email));
+
+        if (! filter_var($email, FILTER_VALIDATE_EMAIL)) {
             return redirect()->route('login')
                 ->withErrors(['oauth' => 'This provider account did not return an email address.']);
         }
 
-        // Check if user exists by email
-        $user = User::where('email', $providerUser->email)->first();
+        $user = User::where('email', $email)->first();
 
         if ($user) {
             $action = 'login';
         } else {
-            // New user → register
-            $user = User::create([
-                'name' => $providerUser->name ?? $providerUser->nickname,
-                'email' => $providerUser->email,
-                'password' => Hash::make(Str::random(40)),
-                'email_verified_at' => now(),
-            ]);
+            $name = trim((string) ($providerUser->name ?: $providerUser->nickname ?: strstr($email, '@', true)));
 
+            // Match the public registration default and create a usable RBAC
+            // account for first-time Google sign-ins.
+            $user = DB::transaction(function () use ($name, $email): User {
+                $newUser = User::create([
+                    'name' => $name !== '' ? $name : 'Google user',
+                    'email' => $email,
+                    'password' => Hash::make(Str::random(40)),
+                ]);
+                $newUser->forceFill([
+                    'account_type' => 'business_owner',
+                    'email_verified_at' => now(),
+                ])->save();
+
+                $role = Role::query()
+                    ->where('name', 'business_owner')
+                    ->where('guard_name', 'web')
+                    ->first();
+
+                if ($role) {
+                    $newUser->assignRole($role);
+                }
+
+                return $newUser;
+            });
             $action = 'register';
-
         }
-        // ------------------------------
 
-        // -------------------------------
-        // Store login type and action in session
-        // -------------------------------
         session([
-            'login_method' => $provider, // google, github
-            'login_action' => $action,   // login or register
+            'login_method' => $provider,
+            'login_action' => $action,
         ]);
 
-        // -------------------------------
-        // Store token in oauth_access_tokens table (optional)
-        // -------------------------------
-        // $clientId = DB::table('oauth_clients')
-        //     ->where('name', 'like', '%' . $provider . '%')
-        //     ->value('id') ?? 1; // default client id
-
-        // $lastId = DB::table('oauth_access_tokens')->max('id') ?? 0;
-        // $newId = $lastId + 1;
-
-        // DB::table('oauth_access_tokens')->insert(
-        //     [
-        //         'id' => $newId,
-        //         'user_id' => $user->id,
-        //         'client_id' => $clientId,
-        //         'name' => $provider,
-        //         'revoked' => 0,
-        //         'scopes' => null,
-        //         'expires_at' => Carbon::now()->addHours(1),
-        //         'created_at' => now(),
-        //         'updated_at' => now(),
-        //     ]
-        // );
-        // 2FA check
-        // -------------------------------
         if ($user->two_factor_enabled) {
-            // Temporarily store user id in session for 2FA verification
             session()->regenerate();
             session(['2fa:web:user:id' => $user->id]);
 
             return redirect()->route('twofactor.verify');
         }
-        // -------------------------------
-        // Redirect to home/dashboard
-        // -------------------------------
         Auth::login($user);
         session()->regenerate();
 
