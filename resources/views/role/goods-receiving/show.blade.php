@@ -7,7 +7,7 @@
         <div class="mx-auto max-w-7xl">
 
             <a href="{{ route('role.goods-receiving.index', ['roleSlug' => $roleSlug]) }}"
-                class="mb-4 inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-violet-700">
+                class="mb-4 inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-blue-700">
                 <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                     <path fill-rule="evenodd"
                         d="M17 10a.75.75 0 01-.75.75H5.56l3.22 3.22a.75.75 0 11-1.06 1.06l-4.5-4.5a.75.75 0 010-1.06l4.5-4.5a.75.75 0 111.06 1.06l-3.22 3.22h10.69A.75.75 0 0117 10z"
@@ -33,9 +33,9 @@
 
                 {{-- Header --}}
                 <header
-                    class="flex flex-col justify-between gap-3 border-b border-slate-200 bg-gradient-to-r from-violet-50 to-white px-5 py-4 sm:flex-row sm:items-center sm:px-6">
+                    class="flex flex-col justify-between gap-3 border-b border-slate-200 bg-gradient-to-r from-blue-50 to-white px-5 py-4 sm:flex-row sm:items-center sm:px-6">
                     <div>
-                        <div class="text-xs font-semibold uppercase tracking-wider text-violet-700">Inventory management
+                        <div class="text-xs font-semibold uppercase tracking-wider text-blue-700">Inventory management
                         </div>
                         <h1 class="mt-1 text-xl font-bold text-slate-900">Transfer details</h1>
                         <p class="mt-1 text-sm text-slate-500">
@@ -126,7 +126,7 @@
                         <section>
                             <div class="mb-3 flex items-center justify-between">
                                 <h2 class="text-sm font-bold text-slate-900">Transferred materials</h2>
-                                <span class="rounded-full bg-violet-50 px-2.5 py-1 text-xs font-semibold text-violet-700">
+                                <span class="rounded-full bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700">
                                     {{ count($transfer['items']) }}
                                     {{ count($transfer['items']) === 1 ? 'item' : 'items' }}
                                 </span>
@@ -246,11 +246,11 @@
                                         <div class="mt-3 grid grid-cols-2 gap-2">
                                             <label class="text-xs font-medium text-slate-600">
                                                 Received {{ $item['unit'] }}
-                                                <input type="number" name="received_quantity[{{ $item['quotation_item_id'] }}]" min="0" max="{{ $item['order_quantity'] }}" step="0.001" x-model.number="received" required class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-2.5 text-sm text-slate-900 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-100">
+                                                <input type="number" name="received_quantity[{{ $item['quotation_item_id'] }}]" min="0" max="{{ $item['order_quantity'] }}" step="0.001" x-model.number="received" required class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-2.5 text-sm text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100">
                                             </label>
                                             <label class="text-xs font-medium text-slate-600">
                                                 Rejected {{ $item['unit'] }}
-                                                <input type="number" name="rejected_quantity[{{ $item['quotation_item_id'] }}]" min="0" max="{{ $item['order_quantity'] }}" step="0.001" x-bind:max="received" x-model.number="rejected" required class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-2.5 text-sm text-slate-900 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-100">
+                                                <input type="number" name="rejected_quantity[{{ $item['quotation_item_id'] }}]" min="0" max="{{ $item['order_quantity'] }}" step="0.001" x-bind:max="received" x-model.number="rejected" required class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-2.5 text-sm text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100">
                                             </label>
                                         </div>
                                         <div class="mt-3 flex items-center justify-between rounded-lg bg-emerald-50 px-3 py-2">
@@ -259,17 +259,17 @@
                                         </div>
                                         <label class="mt-2 block text-xs font-medium text-slate-600">
                                             Rejection reason <span class="font-normal text-slate-400">(required when rejecting quantity)</span>
-                                            <input type="text" name="rejection_reason[{{ $item['quotation_item_id'] }}]" maxlength="500" value="{{ old('rejection_reason.' . $item['quotation_item_id']) }}" placeholder="e.g. damaged, incorrect color, or poor quality" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-2 text-sm text-slate-900 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-100">
+                                            <input type="text" name="rejection_reason[{{ $item['quotation_item_id'] }}]" maxlength="500" value="{{ old('rejection_reason.' . $item['quotation_item_id']) }}" placeholder="e.g. damaged, incorrect color, or poor quality" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100">
                                         </label>
                                     </section>
                                 @endforeach
 
                                 <label for="receipt-note" class="block text-xs font-semibold text-slate-700">
                                     Overall receiving note <span class="font-normal text-slate-400">(Optional)</span>
-                                    <textarea id="receipt-note" name="receipt_note" maxlength="2000" rows="3" placeholder="Add a note about the delivery..." class="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-violet-500 focus:ring-2 focus:ring-violet-100">{{ old('receipt_note') }}</textarea>
+                                    <textarea id="receipt-note" name="receipt_note" maxlength="2000" rows="3" placeholder="Add a note about the delivery..." class="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100">{{ old('receipt_note') }}</textarea>
                                 </label>
 
-                                <button type="submit" class="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-violet-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-violet-800 focus:outline-none focus:ring-4 focus:ring-violet-200">
+                                <button type="submit" class="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-800 focus:outline-none focus:ring-4 focus:ring-blue-200">
                                     Save receiving record
                                 </button>
                             </form>

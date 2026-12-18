@@ -7,7 +7,7 @@
         @method('PUT')
         @include('addresses._form')
         <div class="flex justify-end gap-3">
-            <a href="{{ route('addresses.index') }}" class="btn-secondary">Cancel</a>
+            <a href="{{ route('addresses.index') }}" class="btn-secondary cancel-button">Cancel</a>
             <button class="btn-primary">Update address</button>
         </div>
     </form>

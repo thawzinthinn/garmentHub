@@ -38,7 +38,7 @@
                 <div class="flex items-start justify-between gap-3">
                     <div>
                         <p class="text-sm font-medium text-slate-500">{{ $card['label'] }}</p>
-                        <p class="mt-2 text-3xl font-semibold tracking-tight text-slate-900">{{ number_format((int) $card['value']) }}</p>
+                        <p class="mt-2 text-3xl font-medium tracking-tight text-slate-900">{{ number_format((int) $card['value']) }}</p>
                         <p class="mt-1 text-xs text-slate-500">{{ $card['note'] }}</p>
                     </div>
                     <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#EAF2FF] text-[#005BFF] group-hover:bg-[#DCEAFF]">
@@ -72,7 +72,7 @@
                         $tickValue = (int) round(($tick / 4) * $chartMax);
                     @endphp
                     <line x1="{{ $chartLeft }}" y1="{{ $tickY }}" x2="890" y2="{{ $tickY }}" stroke="#e8ebef" stroke-width="1" />
-                    <text x="34" y="{{ $tickY + 4 }}" text-anchor="end" fill="#64748b" font-size="12">{{ $tickValue }}</text>
+                    <text x="34" y="{{ $tickY + 4 }}" text-anchor="end" fill="#000000" font-size="12" font-weight="500">{{ $tickValue }}</text>
                 @endfor
 
                 @foreach ($activity as $index => $day)
@@ -118,7 +118,7 @@
                     @foreach ($recentShipmentDeliveries as $shipment)
                         <div class="flex items-center justify-between gap-3 py-3">
                             <div class="min-w-0">
-                                <p class="truncate text-sm font-semibold text-slate-800">{{ $shipment->reference }}</p>
+                                <p class="truncate text-sm font-medium text-slate-800">{{ $shipment->reference }}</p>
                                 <p class="mt-0.5 truncate text-xs text-slate-500">{{ $shipment->business_name ?: __('Business unavailable') }} · {{ \Illuminate\Support\Carbon::parse($shipment->activity_date)->format('M j, Y') }}</p>
                             </div>
                             <span class="shrink-0 rounded-full bg-[#f1f2f4] px-2.5 py-1 text-xs font-medium text-slate-600">{{ $shipment->status_label }}</span>
@@ -148,7 +148,7 @@
                         @php $requestStatus = $request->status_label ?: $request->status_value; @endphp
                         <div class="flex items-center justify-between gap-4 px-5 py-3.5">
                             <div class="min-w-0">
-                                <p class="truncate text-sm font-semibold text-slate-800">{{ $request->rfq_number }}</p>
+                                <p class="truncate text-sm font-medium text-slate-800">{{ $request->rfq_number }}</p>
                                 <p class="mt-0.5 truncate text-xs text-slate-500">{{ $request->business_name ?: __('Business unavailable') }} · {{ \Illuminate\Support\Carbon::parse($request->request_date)->format('M j, Y') }}</p>
                             </div>
                             <span class="shrink-0 rounded-full bg-[#f1f2f4] px-2.5 py-1 text-xs font-medium text-slate-600">{{ $requestStatus }}</span>
@@ -174,7 +174,7 @@
                         @php $orderStatus = $order->status_label ?: $order->status_value; @endphp
                         <div class="flex items-center justify-between gap-4 px-5 py-3.5">
                             <div class="min-w-0">
-                                <p class="truncate text-sm font-semibold text-slate-800">{{ $order->po_number }}</p>
+                                <p class="truncate text-sm font-medium text-slate-800">{{ $order->po_number }}</p>
                                 <p class="mt-0.5 truncate text-xs text-slate-500">{{ $order->business_name }} · {{ \Illuminate\Support\Carbon::parse($order->order_date)->format('M j, Y') }}</p>
                             </div>
                             <div class="shrink-0 text-right">

@@ -9,7 +9,7 @@
             {{-- Page Header --}}
             <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                 <div>
-                    <p class="text-sm font-medium text-purple-600">
+                    <p class="text-sm font-medium text-blue-600">
                         Business Owner / Business Overview
                     </p>
                     <h1 class="mt-1 text-2xl font-bold text-gray-900">Low Stock Alerts</h1>
@@ -50,13 +50,13 @@
 
                 <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
                     <div class="flex items-center justify-between">
-                        <div class="rounded-lg bg-purple-100 p-3 text-purple-700">
+                        <div class="rounded-lg bg-blue-100 p-3 text-blue-700">
                             <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                     d="M4 6h16M4 12h16M4 18h16" />
                             </svg>
                         </div>
-                        <span class="rounded-full bg-purple-50 px-2.5 py-1 text-xs font-semibold text-purple-700">
+                        <span class="rounded-full bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700">
                             Active
                         </span>
                     </div>
@@ -137,11 +137,11 @@
                                     <path stroke-linecap="round" stroke-width="2" d="M20 20l-4-4" />
                                 </svg>
                                 <input type="text" x-model="search" placeholder="Search materials..."
-                                    class="w-full rounded-lg border border-gray-300 py-2 pl-9 pr-3 text-sm focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-100 sm:w-56">
+                                    class="w-full rounded-lg border border-gray-300 py-2 pl-9 pr-3 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100 sm:w-56">
                             </div>
 
                             <select x-model="priorityFilter"
-                                class="rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-700 focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-100">
+                                class="rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-700 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100">
                                 <option value="all">All Priorities</option>
                                 <option value="Critical">Critical</option>
                                 <option value="Low">Low</option>
@@ -204,7 +204,7 @@
 
                                     <td class="px-5 py-4 text-right">
                                         <button type="button" @click="viewAlert(alert)"
-                                            class="font-semibold text-purple-700 hover:text-purple-900">
+                                            class="font-semibold text-blue-700 hover:text-blue-900">
                                             View Details
                                         </button>
                                     </td>
@@ -266,7 +266,7 @@
                             </div>
 
                             <button type="button" @click="viewAlert(alert)"
-                                class="w-full rounded-lg border border-purple-200 px-3 py-2 text-sm font-semibold text-purple-700 hover:bg-purple-50">
+                                class="w-full rounded-lg border border-blue-200 px-3 py-2 text-sm font-semibold text-blue-700 hover:bg-blue-50">
                                 View Details
                             </button>
                         </div>
@@ -286,17 +286,17 @@
             </div>
 
             {{-- Replenishment Guidance --}}
-            <div class="rounded-xl border border-purple-100 bg-purple-50 p-5">
+            <div class="rounded-xl border border-blue-100 bg-blue-50 p-5">
                 <div class="flex items-start gap-3">
-                    <div class="rounded-lg bg-white p-2 text-purple-700 shadow-sm">
+                    <div class="rounded-lg bg-white p-2 text-blue-700 shadow-sm">
                         <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
                     </div>
                     <div>
-                        <h3 class="text-sm font-bold text-purple-900">Replenishment Guidance</h3>
-                        <p class="mt-1 text-sm leading-6 text-purple-800">
+                        <h3 class="text-sm font-bold text-blue-900">Replenishment Guidance</h3>
+                        <p class="mt-1 text-sm leading-6 text-blue-800">
                             Suggested order quantities are calculated to bring stock up to the target quantity.
                             Review supplier availability and purchase requirements before placing an order.
                         </p>
@@ -373,7 +373,7 @@
 
                 <div class="border-t border-gray-200 bg-gray-50 px-6 py-4 text-right">
                     <button type="button" @click="showDetails = false"
-                        class="rounded-lg bg-purple-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-purple-800">
+                        class="rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-800">
                         Close
                     </button>
                 </div>

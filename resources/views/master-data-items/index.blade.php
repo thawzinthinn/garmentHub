@@ -59,7 +59,7 @@
                     </table>
                 </div>
             @else
-                <div class="px-6 py-16 text-center"><span class="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-violet-50 text-violet-600"><x-icon name="list-plus" class="h-6 w-6" /></span><h3 class="mt-4 text-sm font-semibold text-slate-900">No items yet</h3><p class="mt-1 text-sm text-slate-500">Create a category first, then add its values.</p>@can('manage master data')<a class="btn-primary mt-5" href="{{ route('master-data-items.create') }}"><x-icon name="plus" class="h-4 w-4" /> Add item</a>@endcan</div>
+                <div class="px-6 py-16 text-center"><span class="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-blue-600"><x-icon name="list-plus" class="h-6 w-6" /></span><h3 class="mt-4 text-sm font-semibold text-slate-900">No items yet</h3><p class="mt-1 text-sm text-slate-500">Create a category first, then add its values.</p>@can('manage master data')<a class="btn-primary mt-5" href="{{ route('master-data-items.create') }}"><x-icon name="plus" class="h-4 w-4" /> Add item</a>@endcan</div>
             @endif
         </div>
     </section>

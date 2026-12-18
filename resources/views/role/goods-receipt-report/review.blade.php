@@ -4,7 +4,7 @@
 
 @section('content')
     <div class="mx-auto max-w-5xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
-        <a href="{{ route('role.goods-receipt-report.index', ['roleSlug' => $roleSlug]) }}" class="inline-flex items-center gap-2 text-sm font-semibold text-violet-700 hover:text-violet-900">
+        <a href="{{ route('role.goods-receipt-report.index', ['roleSlug' => $roleSlug]) }}" class="inline-flex items-center gap-2 text-sm font-semibold text-blue-700 hover:text-blue-900">
             <x-icon name="arrow-left" class="h-4 w-4" />
             Back to Goods Receiving History
         </a>
@@ -17,7 +17,7 @@
         @endif
 
         <header class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
-            <p class="text-sm font-semibold text-violet-700">Business owner review</p>
+            <p class="text-sm font-semibold text-blue-700">Business owner review</p>
             <h1 class="mt-1 text-2xl font-bold tracking-tight text-slate-900">Damaged material report</h1>
             <div class="mt-4 grid gap-3 text-sm sm:grid-cols-2">
                 <p class="text-slate-600">RFQ: <span class="font-semibold text-slate-900">{{ $receipt['rfq_number'] }}</span></p>
@@ -77,16 +77,16 @@
                 @endif
             </section>
         @else
-            <section class="rounded-2xl border border-violet-200 bg-white p-5 shadow-sm sm:p-6">
+            <section class="rounded-2xl border border-blue-200 bg-white p-5 shadow-sm sm:p-6">
                 <h2 class="font-semibold text-slate-900">Request a response from the supplier</h2>
                 <p class="mt-1 text-sm text-slate-600">Submitting this request shares the damage details and employee notes with the supplier in Shipments &amp; Delivery.</p>
                 <form method="POST" action="{{ route('role.goods-receipt-report.review-damage', ['roleSlug' => $roleSlug, 'receipt' => $receipt['id']]) }}" class="mt-4 space-y-3">
                     @csrf
                     <label class="block text-sm font-medium text-slate-700">Message to supplier <span class="font-normal text-slate-400">(optional)</span>
-                        <textarea name="review_note" maxlength="1000" rows="3" class="mt-1.5 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm text-slate-800 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-100" placeholder="Add context or instructions for the supplier">{{ old('review_note') }}</textarea>
+                        <textarea name="review_note" maxlength="1000" rows="3" class="mt-1.5 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm text-slate-800 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100" placeholder="Add context or instructions for the supplier">{{ old('review_note') }}</textarea>
                     </label>
                     <div class="flex justify-end">
-                        <button type="submit" class="rounded-lg bg-violet-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-violet-800">Request to supplier</button>
+                        <button type="submit" class="rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-800">Request to supplier</button>
                     </div>
                 </form>
             </section>

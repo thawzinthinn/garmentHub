@@ -81,7 +81,7 @@ class SupplierMaterialListings extends Common
         ];
     }
 
-    public function getRecentNotificationData(int $userId, int $limit = 5): array
+    public function getRecentNotificationData(int $userId, int $limit = 3): array
     {
         $this->supplierMaterialListing->syncRelevantNotifications($userId);
         $notifications = $this->supplierMaterialListing->recentNotificationsForUser($userId, $limit);

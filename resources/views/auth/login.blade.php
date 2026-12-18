@@ -38,7 +38,7 @@
 
                 <button type="button" @click="showPassword = !showPassword" aria-label="Toggle password visibility"
                     title="Show or hide password"
-                    class="text-slate-500 hover:text-indigo-600 dark:text-slate-400 dark:hover:text-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 rounded"
+                    class="icon-button bg-white text-slate-500 hover:bg-white hover:text-indigo-600 dark:bg-white dark:text-slate-400 dark:hover:bg-white dark:hover:text-indigo-400 rounded focus:border-0 focus:outline-none focus:ring-0 focus-visible:border-0 focus-visible:outline-none focus-visible:ring-0"
                     style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); z-index: 10;">
                     <svg x-show="!showPassword" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24"
                         fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
@@ -86,7 +86,7 @@
     <div class="grid grid-cols-1 gap-3">
         {{-- Google Login --}}
         <a href="{{ route('google') }}"
-            class="btn-secondary flex min-h-[2.75rem] items-center justify-center gap-2 px-3">
+            class="login-google flex min-h-[2.75rem] items-center justify-center gap-2 bg-white px-3">
             <svg class="h-5 w-5 shrink-0" viewBox="0 0 48 48" aria-hidden="true">
                 <path fill="#EA4335"
                     d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z" />

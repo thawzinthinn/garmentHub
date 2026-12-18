@@ -13,7 +13,7 @@
             </div>
 
             <button @click="openAddModal()"
-                class="inline-flex items-center justify-center gap-2 rounded-xl bg-purple-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-purple-800">
+                class="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800">
                 <span class="text-lg">+</span>
                 Add Customer
             </button>
@@ -25,7 +25,7 @@
             <div class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
                 <div class="flex items-center justify-between">
                     <p class="text-sm font-medium text-gray-500">Total Customers</p>
-                    <div class="rounded-xl bg-purple-100 p-2.5 text-purple-700">👥</div>
+                    <div class="rounded-xl bg-blue-100 p-2.5 text-blue-700">👥</div>
                 </div>
                 <h2 class="mt-4 text-3xl font-bold text-gray-900" x-text="customers.length"></h2>
                 <p class="mt-1 text-xs text-gray-500">Registered customers</p>
@@ -75,12 +75,12 @@
                     <div class="flex flex-col gap-3 sm:flex-row">
                         <div class="relative">
                             <input type="text" x-model="search" placeholder="Search customers..."
-                                class="w-full rounded-xl border border-gray-300 py-2.5 pl-10 pr-4 text-sm outline-none transition focus:border-purple-500 focus:ring-2 focus:ring-purple-100 sm:w-64">
+                                class="w-full rounded-xl border border-gray-300 py-2.5 pl-10 pr-4 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 sm:w-64">
                             <span class="absolute left-3 top-2.5 text-gray-400">⌕</span>
                         </div>
 
                         <select x-model="statusFilter"
-                            class="rounded-xl border border-gray-300 px-4 py-2.5 text-sm outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100">
+                            class="rounded-xl border border-gray-300 px-4 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
                             <option value="all">All Status</option>
                             <option value="active">Active</option>
                             <option value="inactive">Inactive</option>
@@ -105,11 +105,11 @@
 
                     <tbody class="divide-y divide-gray-100">
                         <template x-for="customer in filteredCustomers" :key="customer.id">
-                            <tr class="transition hover:bg-purple-50/30">
+                            <tr class="transition hover:bg-blue-50/30">
 
                                 <td class="px-6 py-4">
                                     <div class="flex items-center gap-3">
-                                        <div class="flex h-10 w-10 items-center justify-center rounded-full bg-purple-100 font-bold text-purple-700"
+                                        <div class="flex h-10 w-10 items-center justify-center rounded-full bg-blue-100 font-bold text-blue-700"
                                             x-text="customer.name.charAt(0).toUpperCase()">
                                         </div>
                                         <div>
@@ -138,7 +138,7 @@
                                 <td class="px-6 py-4">
                                     <div class="flex justify-end gap-2">
                                         <button @click="viewCustomer(customer)"
-                                            class="rounded-lg px-3 py-2 text-xs font-semibold text-purple-700 hover:bg-purple-50">
+                                            class="rounded-lg px-3 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-50">
                                             View
                                         </button>
                                         <button @click="editCustomer(customer)"
@@ -196,31 +196,31 @@
                     <div>
                         <label class="mb-2 block text-sm font-semibold text-gray-700">Customer Name *</label>
                         <input type="text" x-model="form.name" required
-                            class="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100">
+                            class="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
                     </div>
 
                     <div>
                         <label class="mb-2 block text-sm font-semibold text-gray-700">Customer Code</label>
                         <input type="text" x-model="form.code" placeholder="e.g. CUS-001"
-                            class="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100">
+                            class="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
                     </div>
 
                     <div>
                         <label class="mb-2 block text-sm font-semibold text-gray-700">Phone Number *</label>
                         <input type="tel" x-model="form.phone" required
-                            class="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100">
+                            class="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
                     </div>
 
                     <div>
                         <label class="mb-2 block text-sm font-semibold text-gray-700">Customer Company</label>
                         <input type="text" x-model="form.business"
-                            class="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100">
+                            class="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
                     </div>
 
                     <div>
                         <label class="mb-2 block text-sm font-semibold text-gray-700">Status</label>
                         <select x-model="form.status"
-                            class="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100">
+                            class="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
                             <option value="active">Active</option>
                             <option value="inactive">Inactive</option>
                         </select>
@@ -228,12 +228,12 @@
 
                     <div class="flex justify-end gap-3 border-t border-gray-100 pt-5">
                         <button type="button" @click="showFormModal = false"
-                            class="rounded-xl border border-gray-300 px-5 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50">
+                            class="cancel-button rounded-xl border border-gray-300 px-5 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50">
                             Cancel
                         </button>
                         <button type="submit" :disabled="savingCustomer"
                             :class="savingCustomer ? 'cursor-not-allowed opacity-60' : ''"
-                            class="rounded-xl bg-purple-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-purple-800">
+                            class="rounded-xl bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-800">
                             <span x-text="savingCustomer ? 'Saving...' : 'Save Customer'"></span>
                         </button>
                     </div>

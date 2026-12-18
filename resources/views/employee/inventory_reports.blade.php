@@ -16,14 +16,14 @@
 
             <div class="flex flex-wrap items-center gap-3">
                 <select x-model="selectedPeriod"
-                    class="rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-700 focus:border-purple-500 focus:ring-purple-500">
+                    class="rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-700 focus:border-blue-500 focus:ring-blue-500">
                     <option value="this-month">This Month</option>
                     <option value="last-month">Last Month</option>
                     <option value="this-year">This Year</option>
                 </select>
 
                 <button type="button" @click="exportCSV()"
-                    class="inline-flex items-center gap-2 rounded-lg bg-purple-700 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-purple-800">
+                    class="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-blue-800">
                     <x-icon name="download" class="h-4 w-4" />
                     Export Report
                 </button>
@@ -37,8 +37,8 @@
             <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
                 <div class="flex items-center justify-between">
                     <p class="text-sm font-medium text-gray-500">Total Materials</p>
-                    <div class="rounded-lg bg-purple-100 p-2.5">
-                        <x-icon name="package" class="h-5 w-5 text-purple-700" />
+                    <div class="rounded-lg bg-blue-100 p-2.5">
+                        <x-icon name="package" class="h-5 w-5 text-blue-700" />
                     </div>
                 </div>
 
@@ -105,12 +105,12 @@
 
                 <div class="mb-4 flex flex-wrap gap-5 text-xs text-gray-600">
                     <div class="flex items-center gap-2">
-                        <span class="h-3 w-3 rounded-sm bg-purple-600"></span>
+                        <span class="h-3 w-3 rounded-sm bg-blue-600"></span>
                         Stock Received
                     </div>
 
                     <div class="flex items-center gap-2">
-                        <span class="h-3 w-3 rounded-sm bg-purple-200"></span>
+                        <span class="h-3 w-3 rounded-sm bg-blue-200"></span>
                         Stock Issued
                     </div>
                 </div>
@@ -131,7 +131,7 @@
 
                                         {{-- Stock Received --}}
                                         <div class="flex h-full w-1/2 items-end justify-center">
-                                            <div class="w-full max-w-10 rounded-t-md bg-purple-600 transition-all"
+                                            <div class="w-full max-w-10 rounded-t-md bg-blue-600 transition-all"
                                                 :style="`height: ${barHeight(item.received)}%`"
                                                 :title="`Received: ${formatNumber(item.received)}`">
                                             </div>
@@ -139,7 +139,7 @@
 
                                         {{-- Stock Issued --}}
                                         <div class="flex h-full w-1/2 items-end justify-center">
-                                            <div class="w-full max-w-10 rounded-t-md bg-purple-200 transition-all"
+                                            <div class="w-full max-w-10 rounded-t-md bg-blue-200 transition-all"
                                                 :style="`height: ${barHeight(item.issued)}%`"
                                                 :title="`Issued: ${formatNumber(item.issued)}`">
                                             </div>
@@ -208,11 +208,11 @@
                 </div>
 
                 {{-- Inventory Information --}}
-                <div class="mt-8 rounded-lg bg-purple-50 p-4">
+                <div class="mt-8 rounded-lg bg-blue-50 p-4">
                     <div class="flex items-start gap-3">
-                        <x-icon name="info" class="mt-0.5 h-5 w-5 shrink-0 text-purple-700" />
+                        <x-icon name="info" class="mt-0.5 h-5 w-5 shrink-0 text-blue-700" />
 
-                        <p class="text-sm text-purple-800">
+                        <p class="text-sm text-blue-800">
                             Review low-stock materials regularly to avoid interruptions
                             in production. Inventory information is displayed for monitoring only.
                         </p>
@@ -243,12 +243,12 @@
                                 class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
 
                             <input type="text" x-model="search" placeholder="Search materials..."
-                                class="w-full rounded-lg border border-gray-300 py-2.5 pl-9 pr-4 text-sm focus:border-purple-500 focus:ring-purple-500 sm:w-64">
+                                class="w-full rounded-lg border border-gray-300 py-2.5 pl-9 pr-4 text-sm focus:border-blue-500 focus:ring-blue-500 sm:w-64">
                         </div>
 
                         {{-- Status Filter --}}
                         <select x-model="statusFilter"
-                            class="rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-700 focus:border-purple-500 focus:ring-purple-500">
+                            class="rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-700 focus:border-blue-500 focus:ring-blue-500">
                             <option value="All">All Status</option>
                             <option value="In Stock">In Stock</option>
                             <option value="Low Stock">Low Stock</option>
@@ -299,7 +299,7 @@
 
                                 <td class="whitespace-nowrap px-6 py-4 text-right">
                                     <button type="button" @click="openDetails(item)"
-                                        class="font-medium text-purple-700 hover:text-purple-900">
+                                        class="font-medium text-blue-700 hover:text-blue-900">
                                         View Details
                                     </button>
                                 </td>
@@ -356,7 +356,7 @@
                         </div>
 
                         <button type="button" @click="openDetails(item)"
-                            class="mt-4 text-sm font-medium text-purple-700 hover:text-purple-900">
+                            class="mt-4 text-sm font-medium text-blue-700 hover:text-blue-900">
                             View Details
                         </button>
                     </div>
@@ -450,7 +450,7 @@
                 {{-- Modal Footer --}}
                 <div class="flex justify-end border-t border-gray-200 px-6 py-4">
                     <button type="button" @click="showDetails = false"
-                        class="rounded-lg bg-purple-700 px-5 py-2.5 text-sm font-medium text-white hover:bg-purple-800">
+                        class="rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-800">
                         Close
                     </button>
                 </div>
@@ -506,7 +506,7 @@
                             count: this.items.filter(
                                 item => item.status === 'In Stock'
                             ).length,
-                            color: 'bg-purple-600'
+                            color: 'bg-blue-600'
                         },
                         {
                             status: 'Low Stock',

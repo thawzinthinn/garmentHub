@@ -522,7 +522,7 @@ class SupplierMaterialListingRepository extends BaseRepository implements Suppli
             ->get(['id', 'title', 'message', 'related_type', 'related_id', 'read_at', 'created_at']);
     }
 
-    public function recentNotificationsForUser(int $userId, int $limit = 5): Collection
+    public function recentNotificationsForUser(int $userId, int $limit = 3): Collection
     {
         return DB::table('notifications')
             ->where('user_id', $userId)

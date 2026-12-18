@@ -9,7 +9,7 @@
 @section('content')
     <main class="flex min-h-[60vh] items-center justify-center px-4 py-12">
         <section class="w-full max-w-xl rounded-2xl border border-slate-200 bg-white px-6 py-10 text-center shadow-sm sm:px-10">
-            <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full {{ ($employeeRequestRejected || $employeeAccessRemoved) ? 'bg-rose-50 text-rose-700' : 'bg-violet-50 text-violet-700' }}">
+            <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full {{ ($employeeRequestRejected || $employeeAccessRemoved) ? 'bg-rose-50 text-rose-700' : 'bg-blue-50 text-blue-700' }}">
                 @if ($employeeRequestRejected || $employeeAccessRemoved)
                     <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
                         <circle cx="12" cy="12" r="9"></circle>
@@ -63,7 +63,7 @@
                             <form method="POST" action="{{ route('employee.join-requests.store') }}">
                                 @csrf
                                 <input type="hidden" name="business_owner_id" value="{{ $businessOwner['id'] }}">
-                                <button type="submit" class="inline-flex w-full items-center justify-center rounded-lg bg-violet-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-violet-800 sm:w-auto">
+                                <button type="submit" class="inline-flex w-full items-center justify-center rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-800 sm:w-auto">
                                     {{ __('Request to join') }}
                                 </button>
                             </form>

@@ -3,7 +3,7 @@
 @section('content')
     <div class="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
         <div>
-            <p class="text-sm font-medium text-violet-700">Inventory Management</p>
+            <p class="text-sm font-medium text-blue-700">Inventory Management</p>
             <h1 class="mt-1 text-2xl font-bold text-slate-900">Goods Receiving</h1>
             <p class="mt-2 text-sm text-slate-600">Review supplier transfers for your business, then accept or reject each
                 delivery.</p>
@@ -42,7 +42,7 @@
                         @forelse ($transferredRequests as $request)
                             <tr class="hover:bg-slate-50">
                                 <td class="px-4 py-3">
-                                    <p class="font-semibold text-violet-700">{{ $request['reference'] }}</p>
+                                    <p class="font-semibold text-blue-700">{{ $request['reference'] }}</p>
                                     <div class="mt-2 space-y-2">
                                         @foreach ($request['items'] as $item)
                                             <div>
@@ -75,7 +75,7 @@
                                 </td>
                                 <td class="px-4 py-3 text-right">
                                     <a href="{{ route('role.goods-receiving.show', ['roleSlug' => $roleSlug, 'quotation' => $request['id']]) }}"
-                                        class="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:border-violet-200 hover:bg-violet-50 hover:text-violet-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2">
+                                        class="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2">
                                         {{ $request['receipt_status'] === 'pending' ? 'Record receiving' : 'View record' }}
                                     </a>
                                 </td>

@@ -18,7 +18,7 @@
                     <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
                         <div class="flex items-center justify-between">
                             <p class="text-sm font-medium text-gray-500" x-text="item.label"></p>
-                            <span class="rounded-lg bg-purple-100 p-2 text-purple-700">
+                            <span class="rounded-lg bg-blue-100 p-2 text-blue-700">
                                 <i :class="item.icon"></i>
                             </span>
                         </div>
@@ -35,7 +35,7 @@
                 <div class="border-b border-gray-200 px-4">
                     <nav class="flex gap-8">
                         <button type="button" @click="activeTab = 'plans'"
-                            :class="activeTab === 'plans' ? 'border-purple-600 text-purple-700' :
+                            :class="activeTab === 'plans' ? 'border-blue-600 text-blue-700' :
                                 'border-transparent text-gray-500'"
                             class="border-b-2 px-1 py-3 text-sm font-semibold">
                             <i class="fas fa-clipboard-list mr-2"></i>
@@ -57,7 +57,7 @@
 
                     <div class="p-4">
                         <input type="text" x-model="planSearch" placeholder="Search production plans..."
-                            class="w-full max-w-md rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-100">
+                            class="w-full max-w-md rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100">
                     </div>
 
                     <div class="overflow-x-auto">
@@ -101,18 +101,18 @@
                                         <td class="px-3 py-3">
                                             <div class="min-w-0 space-y-1.5">
                                                 <div class="flex items-center justify-between gap-1"><span class="text-[11px] text-gray-500" x-text="`${Number(plan.completed_quantity || 0).toLocaleString()} / ${Number(plan.planned_quantity || 0).toLocaleString()} pcs`"></span><span class="text-[11px] font-semibold text-gray-700" x-text="`${plan.progress || 0}%`"></span></div>
-                                                <div class="h-2 overflow-hidden rounded-full bg-gray-100"><div class="h-full rounded-full bg-purple-600 transition-all" :style="`width: ${Math.min(100, Math.max(0, Number(plan.progress || 0)))}%`"></div></div>
+                                                <div class="h-2 overflow-hidden rounded-full bg-gray-100"><div class="h-full rounded-full bg-blue-600 transition-all" :style="`width: ${Math.min(100, Math.max(0, Number(plan.progress || 0)))}%`"></div></div>
                                             </div>
                                         </td>
                                         <td class="px-3 py-3 text-right">
-                                            <a :href="@js(route('role.production-plans.show', ['roleSlug' => request()->route('roleSlug'), 'plan' => '__PLAN__'])).replace('__PLAN__', plan.id)" class="inline-flex items-center justify-center rounded-lg border border-purple-200 px-3 py-2 text-xs font-semibold text-purple-700 hover:bg-purple-50">View plan</a>
+                                            <a :href="@js(route('role.production-plans.show', ['roleSlug' => request()->route('roleSlug'), 'plan' => '__PLAN__'])).replace('__PLAN__', plan.id)" class="inline-flex items-center justify-center rounded-lg border border-blue-200 px-3 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-50">View plan</a>
                                         </td>
                                     </tr>
                                 </template>
 
                                 <tr x-show="filteredPlans.length === 0">
                                     <td colspan="8" class="px-6 py-14 text-center">
-                                        <i class="fas fa-clipboard-list text-3xl text-purple-300"></i>
+                                        <i class="fas fa-clipboard-list text-3xl text-blue-300"></i>
                                         <p class="mt-3 text-sm font-semibold text-gray-900">No production plans assigned</p>
                                         <p class="mt-1 text-sm text-gray-500">
                                             Your Business Owner's assigned plans will appear here.
@@ -137,7 +137,7 @@
 
                         {{-- CREATE TASK BUTTON: ALWAYS ENABLED --}}
                         <button type="button" @click="openTaskModal()"
-                            class="inline-flex items-center justify-center rounded-lg bg-purple-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-purple-800">
+                            class="inline-flex items-center justify-center rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800">
                             <i class="fas fa-plus mr-2"></i>
                             Create Task
                         </button>
@@ -146,10 +146,10 @@
                     {{-- SEARCH AND FILTER --}}
                     <div class="flex flex-col gap-3 p-5 sm:flex-row">
                         <input type="text" x-model="search" placeholder="Search tasks..."
-                            class="flex-1 rounded-lg border border-gray-300 px-4 py-2.5 text-sm focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-100">
+                            class="flex-1 rounded-lg border border-gray-300 px-4 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100">
 
                         <select x-model="statusFilter"
-                            class="rounded-lg border border-gray-300 px-4 py-2.5 text-sm focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-100">
+                            class="rounded-lg border border-gray-300 px-4 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100">
                             <option value="">All Statuses</option>
                             <option value="not_started">Not Started</option>
                             <option value="in_progress">In Progress</option>
@@ -201,7 +201,7 @@
                                         <td class="px-6 py-4">
                                             <div class="flex items-center gap-2">
                                                 <div class="h-2 w-20 overflow-hidden rounded-full bg-gray-200">
-                                                    <div class="h-full rounded-full bg-purple-600"
+                                                    <div class="h-full rounded-full bg-blue-600"
                                                         :style="`width: ${task.progress}%`"></div>
                                                 </div>
                                                 <span class="text-xs text-gray-600" x-text="`${task.progress}%`"></span>
@@ -214,7 +214,7 @@
                                         </td>
                                         <td class="px-6 py-4 text-right">
                                             <button type="button" @click="openProgressModal(task)"
-                                                class="rounded-lg border border-purple-200 px-3 py-2 text-xs font-semibold text-purple-700 hover:bg-purple-50">
+                                                class="rounded-lg border border-blue-200 px-3 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-50">
                                                 Update
                                             </button>
                                         </td>
@@ -223,7 +223,7 @@
 
                                 <tr x-show="filteredTasks.length === 0">
                                     <td colspan="8" class="px-6 py-14 text-center">
-                                        <i class="fas fa-tasks text-3xl text-purple-300"></i>
+                                        <i class="fas fa-tasks text-3xl text-blue-300"></i>
                                         <p class="mt-3 text-sm font-semibold text-gray-900">No production tasks found</p>
                                         <p class="mt-1 text-sm text-gray-500">
                                             Create a task under one of your assigned production plans.
@@ -237,10 +237,10 @@
             </div>
 
             {{-- WORKFLOW NOTE --}}
-            <div class="rounded-xl border border-purple-100 bg-purple-50 p-4">
+            <div class="rounded-xl border border-blue-100 bg-blue-50 p-4">
                 <div class="flex gap-3">
-                    <i class="fas fa-info-circle mt-0.5 text-purple-700"></i>
-                    <p class="text-sm text-purple-800">
+                    <i class="fas fa-info-circle mt-0.5 text-blue-700"></i>
+                    <p class="text-sm text-blue-800">
                         Your Business Owner creates production plans and defines material requirements.
                         You manage the assigned production tasks and update their progress.
                     </p>
@@ -280,7 +280,7 @@
                         </label>
 
                         <select x-model="taskForm.production_plan_id" required
-                            class="w-full rounded-lg border border-gray-300 bg-white px-3 py-3 text-sm focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-100">
+                            class="w-full rounded-lg border border-gray-300 bg-white px-3 py-3 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100">
                             <option value="">Select an assigned production plan</option>
 
                             <template x-for="plan in plans" :key="plan.id">
@@ -297,8 +297,8 @@
                         </p>
 
                         {{-- SELECTED PLAN PREVIEW --}}
-                        <div x-show="selectedTaskPlan" class="mt-3 rounded-lg border border-purple-100 bg-purple-50 p-4">
-                            <p class="text-xs font-medium text-purple-700">Selected Plan</p>
+                        <div x-show="selectedTaskPlan" class="mt-3 rounded-lg border border-blue-100 bg-blue-50 p-4">
+                            <p class="text-xs font-medium text-blue-700">Selected Plan</p>
                             <p class="mt-1 text-sm font-bold text-gray-900"
                                 x-text="selectedTaskPlan?.plan_number || 'Production Plan'"></p>
                             <p class="mt-1 text-sm text-gray-600"
@@ -317,7 +317,7 @@
                                 </label>
                                 <input type="text" x-model="taskForm.task_name" required maxlength="180"
                                     placeholder="e.g. Cut fabric for production batch"
-                                    class="w-full rounded-lg border border-gray-300 px-3 py-3 text-sm focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-100">
+                                    class="w-full rounded-lg border border-gray-300 px-3 py-3 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100">
                             </div>
 
                             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -326,7 +326,7 @@
                                         Task Category <span class="text-red-500">*</span>
                                     </label>
                                     <select x-model="taskForm.task_type" required
-                                        class="w-full rounded-lg border border-gray-300 bg-white px-3 py-3 text-sm focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-100">
+                                        class="w-full rounded-lg border border-gray-300 bg-white px-3 py-3 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100">
                                         <option value="">Select category</option>
                                         <option value="preparation">Preparation</option>
                                         <option value="cutting">Fabric Cutting</option>
@@ -343,7 +343,7 @@
                                         Priority <span class="text-red-500">*</span>
                                     </label>
                                     <select x-model="taskForm.priority" required
-                                        class="w-full rounded-lg border border-gray-300 bg-white px-3 py-3 text-sm focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-100">
+                                        class="w-full rounded-lg border border-gray-300 bg-white px-3 py-3 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100">
                                         <option value="low">Low</option>
                                         <option value="normal">Normal</option>
                                         <option value="high">High</option>
@@ -357,7 +357,7 @@
                                     Instructions</label>
                                 <textarea x-model="taskForm.description" rows="3" maxlength="2000"
                                     placeholder="Describe the work and any important instructions..."
-                                    class="w-full resize-y rounded-lg border border-gray-300 px-3 py-3 text-sm focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-100"></textarea>
+                                    class="w-full resize-y rounded-lg border border-gray-300 px-3 py-3 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"></textarea>
                                 <p class="mt-1 text-right text-xs text-gray-400"
                                     x-text="`${taskForm.description.length}/2000`"></p>
                             </div>
@@ -375,7 +375,7 @@
                                 </label>
                                 <input type="date" x-model="taskForm.start_date" :min="todayDate()"
                                     @change="onTaskStartDateChange()" required
-                                    class="w-full rounded-lg border border-gray-300 px-3 py-3 text-sm focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-100">
+                                    class="w-full rounded-lg border border-gray-300 px-3 py-3 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100">
                             </div>
 
                             <div>
@@ -384,7 +384,7 @@
                                 </label>
                                 <input type="date" x-model="taskForm.due_date"
                                     :min="taskForm.start_date || todayDate()" required
-                                    class="w-full rounded-lg border border-gray-300 px-3 py-3 text-sm focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-100">
+                                    class="w-full rounded-lg border border-gray-300 px-3 py-3 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100">
                             </div>
                         </div>
 
@@ -397,13 +397,13 @@
                     {{-- FORM BUTTONS --}}
                     <div class="flex flex-col-reverse gap-3 border-t border-gray-100 pt-5 sm:flex-row sm:justify-end">
                         <button type="button" @click="closeTaskModal()"
-                            class="rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50">
+                            class="cancel-button rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50">
                             Cancel
                         </button>
 
                         {{-- Not disabled: validation happens when submitting --}}
                         <button type="submit"
-                            class="rounded-lg bg-purple-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-purple-800">
+                            class="rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-800">
                             <i class="fas fa-plus mr-2"></i>Create Task
                         </button>
                     </div>
@@ -441,10 +441,10 @@
                     <div>
                         <div class="mb-2 flex items-center justify-between">
                             <label class="text-sm font-medium text-gray-700">Progress</label>
-                            <span class="text-sm font-bold text-purple-700" x-text="progressForm.progress + '%'"></span>
+                            <span class="text-sm font-bold text-blue-700" x-text="progressForm.progress + '%'"></span>
                         </div>
                         <input type="range" min="0" max="100" step="5"
-                            x-model.number="progressForm.progress" class="w-full accent-purple-700">
+                            x-model.number="progressForm.progress" class="w-full accent-blue-700">
                         <div class="flex justify-between text-xs text-gray-400">
                             <span>0%</span><span>50%</span><span>100%</span>
                         </div>
@@ -453,7 +453,7 @@
                     <div>
                         <label class="mb-1.5 block text-sm font-medium text-gray-700">Status</label>
                         <select x-model="progressForm.status"
-                            class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-100">
+                            class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100">
                             <option value="not_started">Not Started</option>
                             <option value="in_progress">In Progress</option>
                             <option value="on_hold">On Hold</option>
@@ -463,11 +463,11 @@
 
                     <div class="flex flex-col-reverse gap-3 border-t border-gray-100 pt-5 sm:flex-row sm:justify-end">
                         <button type="button" @click="closeProgressModal()"
-                            class="rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50">
+                            class="cancel-button rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50">
                             Cancel
                         </button>
                         <button type="submit"
-                            class="rounded-lg bg-purple-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-purple-800">
+                            class="rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-800">
                             Save Changes
                         </button>
                     </div>

@@ -9,7 +9,7 @@
     <form action="{{ route('role.users.store') }}" method="POST" class="space-y-5" x-data="{ submitting: false }" @submit="submitting = true">
         @include('users._form')
         <div class="flex justify-end gap-3">
-            <a href="{{ route('role.users.index') }}" class="btn-secondary">Cancel</a>
+            <a href="{{ route('role.users.index') }}" class="btn-secondary cancel-button">Cancel</a>
             <x-loading-button loading="Creating user">Create user</x-loading-button>
         </div>
     </form>

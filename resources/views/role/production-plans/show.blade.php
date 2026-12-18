@@ -14,7 +14,7 @@
     <div class="min-h-screen space-y-6 bg-slate-50/50 p-4 sm:p-6 lg:p-8">
         <div class="mx-auto max-w-5xl space-y-6">
             <a href="{{ route('role.module', ['roleSlug' => request()->route('roleSlug'), 'module' => 'production-tasks']) }}"
-                class="inline-flex items-center gap-2 text-sm font-semibold text-purple-700 hover:text-purple-900">
+                class="inline-flex items-center gap-2 text-sm font-semibold text-blue-700 hover:text-blue-900">
                 <x-icon name="arrow-left" class="h-4 w-4" /> Back to Production Plans
             </a>
 
@@ -28,7 +28,7 @@
             <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
                 <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                     <div>
-                        <p class="text-sm font-semibold text-purple-700">{{ $data->plan_number }}</p>
+                        <p class="text-sm font-semibold text-blue-700">{{ $data->plan_number }}</p>
                         <h1 class="mt-1 text-2xl font-bold text-slate-900">{{ $data->product_name }}</h1>
                         <p class="mt-2 text-sm text-slate-500">Production plan assigned to you by your business owner.</p>
                     </div>
@@ -45,7 +45,7 @@
 
                 <div class="mt-6">
                     <div class="mb-2 flex justify-between text-sm"><span class="font-medium text-slate-700">Overall progress</span><span class="font-semibold text-slate-700">{{ $progress }}%</span></div>
-                    <div class="h-2.5 overflow-hidden rounded-full bg-slate-100"><div class="h-full rounded-full bg-purple-600" style="width: {{ $progress }}%"></div></div>
+                    <div class="h-2.5 overflow-hidden rounded-full bg-slate-100"><div class="h-full rounded-full bg-blue-600" style="width: {{ $progress }}%"></div></div>
                 </div>
 
                 @if ($data->instructions)
@@ -121,7 +121,7 @@
                                     @endif
 
                                     @if ($remainingRequired > 0)
-                                        <label class="mt-4 block max-w-sm"><span class="mb-1 block text-xs font-semibold text-slate-600">Used today ({{ $material['unit'] }})</span><input type="number" name="material_usage[{{ $material['index'] }}]" min="0" max="{{ $remainingRequired }}" step="0.001" value="{{ old('material_usage.' . $material['index'], '0') }}" @disabled($remainingRequired <= 0) placeholder="0" class="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-100"></label>
+                                        <label class="mt-4 block max-w-sm"><span class="mb-1 block text-xs font-semibold text-slate-600">Used today ({{ $material['unit'] }})</span><input type="number" name="material_usage[{{ $material['index'] }}]" min="0" max="{{ $remainingRequired }}" step="0.001" value="{{ old('material_usage.' . $material['index'], '0') }}" @disabled($remainingRequired <= 0) placeholder="0" class="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"></label>
                                     @else
                                         <p class="mt-4 rounded-lg bg-emerald-50 px-3 py-2 text-sm font-medium text-emerald-700">Required quantity fully recorded.</p>
                                     @endif
@@ -134,8 +134,8 @@
 
                     @if (count($materialUsage['materials']))
                         <div class="mt-5 grid gap-3 border-t border-slate-100 pt-5 sm:grid-cols-2">
-                            <label><span class="mb-1 block text-xs font-semibold text-slate-600">Material use date</span><input type="date" name="used_on" value="{{ old('used_on', now()->toDateString()) }}" max="{{ now()->toDateString() }}" class="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-100"></label>
-                            <label><span class="mb-1 block text-xs font-semibold text-slate-600">Usage notes</span><input type="text" name="notes" value="{{ old('notes') }}" maxlength="1000" placeholder="Optional note" class="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-100"></label>
+                            <label><span class="mb-1 block text-xs font-semibold text-slate-600">Material use date</span><input type="date" name="used_on" value="{{ old('used_on', now()->toDateString()) }}" max="{{ now()->toDateString() }}" class="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"></label>
+                            <label><span class="mb-1 block text-xs font-semibold text-slate-600">Usage notes</span><input type="text" name="notes" value="{{ old('notes') }}" maxlength="1000" placeholder="Optional note" class="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"></label>
                         </div>
                     @endif
 
@@ -162,8 +162,8 @@
                     <p class="mt-1 text-sm text-slate-600">Add finished units to this same production entry, up to {{ number_format($remaining) }} pieces.</p>
                     @if ($remaining > 0)
                         <div class="mt-5 grid gap-4 sm:grid-cols-[1fr_1fr] sm:items-end">
-                            <label><span class="mb-1.5 block text-sm font-semibold text-slate-700">Work date</span><input type="date" name="work_date" value="{{ old('work_date', now()->toDateString()) }}" min="{{ now()->toDateString() }}" class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-100"></label>
-                            <label><span class="mb-1.5 block text-sm font-semibold text-slate-700">Quantity completed</span><input type="number" name="quantity_completed" value="{{ old('quantity_completed') }}" min="1" max="{{ $remaining }}" placeholder="Up to {{ $remaining }} pcs" class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-100"></label>
+                            <label><span class="mb-1.5 block text-sm font-semibold text-slate-700">Work date</span><input type="date" name="work_date" value="{{ old('work_date', now()->toDateString()) }}" min="{{ now()->toDateString() }}" class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"></label>
+                            <label><span class="mb-1.5 block text-sm font-semibold text-slate-700">Quantity completed</span><input type="number" name="quantity_completed" value="{{ old('quantity_completed') }}" min="1" max="{{ $remaining }}" placeholder="Up to {{ $remaining }} pcs" class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"></label>
                         </div>
                     @else
                         <div class="mt-4 rounded-xl border border-emerald-200 bg-white p-4 text-sm font-medium text-emerald-800">This production plan has reached its planned quantity.</div>
@@ -172,7 +172,7 @@
                     </div>
                 <div class="flex flex-col gap-3 border-t border-slate-100 bg-slate-50/60 px-6 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-8">
                     <p class="text-sm text-slate-500">Enter at least one material quantity or a daily output.</p>
-                    <button type="submit" class="inline-flex items-center justify-center gap-2 rounded-xl bg-purple-700 px-6 py-3 text-sm font-semibold text-white shadow-sm hover:bg-purple-800 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2">
+                    <button type="submit" class="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-700 px-6 py-3 text-sm font-semibold text-white shadow-sm hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
                         <x-icon name="clipboard-check" class="h-4 w-4" />Save production entry
                     </button>
                 </div>

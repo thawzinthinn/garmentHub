@@ -12,7 +12,7 @@
                     @foreach ($group as $permission)
                         <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 sm:px-6">
                             <div class="flex min-w-0 items-center gap-3">
-                                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-violet-50 text-violet-600"><x-icon name="key-round" class="h-4 w-4" /></span>
+                                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600"><x-icon name="key-round" class="h-4 w-4" /></span>
                                 <div class="min-w-0">
                                     <p class="truncate text-sm font-medium text-slate-800">{{ $permission->name }}</p>
                                     <p class="text-xs text-slate-500">{{ number_format($permission->roles_count) }} {{ \Illuminate\Support\Str::plural('role', $permission->roles_count) }} assigned</p>

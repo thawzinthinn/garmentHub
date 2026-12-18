@@ -11,7 +11,7 @@
             <div class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">{{ $errors->first() }}</div>
         @endif
         <header>
-            <p class="text-sm font-semibold text-violet-700">Inventory</p>
+            <p class="text-sm font-semibold text-blue-700">Inventory</p>
             <h1 class="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Goods Receiving History</h1>
             <p class="mt-2 max-w-3xl text-sm text-slate-600">Review regular and replacement supplier deliveries received by your employer team, including accepted and rejected quantities and stock balances.</p>
         </header>
@@ -67,7 +67,7 @@
                             <div class="flex flex-wrap items-center gap-2">
                                 <h3 class="font-bold text-slate-900">{{ $receipt['rfq_number'] }}</h3>
                                 @if (!empty($receipt['is_replacement']))
-                                    <span class="rounded-full bg-violet-50 px-2.5 py-1 text-xs font-semibold text-violet-700">Replacement {{ $receipt['reference'] }}</span>
+                                    <span class="rounded-full bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700">Replacement {{ $receipt['reference'] }}</span>
                                 @endif
                                 <span class="rounded-full px-2.5 py-1 text-xs font-semibold {{ $receipt['decision'] === 'accepted' ? 'bg-emerald-50 text-emerald-700' : ($receipt['decision'] === 'rejected' ? 'bg-rose-50 text-rose-700' : 'bg-amber-50 text-amber-800') }}">
                                     {{ \Illuminate\Support\Str::headline($receipt['decision']) }}
@@ -82,19 +82,19 @@
                     </header>
 
                     @if ($receipt['supplier_response'])
-                        <div class="border-b border-violet-100 bg-violet-50 px-5 py-3 sm:px-6">
-                            <p class="text-xs font-semibold uppercase tracking-wide text-violet-700">Supplier delivery response</p>
-                            <p class="mt-1 text-sm font-semibold text-violet-900">{{ match ($receipt['supplier_response']) {
+                        <div class="border-b border-blue-100 bg-blue-50 px-5 py-3 sm:px-6">
+                            <p class="text-xs font-semibold uppercase tracking-wide text-blue-700">Supplier delivery response</p>
+                            <p class="mt-1 text-sm font-semibold text-blue-900">{{ match ($receipt['supplier_response']) {
                                 'confirm_remaining_delivery' => 'Confirmed remaining delivery',
                                 'partial_delivery' => 'Partial delivery',
                                 'unable_to_deliver_now' => 'Unable to deliver now',
                                 default => \Illuminate\Support\Str::headline($receipt['supplier_response']),
                             } }}</p>
                             @if ($receipt['supplier_expected_remaining_date'])
-                                <p class="mt-1 text-sm text-violet-800">Expected remaining delivery: {{ \Illuminate\Support\Carbon::parse($receipt['supplier_expected_remaining_date'])->format('M j, Y') }}</p>
+                                <p class="mt-1 text-sm text-blue-800">Expected remaining delivery: {{ \Illuminate\Support\Carbon::parse($receipt['supplier_expected_remaining_date'])->format('M j, Y') }}</p>
                             @endif
                             @if ($receipt['supplier_response_note'])
-                                <p class="mt-1 text-sm text-violet-800">{{ $receipt['supplier_response_note'] }}</p>
+                                <p class="mt-1 text-sm text-blue-800">{{ $receipt['supplier_response_note'] }}</p>
                             @endif
                         </div>
                     @endif
@@ -142,11 +142,11 @@
                                         </td>
                                         <td class="whitespace-nowrap px-5 py-4">
                                             @if ($item['rejected_quantity'] > 0 && empty($receipt['is_replacement']))
-                                                <a href="{{ route('role.goods-receipt-report.review', ['roleSlug' => $roleSlug, 'receipt' => $receipt['id']]) }}" class="inline-flex rounded-lg border border-violet-200 px-3 py-2 text-xs font-semibold text-violet-700 hover:bg-violet-50">
+                                                <a href="{{ route('role.goods-receipt-report.review', ['roleSlug' => $roleSlug, 'receipt' => $receipt['id']]) }}" class="inline-flex rounded-lg border border-blue-200 px-3 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-50">
                                                     {{ $receipt['damage_reviewed_at'] ? 'View review' : 'Review' }}
                                                 </a>
                                             @elseif (!empty($receipt['is_replacement']))
-                                                <span class="text-xs font-medium text-violet-700">Replacement receipt</span>
+                                                <span class="text-xs font-medium text-blue-700">Replacement receipt</span>
                                             @else
                                                 <span class="text-slate-400">&mdash;</span>
                                             @endif

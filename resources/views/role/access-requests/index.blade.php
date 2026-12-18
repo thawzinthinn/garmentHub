@@ -56,7 +56,7 @@
                 <div class="flex flex-col gap-3 sm:flex-row">
                     <div class="relative">
                         <input type="text" x-model="search" placeholder="Search employee..."
-                            class="w-full rounded-lg border border-slate-300 py-2 pl-9 pr-3 text-sm focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-100 sm:w-64">
+                            class="w-full rounded-lg border border-slate-300 py-2 pl-9 pr-3 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100 sm:w-64">
                         <svg class="absolute left-3 top-2.5 h-4 w-4 text-slate-400" fill="none" stroke="currentColor"
                             viewBox="0 0 24 24">
                             <circle cx="11" cy="11" r="7"></circle>
@@ -65,7 +65,7 @@
                     </div>
 
                     <select x-model="statusFilter"
-                        class="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-100">
+                        class="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100">
                         <option value="all">All Statuses</option>
                         <option value="pending">Pending</option>
                         <option value="approved">Approved</option>
@@ -93,7 +93,7 @@
                                 {{-- Employee --}}
                                 <td class="px-5 py-4">
                                     <div class="flex items-center gap-3">
-                                        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-purple-100 text-sm font-bold text-purple-700"
+                                        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-100 text-sm font-bold text-blue-700"
                                             x-text="initials(request.name)">
                                         </div>
                                         <div>
@@ -192,7 +192,7 @@
                 <template x-if="selectedRequest">
                     <div class="space-y-4 p-6">
                         <div class="flex items-center gap-4">
-                            <div class="flex h-14 w-14 items-center justify-center rounded-full bg-purple-100 text-lg font-bold text-purple-700"
+                            <div class="flex h-14 w-14 items-center justify-center rounded-full bg-blue-100 text-lg font-bold text-blue-700"
                                 x-text="initials(selectedRequest.name)"></div>
                             <div>
                                 <h4 class="font-semibold text-slate-800" x-text="selectedRequest.name"></h4>
@@ -236,7 +236,7 @@
                                     Reject
                                 </button>
                                 <button @click="confirmAction(selectedRequest, 'approved')"
-                                    class="rounded-lg bg-purple-700 px-4 py-2 text-sm font-semibold text-white hover:bg-purple-800">
+                                    class="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800">
                                     Approve Request
                                 </button>
                             </div>
@@ -264,7 +264,7 @@
 
                 <div class="mt-6 flex justify-end gap-3">
                     <button @click="showConfirmModal = false"
-                        class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50">
+                        class="cancel-button rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50">
                         Cancel
                     </button>
 

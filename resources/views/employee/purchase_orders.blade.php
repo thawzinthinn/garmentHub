@@ -96,7 +96,7 @@
             </div>
 
             <div
-                class="inline-flex w-fit items-center gap-2 rounded-xl border border-violet-100 bg-violet-50 px-4 py-2.5 text-sm font-medium text-violet-700">
+                class="inline-flex w-fit items-center gap-2 rounded-xl border border-blue-100 bg-blue-50 px-4 py-2.5 text-sm font-medium text-blue-700">
                 <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                         d="M12 8v4l3 2m6-2a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -106,14 +106,14 @@
         </div>
 
         <!-- INFORMATION NOTICE -->
-        <div class="flex gap-3 rounded-2xl border border-violet-100 bg-violet-50 p-4">
-            <svg class="mt-0.5 h-5 w-5 shrink-0 text-violet-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <div class="flex gap-3 rounded-2xl border border-blue-100 bg-blue-50 p-4">
+            <svg class="mt-0.5 h-5 w-5 shrink-0 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                     d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
             <div>
-                <p class="text-sm font-semibold text-violet-900">Purchase Order Information</p>
-                <p class="mt-1 text-sm leading-6 text-violet-800">
+                <p class="text-sm font-semibold text-blue-900">Purchase Order Information</p>
+                <p class="mt-1 text-sm leading-6 text-blue-800">
                     You can view purchase orders belonging to your business, check supplier information,
                     review payment instructions and monitor delivery progress. Only the Business Owner
                     can create or manage purchase orders.
@@ -126,7 +126,7 @@
             <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                 <div class="flex items-center justify-between">
                     <p class="text-sm font-medium text-slate-500">Total Orders</p>
-                    <div class="rounded-xl bg-violet-50 p-2.5 text-violet-600">
+                    <div class="rounded-xl bg-blue-50 p-2.5 text-blue-600">
                         <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
@@ -205,11 +205,11 @@
                                 d="M21 21l-4.35-4.35M19 11a8 8 0 11-16 0 8 8 0 0116 0z" />
                         </svg>
                         <input type="search" x-model="search" placeholder="Search PO number or supplier..."
-                            class="w-full rounded-xl border border-slate-200 bg-white py-3 pl-10 pr-4 text-sm outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-100">
+                            class="w-full rounded-xl border border-slate-200 bg-white py-3 pl-10 pr-4 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
                     </div>
 
                     <select x-model="statusFilter"
-                        class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-100">
+                        class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
                         <option value="All">All Order Statuses</option>
                         <option value="Awaiting Confirmation">Awaiting Confirmation</option>
                         <option value="Confirmed">Confirmed</option>
@@ -242,7 +242,7 @@
                         <template x-for="order in filteredOrders" :key="order.id">
                             <tr class="transition hover:bg-slate-50">
                                 <td class="px-5 py-4">
-                                    <p class="font-bold text-violet-700" x-text="order.ref"></p>
+                                    <p class="font-bold text-blue-700" x-text="order.ref"></p>
                                     <p class="mt-1 text-xs text-slate-400" x-text="order.rfq_ref"></p>
                                 </td>
 
@@ -268,7 +268,7 @@
 
                                 <td class="px-5 py-4 text-right">
                                     <button type="button" @click="openDetails(order)"
-                                        class="inline-flex items-center gap-2 rounded-lg border border-violet-200 bg-white px-3 py-2 text-xs font-semibold text-violet-700 transition hover:bg-violet-50">
+                                        class="inline-flex items-center gap-2 rounded-lg border border-blue-200 bg-white px-3 py-2 text-xs font-semibold text-blue-700 transition hover:bg-blue-50">
                                         <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                                 d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -296,7 +296,7 @@
                                     No orders match your search or selected status.
                                 </p>
                                 <button type="button" @click="search = ''; statusFilter = 'All'"
-                                    class="mt-4 text-sm font-semibold text-violet-700 hover:text-violet-900">
+                                    class="mt-4 text-sm font-semibold text-blue-700 hover:text-blue-900">
                                     Clear filters
                                 </button>
                             </td>
@@ -518,7 +518,7 @@
                                 <template x-for="method in (selectedOrder?.accepted_payment_methods || [])"
                                     :key="method">
                                     <span
-                                        class="rounded-full bg-violet-50 px-3 py-1.5 text-xs font-semibold text-violet-700"
+                                        class="rounded-full bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700"
                                         x-text="method">
                                     </span>
                                 </template>
@@ -585,7 +585,7 @@
 
                                 <div class="sm:col-span-2" x-show="selectedOrder?.payment_method_details?.qr_file">
                                     <p class="text-xs text-slate-500">Payment QR Code</p>
-                                    <p class="mt-1 break-all text-sm font-medium text-violet-700"
+                                    <p class="mt-1 break-all text-sm font-medium text-blue-700"
                                         x-text="selectedOrder?.payment_method_details?.qr_file">
                                     </p>
 
@@ -646,7 +646,7 @@
 
                                         <div>
                                             <p class="text-xs text-slate-500">Receipt</p>
-                                            <p class="mt-1 break-all font-medium text-violet-700"
+                                            <p class="mt-1 break-all font-medium text-blue-700"
                                                 x-text="payment.receipt || 'No receipt provided'">
                                             </p>
                                         </div>
@@ -665,7 +665,7 @@
                                     </p>
 
                                     <p x-show="payment.supplier_note"
-                                        class="mt-2 rounded-lg bg-violet-50 p-3 text-sm text-violet-900"
+                                        class="mt-2 rounded-lg bg-blue-50 p-3 text-sm text-blue-900"
                                         x-text="payment.supplier_note">
                                     </p>
                                 </div>
@@ -684,7 +684,7 @@
                     <!-- SUPPLIER RESPONSE -->
                     <section x-show="selectedOrder?.supplier_response">
                         <h3 class="mb-2 text-sm font-semibold text-slate-900">Supplier Response</h3>
-                        <p class="whitespace-pre-line rounded-xl border border-violet-100 bg-violet-50 p-4 text-sm leading-6 text-violet-900"
+                        <p class="whitespace-pre-line rounded-xl border border-blue-100 bg-blue-50 p-4 text-sm leading-6 text-blue-900"
                             x-text="selectedOrder?.supplier_response">
                         </p>
                     </section>
@@ -771,7 +771,7 @@
                         'Pending': 'bg-amber-50 text-amber-700 ring-amber-200',
                         'Confirmed': 'bg-blue-50 text-blue-700 ring-blue-200',
                         'Processing': 'bg-indigo-50 text-indigo-700 ring-indigo-200',
-                        'Ready to Ship': 'bg-purple-50 text-purple-700 ring-purple-200',
+                        'Ready to Ship': 'bg-blue-50 text-blue-700 ring-blue-200',
                         'Shipped': 'bg-cyan-50 text-cyan-700 ring-cyan-200',
                         'Delivered': 'bg-green-50 text-green-700 ring-green-200',
                         'Completed': 'bg-green-50 text-green-700 ring-green-200',

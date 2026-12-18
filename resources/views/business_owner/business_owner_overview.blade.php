@@ -31,7 +31,7 @@
             'label' => 'Total Employees',
             'value' => $totalEmployees,
             'icon' => 'users',
-            'color' => 'violet',
+            'color' => 'blue',
             'link' => url('/business-owner/employees'),
             'description' => 'Registered team members',
         ],
@@ -62,7 +62,7 @@
     ];
 
     $colorClasses = [
-        'violet' => ['bg' => 'bg-violet-50', 'text' => 'text-violet-600', 'hover' => 'group-hover:bg-violet-600'],
+        'blue' => ['bg' => 'bg-blue-50', 'text' => 'text-blue-600', 'hover' => 'group-hover:bg-blue-600'],
         'blue' => ['bg' => 'bg-blue-50', 'text' => 'text-blue-600', 'hover' => 'group-hover:bg-blue-600'],
         'amber' => ['bg' => 'bg-amber-50', 'text' => 'text-amber-600', 'hover' => 'group-hover:bg-amber-500'],
         'rose' => ['bg' => 'bg-rose-50', 'text' => 'text-rose-600', 'hover' => 'group-hover:bg-rose-600'],
@@ -75,7 +75,7 @@
     ];
 
     $procurementColors = [
-        'violet' => 'bg-violet-50 text-violet-600',
+        'blue' => 'bg-blue-50 text-blue-600',
         'blue' => 'bg-blue-50 text-blue-600',
         'amber' => 'bg-amber-50 text-amber-600',
         'emerald' => 'bg-emerald-50 text-emerald-600',
@@ -86,9 +86,9 @@
 
     {{-- Welcome Header --}}
     <section
-        class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-violet-950 via-violet-900 to-indigo-900 px-6 py-8 text-white shadow-lg shadow-violet-200/40 sm:px-9">
+        class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-blue-950 via-blue-900 to-indigo-900 px-6 py-8 text-white shadow-lg shadow-blue-200/40 sm:px-9">
 
-        <div class="pointer-events-none absolute -right-12 -top-24 h-72 w-72 rounded-full bg-violet-400/10 blur-3xl">
+        <div class="pointer-events-none absolute -right-12 -top-24 h-72 w-72 rounded-full bg-blue-400/10 blur-3xl">
         </div>
         <div class="pointer-events-none absolute bottom-0 right-1/4 h-40 w-40 rounded-full bg-indigo-400/10 blur-3xl">
         </div>
@@ -97,12 +97,12 @@
 
             <div>
                 <div
-                    class="mb-3 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-medium text-violet-100">
+                    class="mb-3 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-medium text-blue-100">
                     <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
                     Business Dashboard
                 </div>
 
-                <p class="text-sm font-medium text-violet-200">
+                <p class="text-sm font-medium text-blue-200">
                     {{ now()->format('l, d F Y') }}
                 </p>
 
@@ -110,13 +110,13 @@
                     Business Overview
                 </h1>
 
-                <p class="mt-2 max-w-lg text-sm text-violet-200">
+                <p class="mt-2 max-w-lg text-sm text-blue-200">
                     Welcome back! Here's what's happening with your business today.
                 </p>
             </div>
 
             <a href="{{ url('/business-owner/reports') }}"
-                class="inline-flex items-center justify-center gap-2 self-start rounded-xl bg-white px-5 py-3 text-sm font-semibold text-violet-900 shadow-md transition duration-200 hover:-translate-y-0.5 hover:bg-violet-50 sm:self-center">
+                class="inline-flex items-center justify-center gap-2 self-start rounded-xl bg-white px-5 py-3 text-sm font-semibold text-blue-900 shadow-md transition duration-200 hover:-translate-y-0.5 hover:bg-blue-50 sm:self-center">
 
                 <x-icon name="chart-column" class="h-4 w-4" />
                 View Reports
@@ -145,7 +145,7 @@
                 @endphp
 
                 <a href="{{ $stat['link'] }}"
-                    class="group rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-violet-200 hover:shadow-lg hover:shadow-violet-100/50">
+                    class="group rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-blue-200 hover:shadow-lg hover:shadow-blue-100/50">
 
                     <div class="flex items-center justify-between">
 
@@ -156,7 +156,7 @@
                         </div>
 
                         <x-icon name="arrow-up-right"
-                            class="h-5 w-5 text-slate-300 transition group-hover:text-violet-600" />
+                            class="h-5 w-5 text-slate-300 transition group-hover:text-blue-600" />
 
                     </div>
 
@@ -198,7 +198,7 @@
                 </div>
 
                 <span
-                    class="flex items-center gap-2 rounded-lg bg-violet-50 px-3 py-2 text-xs font-semibold text-violet-700">
+                    class="flex items-center gap-2 rounded-lg bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700">
                     <x-icon name="chart-line" class="h-4 w-4" />
                     Production Analytics
                 </span>
@@ -244,7 +244,7 @@
             <div class="mt-8 border-t border-slate-100 pt-5">
 
                 <a href="{{ url('/business-owner/task-assignments') }}"
-                    class="inline-flex items-center gap-2 text-sm font-semibold text-violet-700 transition hover:gap-3 hover:text-violet-900">
+                    class="inline-flex items-center gap-2 text-sm font-semibold text-blue-700 transition hover:gap-3 hover:text-blue-900">
 
                     Manage Production
                     <x-icon name="arrow-right" class="h-4 w-4" />
@@ -271,9 +271,9 @@
 
             <div class="mt-6 space-y-3">
 
-                @foreach ([['Open RFQs', $procurementSummary['open_rfqs'] ?? 0, 'file-search', 'violet'], ['Quotations', $procurementSummary['quotations'] ?? 0, 'file-text', 'blue'], ['Pending Orders', $procurementSummary['pending_orders'] ?? 0, 'shopping-bag', 'amber'], ['Shipments In Transit', $procurementSummary['shipments_in_transit'] ?? 0, 'truck', 'emerald']] as [$label, $value, $icon, $color])
+                @foreach ([['Open RFQs', $procurementSummary['open_rfqs'] ?? 0, 'file-search', 'blue'], ['Quotations', $procurementSummary['quotations'] ?? 0, 'file-text', 'blue'], ['Pending Orders', $procurementSummary['pending_orders'] ?? 0, 'shopping-bag', 'amber'], ['Shipments In Transit', $procurementSummary['shipments_in_transit'] ?? 0, 'truck', 'emerald']] as [$label, $value, $icon, $color])
                     <div
-                        class="flex items-center justify-between rounded-xl border border-slate-100 p-3 transition hover:border-violet-200 hover:bg-violet-50/30">
+                        class="flex items-center justify-between rounded-xl border border-slate-100 p-3 transition hover:border-blue-200 hover:bg-blue-50/30">
 
                         <div class="flex items-center gap-3">
 

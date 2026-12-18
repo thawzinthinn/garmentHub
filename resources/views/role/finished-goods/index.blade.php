@@ -5,7 +5,7 @@
 @section('content')
     <div class="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
         <header>
-            <p class="text-sm font-semibold text-violet-700">Production inventory</p>
+            <p class="text-sm font-semibold text-blue-700">Production inventory</p>
             <h1 class="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Finished Goods</h1>
             <p class="mt-2 text-sm text-slate-600">Review finished stock and daily output records from your assigned production plans.</p>
         </header>
@@ -21,10 +21,10 @@
                 <p class="mt-2 text-3xl font-bold tabular-nums text-emerald-900">{{ number_format($summary['total_stock']) }} <span class="text-base font-semibold">pcs</span></p>
                 <p class="mt-1 text-xs text-emerald-800">Output dated today or earlier</p>
             </article>
-            <article class="rounded-2xl border border-violet-100 bg-violet-50 p-5 shadow-sm">
-                <p class="text-sm font-medium text-violet-800">Produced today</p>
-                <p class="mt-2 text-3xl font-bold tabular-nums text-violet-900">{{ number_format($summary['today_received']) }} <span class="text-base font-semibold">pcs</span></p>
-                <p class="mt-1 text-xs text-violet-800">From today's recorded production output</p>
+            <article class="rounded-2xl border border-blue-100 bg-blue-50 p-5 shadow-sm">
+                <p class="text-sm font-medium text-blue-800">Produced today</p>
+                <p class="mt-2 text-3xl font-bold tabular-nums text-blue-900">{{ number_format($summary['today_received']) }} <span class="text-base font-semibold">pcs</span></p>
+                <p class="mt-1 text-xs text-blue-800">From today's recorded production output</p>
             </article>
         </section>
 

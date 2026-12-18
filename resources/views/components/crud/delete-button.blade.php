@@ -45,6 +45,7 @@
         <div class="mt-7 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <x-secondary-button
                 type="button"
+                class="cancel-button"
                 x-on:click="$dispatch('close-modal', '{{ $modalName }}')"
             >
                 Cancel

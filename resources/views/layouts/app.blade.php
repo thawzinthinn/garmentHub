@@ -99,7 +99,8 @@
                             </button>
 
                             <div x-cloak x-show="notificationsOpen" x-transition.origin.top.right
-                                class="fixed right-4 top-[4.75rem] z-50 w-[min(24rem,calc(100vw-2rem))] overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-2xl shadow-slate-900/10"
+                                style="width: min(20rem, calc(100vw - 2rem)); max-width: 20rem;"
+                                class="fixed right-4 top-[4.75rem] z-50 min-w-0 overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-2xl shadow-slate-900/10"
                                 role="menu" aria-label="Recent notifications">
                                 <div class="px-5 pb-2 pt-5">
                                     <h2 class="text-base font-semibold text-slate-900">Notifications</h2>

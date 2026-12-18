@@ -6,7 +6,7 @@
     <form method="POST" action="{{ route('addresses.store') }}" class="space-y-5">
         @include('addresses._form')
         <div class="flex justify-end gap-3">
-            <a href="{{ route('addresses.index') }}" class="btn-secondary">Cancel</a>
+            <a href="{{ route('addresses.index') }}" class="btn-secondary cancel-button">Cancel</a>
             <button class="btn-primary">Save address</button>
         </div>
     </form>

@@ -1,6 +1,6 @@
 <section>
     <div class="mb-6 flex items-center gap-3">
-        <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-violet-50 text-violet-700">
+        <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-700">
             <x-icon name="user-round" class="h-5 w-5" />
         </span>
         <div>
@@ -40,7 +40,7 @@
             @if ($user instanceof \Illuminate\Contracts\Auth\MustVerifyEmail && ! $user->hasVerifiedEmail())
                 <p class="mt-2 text-sm text-slate-700">
                     {{ __('Your email address is unverified.') }}
-                    <button form="send-verification" class="ml-1 font-medium text-violet-700 hover:text-violet-900">
+                    <button form="send-verification" class="ml-1 font-medium text-blue-700 hover:text-blue-900">
                         {{ __('Send verification email') }}
                     </button>
                 </p>

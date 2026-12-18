@@ -14,12 +14,12 @@
     {{-- ========================================== --}}
 
     <section class="relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-        <div class="absolute -right-12 -top-16 h-48 w-48 rounded-full bg-violet-50"></div>
+        <div class="absolute -right-12 -top-16 h-48 w-48 rounded-full bg-blue-50"></div>
         <div class="absolute -right-4 -bottom-24 h-48 w-48 rounded-full bg-indigo-50"></div>
 
         <div class="relative flex flex-wrap items-center justify-between gap-5">
             <div>
-                <p class="text-xs font-semibold uppercase tracking-[0.18em] text-violet-600">
+                <p class="text-xs font-semibold uppercase tracking-[0.18em] text-blue-600">
                     {{ now()->format('l, F j, Y') }}
                 </p>
 
@@ -42,8 +42,8 @@
                 </div>
             </div>
 
-            <div class="relative hidden h-24 w-24 items-center justify-center rounded-2xl bg-violet-50 sm:flex">
-                <x-icon name="factory" class="h-12 w-12 text-violet-600" />
+            <div class="relative hidden h-24 w-24 items-center justify-center rounded-2xl bg-blue-50 sm:flex">
+                <x-icon name="factory" class="h-12 w-12 text-blue-600" />
             </div>
         </div>
     </section>
@@ -85,7 +85,7 @@
                     <p class="mt-1 text-2xl font-semibold text-slate-900">—</p>
 
                 <a href="{{ route('role.raw-materials.index', ['roleSlug' => request()->route('roleSlug')]) }}"
-                        class="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-violet-600 hover:text-violet-700">
+                        class="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-700">
                         {{ __('View raw materials') }}
                         <x-icon name="arrow-up-right" class="h-3.5 w-3.5" />
                     </a>
@@ -110,7 +110,7 @@
                     <p class="mt-1 text-2xl font-semibold text-slate-900">—</p>
 
                     <a href="{{ $moduleUrl('finished-goods') }}"
-                        class="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-violet-600 hover:text-violet-700">
+                        class="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-700">
                         {{ __('View finished goods') }}
                         <x-icon name="arrow-up-right" class="h-3.5 w-3.5" />
                     </a>
@@ -147,7 +147,7 @@
                     </div>
 
                     <a href="{{ route('role.employee-low-stock-alerts.index', ['roleSlug' => request()->route('roleSlug')]) }}"
-                        class="text-xs font-semibold text-violet-600 hover:text-violet-700">
+                        class="text-xs font-semibold text-blue-600 hover:text-blue-700">
                         {{ __('View all') }} →
                     </a>
                 </div>
@@ -189,7 +189,7 @@
 
             @can('view stock movements')
                 <a href="{{ $moduleUrl('stock-movements') }}"
-                    class="group flex items-center gap-3 rounded-xl border border-slate-200 p-4 transition hover:border-violet-200 hover:bg-violet-50/50">
+                    class="group flex items-center gap-3 rounded-xl border border-slate-200 p-4 transition hover:border-blue-200 hover:bg-blue-50/50">
                     <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-50">
                         <x-icon name="arrow-left-right" class="h-5 w-5 text-blue-600" />
                     </div>
@@ -207,9 +207,9 @@
 
             @can('view purchase orders')
                 <a href="{{ $moduleUrl('inventory-purchase-orders') }}"
-                    class="group flex items-center gap-3 rounded-xl border border-slate-200 p-4 transition hover:border-violet-200 hover:bg-violet-50/50">
-                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-violet-50">
-                        <x-icon name="shopping-cart" class="h-5 w-5 text-violet-600" />
+                    class="group flex items-center gap-3 rounded-xl border border-slate-200 p-4 transition hover:border-blue-200 hover:bg-blue-50/50">
+                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-50">
+                        <x-icon name="shopping-cart" class="h-5 w-5 text-blue-600" />
                     </div>
                     <div class="min-w-0 flex-1">
                         <p class="text-sm font-semibold text-slate-800">
@@ -225,7 +225,7 @@
 
             @can('view goods receiving')
                 <a href="{{ route('role.goods-receiving.index', ['roleSlug' => request()->route('roleSlug')]) }}"
-                    class="group flex items-center gap-3 rounded-xl border border-slate-200 p-4 transition hover:border-violet-200 hover:bg-violet-50/50">
+                    class="group flex items-center gap-3 rounded-xl border border-slate-200 p-4 transition hover:border-blue-200 hover:bg-blue-50/50">
                     <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-50">
                         <x-icon name="package-check" class="h-5 w-5 text-emerald-600" />
                     </div>
@@ -262,7 +262,7 @@
                 </div>
 
                 <a href="{{ $moduleUrl('daily-reports') }}"
-                    class="text-xs font-semibold text-violet-600 hover:text-violet-700">
+                    class="text-xs font-semibold text-blue-600 hover:text-blue-700">
                     {{ __('Daily Reports') }} →
                 </a>
             </div>

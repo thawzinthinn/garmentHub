@@ -64,7 +64,7 @@
                                     @unless ($wage['accepted_at'])
                                         <form method="POST" action="{{ route('role.employee-wages.accept', ['roleSlug' => request()->route('roleSlug'), 'entry' => $wage['id']]) }}">
                                             @csrf
-                                            <button type="submit" class="rounded-lg bg-violet-700 px-3 py-2 text-xs font-semibold text-white hover:bg-violet-800">{{ __('Accept') }}</button>
+                                            <button type="submit" class="rounded-lg bg-blue-700 px-3 py-2 text-xs font-semibold text-white hover:bg-blue-800">{{ __('Accept') }}</button>
                                         </form>
                                     @else
                                         <span class="text-xs text-slate-400">{{ \Illuminate\Support\Carbon::parse($wage['accepted_at'])->format('d M Y') }}</span>

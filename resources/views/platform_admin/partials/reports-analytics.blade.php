@@ -6,7 +6,7 @@
     $periodTotal = (int) data_get($platformData, 'period_total', 0);
     $rangeLabel = \Illuminate\Support\Carbon::parse($reportFilters['from'])->format('M j, Y') . ' – ' . \Illuminate\Support\Carbon::parse($reportFilters['to'])->format('M j, Y');
     $activitySeries = [
-        ['key' => 'businesses', 'label' => 'Businesses', 'color' => 'bg-violet-500'],
+        ['key' => 'businesses', 'label' => 'Businesses', 'color' => 'bg-blue-500'],
         ['key' => 'suppliers', 'label' => 'Suppliers', 'color' => 'bg-blue-500'],
         ['key' => 'listings', 'label' => 'Listings', 'color' => 'bg-emerald-500'],
     ];
@@ -19,7 +19,7 @@
             <div class="grid flex-1 gap-3 sm:grid-cols-2 xl:max-w-3xl xl:grid-cols-4">
                 <label class="block">
                     <span class="mb-1.5 block text-xs font-semibold text-slate-600">Reporting period</span>
-                    <select id="report-period" name="period" class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 focus:border-violet-400 focus:ring-2 focus:ring-violet-100">
+                    <select id="report-period" name="period" class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 focus:border-blue-400 focus:ring-2 focus:ring-blue-100">
                         @foreach (['30d' => 'Last 30 days', '90d' => 'Last 90 days', '6m' => 'Last 6 months', '12m' => 'Last 12 months', 'custom' => 'Custom range'] as $value => $label)
                             <option value="{{ $value }}" @selected($reportFilters['period'] === $value)>{{ $label }}</option>
                         @endforeach
@@ -27,19 +27,19 @@
                 </label>
                 <label id="report-from-wrap" class="{{ $reportFilters['period'] === 'custom' ? '' : 'hidden' }}">
                     <span class="mb-1.5 block text-xs font-semibold text-slate-600">From</span>
-                    <input type="date" name="from" value="{{ $reportFilters['from'] }}" max="{{ now()->toDateString() }}" class="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-700 focus:border-violet-400 focus:ring-2 focus:ring-violet-100">
+                    <input type="date" name="from" value="{{ $reportFilters['from'] }}" max="{{ now()->toDateString() }}" class="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-700 focus:border-blue-400 focus:ring-2 focus:ring-blue-100">
                 </label>
                 <label id="report-to-wrap" class="{{ $reportFilters['period'] === 'custom' ? '' : 'hidden' }}">
                     <span class="mb-1.5 block text-xs font-semibold text-slate-600">To</span>
-                    <input type="date" name="to" value="{{ $reportFilters['to'] }}" max="{{ now()->toDateString() }}" class="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-700 focus:border-violet-400 focus:ring-2 focus:ring-violet-100">
+                    <input type="date" name="to" value="{{ $reportFilters['to'] }}" max="{{ now()->toDateString() }}" class="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-700 focus:border-blue-400 focus:ring-2 focus:ring-blue-100">
                 </label>
                 <div class="flex items-end gap-2">
-                    <button type="submit" class="rounded-lg bg-violet-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-violet-800">Apply</button>
+                    <button type="submit" class="rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-800">Apply</button>
                     <a href="{{ route('role.dashboard', ['roleSlug' => $roleSlug]) }}#platform-reports" class="rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50">Reset</a>
                 </div>
             </div>
             <a href="{{ route('role.reports-activity-logs.export', ['roleSlug' => $roleSlug] + request()->query()) }}"
-                class="inline-flex w-fit items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-violet-200 hover:text-violet-700">
+                class="inline-flex w-fit items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-blue-200 hover:text-blue-700">
                 <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v3h16v-3" /></svg>
                 Export CSV
             </a>
@@ -55,7 +55,7 @@
             @php
                 $reportIcons = ['layers', 'users', 'layers'];
                 $reportTones = [
-                    'bg-violet-50 text-violet-700 ring-violet-100',
+                    'bg-blue-50 text-blue-700 ring-blue-100',
                     'bg-blue-50 text-blue-700 ring-blue-100',
                     'bg-emerald-50 text-emerald-700 ring-emerald-100',
                 ];
@@ -164,7 +164,7 @@
                         @foreach ($activitySeries as $series)
                             <td class="px-4 py-3.5 text-right text-sm font-bold tabular-nums text-slate-800">{{ number_format((int) $reportMetrics[$loop->index]['in_period']) }}</td>
                         @endforeach
-                        <td class="px-4 py-3.5 text-right text-sm font-bold tabular-nums text-violet-700">{{ number_format($periodTotal) }}</td>
+                        <td class="px-4 py-3.5 text-right text-sm font-bold tabular-nums text-blue-700">{{ number_format($periodTotal) }}</td>
                     </tr>
                 </tbody>
             </table>

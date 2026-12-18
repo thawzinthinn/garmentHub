@@ -9,8 +9,8 @@
                 <h1 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">{{ __('Materials') }}</h1>
                 <form action="{{ route('materials.public') }}" method="GET" class="flex w-full max-w-md gap-2 rounded-xl border border-slate-200 bg-white p-2 shadow-sm sm:w-auto">
                     <label for="material-search" class="sr-only">{{ __('Search material listings') }}</label>
-                    <input id="material-search" name="q" type="search" value="{{ request('q') }}" placeholder="{{ __('Search materials or suppliers') }}" class="min-w-0 flex-1 rounded-lg border-0 px-3 py-2 text-sm text-slate-800 outline-none ring-0 placeholder:text-slate-400 focus:ring-2 focus:ring-violet-100">
-                    <button type="submit" class="rounded-lg bg-violet-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-violet-800">{{ __('Search') }}</button>
+                    <input id="material-search" name="q" type="search" value="{{ request('q') }}" placeholder="{{ __('Search materials or suppliers') }}" class="min-w-0 flex-1 rounded-lg border-0 px-3 py-2 text-sm text-slate-800 outline-none ring-0 placeholder:text-slate-400 focus:ring-2 focus:ring-blue-100">
+                    <button type="submit" class="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-800">{{ __('Search') }}</button>
                 </form>
             </header>
 
@@ -26,16 +26,16 @@
                             ? (str_starts_with($materialImage, 'http') ? $materialImage : \Illuminate\Support\Facades\Storage::disk('public')->url($materialImage))
                             : null;
                     @endphp
-                    <article class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:border-violet-200 hover:shadow-lg">
-                        <div class="flex h-48 items-center justify-center overflow-hidden bg-violet-50">
+                    <article class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-lg">
+                        <div class="flex h-48 items-center justify-center overflow-hidden bg-blue-50">
                             @if ($materialImage)
                                 <img src="{{ $materialImage }}" alt="{{ $listing->material?->material_name }}" class="h-full w-full object-cover" loading="lazy">
                             @else
-                                <span class="text-5xl text-violet-300" aria-hidden="true">&#10022;</span>
+                                <span class="text-5xl text-blue-300" aria-hidden="true">&#10022;</span>
                             @endif
                         </div>
                         <div class="p-5">
-                            <p class="text-xs font-semibold uppercase tracking-wide text-violet-700">{{ $listing->material?->category?->category_name ?? __('Material') }}</p>
+                            <p class="text-xs font-semibold uppercase tracking-wide text-blue-700">{{ $listing->material?->category?->category_name ?? __('Material') }}</p>
                             <h2 class="mt-1 text-lg font-bold text-slate-900">{{ $listing->material?->material_name ?? __('Material listing') }}</h2>
                             <p class="mt-1 text-sm text-slate-500">{{ __('Supplier') }}: {{ $listing->supplierProfile?->supplier_name ?? '—' }}</p>
                             @if ($listing->description)

@@ -45,7 +45,7 @@
             </div>
 
             <button type="button" @click="cartOpen = true"
-                class="inline-flex items-center gap-2 rounded-xl border border-purple-200 bg-white px-4 py-3 text-sm font-semibold text-purple-800 shadow-sm transition hover:bg-purple-50">
+                class="inline-flex items-center gap-2 rounded-xl border border-blue-200 bg-white px-4 py-3 text-sm font-semibold text-blue-800 shadow-sm transition hover:bg-blue-50">
                 <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
                         d="M3 3h2l2.2 11.2a2 2 0 002 1.6h8.9a2 2 0 002-1.6L22 7H6" />
@@ -53,61 +53,10 @@
                     <circle cx="18" cy="20" r="1" />
                 </svg>
                 RFQ Cart
-                <span class="rounded-full bg-purple-100 px-2.5 py-1 text-xs font-bold text-purple-800"
+                <span class="rounded-full bg-blue-100 px-2.5 py-1 text-xs font-bold text-blue-800"
                     x-text="cart.length"></span>
             </button>
         </div>
-
-        <!-- HERO / SEARCH -->
-        <section class="mb-7 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-            <div class="grid items-center gap-6 p-6 sm:p-8 lg:grid-cols-[1.3fr_.7fr]">
-                <div>
-                    <span
-                        class="inline-flex items-center rounded-full bg-purple-50 px-3 py-1 text-xs font-semibold text-purple-700">
-                        Garment Materials Marketplace
-                    </span>
-
-                    <h2 class="mt-4 max-w-xl text-2xl font-bold leading-tight text-slate-900 sm:text-3xl">
-                        Find the right materials for your production.
-                    </h2>
-
-                    <p class="mt-3 max-w-xl text-sm leading-6 text-slate-500">
-                        Explore supplier profiles, compare material listings and prepare quotation requests for your
-                        business.
-                    </p>
-
-                    <div
-                        class="mt-6 flex max-w-2xl items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 p-2 focus-within:border-purple-400 focus-within:ring-2 focus-within:ring-purple-100">
-                        <svg class="ml-2 h-5 w-5 shrink-0 text-slate-400" fill="none" stroke="currentColor"
-                            viewBox="0 0 24 24">
-                            <circle cx="11" cy="11" r="7" stroke-width="2" />
-                            <path stroke-width="2" stroke-linecap="round" d="m16 16 4 4" />
-                        </svg>
-
-                        <input x-model.debounce.200ms="search" @input="currentPage = 1" @keydown.enter="currentPage = 1"
-                            type="search" aria-label="Search materials and suppliers"
-                            placeholder="Search materials, categories or suppliers..."
-                            class="min-w-0 flex-1 border-0 bg-transparent px-2 py-2.5 text-sm text-slate-800 outline-none placeholder:text-slate-400 focus:ring-0">
-
-                        <button type="button" @click="currentPage = 1"
-                            class="rounded-lg bg-purple-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-purple-800">
-                            Search
-                        </button>
-                    </div>
-                </div>
-
-                <div class="hidden justify-center lg:flex">
-                    <div class="flex h-44 w-44 items-center justify-center rounded-full bg-purple-50">
-                        <div class="flex h-32 w-32 items-center justify-center rounded-full bg-purple-100">
-                            <svg class="h-16 w-16 text-purple-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"
-                                    d="M4 7l8-4 8 4v10l-8 4-8-4V7zM4 7l8 4 8-4M12 11v10M8 5l8 4" />
-                            </svg>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
 
         <!-- SUMMARY CARDS -->
         <section class="mb-8 grid grid-cols-2 gap-3 xl:grid-cols-4">
@@ -137,23 +86,23 @@
             <div class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
                 <template x-for="supplier in suppliers" :key="supplier.id">
                     <article
-                        class="marketplace-card group flex h-full flex-col overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:border-violet-200 hover:shadow-xl hover:shadow-violet-950/[0.08]">
+                        class="marketplace-card group flex h-full flex-col overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:border-blue-200 hover:shadow-xl hover:shadow-blue-950/[0.08]">
 
-                        <div class="relative isolate overflow-hidden bg-gradient-to-br from-violet-50 via-white to-indigo-50 px-6 py-6">
-                            <div class="pointer-events-none absolute -right-10 -top-14 -z-10 h-40 w-40 rounded-full bg-violet-200/40 blur-3xl"></div>
+                        <div class="relative isolate overflow-hidden bg-gradient-to-br from-blue-50 via-white to-indigo-50 px-6 py-6">
+                            <div class="pointer-events-none absolute -right-10 -top-14 -z-10 h-40 w-40 rounded-full bg-blue-200/40 blur-3xl"></div>
                             <div class="pointer-events-none absolute -bottom-16 left-1/3 -z-10 h-32 w-32 rounded-full bg-indigo-200/30 blur-3xl"></div>
                             <div class="flex items-center gap-4">
                                 <div
-                                    class="flex h-[4.5rem] w-[4.5rem] shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-white bg-white text-lg font-bold text-violet-700 shadow-md shadow-violet-900/10 ring-1 ring-violet-100">
+                                    class="flex h-[4.5rem] w-[4.5rem] shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-white bg-white text-lg font-bold text-blue-700 shadow-md shadow-blue-900/10 ring-1 ring-blue-100">
                                     <template x-if="supplier.image">
                                         <img :src="supplier.image" :alt="supplier.name" class="h-full w-full object-cover">
                                     </template>
                                     <template x-if="!supplier.image">
-                                        <span class="bg-gradient-to-br from-violet-50 to-indigo-100 px-2 py-5" x-text="supplier.initials"></span>
+                                        <span class="bg-gradient-to-br from-blue-50 to-indigo-100 px-2 py-5" x-text="supplier.initials"></span>
                                     </template>
                                 </div>
                                 <div class="min-w-0 flex-1">
-                                    <span class="inline-flex items-center gap-1.5 rounded-full border border-violet-100 bg-white/80 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-violet-700">
+                                    <span class="inline-flex items-center gap-1.5 rounded-full border border-blue-100 bg-white/80 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-blue-700">
                                         <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
                                         Supplier
                                     </span>
@@ -178,7 +127,7 @@
 
                             <div class="mt-5 border-t border-slate-100 pt-4">
                                 <p class="mb-3 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400">
-                                    <svg class="h-4 w-4 text-violet-500" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                    <svg class="h-4 w-4 text-blue-500" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                                         <path d="M3 4a1 1 0 0 1 1-1h5v5H3V4Zm8-1h5a1 1 0 0 1 1 1v5h-6V3ZM3 10h6v7H4a1 1 0 0 1-1-1v-6Zm8 0h6v6a1 1 0 0 1-1 1h-5v-7Z" />
                                     </svg>
                                     Materials offered
@@ -188,7 +137,7 @@
                                     <template x-if="supplier.categories">
                                         <template x-for="category in supplier.categories.split(',')" :key="category">
                                             <span
-                                                class="rounded-full border border-violet-100 bg-violet-50/80 px-3 py-1.5 text-xs font-semibold text-violet-700 transition group-hover:border-violet-200"
+                                                class="rounded-full border border-blue-100 bg-blue-50/80 px-3 py-1.5 text-xs font-semibold text-blue-700 transition group-hover:border-blue-200"
                                                 x-text="category.trim()"></span>
                                         </template>
                                     </template>
@@ -201,9 +150,9 @@
 
                             <div class="mt-auto border-t border-slate-100 pt-5">
                                 <button type="button" @click="viewSupplier(supplier)"
-                                    class="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-700 to-indigo-600 px-4 py-3.5 text-sm font-semibold text-white shadow-sm shadow-violet-900/15 transition hover:from-violet-800 hover:to-indigo-700 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:ring-offset-2">
+                                    class="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-700 to-indigo-600 px-4 py-3.5 text-sm font-semibold text-white shadow-sm shadow-blue-900/15 transition hover:from-blue-800 hover:to-indigo-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
                                     View supplier profile
-                                    <span class="transition-transform group-hover:translate-x-1" aria-hidden="true">→</span>
+                                    <span class="transition-transform group-hover:translate-x-1" aria-hidden="true">&rarr;</span>
                                 </button>
                             </div>
                         </div>
@@ -215,42 +164,6 @@
                 class="rounded-xl border border-dashed border-slate-300 bg-white py-12 text-center">
                 <p class="text-sm font-semibold text-slate-700">No suppliers available yet</p>
                 <p class="mt-1 text-xs text-slate-400">Supplier profiles will appear here when listings are available.</p>
-            </div>
-        </section>
-
-        <!-- BROWSE CATEGORIES -->
-        <section class="mb-9">
-            <div class="mb-4 flex items-center justify-between">
-                <div>
-                    <h2 class="text-xl font-bold text-slate-900">Browse Categories</h2>
-                    <p class="mt-1 text-sm text-slate-500">Find materials by category.</p>
-                </div>
-
-                <button type="button" @click="selectedCategory = 'All Categories'; currentPage = 1"
-                    class="text-xs font-semibold text-purple-700 hover:text-purple-900 hover:underline">
-                    View all categories →
-                </button>
-            </div>
-
-            <div class="marketplace-scrollbar flex gap-3 overflow-x-auto pb-3">
-                <template x-for="category in categories" :key="category.name">
-                    <button type="button" @click="selectedCategory = category.name; currentPage = 1"
-                        :aria-pressed="selectedCategory === category.name"
-                        :class="selectedCategory === category.name ?
-                            'border-purple-500 bg-purple-50 ring-1 ring-purple-200' :
-                            'border-slate-200 bg-white hover:border-purple-300'"
-                        class="flex min-w-[180px] flex-1 items-center gap-3 rounded-xl border p-4 text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-500">
-
-                        <span
-                            class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-xl text-purple-700"
-                            x-text="category.icon"></span>
-
-                        <span>
-                            <span class="block text-sm font-bold text-slate-800" x-text="category.name"></span>
-                            <span class="mt-1 block text-xs text-slate-400" x-text="category.count + ' items'"></span>
-                        </span>
-                    </button>
-                </template>
             </div>
         </section>
 
@@ -268,14 +181,14 @@
                 <div class="flex flex-wrap items-center gap-2">
 
                     <select x-model="selectedCategory" @change="currentPage = 1" aria-label="Filter by category"
-                        class="min-w-[150px] rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-xs text-slate-600 outline-none focus:border-purple-500">
+                        class="min-w-[150px] rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-xs text-slate-600 outline-none focus:border-blue-500">
                         <template x-for="category in categories" :key="category.name">
                             <option :value="category.name" x-text="category.name"></option>
                         </template>
                     </select>
 
                     <select x-model="selectedSupplier" @change="currentPage = 1" aria-label="Filter by supplier"
-                        class="min-w-[150px] rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-xs text-slate-600 outline-none focus:border-purple-500">
+                        class="min-w-[150px] rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-xs text-slate-600 outline-none focus:border-blue-500">
                         <option value="All Suppliers">All Suppliers</option>
                         <template x-for="supplier in suppliers" :key="supplier.id">
                             <option :value="supplier.name" x-text="supplier.name"></option>
@@ -283,23 +196,23 @@
                     </select>
 
                     <select x-model="sortOrder" @change="currentPage = 1" aria-label="Sort materials"
-                        class="min-w-[150px] rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-xs text-slate-600 outline-none focus:border-purple-500">
+                        class="min-w-[150px] rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-xs text-slate-600 outline-none focus:border-blue-500">
                         <option value="low">Price: Low to High</option>
                         <option value="high">Price: High to Low</option>
                         <option value="name">Name: A to Z</option>
                     </select>
 
                     <button type="button" @click="filtersOpen = !filtersOpen" :aria-expanded="filtersOpen"
-                        class="rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-purple-50 hover:text-purple-800">
+                        class="rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-blue-50 hover:text-blue-800">
                         More Filters
-                        <span class="ml-1" x-text="filtersOpen ? '−' : '+'"></span>
+                        <span class="ml-1" x-text="filtersOpen ? '-' : '+'"></span>
                     </button>
 
                     <span class="ml-auto text-xs text-slate-400"
                         x-text="'Showing ' + filteredMaterials.length + ' of ' + materials.length + ' materials'"></span>
 
                     <button type="button" x-show="hasActiveFilters" @click="resetFilters()"
-                        class="text-xs font-semibold text-purple-700 hover:underline">
+                        class="clear-filters-button bg-white text-xs font-semibold text-blue-700 hover:bg-white hover:underline">
                         Clear all
                     </button>
                 </div>
@@ -307,13 +220,13 @@
                 <div x-show="filtersOpen" x-transition class="mt-4 flex flex-wrap gap-5 border-t border-slate-100 pt-4">
                     <label class="flex items-center gap-2 text-xs text-slate-600">
                         <input type="checkbox" x-model="verifiedOnly" @change="currentPage = 1"
-                            class="rounded border-slate-300 text-purple-700 focus:ring-purple-500">
+                            class="rounded border-slate-300 text-blue-700 focus:ring-blue-500">
                         Verified suppliers only
                     </label>
 
                     <label class="flex items-center gap-2 text-xs text-slate-600">
                         <input type="checkbox" x-model="availableOnly" @change="currentPage = 1"
-                            class="rounded border-slate-300 text-purple-700 focus:ring-purple-500">
+                            class="rounded border-slate-300 text-blue-700 focus:ring-blue-500">
                         In-stock materials only
                     </label>
                 </div>
@@ -322,48 +235,52 @@
             <!-- MATERIAL CARDS -->
             <div class="grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-2 xl:grid-cols-3">
                 <template x-for="(material, index) in paginatedMaterials" :key="material.id">
-                    <article class="group flex h-full flex-col">
+                    <article class="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:border-blue-200 hover:shadow-lg">
                         <button type="button" @click="viewDetails(material)"
-                            class="relative block aspect-[4/4.5] w-full overflow-hidden bg-violet-50 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2"
+                            class="relative block aspect-[4/3] w-full overflow-hidden bg-blue-50 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
                             :aria-label="'View details for ' + material.name">
                             <template x-if="material.image">
                                 <img :src="material.image" :alt="material.name"
-                                    class="h-full w-full object-cover transition duration-500 group-hover:scale-105">
+                                    class="h-full w-full object-cover transition duration-700 group-hover:scale-105">
                             </template>
                             <template x-if="!material.image">
-                                <div class="flex h-full w-full items-center justify-center bg-gradient-to-br from-violet-50 to-indigo-100 text-6xl text-violet-300"
+                                <div class="flex h-full w-full items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 text-6xl text-blue-300"
                                     aria-hidden="true" x-text="material.icon"></div>
                             </template>
-                            <span class="absolute bottom-3 right-3 flex h-9 w-9 items-center justify-center bg-white text-sm font-semibold text-violet-900 shadow-sm"
+                            <span class="absolute bottom-3 right-3 flex h-9 w-9 items-center justify-center bg-white font-serif text-sm text-slate-900 shadow-sm"
                                 x-text="String((currentPage - 1) * perPage + index + 1).padStart(2, '0')"></span>
-                            <span class="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1 text-[11px] font-semibold text-violet-800 shadow-sm"
+                            <span class="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1 text-[11px] font-semibold text-slate-700 shadow-sm"
                                 x-text="material.category"></span>
                         </button>
 
-                        <div class="flex flex-1 flex-col pt-4">
+                        <div class="flex flex-1 flex-col p-5">
                             <div class="flex items-start justify-between gap-3">
                                 <button type="button" @click="viewDetails(material)"
-                                    class="min-w-0 text-left font-serif text-2xl leading-tight text-slate-900 transition hover:text-violet-800"
+                                    class="material-name-button min-w-0 bg-transparent text-left font-serif text-xl font-normal leading-tight text-slate-900 transition hover:bg-transparent hover:text-blue-800"
                                     x-text="material.name"></button>
                                 <span x-show="material.verified"
                                     class="mt-1 shrink-0 rounded-full bg-emerald-50 px-2 py-1 text-[10px] font-semibold text-emerald-700">Verified</span>
                             </div>
 
-                            <p class="mt-2 text-xs leading-5 text-slate-500">
-                                <span x-text="material.supplier"></span>
-                                <span aria-hidden="true"> · </span>
-                                <template x-if="material.price !== null">
-                                    <span>
-                                        <span x-text="'MMK ' + Number(material.price).toLocaleString()"></span>
-                                        <span x-text="' / ' + material.unit"></span>
-                                    </span>
-                                </template>
-                                <template x-if="material.price === null">
-                                    <span>Price on request</span>
-                                </template>
-                            </p>
+                            <p class="mt-2 text-sm text-slate-500">Supplier: <span x-text="material.supplier"></span></p>
 
-                            <div class="mt-3 flex flex-wrap gap-1.5" x-show="material.colors.length">
+                            <div class="mt-4 grid grid-cols-2 gap-3 border-t border-slate-100 pt-4">
+                                <div class="min-w-0">
+                                    <p class="text-xs text-slate-400">Unit price</p>
+                                    <p class="mt-1 text-sm font-semibold text-slate-900">
+                                        <template x-if="material.price !== null">
+                                            <span><span x-text="'MMK ' + Number(material.price).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })"></span><span class="font-normal text-slate-500" x-text="' / ' + material.unit"></span></span>
+                                        </template>
+                                        <template x-if="material.price === null"><span>Price on request</span></template>
+                                    </p>
+                                </div>
+                                <div class="min-w-0 text-right">
+                                    <p class="text-xs text-slate-400">Minimum order</p>
+                                    <p class="mt-1 text-sm font-semibold text-slate-700" x-text="material.minimum"></p>
+                                </div>
+                            </div>
+
+                            <div class="mt-4 flex min-h-7 flex-wrap gap-1.5" x-show="material.colors.length">
                                 <template x-for="color in material.colors" :key="color.id">
                                     <span class="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2 py-1 text-[11px] text-slate-600">
                                         <span class="h-3 w-3 rounded-full border border-slate-300" :style="'background-color: ' + color.code"></span>
@@ -372,19 +289,18 @@
                                 </template>
                             </div>
 
-                            <p class="mt-2 text-xs text-slate-500" x-text="'Minimum order: ' + material.minimum"></p>
 
                             <div class="mt-auto grid grid-cols-2 gap-2 pt-4">
                                 <button type="button" @click="addToCart(material)"
                                     :disabled="cart.some(item => item.id === material.id)"
                                     :class="cart.some(item => item.id === material.id) ?
                                         'bg-emerald-700 cursor-default' :
-                                        'bg-violet-800 hover:bg-violet-900'"
+                                        'bg-blue-800 hover:bg-blue-900'"
                                     class="rounded-xl px-3 py-2.5 text-xs font-semibold text-white transition disabled:opacity-90">
-                                    <span x-text="cart.some(item => item.id === material.id) ? '✓ In RFQ Cart' : '+ Add to RFQ Cart'"></span>
+                                    <span x-text="cart.some(item => item.id === material.id) ? 'In RFQ Cart' : '+ Add to RFQ Cart'"></span>
                                 </button>
                                 <button type="button" @click="viewDetails(material)"
-                                    class="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-semibold text-slate-700 transition hover:border-violet-300 hover:bg-violet-50 hover:text-violet-800">
+                                    class="material-details-button rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-semibold text-slate-700 transition hover:border-blue-700 hover:bg-blue-700 hover:text-white">
                                     View Details
                                 </button>
                             </div>
@@ -396,11 +312,11 @@
             <!-- EMPTY STATE -->
             <div x-show="filteredMaterials.length === 0"
                 class="rounded-xl border border-dashed border-slate-300 bg-white py-14 text-center">
-                <div class="text-3xl text-slate-300">⌕</div>
+                <div class="text-3xl text-slate-300">—</div>
                 <p class="mt-3 text-sm font-semibold text-slate-700">No materials found</p>
                 <p class="mt-1 text-xs text-slate-400">Try changing your search or filters.</p>
                 <button type="button" @click="resetFilters()"
-                    class="mt-4 text-xs font-semibold text-purple-700 hover:underline">
+                    class="mt-4 text-xs font-semibold text-blue-700 hover:underline">
                     Reset filters
                 </button>
             </div>
@@ -414,22 +330,22 @@
                 <div class="flex items-center gap-1">
                     <button type="button" @click="currentPage = Math.max(1, currentPage - 1)"
                         :disabled="currentPage === 1"
-                        class="rounded-lg px-3 py-2 text-sm text-purple-700 hover:bg-purple-50 disabled:opacity-30">
-                        ‹
+                        class="rounded-lg px-3 py-2 text-sm text-blue-700 hover:bg-blue-50 disabled:opacity-30">
+                        &lsaquo;
                     </button>
 
                     <template x-for="page in totalPages" :key="page">
                         <button type="button" @click="currentPage = page"
                             :class="currentPage === page ?
-                                'bg-purple-700 text-white' :
-                                'text-slate-500 hover:bg-purple-50 hover:text-purple-700'"
+                                'bg-blue-700 text-white' :
+                                'text-slate-500 hover:bg-blue-50 hover:text-blue-700'"
                             class="min-w-8 rounded-lg px-2 py-2 text-xs font-semibold" x-text="page"></button>
                     </template>
 
                     <button type="button" @click="currentPage = Math.min(totalPages, currentPage + 1)"
                         :disabled="currentPage === totalPages"
-                        class="rounded-lg px-3 py-2 text-sm text-purple-700 hover:bg-purple-50 disabled:opacity-30">
-                        ›
+                        class="rounded-lg px-3 py-2 text-sm text-blue-700 hover:bg-blue-50 disabled:opacity-30">
+                        &rsaquo;
                     </button>
                 </div>
             </div>
@@ -445,7 +361,7 @@
 
                 <div class="flex items-start justify-between border-b border-slate-100 p-6">
                     <div>
-                        <p class="text-xs font-semibold uppercase tracking-widest text-purple-700">
+                        <p class="text-xs font-semibold uppercase tracking-widest text-blue-700">
                             Supplier Marketplace
                         </p>
                         <h2 class="mt-1 text-xl font-bold text-slate-900">
@@ -457,7 +373,7 @@
                     </div>
 
                     <button type="button" @click="supplierProfileOpen = false"
-                        class="flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-xl text-slate-500 transition hover:bg-slate-200"
+                        class="neutral-action flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-xl text-slate-500 transition hover:bg-slate-200"
                         aria-label="Close supplier profile">
                         &times;
                     </button>
@@ -466,7 +382,7 @@
                 <div class="p-6">
                     <div class="flex flex-wrap items-center gap-4">
                         <div
-                            class="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full border border-slate-200 bg-slate-50 text-2xl font-bold text-purple-700">
+                            class="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full border border-slate-200 bg-slate-50 text-2xl font-bold text-blue-700">
                             <template x-if="selectedSupplierProfile?.image">
                                 <img :src="selectedSupplierProfile.image" :alt="selectedSupplierProfile.name"
                                     class="h-full w-full object-cover">
@@ -515,7 +431,7 @@
                                     <template x-for="category in selectedSupplierProfile.categories.split(',')"
                                         :key="category">
                                         <span
-                                            class="rounded-full bg-purple-50 px-3 py-1.5 text-xs font-medium text-purple-700"
+                                            class="rounded-full bg-blue-50 px-3 py-1.5 text-xs font-medium text-blue-700"
                                             x-text="category.trim()"></span>
                                     </template>
                                 </template>
@@ -532,8 +448,8 @@
                                 x-text="selectedSupplierProfile?.minimum || 'Contact supplier for details.'"></p>
                         </div>
 
-                        <div class="rounded-xl bg-purple-50 p-4">
-                            <p class="text-sm leading-6 text-purple-800">
+                        <div class="rounded-xl bg-blue-50 p-4">
+                            <p class="text-sm leading-6 text-blue-800">
                                 Explore this supplier's available materials in the marketplace.
                                 Review material details and minimum order quantities before preparing a Request for
                                 Quotation (RFQ).
@@ -557,12 +473,12 @@
             <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
                 <div class="flex items-start justify-between">
                     <div>
-                        <p class="text-xs font-semibold uppercase tracking-wide text-purple-700">Material Details</p>
+                        <p class="text-xs font-semibold uppercase tracking-wide text-blue-700">Material Details</p>
                         <h3 id="material-details-title" class="mt-1 text-lg font-bold text-slate-900"
                             x-text="selectedMaterial?.name"></h3>
                     </div>
                     <button type="button" @click="detailsOpen = false"
-                        class="text-xl text-slate-400 hover:text-slate-700" aria-label="Close material details">×</button>
+                        class="neutral-action text-xl text-slate-400 hover:text-slate-700" aria-label="Close material details">&times;</button>
                 </div>
 
                 <div class="mt-5 rounded-xl bg-slate-50 p-4">
@@ -577,7 +493,7 @@
                         </div>
                         <div>
                             <p class="text-slate-400">Price</p>
-                            <p class="mt-1 font-semibold text-purple-800"
+                            <p class="mt-1 font-semibold text-blue-800"
                                 x-text="selectedMaterial && selectedMaterial.price !== null
                                 ? Number(selectedMaterial.price).toLocaleString() + ' MMK / ' + selectedMaterial.unit
                                 : 'Price on request'">
@@ -601,7 +517,7 @@
 
                 <button type="button" @click="addToCart(selectedMaterial); detailsOpen = false"
                     :disabled="!selectedMaterial || cart.some(item => item.id === selectedMaterial.id)"
-                    class="mt-5 w-full rounded-xl bg-purple-700 py-3 text-sm font-semibold text-white transition hover:bg-purple-800 disabled:opacity-50">
+                    class="mt-5 w-full rounded-xl bg-blue-700 py-3 text-sm font-semibold text-white transition hover:bg-blue-800 disabled:opacity-50">
                     <span
                         x-text="cart.some(item => item.id === selectedMaterial?.id)
                     ? 'Already in RFQ Cart'
@@ -622,8 +538,8 @@
                         <h3 id="rfq-cart-title" class="text-lg font-bold text-slate-900">RFQ Cart</h3>
                         <p class="text-xs text-slate-500" x-text="cart.length + ' selected materials'"></p>
                     </div>
-                    <button type="button" @click="cartOpen = false" class="text-xl text-slate-400 hover:text-slate-700"
-                        aria-label="Close RFQ cart">×</button>
+                    <button type="button" @click="cartOpen = false" class="neutral-action text-xl text-slate-400 hover:text-slate-700"
+                        aria-label="Close RFQ cart">&times;</button>
                 </div>
 
                 <!-- GUEST LOGIN PROMPT -->
@@ -635,7 +551,7 @@
                         aria-modal="true" aria-labelledby="rfq-auth-title">
 
                         <div
-                            class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-purple-50 text-purple-700">
+                            class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-blue-50 text-blue-700">
                             <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
                                     d="M16 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2m16 0v-2a4 4 0 00-3-3.87M14 3.13a4 4 0 010 7.75M14 7a4 4 0 11-8 0 4 4 0 018 0z" />
@@ -657,11 +573,11 @@
 
                         <div class="mt-5 grid gap-2">
                             <a :href="loginUrl" @click.prevent="continueToAuth(loginUrl)"
-                                class="rounded-xl bg-purple-700 px-4 py-3 text-sm font-semibold text-white hover:bg-purple-800">
+                                class="rounded-xl bg-blue-700 px-4 py-3 text-sm font-semibold text-white hover:bg-blue-800">
                                 Sign in
                             </a>
                             <a :href="registerUrl" @click.prevent="continueToAuth(registerUrl)"
-                                class="rounded-xl border border-purple-200 px-4 py-3 text-sm font-semibold text-purple-800 hover:bg-purple-50">
+                                class="rounded-xl border border-blue-200 px-4 py-3 text-sm font-semibold text-blue-800 hover:bg-blue-50">
                                 Create an account
                             </a>
                         </div>
@@ -684,21 +600,21 @@
                             <div class="min-w-0">
                                 <p class="truncate text-sm font-bold text-slate-900" x-text="item.name"></p>
                                 <p class="mt-1 text-xs text-slate-500" x-text="item.supplier"></p>
-                                <p class="mt-1 text-xs font-semibold text-purple-800"
+                                <p class="mt-1 text-xs font-semibold text-blue-800"
                                     x-text="item.price !== null
                                     ? Number(item.price).toLocaleString() + ' MMK / ' + item.unit
                                     : 'Price on request'">
                                 </p>
                             </div>
                             <button type="button" @click="removeFromCart(item.id)"
-                                class="shrink-0 text-xs font-semibold text-red-600 hover:underline">
+                                class="neutral-action shrink-0 text-xs font-semibold text-red-600 hover:underline">
                                 Remove
                             </button>
                         </div>
                     </template>
 
                     <div x-show="cart.length === 0" class="py-16 text-center">
-                        <div class="text-4xl">🛒</div>
+                        <div class="text-4xl">RFQ</div>
                         <p class="mt-3 text-sm font-semibold text-slate-800">Your RFQ Cart is empty</p>
                         <p class="mt-1 text-xs text-slate-500">Add materials to prepare a quotation request.</p>
                     </div>
@@ -706,7 +622,7 @@
 
                 <div class="border-t border-slate-200 p-5">
                     <button type="button" :disabled="cart.length === 0" @click="openRfqComposer()"
-                        class="w-full rounded-xl bg-purple-700 py-3 text-sm font-semibold text-white hover:bg-purple-800 disabled:cursor-not-allowed disabled:opacity-40">
+                        class="w-full rounded-xl bg-blue-700 py-3 text-sm font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-40">
                         Continue to RFQ
                     </button>
                     <p class="mt-2 text-center text-[10px] text-slate-400"
@@ -729,7 +645,7 @@
                 <!-- HEADER -->
                 <div class="flex shrink-0 items-center justify-between border-b border-slate-200 px-5 py-4 sm:px-6">
                     <div>
-                        <p class="text-xs font-semibold uppercase tracking-wider text-purple-700">
+                        <p class="text-xs font-semibold uppercase tracking-wider text-blue-700">
                             Procurement / New Request
                         </p>
                         <h3 class="mt-1 text-xl font-bold tracking-tight text-slate-900">
@@ -741,7 +657,7 @@
                     </div>
 
                     <button type="button" @click="rfqComposerOpen = false"
-                        class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xl text-slate-500 transition hover:bg-slate-200"
+                        class="neutral-action flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-xl text-slate-500 transition hover:bg-white"
                         aria-label="Close RFQ form">
                         &times;
                     </button>
@@ -761,7 +677,7 @@
                                 </p>
                             </div>
 
-                            <span class="rounded-full bg-purple-50 px-3 py-1.5 text-xs font-semibold text-purple-700"
+                            <span class="rounded-full bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700"
                                 x-text="supplierGroups.length + (supplierGroups.length === 1 ? ' supplier' : ' suppliers')">
                             </span>
                         </div>
@@ -774,7 +690,7 @@
                                     <div class="flex items-center justify-between gap-3 bg-slate-50 px-4 py-3">
                                         <div class="flex min-w-0 items-center gap-3">
                                             <div
-                                                class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-purple-100 text-purple-700">
+                                                class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-100 text-blue-700">
                                                 <svg class="h-5 w-5" fill="none" stroke="currentColor"
                                                     viewBox="0 0 24 24">
                                                     <path stroke-width="1.8" stroke-linecap="round"
@@ -805,13 +721,13 @@
                                                 <div class="flex flex-wrap items-start justify-between gap-3">
                                                     <div class="flex min-w-0 items-start gap-3">
                                                         <div
-                                                            class="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-slate-100 text-purple-700">
+                                                            class="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-slate-100 text-blue-700">
                                                             <template x-if="item.image">
                                                                 <img :src="item.image" :alt="item.name"
                                                                     class="h-full w-full object-cover">
                                                             </template>
                                                             <template x-if="!item.image">
-                                                                <span class="text-xl" x-text="item.icon || '▤'"></span>
+                                                                <span class="text-xl" x-text="item.icon || '\u25A4'"></span>
                                                             </template>
                                                         </div>
 
@@ -838,7 +754,7 @@
                                                     </div>
 
                                                     <button type="button" @click="removeFromCart(item.id)"
-                                                        class="shrink-0 rounded-lg px-2 py-1 text-xs font-semibold text-red-600 transition hover:bg-red-50"
+                                                        class="neutral-action shrink-0 rounded-lg bg-white px-2 py-1 text-xs font-semibold text-red-600 transition hover:bg-white"
                                                         :aria-label="'Remove ' + item.name">
                                                         Remove
                                                     </button>
@@ -851,7 +767,7 @@
                                                         <input type="number" min="0.01" step="0.01"
                                                             x-model="item.requested_quantity" required
                                                             placeholder="Enter quantity"
-                                                            class="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm font-medium text-slate-800 outline-none transition placeholder:font-normal placeholder:text-slate-400 focus:border-purple-500 focus:ring-2 focus:ring-purple-100">
+                                                            class="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm font-medium text-slate-800 outline-none transition placeholder:font-normal placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
                                                     </label>
 
                                                     <div class="block text-xs font-semibold text-slate-700">
@@ -879,7 +795,7 @@
                                                 Quotation Deadline
                                                 <input type="date" x-model="getSupplierRfqDetails(group.id).deadline"
                                                     :min="localToday" required
-                                                    class="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none transition focus:border-purple-500 focus:ring-2 focus:ring-purple-100">
+                                                    class="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
                                             </label>
 
                                             <label class="block text-xs font-semibold text-slate-700">
@@ -887,7 +803,7 @@
                                                 <input type="date"
                                                     x-model="getSupplierRfqDetails(group.id).delivery_date"
                                                     :min="getSupplierRfqDetails(group.id).deadline || localToday" required
-                                                    class="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none transition focus:border-purple-500 focus:ring-2 focus:ring-purple-100">
+                                                    class="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
                                             </label>
                                         </div>
                                     </div>
@@ -905,7 +821,7 @@
                                             Delivery Address
                                             <textarea rows="3" x-model="getSupplierRfqDetails(group.id).delivery_address" required
                                                 placeholder="Enter the complete delivery address"
-                                                class="mt-1.5 w-full resize-y rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-purple-500 focus:ring-2 focus:ring-purple-100"></textarea>
+                                                class="mt-1.5 w-full resize-y rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"></textarea>
                                         </label>
                                     </div>
 
@@ -921,7 +837,7 @@
                                         <label class="block text-xs font-semibold text-slate-700">
                                             Payment Preference
                                             <select x-model="getSupplierRfqDetails(group.id).payment_preference" required
-                                                class="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none transition focus:border-purple-500 focus:ring-2 focus:ring-purple-100">
+                                                class="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
                                                 <option value="payment_on_delivery">Payment on Delivery</option>
                                                 <option value="full_advance">Full Advance</option>
                                                 <option value="partial_advance">50% Advance, 50% on Delivery</option>
@@ -935,7 +851,7 @@
                                             <span class="font-normal text-slate-400">(Optional)</span>
                                             <textarea rows="2" x-model="getSupplierRfqDetails(group.id).notes"
                                                 placeholder="Add any additional notes for this supplier"
-                                                class="mt-1.5 w-full resize-y rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-purple-500 focus:ring-2 focus:ring-purple-100"></textarea>
+                                                class="mt-1.5 w-full resize-y rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"></textarea>
                                         </label>
                                     </div>
                                 </div>
@@ -959,13 +875,13 @@
 
                     <div class="flex justify-end gap-2">
                         <button type="button" @click="rfqComposerOpen = false"
-                            class="rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50">
+                            class="cancel-button rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50">
                             Cancel
                         </button>
 
                         <button type="submit" :disabled="rfqSubmitting || cart.length === 0"
-                            class="rounded-lg bg-purple-700 px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-purple-800 disabled:cursor-not-allowed disabled:opacity-60">
-                            <span x-text="rfqSubmitting ? 'Submitting…' : 'Submit RFQ'"></span>
+                            class="rounded-lg bg-blue-700 px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60">
+                            <span x-text="rfqSubmitting ? 'Submitting...' : 'Submit RFQ'"></span>
                         </button>
                     </div>
                 </div>
@@ -978,8 +894,8 @@
 
             <div class="w-full max-w-sm rounded-2xl bg-white p-6 text-center shadow-xl">
                 <div
-                    class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-purple-50 text-2xl text-purple-700">
-                    ✓
+                    class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-blue-50 text-2xl text-blue-700">
+                    &#10003;
                 </div>
 
                 <h3 class="mt-3 font-bold text-slate-900" x-text="rfqNoticeTitle"></h3>
@@ -987,7 +903,7 @@
                 <p class="mt-2 text-xs leading-5 text-slate-500" x-text="rfqNoticeMessage"></p>
 
                 <button type="button" @click="showNotice = false"
-                    class="mt-5 rounded-lg bg-purple-700 px-6 py-2.5 text-xs font-semibold text-white hover:bg-purple-800">
+                    class="mt-5 rounded-lg bg-blue-700 px-6 py-2.5 text-xs font-semibold text-white hover:bg-blue-800">
                     Close
                 </button>
             </div>

@@ -101,10 +101,9 @@
                                 <td class="px-5 py-4 text-right">
                                     <div class="flex flex-row flex-wrap items-center justify-end gap-2">
                                         <a :href="detailUrlTemplate.replace('__ID__', shipment.id)" class="inline-flex items-center justify-center rounded-lg border border-[#005BFF]/30 bg-[#005BFF]/5 px-3 py-2 text-xs font-semibold text-[#005BFF] transition hover:border-[#005BFF]/60 hover:bg-[#005BFF]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#005BFF]">View</a>
-                                        <button type="button" x-show="shipment.transfer_status !== 'transferred'" @click="openTransfer(shipment)" class="inline-flex items-center gap-2 rounded-lg bg-gradient-to-b from-[#005BFF] to-[#004FE0] px-3 py-2 text-xs font-semibold text-white shadow-sm transition hover:from-[#004FE0] hover:to-[#003FB8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#005BFF] focus-visible:ring-offset-2">
+                                        <button type="button" x-show="shipment.transfer_status !== 'transferred'" @click="openTransfer(shipment)" style="background-color: #005BFF; color: #ffffff;" class="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#004FE0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#005BFF] focus-visible:ring-offset-2">
                                             Transfer
                                         </button>
-                                        <span x-show="shipment.transfer_status === 'transferred'" class="text-xs font-medium text-emerald-700">Transfer recorded</span>
                                     </div>
                                 </td>
                             </tr>
@@ -145,8 +144,8 @@
                         <textarea name="transfer_note" x-model="transferNote" rows="3" maxlength="1000" placeholder="Add a dispatch or handoff note..." class="w-full rounded-xl border border-slate-200 px-3.5 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"></textarea>
                     </label>
                     <div class="flex justify-end gap-3 border-t border-slate-100 pt-4">
-                        <button type="button" @click="closeTransfer()" class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50">Cancel</button>
-                        <button type="submit" class="rounded-xl bg-gradient-to-b from-[#005BFF] to-[#004FE0] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:from-[#004FE0] hover:to-[#003FB8]">Confirm Transfer</button>
+                        <button type="button" @click="closeTransfer()" class="cancel-button rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50">Cancel</button>
+                        <button type="submit" style="background-color: #005BFF; color: #ffffff;" class="rounded-xl px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#004FE0]">Confirm Transfer</button>
                     </div>
                 </form>
             </div>

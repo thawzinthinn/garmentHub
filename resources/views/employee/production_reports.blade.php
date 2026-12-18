@@ -9,7 +9,7 @@
             {{-- Page Header --}}
             <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                 <div>
-                    <div class="flex items-center gap-2 text-sm font-medium text-purple-700">
+                    <div class="flex items-center gap-2 text-sm font-medium text-blue-700">
                         <i class="fa-solid fa-chart-line"></i>
                         Production Management
                     </div>
@@ -24,7 +24,7 @@
                 </div>
 
                 <button type="button" @click="exportReport()" :disabled="filteredOrders.length === 0"
-                    class="inline-flex items-center justify-center gap-2 rounded-lg bg-purple-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-purple-800 disabled:cursor-not-allowed disabled:opacity-40">
+                    class="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-40">
                     <i class="fa-solid fa-download"></i>
                     Export CSV
                 </button>
@@ -34,7 +34,7 @@
             <div
                 class="flex flex-col justify-between gap-2 rounded-lg border border-gray-200 bg-white px-4 py-3 sm:flex-row sm:items-center">
                 <div class="flex items-center gap-2 text-sm text-gray-600">
-                    <i class="fa-regular fa-calendar text-purple-600"></i>
+                    <i class="fa-regular fa-calendar text-blue-600"></i>
                     <span class="font-medium">Production Overview</span>
                 </div>
 
@@ -49,7 +49,7 @@
                 {{-- Total Orders --}}
                 <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
                     <div class="flex items-center justify-between">
-                        <div class="flex h-11 w-11 items-center justify-center rounded-lg bg-purple-50 text-purple-700">
+                        <div class="flex h-11 w-11 items-center justify-center rounded-lg bg-blue-50 text-blue-700">
                             <i class="fa-solid fa-clipboard-list text-lg"></i>
                         </div>
 
@@ -157,12 +157,12 @@
 
                     <div class="flex flex-wrap items-center gap-4 text-xs text-gray-600">
                         <span class="flex items-center gap-2">
-                            <span class="h-2.5 w-2.5 rounded-sm bg-purple-700"></span>
+                            <span class="h-2.5 w-2.5 rounded-sm bg-blue-700"></span>
                             Actual
                         </span>
 
                         <span class="flex items-center gap-2">
-                            <span class="h-2.5 w-2.5 rounded-sm bg-purple-200"></span>
+                            <span class="h-2.5 w-2.5 rounded-sm bg-blue-200"></span>
                             Planned
                         </span>
                     </div>
@@ -192,7 +192,7 @@
                             <div class="flex h-full min-w-0 flex-1 flex-col items-center justify-end">
 
                                 <div class="mb-2 text-center text-[10px] font-semibold sm:text-xs">
-                                    <span class="text-purple-700" x-text="formatNumber(month.actual)"></span>
+                                    <span class="text-blue-700" x-text="formatNumber(month.actual)"></span>
                                     <span class="text-gray-300">/</span>
                                     <span class="text-gray-500" x-text="formatNumber(month.target)"></span>
                                 </div>
@@ -200,12 +200,12 @@
                                 <div class="flex h-48 w-full max-w-24 items-end justify-center gap-1.5 sm:gap-2">
 
                                     <div class="flex h-full w-1/2 items-end">
-                                        <div class="w-full rounded-t-md bg-purple-700 transition-all duration-300"
+                                        <div class="w-full rounded-t-md bg-blue-700 transition-all duration-300"
                                             :style="`height: ${barHeight(month.actual)}%`"></div>
                                     </div>
 
                                     <div class="flex h-full w-1/2 items-end">
-                                        <div class="w-full rounded-t-md bg-purple-200 transition-all duration-300"
+                                        <div class="w-full rounded-t-md bg-blue-200 transition-all duration-300"
                                             :style="`height: ${barHeight(month.target)}%`"></div>
                                     </div>
 
@@ -247,11 +247,11 @@
                                 <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-sm text-gray-400"></i>
 
                                 <input type="search" x-model="search" placeholder="Search order or product..."
-                                    class="w-full rounded-lg border border-gray-300 py-2.5 pl-9 pr-3 text-sm outline-none transition focus:border-purple-500 focus:ring-2 focus:ring-purple-100 sm:w-64">
+                                    class="w-full rounded-lg border border-gray-300 py-2.5 pl-9 pr-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 sm:w-64">
                             </div>
 
                             <select x-model="statusFilter"
-                                class="rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-700 outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100">
+                                class="rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
                                 <option value="all">All Statuses</option>
                                 <option value="Completed">Completed</option>
                                 <option value="In Progress">In Progress</option>
@@ -305,7 +305,7 @@
                                     <td class="whitespace-nowrap px-6 py-4">
                                         <div class="flex items-center gap-2">
                                             <div class="h-2 w-20 overflow-hidden rounded-full bg-gray-100">
-                                                <div class="h-full rounded-full bg-purple-700"
+                                                <div class="h-full rounded-full bg-blue-700"
                                                     :style="`width: ${completion(order)}%`"></div>
                                             </div>
 
@@ -321,7 +321,7 @@
 
                                     <td class="whitespace-nowrap px-6 py-4 text-right">
                                         <button type="button" @click="viewOrder(order)"
-                                            class="font-semibold text-purple-700 transition hover:text-purple-900">
+                                            class="font-semibold text-blue-700 transition hover:text-blue-900">
                                             View Details
                                         </button>
                                     </td>
@@ -353,7 +353,7 @@
                                     </p>
 
                                     <button x-show="orders.length > 0" type="button" @click="clearFilters()"
-                                        class="mt-3 text-sm font-semibold text-purple-700 hover:text-purple-900">
+                                        class="mt-3 text-sm font-semibold text-blue-700 hover:text-blue-900">
                                         Clear filters
                                     </button>
 
@@ -403,13 +403,13 @@
                                 </div>
 
                                 <div class="h-2 rounded-full bg-gray-100">
-                                    <div class="h-2 rounded-full bg-purple-700" :style="`width: ${completion(order)}%`">
+                                    <div class="h-2 rounded-full bg-blue-700" :style="`width: ${completion(order)}%`">
                                     </div>
                                 </div>
                             </div>
 
                             <button type="button" @click="viewOrder(order)"
-                                class="w-full rounded-lg border border-purple-200 py-2.5 text-sm font-semibold text-purple-700 transition hover:bg-purple-50">
+                                class="w-full rounded-lg border border-blue-200 py-2.5 text-sm font-semibold text-blue-700 transition hover:bg-blue-50">
                                 View Details
                             </button>
 
@@ -427,7 +427,7 @@
                         </p>
 
                         <button x-show="orders.length > 0" type="button" @click="clearFilters()"
-                            class="mt-3 text-sm font-semibold text-purple-700">
+                            class="mt-3 text-sm font-semibold text-blue-700">
                             Clear filters
                         </button>
                     </div>
@@ -524,12 +524,12 @@
                                 Production Completion
                             </p>
 
-                            <p class="text-sm font-bold text-purple-700"
+                            <p class="text-sm font-bold text-blue-700"
                                 x-text="selectedOrder ? completion(selectedOrder) + '%' : '0%'"></p>
                         </div>
 
                         <div class="h-2.5 overflow-hidden rounded-full bg-gray-100">
-                            <div class="h-full rounded-full bg-purple-700 transition-all"
+                            <div class="h-full rounded-full bg-blue-700 transition-all"
                                 :style="`width: ${selectedOrder ? completion(selectedOrder) : 0}%`"></div>
                         </div>
                     </div>
@@ -576,7 +576,7 @@
                 <div class="flex justify-end border-t border-gray-200 bg-gray-50 px-6 py-4">
 
                     <button type="button" @click="showDetails = false"
-                        class="rounded-lg bg-purple-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-purple-800">
+                        class="rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-800">
                         Close
                     </button>
 

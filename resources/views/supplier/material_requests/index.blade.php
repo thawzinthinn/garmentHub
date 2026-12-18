@@ -645,7 +645,7 @@
         <!-- SUMMARY CARDS -->
         <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
             <button type="button" @click="statusFilter = 'All Statuses'"
-                class="group rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-sm transition hover:border-blue-200 hover:shadow-md sm:p-5">
+                class="summary-card group rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-sm transition hover:border-blue-200 hover:shadow-md sm:p-5">
                 <div class="flex items-center justify-between">
                     <span class="text-xs font-semibold uppercase tracking-wide text-slate-500">Incoming</span>
                     <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-sky-50 text-sky-600">
@@ -657,7 +657,7 @@
             </button>
 
             <button type="button" @click="statusFilter = 'New'"
-                class="group rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-sm transition hover:border-blue-200 hover:shadow-md sm:p-5"
+                class="summary-card group rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-sm transition hover:border-blue-200 hover:shadow-md sm:p-5"
                 :class="statusFilter === 'New' ? 'ring-2 ring-blue-100' : ''">
                 <div class="flex items-center justify-between">
                     <span class="text-xs font-semibold uppercase tracking-wide text-slate-500">Needs action</span>
@@ -670,7 +670,7 @@
             </button>
 
             <button type="button" @click="statusFilter = 'Quotation Submitted'"
-                class="group rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-sm transition hover:border-blue-200 hover:shadow-md sm:p-5"
+                class="summary-card group rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-sm transition hover:border-blue-200 hover:shadow-md sm:p-5"
                 :class="statusFilter === 'Quotation Submitted' ? 'ring-2 ring-blue-100' : ''">
                 <div class="flex items-center justify-between">
                     <span class="text-xs font-semibold uppercase tracking-wide text-slate-500">Submitted</span>
@@ -683,7 +683,7 @@
             </button>
 
             <button type="button" @click="statusFilter = 'Accepted'"
-                class="group rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-sm transition hover:border-blue-200 hover:shadow-md sm:p-5">
+                class="summary-card group rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-sm transition hover:border-blue-200 hover:shadow-md sm:p-5">
                 <div class="flex items-center justify-between">
                     <span class="text-xs font-semibold uppercase tracking-wide text-slate-500">Accepted</span>
                     <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
@@ -1258,7 +1258,7 @@
                 <div
                     class="flex shrink-0 flex-col-reverse gap-3 border-t border-slate-100 bg-white px-5 py-4 sm:flex-row sm:justify-end sm:px-6">
                     <button type="button" @click="quotationOpen = false"
-                        class="rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-100">
+                        class="cancel-button rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-100">
                         Cancel
                     </button>
 
@@ -1309,7 +1309,7 @@
 
                 <div class="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
                     <button type="button" @click="rejectOpen = false"
-                        class="rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50">
+                        class="cancel-button rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50">
                         Cancel
                     </button>
 

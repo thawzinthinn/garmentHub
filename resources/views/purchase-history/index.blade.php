@@ -22,7 +22,7 @@
                             <header
                                 class="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-slate-100 bg-white/95 px-5 py-5 backdrop-blur sm:px-7">
                                 <div>
-                                    <p class="text-xs font-semibold uppercase tracking-wide text-violet-700"
+                                    <p class="text-xs font-semibold uppercase tracking-wide text-blue-700"
                                         x-text="selectedOrder.business_name"></p>
                                     <h2 id="history-order-detail-title"
                                         class="mt-1 text-xl font-bold tracking-tight text-slate-900"
@@ -30,7 +30,7 @@
                                     <p class="mt-1 text-sm text-slate-500" x-text="selectedOrder.supplier_name"></p>
                                 </div>
                                 <button type="button" @click="selectedOrderId = null"
-                                    class="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
+                                    class="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
                                     aria-label="{{ __('Close order details') }}">
                                     <x-icon name="x" class="h-5 w-5" />
                                 </button>
@@ -50,10 +50,10 @@
                                         <p class="mt-2 text-sm font-semibold text-slate-900"
                                             x-text="formatDate(selectedOrder.expected_delivery_date)"></p>
                                     </div>
-                                    <div class="rounded-xl bg-violet-50 p-4">
-                                        <p class="text-xs font-medium uppercase tracking-wide text-violet-700">
+                                    <div class="rounded-xl bg-blue-50 p-4">
+                                        <p class="text-xs font-medium uppercase tracking-wide text-blue-700">
                                             {{ __('Order total') }}</p>
-                                        <p class="mt-2 text-sm font-bold text-violet-900"
+                                        <p class="mt-2 text-sm font-bold text-blue-900"
                                             x-text="formatMoney(selectedOrder.total_amount)"></p>
                                     </div>
                                 </div>

@@ -9,7 +9,7 @@
     <form action="{{ route('role.users.update', ['user' => $user]) }}" method="POST" class="space-y-5" x-data="{ submitting: false }" @submit="submitting = true">
         @include('users._form')
         <div class="flex justify-end gap-3">
-            <a href="{{ route('role.users.show', ['user' => $user]) }}" class="btn-secondary">Cancel</a>
+            <a href="{{ route('role.users.show', ['user' => $user]) }}" class="btn-secondary cancel-button">Cancel</a>
             <x-loading-button>Save changes</x-loading-button>
         </div>
     </form>

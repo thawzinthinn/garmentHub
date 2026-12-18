@@ -9,10 +9,10 @@
                 <h1 class="mt-3 text-2xl font-bold text-slate-900">{{ $profileData['payment_name'] ?: 'Payment Account' }}</h1>
                 <p class="mt-1 text-sm text-slate-500">Account details that buyers see for quotations where you selected this account.</p>
             </div>
-            <a href="{{ route('supplier.payment_profiles.edit', ['roleSlug' => $roleSlug, 'profile' => $profile->id]) }}" class="rounded-xl bg-gradient-to-b from-[#005BFF] to-[#004FE0] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:from-[#004FE0] hover:to-[#003FB8]">Edit account</a>
+            <a href="{{ route('supplier.payment_profiles.edit', ['roleSlug' => $roleSlug, 'profile' => $profile->id]) }}" style="background-color: #005BFF; color: #ffffff;" class="rounded-xl px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#004FE0]">Edit account</a>
         </header>
 
-        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+        <section class="rounded-2xl border border-blue-100 bg-white p-5 shadow-sm sm:p-6">
             <dl class="grid gap-5 sm:grid-cols-2">
                 <div><dt class="text-sm text-slate-500">Payment name</dt><dd class="mt-1 font-semibold text-slate-900">{{ $profileData['payment_name'] ?: '—' }}</dd></div>
                 <div><dt class="text-sm text-slate-500">Account holder name</dt><dd class="mt-1 font-semibold text-slate-900">{{ $profileData['account_holder_name'] ?: '—' }}</dd></div>

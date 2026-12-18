@@ -56,7 +56,7 @@
                     <a href="{{ route('role.dashboard', ['roleSlug' => $roleSlug]) }}"
                         class="transition hover:text-slate-700">Platform admin</a>
                     <span>/</span>
-                    <span class="text-violet-700">Marketplace monitoring</span>
+                    <span class="text-blue-700">Marketplace monitoring</span>
                 </nav>
 
                 <h2 class="text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
@@ -70,7 +70,7 @@
             </div>
 
             <a href="{{ route('role.reports-activity-logs.index', ['roleSlug' => $roleSlug]) }}"
-                class="inline-flex w-fit items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-violet-200 hover:text-violet-700">
+                class="inline-flex w-fit items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-blue-200 hover:text-blue-700">
                 <x-icon name="activity" class="h-4 w-4" />
                 View platform reports
             </a>
@@ -108,14 +108,14 @@
         </div>
 
         {{-- Admin guidance --}}
-        <div class="rounded-2xl border border-violet-200 bg-violet-50 p-5">
+        <div class="rounded-2xl border border-blue-200 bg-blue-50 p-5">
             <div class="flex items-start gap-3">
-                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-violet-700">
+                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-blue-700">
                     <x-icon name="shield-check" class="h-5 w-5" />
                 </span>
                 <div>
-                    <h3 class="font-semibold text-violet-950">Marketplace moderation</h3>
-                    <p class="mt-1 text-sm leading-6 text-violet-800">
+                    <h3 class="font-semibold text-blue-950">Marketplace moderation</h3>
+                    <p class="mt-1 text-sm leading-6 text-blue-800">
                         Suppliers can publish listings immediately. Admins monitor published listings and may hide or remove
                         content that violates marketplace rules. Normal listings do not require pre-approval.
                     </p>
@@ -141,13 +141,13 @@
                                 class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                             <input id="admin-listing-search" type="search" autocomplete="off"
                                 placeholder="Search material or supplier..."
-                                class="w-full rounded-lg border border-slate-200 py-2.5 pl-9 pr-3 text-sm focus:border-violet-400 focus:ring-2 focus:ring-violet-100">
+                                class="w-full rounded-lg border border-slate-200 py-2.5 pl-9 pr-3 text-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-100">
                         </label>
 
                         <label>
                             <span class="sr-only">Filter listing status</span>
                             <select id="admin-listing-status"
-                                class="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm focus:border-violet-400 focus:ring-2 focus:ring-violet-100">
+                                class="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-100">
                                 <option value="">All listing statuses</option>
                                 @foreach ($listingStatuses as $status)
                                     <option value="{{ strtolower($status) }}">{{ $status }}</option>
@@ -158,7 +158,7 @@
                         <label>
                             <span class="sr-only">Filter availability</span>
                             <select id="admin-listing-availability"
-                                class="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm focus:border-violet-400 focus:ring-2 focus:ring-violet-100">
+                                class="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-100">
                                 <option value="">All availability</option>
                                 @foreach ($availabilityStatuses as $status)
                                     <option value="{{ strtolower($status) }}">{{ $status }}</option>
@@ -250,7 +250,7 @@
 
                                 <td class="px-5 py-4">
                                     <button type="button"
-                                        class="admin-view-listing font-semibold text-violet-700 hover:text-violet-900">
+                                        class="admin-view-listing font-semibold text-blue-700 hover:text-blue-900">
                                         View details
                                     </button>
                                 </td>
@@ -259,7 +259,7 @@
                             <tr>
                                 <td colspan="7" class="px-6 py-14 text-center">
                                     <span
-                                        class="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-violet-50 text-violet-600">
+                                        class="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
                                         <x-icon name="layers" class="h-5 w-5" />
                                     </span>
                                     <p class="mt-3 text-sm font-semibold text-slate-800">No marketplace listings yet</p>
@@ -293,7 +293,7 @@
         <div class="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl">
             <div class="flex items-start justify-between gap-4">
                 <div>
-                    <p class="text-sm font-semibold text-violet-700">Marketplace moderation</p>
+                    <p class="text-sm font-semibold text-blue-700">Marketplace moderation</p>
                     <h2 id="admin-modal-title" class="mt-1 text-xl font-bold text-slate-900">Listing Details</h2>
                 </div>
                 <button type="button" id="admin-modal-close"
@@ -329,9 +329,9 @@
                 </div>
             </div>
 
-            <div class="mt-5 rounded-xl border border-violet-100 bg-violet-50 p-4">
-                <p class="text-sm font-semibold text-violet-950">Admin actions</p>
-                <p class="mt-1 text-xs leading-5 text-violet-800">
+            <div class="mt-5 rounded-xl border border-blue-100 bg-blue-50 p-4">
+                <p class="text-sm font-semibold text-blue-950">Admin actions</p>
+                <p class="mt-1 text-xs leading-5 text-blue-800">
                     Hiding a listing removes it from normal marketplace browsing while keeping it available for admin
                     review. Removing a listing is a stronger moderation action.
                 </p>
@@ -372,14 +372,14 @@
             <div id="admin-remove-reason-wrap" class="mt-4 hidden">
                 <label for="admin-remove-reason" class="text-sm font-semibold text-slate-700">Removal reason for supplier</label>
                 <textarea id="admin-remove-reason" rows="4" maxlength="1000" minlength="5"
-                    class="mt-2 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm text-slate-700 outline-none focus:border-violet-400 focus:ring-2 focus:ring-violet-100"
+                    class="mt-2 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm text-slate-700 outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
                     placeholder="Explain why this listing is being removed."></textarea>
                 <p id="admin-remove-reason-error" class="mt-1 hidden text-xs font-medium text-rose-600">Enter at least 5 characters so the supplier understands the reason.</p>
             </div>
 
             <div class="mt-6 flex justify-end gap-3">
                 <button type="button" id="admin-confirm-cancel"
-                    class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700">
+                    class="cancel-button rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700">
                     Cancel
                 </button>
                 <button type="button" id="admin-confirm-action"

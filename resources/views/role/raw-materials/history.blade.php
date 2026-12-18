@@ -6,7 +6,7 @@
     @php($selectedMaterial = !empty($filters['material']) ? collect($materials)->firstWhere('id', (int) $filters['material']) : null)
     <div class="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
         <a href="{{ route('role.raw-materials.index', ['roleSlug' => $roleSlug]) }}"
-            class="inline-flex items-center gap-2 text-sm font-semibold text-violet-700 transition hover:text-violet-900 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:ring-offset-2">
+            class="inline-flex items-center gap-2 text-sm font-semibold text-blue-700 transition hover:text-blue-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
             <x-icon name="arrow-left" class="h-4 w-4" />
             Back to Raw Materials
         </a>
@@ -14,7 +14,7 @@
         <header
             class="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-7">
             <div>
-                <p class="text-sm font-semibold text-violet-700">Inventory management</p>
+                <p class="text-sm font-semibold text-blue-700">Inventory management</p>
                 <h1 class="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
                     {{ $selectedMaterial ? $selectedMaterial['name'] . ' history' : 'Stock movement history' }}
                 </h1>
@@ -27,8 +27,8 @@
                 </p>
             </div>
 
-            <div class="shrink-0 rounded-xl border border-violet-100 bg-violet-50 px-5 py-4">
-                <p class="text-xs font-semibold uppercase tracking-wide text-violet-700">Matching movements</p>
+            <div class="shrink-0 rounded-xl border border-blue-100 bg-blue-50 px-5 py-4">
+                <p class="text-xs font-semibold uppercase tracking-wide text-blue-700">Matching movements</p>
                 <p class="mt-1 text-2xl font-bold tabular-nums text-slate-900">
                     {{ number_format($history->total()) }}
                 </p>
@@ -47,17 +47,17 @@
 
                     <input id="stock-history-search" type="search" name="search" value="{{ $filters['search'] }}"
                         placeholder="Search material, supplier, or transfer reference..."
-                        class="w-full rounded-xl border border-slate-200 bg-white py-3 pl-10 pr-4 text-sm text-slate-800 placeholder:text-slate-400 transition focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-100">
+                        class="w-full rounded-xl border border-slate-200 bg-white py-3 pl-10 pr-4 text-sm text-slate-800 placeholder:text-slate-400 transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100">
                 </div>
 
                 <button type="submit"
-                    class="inline-flex min-h-[46px] items-center justify-center rounded-xl bg-violet-700 px-6 py-3 text-sm font-semibold text-white transition hover:bg-violet-800 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:ring-offset-2">
+                    class="inline-flex min-h-[46px] items-center justify-center rounded-xl bg-blue-700 px-6 py-3 text-sm font-semibold text-white transition hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
                     Search
                 </button>
 
                 @if (!empty($filters['search']))
                     <a href="{{ $selectedMaterial ? route('role.raw-materials.history', ['roleSlug' => $roleSlug, 'material' => $selectedMaterial['id']]) : route('role.raw-materials.history.all', ['roleSlug' => $roleSlug]) }}"
-                        class="inline-flex min-h-[46px] items-center justify-center rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 hover:text-slate-900 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:ring-offset-2">
+                        class="inline-flex min-h-[46px] items-center justify-center rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 hover:text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
                         Clear
                     </a>
                 @endif
@@ -113,7 +113,7 @@
 
                                 <td class="px-5 py-4">
                                     <a href="{{ route('role.raw-materials.history', ['roleSlug' => $roleSlug, 'material' => $movement['material_id']]) }}"
-                                        class="font-semibold text-violet-800 hover:underline">
+                                        class="font-semibold text-blue-800 hover:underline">
                                         {{ $movement['material'] }}
                                     </a>
                                     <span class="mt-0.5 block text-xs text-slate-500">{{ $movement['unit'] }}</span>
@@ -121,7 +121,7 @@
 
                                 <td class="px-5 py-4 font-medium text-slate-700">
                                     {{ $movement['reference'] }}
-                                    <span class="mt-1 block text-xs font-medium text-violet-700">{{ $movement['movement_type'] ?? 'Goods receipt' }}</span>
+                                    <span class="mt-1 block text-xs font-medium text-blue-700">{{ $movement['movement_type'] ?? 'Goods receipt' }}</span>
                                 </td>
 
                                 <td class="px-5 py-4 text-slate-600">
@@ -187,7 +187,7 @@
                         <div class="flex items-start justify-between gap-3">
                             <div class="min-w-0">
                                 <a href="{{ route('role.raw-materials.history', ['roleSlug' => $roleSlug, 'material' => $movement['material_id']]) }}"
-                                    class="font-semibold text-violet-800 hover:underline">
+                                    class="font-semibold text-blue-800 hover:underline">
                                     {{ $movement['material'] }}
                                 </a>
                                 <p class="mt-0.5 text-xs text-slate-500">

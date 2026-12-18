@@ -16,7 +16,7 @@
             </div>
 
             <button @click="openAddModal()"
-                class="inline-flex items-center justify-center gap-2 rounded-xl bg-violet-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-800">
+                class="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800">
                 <span class="text-lg">+</span>
                 Record New Sale
             </button>
@@ -24,25 +24,25 @@
 
         {{-- Summary Cards --}}
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <div class="rounded-2xl border border-violet-100 bg-white p-5 shadow-sm">
+            <div class="rounded-2xl border border-blue-100 bg-white p-5 shadow-sm">
                 <p class="text-sm font-medium text-slate-500">Total Sales</p>
                 <h2 class="mt-3 text-2xl font-bold text-slate-900" x-text="sales.length"></h2>
                 <p class="mt-2 text-xs text-slate-400">All recorded transactions</p>
             </div>
 
-            <div class="rounded-2xl border border-violet-100 bg-white p-5 shadow-sm">
+            <div class="rounded-2xl border border-blue-100 bg-white p-5 shadow-sm">
                 <p class="text-sm font-medium text-slate-500">Total Revenue</p>
                 <h2 class="mt-3 text-2xl font-bold text-slate-900" x-text="formatCurrency(totalRevenue)"></h2>
                 <p class="mt-2 text-xs text-slate-400">Based on recorded sales</p>
             </div>
 
-            <div class="rounded-2xl border border-violet-100 bg-white p-5 shadow-sm">
+            <div class="rounded-2xl border border-blue-100 bg-white p-5 shadow-sm">
                 <p class="text-sm font-medium text-slate-500">Completed Sales</p>
                 <h2 class="mt-3 text-2xl font-bold text-emerald-600" x-text="completedCount"></h2>
                 <p class="mt-2 text-xs text-slate-400">Successfully completed</p>
             </div>
 
-            <div class="rounded-2xl border border-violet-100 bg-white p-5 shadow-sm">
+            <div class="rounded-2xl border border-blue-100 bg-white p-5 shadow-sm">
                 <p class="text-sm font-medium text-slate-500">Pending Sales</p>
                 <h2 class="mt-3 text-2xl font-bold text-amber-600" x-text="pendingCount"></h2>
                 <p class="mt-2 text-xs text-slate-400">Awaiting completion</p>
@@ -63,10 +63,10 @@
 
                 <div class="flex flex-col gap-3 sm:flex-row">
                     <input type="text" x-model="search" placeholder="Search sale, customer..."
-                        class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-100 sm:w-64">
+                        class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 sm:w-64">
 
                     <select x-model="statusFilter"
-                        class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-violet-500">
+                        class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-blue-500">
                         <option value="all">All Status</option>
                         <option value="completed">Completed</option>
                         <option value="pending">Pending</option>
@@ -93,8 +93,8 @@
 
                     <tbody class="divide-y divide-slate-100">
                         <template x-for="sale in filteredSales" :key="sale.id">
-                            <tr class="transition hover:bg-violet-50/40">
-                                <td class="whitespace-nowrap px-5 py-4 font-semibold text-violet-700"
+                            <tr class="transition hover:bg-blue-50/40">
+                                <td class="whitespace-nowrap px-5 py-4 font-semibold text-blue-700"
                                     x-text="sale.saleNumber"></td>
 
                                 <td class="whitespace-nowrap px-5 py-4">
@@ -122,7 +122,7 @@
 
                                 <td class="whitespace-nowrap px-5 py-4 text-right">
                                     <button @click="viewSale(sale)"
-                                        class="rounded-lg px-3 py-1.5 text-xs font-semibold text-violet-700 hover:bg-violet-100">
+                                        class="rounded-lg px-3 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-100">
                                         View Details
                                     </button>
                                 </td>
@@ -164,7 +164,7 @@
                     <div class="mt-5 space-y-4">
                         <div class="flex justify-between">
                             <span class="text-sm text-slate-500">Sale ID</span>
-                            <span class="text-sm font-semibold text-violet-700" x-text="selectedSale.saleNumber"></span>
+                            <span class="text-sm font-semibold text-blue-700" x-text="selectedSale.saleNumber"></span>
                         </div>
 
                         <div class="flex justify-between">
@@ -189,7 +189,7 @@
 
                         <div class="flex justify-between border-t border-slate-100 pt-4">
                             <span class="font-semibold text-slate-700">Total Amount</span>
-                            <span class="text-lg font-bold text-violet-700"
+                            <span class="text-lg font-bold text-blue-700"
                                 x-text="formatCurrency(selectedSale.amount)"></span>
                         </div>
 
@@ -203,7 +203,7 @@
 
                 <div class="mt-6 flex justify-end">
                     <button @click="showDetails = false"
-                        class="rounded-xl bg-violet-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-violet-800">
+                        class="rounded-xl bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-800">
                         Close
                     </button>
                 </div>
@@ -226,27 +226,27 @@
                     <div>
                         <label class="mb-1.5 block text-sm font-medium text-slate-700">Customer Name</label>
                         <input x-model="form.customer" required type="text"
-                            class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:border-violet-500 focus:outline-none"
+                            class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:border-blue-500 focus:outline-none"
                             placeholder="Enter customer name">
                     </div>
 
                     <div>
                         <label class="mb-1.5 block text-sm font-medium text-slate-700">Number of Items</label>
                         <input x-model.number="form.items" required min="1" type="number"
-                            class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:border-violet-500 focus:outline-none">
+                            class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:border-blue-500 focus:outline-none">
                     </div>
 
                     <div>
                         <label class="mb-1.5 block text-sm font-medium text-slate-700">Total Amount (MMK)</label>
                         <input x-model.number="form.amount" required min="0.01" step="0.01" type="number"
-                            class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:border-violet-500 focus:outline-none"
+                            class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:border-blue-500 focus:outline-none"
                             placeholder="Enter total amount">
                     </div>
 
                     <div>
                         <label class="mb-1.5 block text-sm font-medium text-slate-700">Payment Method</label>
                         <select x-model="form.payment" required
-                            class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:border-violet-500 focus:outline-none">
+                            class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:border-blue-500 focus:outline-none">
                             <option value="">Select payment method</option>
                             <option value="Cash">Cash</option>
                             <option value="Bank Transfer">Bank Transfer</option>
@@ -258,7 +258,7 @@
                     <div>
                         <label class="mb-1.5 block text-sm font-medium text-slate-700">Status</label>
                         <select x-model="form.status" required
-                            class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:border-violet-500 focus:outline-none">
+                            class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:border-blue-500 focus:outline-none">
                             <option value="pending">Pending</option>
                             <option value="completed">Completed</option>
                             <option value="cancelled">Cancelled</option>
@@ -267,12 +267,12 @@
 
                     <div class="flex justify-end gap-3 border-t border-slate-100 pt-5">
                         <button type="button" @click="showAddModal = false"
-                            class="rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50">
+                            class="cancel-button rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50">
                             Cancel
                         </button>
 
                         <button type="submit"
-                            class="rounded-xl bg-violet-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-violet-800">
+                            class="rounded-xl bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-800">
                             Save Sale
                         </button>
                     </div>

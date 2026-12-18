@@ -6,7 +6,7 @@
     @php($acceptedQuantity = collect($finishedGoods ?? [])->where('status', 'accepted')->sum('quantity'))
     <div class="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
         <header>
-            <p class="text-sm font-semibold text-violet-700">Business Overview / Inventory</p>
+            <p class="text-sm font-semibold text-blue-700">Business Overview / Inventory</p>
             <h1 class="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Finished Goods</h1>
             <p class="mt-2 text-sm text-slate-600">Review completed production transferred by your employees and accept or reject each plan.</p>
         </header>

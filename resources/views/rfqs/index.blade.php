@@ -11,7 +11,7 @@
         {{-- Page Header --}}
         <header class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
-                <p class="text-sm font-semibold text-violet-700">{{ __('Procurement & Suppliers') }}</p>
+                <p class="text-sm font-semibold text-blue-700">{{ __('Procurement & Suppliers') }}</p>
                 <h1 class="mt-1 text-2xl font-bold tracking-tight text-slate-900">{{ __('My RFQs') }}</h1>
                 <p class="mt-1 text-sm text-slate-500">
                     {{ __('Create material requests and send them to suppliers for quotation.') }}
@@ -19,7 +19,7 @@
             </div>
 
             <a href="{{ route('supplier.marketplace.index', ['roleSlug' => $roleSlug]) }}"
-                class="inline-flex items-center justify-center rounded-xl bg-violet-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-700">
+                class="inline-flex items-center justify-center rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700">
                 {{ __('Create New RFQ') }}
             </a>
         </header>
@@ -29,7 +29,7 @@
             <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                 <p class="text-sm font-medium text-slate-500">{{ __('Sent RFQs') }}</p>
                 <p class="mt-2 text-3xl font-bold text-slate-900" x-text="rfqs.length"></p>
-                <p class="mt-2 text-xs text-violet-600">{{ __('Requests submitted to suppliers') }}</p>
+                <p class="mt-2 text-xs text-blue-600">{{ __('Requests submitted to suppliers') }}</p>
             </div>
 
             <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
@@ -44,79 +44,6 @@
                 <p class="mt-2 text-xs text-green-600">{{ __('Ready to review') }}</p>
             </div>
         </section>
-
-        {{-- RFQ Process --}}
-        <div class="rounded-2xl border border-violet-100 bg-white p-5 shadow-sm">
-            <h2 class="text-sm font-semibold text-slate-900">{{ __('RFQ Process') }}</h2>
-
-            <div class="mt-4 grid gap-4 sm:grid-cols-4">
-                <div class="flex gap-3">
-                    <span
-                        class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-violet-100 text-sm font-bold text-violet-700">1</span>
-                    <div>
-                        <p class="text-sm font-semibold text-slate-800">{{ __('Create RFQ') }}</p>
-                        <p class="mt-1 text-xs leading-5 text-slate-500">{{ __('Enter material requirements.') }}</p>
-                    </div>
-                </div>
-
-                <div class="flex gap-3">
-                    <span
-                        class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-violet-100 text-sm font-bold text-violet-700">2</span>
-                    <div>
-                        <p class="text-sm font-semibold text-slate-800">{{ __('Send to Supplier') }}</p>
-                        <p class="mt-1 text-xs leading-5 text-slate-500">
-                            {{ __('Submit the request to one supplier.') }}
-                        </p>
-                    </div>
-                </div>
-
-                <div class="flex gap-3">
-                    <span
-                        class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-violet-100 text-sm font-bold text-violet-700">3</span>
-                    <div>
-                        <p class="text-sm font-semibold text-slate-800">{{ __('Review Quotations') }}</p>
-                        <p class="mt-1 text-xs leading-5 text-slate-500">{{ __('Compare supplier prices and terms.') }}
-                        </p>
-                    </div>
-                </div>
-
-                <div class="flex gap-3">
-                    <span
-                        class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-green-100 text-sm font-bold text-green-700">4</span>
-                    <div>
-                        <p class="text-sm font-semibold text-slate-800">{{ __('Create Purchase Order') }}</p>
-                        <p class="mt-1 text-xs leading-5 text-slate-500">{{ __('Proceed after accepting a quote.') }}
-                        </p>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        {{-- Search and Filters --}}
-        <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-            <div class="flex flex-col gap-3 lg:flex-row">
-                <input type="search" x-model.debounce.250ms="search"
-                    placeholder="{{ __('Search RFQ, supplier or material...') }}"
-                    class="w-full flex-1 rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-100">
-
-                <select x-model="statusFilter"
-                    class="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-100">
-                    <option value="All Statuses">{{ __('All Statuses') }}</option>
-                    <option value="Awaiting Quotations">{{ __('Awaiting Quotations') }}</option>
-                    <option value="Quotation Received">{{ __('Quotation Received') }}</option>
-                    <option value="Partially Paid">{{ __('Partially Paid') }}</option>
-                    <option value="Payment Under Review">{{ __('Payment Under Review') }}</option>
-                    <option value="Paid">{{ __('Paid') }}</option>
-                    <option value="Closed">{{ __('Closed') }}</option>
-                </select>
-
-                <button type="button" @click="resetFilters()"
-                    class="rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50">
-                    {{ __('Reset') }}
-                </button>
-            </div>
-        </div>
-
 
         {{-- Submitted RFQs --}}
 
@@ -134,7 +61,7 @@
                 </div>
 
                 <span
-                    class="inline-flex w-fit items-center rounded-lg bg-violet-50 px-2.5 py-1 text-xs font-semibold text-violet-700">
+                    class="inline-flex w-fit items-center rounded-lg bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700">
                     <span x-text="materialRequestCount"></span>
                     <span class="ml-1">{{ __('Requests') }}</span>
                 </span>
@@ -150,7 +77,6 @@
                             <th class="w-[8%] px-2 py-3">{{ __('Supplier') }}</th>
                             <th class="w-[8%] px-2 py-3">{{ __('Quantity') }}</th>
                             <th class="w-[15%] px-2 py-3">{{ __('Estimated Total (MMK)') }}</th>
-                            <th class="w-[8%] px-2 py-3">{{ __('Deadline') }}</th>
                             <th class="w-[9%] px-2 py-3">{{ __('Delivery Address') }}</th>
                             <th class="w-[12%] px-2 py-3">{{ __('Payment') }}</th>
                             <th class="w-[10%] px-2 py-3">{{ __('Status') }}</th>
@@ -161,11 +87,11 @@
                     <tbody class="divide-y divide-slate-100">
 
                         <template x-for="rfq in filteredRfqs" :key="rfq._rowKey">
-                            <tr class="transition hover:bg-violet-50/40">
+                            <tr class="transition hover:bg-blue-50/40">
 
                                 {{-- RFQ / Material --}}
                                 <td class="px-2 py-3">
-                                    <p class="font-bold text-violet-700" x-text="rfq.ref"></p>
+                                    <p class="font-bold text-blue-700" x-text="rfq.ref"></p>
                                     <div class="mt-1">
                                         <p class="max-w-[180px] truncate font-medium text-slate-800" :title="rfq.lineItem.name" x-text="rfq.lineItem.name"></p>
                                         <p class="mt-0.5 text-[10px] text-slate-400" x-text="rfq.lineItem.category || 'Materials'"></p>
@@ -195,19 +121,13 @@
                                 <td class="whitespace-nowrap px-2 py-3 font-semibold text-slate-700"
                                     >
                                     <p x-text="formatMoney(rfq.lineItem.amount)"></p>
-                                    <p x-show="rfq._itemIndex === 0 && rfq.quotation_total_amount > 0" class="mt-1 text-[10px] font-medium text-violet-700" x-text="'RFQ balance: ' + formatMoney(rfq.remaining_amount)"></p>
-                                </td>
-
-                                {{-- Deadline --}}
-                                <td x-show="rfq._itemIndex === 0" :rowspan="rfq._itemCount" class="px-2 py-3">
-                                    <span class="whitespace-nowrap font-medium text-slate-600"
-                                        x-text="formatDate(rfq.deadline)"></span>
+                                    <p x-show="rfq._itemIndex === 0 && rfq.quotation_total_amount > 0" class="mt-1 text-[10px] font-medium text-blue-700" x-text="'RFQ balance: ' + formatMoney(rfq.remaining_amount)"></p>
                                 </td>
 
                                 {{-- Delivery Address --}}
                                 <td x-show="rfq._itemIndex === 0" :rowspan="rfq._itemCount" class="px-2 py-3">
                                     <div class="flex max-w-[180px] items-start gap-1.5">
-                                        <svg class="mt-0.5 h-3.5 w-3.5 shrink-0 text-violet-500" fill="none"
+                                        <svg class="mt-0.5 h-3.5 w-3.5 shrink-0 text-blue-500" fill="none"
                                             stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
                                                 d="M12 21s7-5.5 7-12a7 7 0 10-14 0c0 6.5 7 12 7 12z" />
@@ -222,7 +142,7 @@
                                 {{-- Payment Preference --}}
                                 <td x-show="rfq._itemIndex === 0" :rowspan="rfq._itemCount" class="px-2 py-3">
                                     <span
-                                        class="inline-flex max-w-[145px] rounded-md bg-violet-50 px-2 py-1 text-[10px] font-semibold leading-4 text-violet-700"
+                                        class="inline-flex max-w-[145px] rounded-md bg-blue-50 px-2 py-1 text-[10px] font-semibold leading-4 text-blue-700"
                                         x-text="rfq.payment_preference || '—'"></span>
                                 </td>
 
@@ -238,11 +158,11 @@
                                     <div class="flex items-center justify-end gap-1">
                                         <button type="button" x-show="canMakePayment(rfq)"
                                             @click="goToPaymentPage(rfq)"
-                                            class="inline-flex h-8 items-center rounded-lg bg-green-600 px-2 text-[11px] font-semibold text-white shadow-sm transition hover:bg-green-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:ring-offset-2">
+                                            class="payment-action inline-flex h-8 items-center rounded-lg bg-green-600 px-2 text-[11px] font-semibold text-white shadow-sm transition hover:bg-green-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:ring-offset-2">
                                             {{ __('Make Payment') }}
                                         </button>
                                         <button type="button" @click="openDetails(rfq)"
-                                            class="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2 text-[11px] font-semibold text-slate-700 transition hover:border-violet-200 hover:bg-violet-50 hover:text-violet-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2">
+                                            class="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2 text-[11px] font-semibold text-slate-700 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2">
                                             <svg class="h-3 w-3" fill="none" stroke="currentColor"
                                                 viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
@@ -261,7 +181,7 @@
                         <tr x-show="filteredRfqs.length === 0">
                             <td colspan="9" class="px-4 py-12 text-center">
                                 <div
-                                    class="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-violet-50 text-violet-600">
+                                    class="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
                                     <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
                                             d="M8 7h8m-8 4h8m-8 4h5M5 3h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2z" />
@@ -277,7 +197,7 @@
                                 </p>
 
                                 <a href="{{ route('supplier.marketplace.index', ['roleSlug' => $roleSlug]) }}"
-                                    class="mt-3 inline-flex rounded-lg bg-violet-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-violet-700">
+                                    class="mt-3 inline-flex rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-blue-700">
                                     {{ __('Create an RFQ') }}
                                 </a>
                             </td>
@@ -315,10 +235,10 @@
 
                     {{-- Modal Header --}}
                     <div
-                        class="flex items-start justify-between border-b border-slate-100 bg-gradient-to-r from-violet-50 to-white px-6 py-5">
+                        class="flex items-start justify-between border-b border-slate-100 bg-gradient-to-r from-blue-50 to-white px-6 py-5">
                         <div>
                             <div class="flex flex-wrap items-center gap-2">
-                                <span class="rounded-lg bg-violet-100 px-3 py-1 text-xs font-bold text-violet-700"
+                                <span class="rounded-lg bg-blue-100 px-3 py-1 text-xs font-bold text-blue-700"
                                     x-text="selectedRfq.ref"></span>
 
                                 <span class="rounded-full px-3 py-1 text-xs font-semibold ring-1 ring-inset"
@@ -376,7 +296,7 @@
                                             <div :class="itemIndex ? 'border-t border-slate-200 pt-3' : ''">
                                                 <p class="font-semibold text-slate-900" x-text="item.name || '—'"></p>
                                                 <p class="mt-1 text-xs text-slate-500" x-text="item.category || 'Materials'"></p>
-                                                <p class="mt-1 text-xs font-medium text-violet-700" x-text="formatQuantity(item.quantity, item.unit)"></p>
+                                                <p class="mt-1 text-xs font-medium text-blue-700" x-text="formatQuantity(item.quantity, item.unit)"></p>
                                                 <p class="mt-1 text-xs font-semibold text-slate-700" x-text="formatMoney(item.amount)"></p>
                                                 <div class="mt-2 flex flex-wrap gap-1.5">
                                                     <template x-for="color in (item.colors || [])" :key="color.id">
@@ -402,15 +322,15 @@
                                     </div>
                                     <div class="mt-2 space-y-2">
                                         <template x-for="(item, itemIndex) in (selectedRfq.items?.length ? selectedRfq.items : [{ quantity: selectedRfq.quantity, unit: selectedRfq.unit }])" :key="item.id || itemIndex">
-                                            <p class="text-sm font-bold text-violet-700" x-text="formatQuantity(item.quantity, item.unit)"></p>
+                                            <p class="text-sm font-bold text-blue-700" x-text="formatQuantity(item.quantity, item.unit)"></p>
                                         </template>
                                     </div>
                                 </div>
-                                <div class="rounded-xl border border-slate-200 bg-violet-50 p-4 sm:col-span-2">
-                                    <div class="flex items-center gap-2 text-xs font-medium text-violet-700">
+                                <div class="rounded-xl border border-slate-200 bg-blue-50 p-4 sm:col-span-2">
+                                    <div class="flex items-center gap-2 text-xs font-medium text-blue-700">
                                         {{ __('Estimated Total Amount') }}
                                     </div>
-                                    <p class="mt-2 text-lg font-bold text-violet-800"
+                                    <p class="mt-2 text-lg font-bold text-blue-800"
                                         x-text="formatMoney(selectedRfq.total_amount)"></p>
                                 </div>
                             </div>
@@ -490,18 +410,18 @@
                                     {{ __('Use these details to pay the supplier for the accepted quotation.') }}</p>
                             </div>
                             <template x-for="quote in (selectedRfq.quotations || [])" :key="quote.id">
-                                <article class="space-y-3 rounded-xl border border-violet-200 bg-violet-50/50 p-4">
+                                <article class="space-y-3 rounded-xl border border-blue-200 bg-blue-50/50 p-4">
                                     <div class="flex flex-wrap justify-between gap-2">
                                         <p class="font-semibold text-slate-900" x-text="quote.supplier"></p>
                                         <p class="text-xs text-slate-500" x-text="quote.number"></p>
                                     </div>
-                                    <p class="text-sm font-bold text-violet-800"
+                                    <p class="text-sm font-bold text-blue-800"
                                         x-text="formatMoney(quote.total_amount)"></p>
                                     <div>
                                         <p class="text-xs font-medium text-slate-500">Supplier available colors</p>
                                         <div class="mt-2 flex flex-wrap gap-1.5">
                                             <template x-for="color in (quote.colors || [])" :key="color.id">
-                                                <span class="inline-flex items-center gap-1.5 rounded-full border border-violet-100 bg-white px-2 py-1 text-[11px] text-slate-700">
+                                                <span class="inline-flex items-center gap-1.5 rounded-full border border-blue-100 bg-white px-2 py-1 text-[11px] text-slate-700">
                                                     <span class="h-3 w-3 rounded-full border border-slate-300" :style="'background-color: ' + color.code"></span>
                                                     <span x-text="color.name"></span>
                                                 </span>
@@ -511,12 +431,12 @@
                                     </div>
                                     <div class="grid gap-2 rounded-lg bg-white p-3 text-sm sm:grid-cols-3">
                                         <p><span class="text-slate-500">Paid:</span> <strong x-text="formatMoney(quote.paid_amount)"></strong></p>
-                                        <p><span class="text-slate-500">Remaining:</span> <strong class="text-violet-700" x-text="formatMoney(quote.remaining_amount)"></strong></p>
+                                        <p><span class="text-slate-500">Remaining:</span> <strong class="text-blue-700" x-text="formatMoney(quote.remaining_amount)"></strong></p>
                                         <p><span class="text-slate-500">Status:</span> <strong x-text="quote.payment_status"></strong></p>
                                     </div>
                                     <p x-show="quote.pending_amount > 0" class="text-xs text-amber-700"
                                         x-text="formatMoney(quote.pending_amount) + ' pending supplier verification'"></p>
-                                    <p class="text-sm font-medium text-violet-800"
+                                    <p class="text-sm font-medium text-blue-800"
                                         x-text="(quote.methods || []).join(', ') || 'No payment methods saved'"></p>
                                     <template x-for="payment in (quote.payment_options || [])" :key="payment.id">
                                         <div class="grid gap-3 rounded-lg bg-white p-3 text-sm sm:grid-cols-[1fr_auto]">
@@ -559,11 +479,11 @@
                         <div class="flex justify-end gap-2">
                             <button type="button" x-show="canMakePayment(selectedRfq)"
                                 @click="goToPaymentPage()"
-                                class="rounded-xl bg-green-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-green-700">
+                                class="payment-action rounded-xl bg-green-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-green-700">
                                 {{ __('Make Payment') }}
                             </button>
                             <button type="button" @click="detailsOpen = false"
-                                class="rounded-xl bg-violet-600 px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-700 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:ring-offset-2">
+                                class="rounded-xl bg-blue-600 px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
 
                                 {{ __('Close') }}
                             </button>
@@ -589,7 +509,7 @@
                 <div
                     class="sticky top-0 z-10 flex items-center justify-between border-b border-slate-200 bg-white px-6 py-5">
                     <div>
-                        <p class="text-xs font-semibold uppercase tracking-wide text-violet-700">
+                        <p class="text-xs font-semibold uppercase tracking-wide text-blue-700">
                             {{ __('New request') }}
                         </p>
                         <h2 class="mt-1 text-xl font-bold text-slate-900">{{ __('Create RFQ') }}</h2>
@@ -616,7 +536,7 @@
                             <label class="text-sm font-semibold text-slate-700">
                                 {{ __('Supplier') }} <span class="text-red-500">*</span>
                                 <select x-model="form.supplier" required
-                                    class="mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 font-normal outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-100">
+                                    class="mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 font-normal outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
                                     <option value="">{{ __('Select a supplier') }}</option>
                                     <option>ABC Textile Supplier</option>
                                     <option>Golden Thread &amp; Textile</option>
@@ -630,13 +550,13 @@
                                 {{ __('Material / Item') }} <span class="text-red-500">*</span>
                                 <input type="text" x-model="form.item" maxlength="160" required
                                     placeholder="{{ __('e.g. Cotton Single Jersey Fabric') }}"
-                                    class="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 font-normal outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-100">
+                                    class="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 font-normal outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
                             </label>
 
                             <label class="text-sm font-semibold text-slate-700">
                                 {{ __('Category') }}
                                 <select x-model="form.category"
-                                    class="mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 font-normal outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-100">
+                                    class="mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 font-normal outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
                                     <option>Fabric</option>
                                     <option>Accessories</option>
                                     <option>Thread</option>
@@ -649,13 +569,13 @@
                                 <label class="text-sm font-semibold text-slate-700">
                                     {{ __('Quantity') }} <span class="text-red-500">*</span>
                                     <input type="number" min="1" step="1" x-model="form.quantity" required
-                                        class="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 font-normal outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-100">
+                                        class="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 font-normal outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
                                 </label>
 
                                 <label class="text-sm font-semibold text-slate-700">
                                     {{ __('Unit') }}
                                     <select x-model="form.unit"
-                                        class="mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 font-normal outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-100">
+                                        class="mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 font-normal outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
                                         <option>yards</option>
                                         <option>meters</option>
                                         <option>pieces</option>
@@ -677,13 +597,13 @@
                             <label class="text-sm font-semibold text-slate-700">
                                 {{ __('Quotation Deadline') }} <span class="text-red-500">*</span>
                                 <input type="date" x-model="form.deadline" required
-                                    class="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 font-normal outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-100">
+                                    class="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 font-normal outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
                             </label>
 
                             <label class="text-sm font-semibold text-slate-700">
                                 {{ __('Requested Delivery Date') }} <span class="text-red-500">*</span>
                                 <input type="date" x-model="form.delivery_date" required
-                                    class="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 font-normal outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-100">
+                                    class="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 font-normal outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
                             </label>
                         </div>
                     </div>
@@ -697,7 +617,7 @@
                             {{ __('Delivery Address') }} <span class="text-red-500">*</span>
                             <textarea rows="3" x-model="form.delivery_address" maxlength="1000" required
                                 placeholder="{{ __('Enter the complete delivery address') }}"
-                                class="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 font-normal outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-100"></textarea>
+                                class="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 font-normal outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"></textarea>
                         </label>
                     </div>
 
@@ -709,7 +629,7 @@
                         <label class="block text-sm font-semibold text-slate-700">
                             {{ __('Payment Preference') }}
                             <select x-model="form.payment_preference"
-                                class="mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 font-normal outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-100">
+                                class="mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 font-normal outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
                                 <option>Payment on Delivery</option>
                                 <option>Full Advance</option>
                                 <option>50% Advance, 50% on Delivery</option>
@@ -724,18 +644,18 @@
                             {{ __('Additional Notes') }}
                             <textarea rows="3" x-model="form.notes" maxlength="2000"
                                 placeholder="{{ __('Tell the supplier about quality, packaging or delivery requirements') }}"
-                                class="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 font-normal outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-100"></textarea>
+                                class="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 font-normal outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"></textarea>
                         </label>
                     </div>
 
                     <div class="flex flex-col-reverse gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:justify-end">
                         <button type="button" @click="composerOpen = false"
-                            class="rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">
+                            class="cancel-button rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">
                             {{ __('Cancel') }}
                         </button>
 
                         <button type="submit"
-                            class="rounded-xl bg-violet-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-700 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:ring-offset-2">
+                            class="rounded-xl bg-blue-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
                             {{ __('Submit RFQ') }}
                         </button>
                     </div>
@@ -850,7 +770,7 @@
             statusClass(status) {
                 const classes = {
                     'Awaiting Quotations': 'bg-amber-50 text-amber-700 ring-amber-200',
-                    'Quotation Received': 'bg-violet-50 text-violet-700 ring-violet-200',
+                    'Quotation Received': 'bg-blue-50 text-blue-700 ring-blue-200',
                     'Partially Paid': 'bg-amber-50 text-amber-700 ring-amber-200',
                     'Payment Under Review': 'bg-blue-50 text-blue-700 ring-blue-200',
                     'Paid': 'bg-green-50 text-green-700 ring-green-200',

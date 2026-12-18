@@ -28,7 +28,7 @@
 
     {{-- Theme Toggle --}}
     <button type="button"
-        class="fixed right-4 top-4 z-50 flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-sm transition hover:border-violet-200 hover:bg-violet-50 hover:text-violet-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+        class="fixed right-4 top-4 z-50 flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-sm transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
         x-data="{ dark: document.documentElement.dataset.theme === 'dark' }"
         @click="dark = !dark; document.documentElement.dataset.theme = dark ? 'dark' : 'light'; document.documentElement.classList.toggle('dark', dark); localStorage.setItem('theme', dark ? 'dark' : 'light')"
         :aria-label="dark ? 'Switch to light theme' : 'Switch to dark theme'">
@@ -40,7 +40,7 @@
 
         {{-- Left Branding Panel --}}
         <section
-            class="relative hidden overflow-hidden bg-[#24143f] p-10 text-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:justify-between xl:p-14">
+            class="relative hidden overflow-hidden bg-[#0B2A5B] p-10 text-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:justify-between xl:p-14">
 
             {{-- Decorative Background --}}
             <div
@@ -50,13 +50,13 @@
                 class="pointer-events-none absolute -right-20 -top-16 h-[22rem] w-[22rem] rounded-full border border-white/[0.09]">
             </div>
             <div
-                class="pointer-events-none absolute -bottom-40 -left-32 h-[28rem] w-[28rem] rounded-full bg-violet-500/10 blur-3xl">
+                class="pointer-events-none absolute -bottom-40 -left-32 h-[28rem] w-[28rem] rounded-full bg-blue-500/10 blur-3xl">
             </div>
 
             {{-- Brand --}}
             <a href="{{ route('home') }}" class="relative z-10 inline-flex w-fit items-center gap-3">
                 <span
-                    class="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-500 text-white shadow-lg shadow-violet-950/20">
+                    class="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-500 text-white shadow-lg shadow-blue-950/20">
                     <x-icon name="layers" class="h-5 w-5" />
                 </span>
 
@@ -67,16 +67,16 @@
 
             {{-- Main Message --}}
             <div class="relative z-10 max-w-xl">
-                <p class="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-violet-300">
+                <p class="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-blue-300">
                     Garment Business Management
                 </p>
 
                 <h1 class="text-4xl font-semibold leading-tight tracking-tight xl:text-5xl">
                     Manage your garment business.
-                    <span class="text-violet-300">Move forward with confidence.</span>
+                    <span class="text-blue-300">Move forward with confidence.</span>
                 </h1>
 
-                <p class="mt-6 max-w-md text-base leading-7 text-violet-100/70">
+                <p class="mt-6 max-w-md text-base leading-7 text-blue-100/70">
                     Connect with suppliers, manage materials, organize production,
                     and keep your garment business operations in one place.
                 </p>
@@ -84,29 +84,29 @@
                 {{-- Small Feature Highlights --}}
                 <div class="mt-9 space-y-4">
                     <div class="flex items-center gap-3">
-                        <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 text-violet-200">
+                        <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 text-blue-200">
                             <x-icon name="factory" class="h-4 w-4" />
                         </span>
-                        <span class="text-sm text-violet-100/80">Garment manufacturing management</span>
+                        <span class="text-sm text-blue-100/80">Garment manufacturing management</span>
                     </div>
 
                     <div class="flex items-center gap-3">
-                        <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 text-violet-200">
+                        <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 text-blue-200">
                             <x-icon name="package" class="h-4 w-4" />
                         </span>
-                        <span class="text-sm text-violet-100/80">Inventory and material tracking</span>
+                        <span class="text-sm text-blue-100/80">Inventory and material tracking</span>
                     </div>
 
                     <div class="flex items-center gap-3">
-                        <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 text-violet-200">
+                        <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 text-blue-200">
                             <x-icon name="handshake" class="h-4 w-4" />
                         </span>
-                        <span class="text-sm text-violet-100/80">B2B supplier marketplace</span>
+                        <span class="text-sm text-blue-100/80">B2B supplier marketplace</span>
                     </div>
                 </div>
             </div>
 
-            <p class="relative z-10 text-xs text-violet-200/50">
+            <p class="relative z-10 text-xs text-blue-200/50">
                 Secure access to your GarmentHub workspace
             </p>
         </section>
@@ -116,7 +116,7 @@
 
             {{-- Mobile Brand --}}
             <a href="{{ route('home') }}" class="mb-9 inline-flex items-center gap-2.5 lg:hidden">
-                <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-violet-700 text-white">
+                <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-700 text-white">
                     <x-icon name="layers" class="h-[18px] w-[18px]" />
                 </span>
 
@@ -136,7 +136,7 @@
             </p>
 
             <a href="{{ route('home') }}"
-                class="mt-3 text-xs font-medium text-violet-700 transition hover:text-violet-900">
+                class="mt-3 text-xs font-medium text-blue-700 transition hover:text-blue-900">
                 Back to GarmentHub Home
             </a>
         </section>

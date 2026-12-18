@@ -17,7 +17,8 @@
 
                 <div class="flex flex-wrap items-center gap-3">
                     <button type="button" onclick="openAddModal()"
-                        class="rounded-xl bg-gradient-to-b from-[#005BFF] to-[#004FE0] px-5 py-3 text-sm font-semibold text-white shadow-[inset_0_1px_1px_rgba(255,255,255,0.12),0_3px_7px_rgba(0,0,0,0.08)] transition hover:from-[#004FE0] hover:to-[#003FB8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#005BFF] focus-visible:ring-offset-2">
+                        style="background-color: #005BFF; color: #ffffff;"
+                        class="rounded-xl px-5 py-3 text-sm font-semibold text-white shadow-[inset_0_1px_1px_rgba(255,255,255,0.12),0_3px_7px_rgba(0,0,0,0.08)] transition hover:bg-[#004FE0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#005BFF] focus-visible:ring-offset-2">
                         <span aria-hidden="true" class="mr-1 text-base">+</span>Add material
                     </button>
                 </div>
@@ -182,8 +183,6 @@
                                                     class="inline-flex rounded-full bg-red-50 px-3 py-1 text-xs font-semibold text-red-700">
                                                     Rejected
                                                 </span>
-                                                <button type="button" onclick="openSupplierNotifications()"
-                                                    class="block text-xs font-semibold text-blue-700 hover:text-blue-900">View notification</button>
                                             </div>
                                         @elseif ($listing->reviewStatus?->key === 'approved')
                                             <span
@@ -269,9 +268,9 @@
         class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm">
 
         <div
-            class="relative my-auto flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
+            class="relative my-auto flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-blue-200 bg-white shadow-2xl">
 
-            <div class="flex shrink-0 items-center justify-between border-b border-slate-100 px-6 py-5">
+            <div class="flex shrink-0 items-center justify-between border-b border-blue-100 bg-blue-50/70 px-6 py-5">
                 <div>
                     <h2 id="materialModalTitle" class="text-xl font-bold text-slate-900">
                         Add material
@@ -298,7 +297,7 @@
 
                     {{-- Material information --}}
                     <div id="materialInformation" class="space-y-4">
-                        <h3 class="font-semibold text-slate-900">Material information</h3>
+                        <h3 class="font-semibold text-blue-800">Material information</h3>
 
                         <div class="grid gap-4 sm:grid-cols-2">
                             <div>
@@ -359,7 +358,7 @@
 
                     {{-- Listing information --}}
                     <div class="space-y-4">
-                        <h3 class="font-semibold text-slate-900">Listing information</h3>
+                        <h3 class="font-semibold text-blue-800">Listing information</h3>
 
                         <div class="grid gap-4 sm:grid-cols-2">
                             <div>
@@ -397,7 +396,7 @@
 
                     {{-- Colors --}}
                     <div id="colorSection" class="space-y-4">
-                        <h3 class="font-semibold text-slate-900">Available colors</h3>
+                        <h3 class="font-semibold text-blue-800">Available colors</h3>
 
                         <div id="colorOptions" class="flex flex-wrap gap-2">
                             @forelse ($colors as $color)
@@ -417,8 +416,8 @@
                             @endforelse
                         </div>
 
-                        <div class="rounded-xl bg-slate-50 p-4">
-                            <p class="mb-3 text-sm font-semibold text-slate-700">
+                        <div class="rounded-xl border border-blue-100 bg-blue-50/60 p-4">
+                            <p class="mb-3 text-sm font-semibold text-blue-800">
                                 Add a new color
                             </p>
 
@@ -441,7 +440,7 @@
 
                     {{-- Photos --}}
                     <div class="space-y-3">
-                        <h3 class="font-semibold text-slate-900">Material photos</h3>
+                        <h3 class="font-semibold text-blue-800">Material photos</h3>
 
                         <input type="file" id="materialPhotos" name="photos[]" multiple
                             accept="image/jpeg,image/png,image/webp"
@@ -459,13 +458,14 @@
                 {{-- Modal footer --}}
                 <div class="flex shrink-0 justify-end gap-3 border-t border-slate-100 bg-white px-6 py-4">
                     <button type="button" onclick="closeMaterialModal()"
-                        class="rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-700">
+                        class="cancel-button rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-700">
                         Cancel
                     </button>
 
                     <button type="submit" id="materialSubmitButton"
-                        class="rounded-xl bg-gradient-to-b from-[#005BFF] to-[#004FE0] px-5 py-2.5 text-sm font-semibold text-white shadow-[inset_0_1px_1px_rgba(255,255,255,0.12),0_3px_7px_rgba(0,0,0,0.08)] transition hover:from-[#004FE0] hover:to-[#003FB8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#005BFF] focus-visible:ring-offset-2">
-                        Save material
+                        style="background-color: #005BFF; color: #ffffff;"
+                        class="rounded-xl px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#004FE0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#005BFF] focus-visible:ring-offset-2">
+                        Create material
                     </button>
                 </div>
             </form>
@@ -499,7 +499,7 @@
                 @method('DELETE')
 
                 <button type="button" onclick="closeDeleteModal()"
-                    class="rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-700">
+                    class="cancel-button rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-700">
                     Cancel
                 </button>
 
@@ -607,7 +607,7 @@
             document.getElementById('formMethod').value = 'POST';
 
             document.getElementById('materialModalTitle').textContent = 'Add material';
-            document.getElementById('materialSubmitButton').textContent = 'Save material';
+            document.getElementById('materialSubmitButton').textContent = 'Create material';
 
             document.getElementById('materialInformation').classList.remove('hidden');
             document.getElementById('colorSection').classList.remove('hidden');

@@ -11,12 +11,12 @@
 
     <main class="px-4 py-4 sm:px-6 sm:py-5 lg:px-8">
         <div class="mx-auto max-w-7xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-lg shadow-slate-200/60">
-            <header class="bg-violet-900 px-5 py-4 text-white sm:px-7">
+            <header class="bg-blue-900 px-5 py-4 text-white sm:px-7">
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <div class="min-w-0">
-                        <p class="truncate text-xs font-semibold tracking-wide text-violet-200 sm:text-sm">{{ $rfq['ref'] ?? $rfq['rfq_number'] ?? __('RFQ') }}</p>
+                        <p class="truncate text-xs font-semibold tracking-wide text-blue-200 sm:text-sm">{{ $rfq['ref'] ?? $rfq['rfq_number'] ?? __('RFQ') }}</p>
                         <h1 class="mt-1 text-xl font-bold tracking-tight sm:text-2xl">{{ __('Make Payment') }}</h1>
-                        <p class="mt-1 text-sm text-violet-100">{{ __('Enter the transaction details for this supplier payment.') }}</p>
+                        <p class="mt-1 text-sm text-blue-100">{{ __('Enter the transaction details for this supplier payment.') }}</p>
                     </div>
                     <a href="{{ route('rfqs.index', ['roleSlug' => $roleSlug]) }}"
                         class="inline-flex shrink-0 items-center gap-2 rounded-lg border border-white/30 px-3 py-2 text-xs font-semibold text-white transition hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-white/70">
@@ -47,7 +47,7 @@
                             </div>
                             <div class="flex justify-between gap-4 py-2">
                                 <dt class="text-xs text-slate-500">{{ __('Available to pay') }}</dt>
-                                <dd class="text-right text-sm font-bold text-violet-700">MMK {{ number_format((float) $quotation['available_amount'], 2) }}</dd>
+                                <dd class="text-right text-sm font-bold text-blue-700">MMK {{ number_format((float) $quotation['available_amount'], 2) }}</dd>
                             </div>
                         </dl>
                         @if ((float) ($quotation['pending_amount'] ?? 0) > 0)
@@ -99,13 +99,13 @@
                                 <label for="amount" class="block text-xs font-semibold text-slate-700">{{ __('Amount paid') }} <span class="text-red-600">*</span></label>
                                 <div class="relative mt-1.5">
                                     <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-xs font-medium text-slate-500">MMK</span>
-                                    <input id="amount" name="amount" type="number" min="0.01" max="{{ number_format((float) $quotation['available_amount'], 2, '.', '') }}" step="0.01" value="{{ old('amount') }}" required class="w-full rounded-lg border border-slate-300 py-2.5 pl-12 pr-3 text-sm text-slate-900 outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-100" aria-describedby="amount-hint">
+                                    <input id="amount" name="amount" type="number" min="0.01" max="{{ number_format((float) $quotation['available_amount'], 2, '.', '') }}" step="0.01" value="{{ old('amount') }}" required class="w-full rounded-lg border border-slate-300 py-2.5 pl-12 pr-3 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100" aria-describedby="amount-hint">
                                 </div>
                                 <p id="amount-hint" class="mt-1 text-[11px] text-slate-500">{{ __('Maximum available: MMK :amount', ['amount' => number_format((float) $quotation['available_amount'], 2)]) }}</p>
                             </div>
                             <div>
                                 <label for="payment_method" class="block text-xs font-semibold text-slate-700">{{ __('Payment method') }} <span class="text-red-600">*</span></label>
-                                <select id="payment_method" name="payment_method" required class="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-100">
+                                <select id="payment_method" name="payment_method" required class="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
                                     <option value="">{{ __('Select payment method') }}</option>
                                     @foreach (($quotation['methods'] ?? []) as $method)
                                         <option value="{{ $method }}" @selected(old('payment_method') === $method)>{{ $method }}</option>
@@ -117,22 +117,22 @@
                         <div class="grid gap-3 sm:grid-cols-2">
                             <div>
                                 <label for="transaction_reference" class="block text-xs font-semibold text-slate-700">{{ __('Transaction reference') }}</label>
-                                <input id="transaction_reference" name="transaction_reference" type="text" maxlength="150" value="{{ old('transaction_reference') }}" placeholder="{{ __('Transaction ID or reference') }}" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-100">
+                                <input id="transaction_reference" name="transaction_reference" type="text" maxlength="150" value="{{ old('transaction_reference') }}" placeholder="{{ __('Transaction ID or reference') }}" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
                             </div>
                             <div>
                                 <label for="paid_at" class="block text-xs font-semibold text-slate-700">{{ __('Payment date') }} <span class="text-red-600">*</span></label>
-                                <input id="paid_at" name="paid_at" type="date" value="{{ old('paid_at', now()->toDateString()) }}" required class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-100">
+                                <input id="paid_at" name="paid_at" type="date" value="{{ old('paid_at', now()->toDateString()) }}" required class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
                             </div>
                         </div>
 
                         <div>
                             <label for="screenshot" class="block text-xs font-semibold text-slate-700">{{ __('Transaction screenshot') }} <span class="text-red-600">*</span></label>
-                            <input id="screenshot" name="screenshot" type="file" accept="image/png,image/jpeg" required class="mt-1.5 block w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-700 file:mr-3 file:rounded-md file:border-0 file:bg-violet-50 file:px-3 file:py-1.5 file:font-semibold file:text-violet-700 hover:file:bg-violet-100">
+                            <input id="screenshot" name="screenshot" type="file" accept="image/png,image/jpeg" required class="mt-1.5 block w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-700 file:mr-3 file:rounded-md file:border-0 file:bg-blue-50 file:px-3 file:py-1.5 file:font-semibold file:text-blue-700 hover:file:bg-blue-100">
                             <p class="mt-1 text-[11px] text-slate-500">{{ __('PNG or JPG, maximum 5 MB.') }}</p>
                         </div>
 
                         <div class="flex flex-col-reverse gap-2 border-t border-slate-100 pt-3 sm:flex-row sm:justify-end">
-                            <a href="{{ route('rfqs.index', ['roleSlug' => $roleSlug]) }}" class="inline-flex justify-center rounded-lg border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50">{{ __('Cancel') }}</a>
+                            <a href="{{ route('rfqs.index', ['roleSlug' => $roleSlug]) }}" class="cancel-button inline-flex justify-center rounded-lg border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50">{{ __('Cancel') }}</a>
                             <button type="submit" class="inline-flex justify-center rounded-lg bg-green-600 px-5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2">{{ __('Submit Payment') }}</button>
                         </div>
                     </form>

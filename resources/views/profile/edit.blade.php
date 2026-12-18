@@ -407,7 +407,7 @@
                     ])
 
                     <div class="mt-4 flex justify-end gap-3">
-                        <a href="{{ request()->url() }}" class="btn-secondary">
+                        <a href="{{ request()->url() }}" class="btn-secondary cancel-button">
                             Cancel
                         </a>
 

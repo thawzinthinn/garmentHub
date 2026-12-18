@@ -21,20 +21,20 @@
         : null;
 @endphp
 
-<article class="group flex h-full flex-col overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:border-violet-200 hover:shadow-xl hover:shadow-violet-950/[0.08]">
-    <div class="relative isolate overflow-hidden bg-gradient-to-br from-violet-50 via-white to-indigo-50 px-5 py-5">
-        <div class="pointer-events-none absolute -right-10 -top-14 -z-10 h-40 w-40 rounded-full bg-violet-200/40 blur-3xl"></div>
+<article class="group flex h-full flex-col overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:border-blue-200 hover:shadow-xl hover:shadow-blue-950/[0.08]">
+    <div class="relative isolate overflow-hidden bg-gradient-to-br from-blue-50 via-white to-indigo-50 px-5 py-5">
+        <div class="pointer-events-none absolute -right-10 -top-14 -z-10 h-40 w-40 rounded-full bg-blue-200/40 blur-3xl"></div>
         <div class="pointer-events-none absolute -bottom-16 left-1/3 -z-10 h-32 w-32 rounded-full bg-indigo-200/30 blur-3xl"></div>
 
         <div class="flex items-center gap-3.5">
             @if ($profileImage)
-                <img src="{{ $profileImage }}" alt="{{ __(':supplier profile photo', ['supplier' => $supplier->supplier_name]) }}" class="h-14 w-14 shrink-0 rounded-2xl border border-white object-cover shadow-md shadow-violet-900/10 ring-1 ring-violet-100">
+                <img src="{{ $profileImage }}" alt="{{ __(':supplier profile photo', ['supplier' => $supplier->supplier_name]) }}" class="h-14 w-14 shrink-0 rounded-2xl border border-white object-cover shadow-md shadow-blue-900/10 ring-1 ring-blue-100">
             @else
-                <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-white bg-gradient-to-br from-violet-50 to-indigo-100 text-xl font-bold text-violet-700 shadow-md shadow-violet-900/10 ring-1 ring-violet-100" aria-hidden="true">{{ strtoupper(substr($supplier->supplier_name, 0, 1)) }}</span>
+                <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-white bg-gradient-to-br from-blue-50 to-indigo-100 text-xl font-bold text-blue-700 shadow-md shadow-blue-900/10 ring-1 ring-blue-100" aria-hidden="true">{{ strtoupper(substr($supplier->supplier_name, 0, 1)) }}</span>
             @endif
 
             <div class="min-w-0 flex-1">
-                <span class="inline-flex items-center gap-1.5 rounded-full border border-violet-100 bg-white/80 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-violet-700">
+                <span class="inline-flex items-center gap-1.5 rounded-full border border-blue-100 bg-white/80 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-blue-700">
                     <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
                     {{ __('Supplier') }}
                 </span>
@@ -54,10 +54,10 @@
         @if ($supplierUser?->phone || $supplierUser?->email || $contactAddress)
             <div class="mt-4 space-y-2 border-t border-slate-100 pt-4 text-sm text-slate-600">
                 @if ($supplierUser?->phone)
-                    <p><span class="font-medium text-slate-700">{{ __('Phone') }}:</span> <a class="break-all hover:text-violet-700" href="tel:{{ $supplierUser->phone }}">{{ $supplierUser->phone }}</a></p>
+                    <p><span class="font-medium text-slate-700">{{ __('Phone') }}:</span> <a class="break-all hover:text-blue-700" href="tel:{{ $supplierUser->phone }}">{{ $supplierUser->phone }}</a></p>
                 @endif
                 @if ($supplierUser?->email)
-                    <p><span class="font-medium text-slate-700">{{ __('Email') }}:</span> <a class="break-all hover:text-violet-700" href="mailto:{{ $supplierUser->email }}">{{ $supplierUser->email }}</a></p>
+                    <p><span class="font-medium text-slate-700">{{ __('Email') }}:</span> <a class="break-all hover:text-blue-700" href="mailto:{{ $supplierUser->email }}">{{ $supplierUser->email }}</a></p>
                 @endif
                 @if ($contactAddress)
                     <p><span class="font-medium text-slate-700">{{ __('Address') }}:</span> {{ $contactAddress }}</p>
@@ -68,7 +68,7 @@
         <div class="mt-auto border-t border-slate-100 pt-5">
             <div class="mb-4 flex items-center justify-between gap-3">
                 <span class="inline-flex items-center gap-2 text-sm text-slate-500">
-                    <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-violet-50 text-violet-700" aria-hidden="true">
+                    <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-50 text-blue-700" aria-hidden="true">
                         <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
                             <path d="M3 4a1 1 0 0 1 1-1h5v5H3V4Zm8-1h5a1 1 0 0 1 1 1v5h-6V3ZM3 10h6v7H4a1 1 0 0 1-1-1v-6Zm8 0h6v6a1 1 0 0 1-1 1h-5v-7Z" />
                         </svg>

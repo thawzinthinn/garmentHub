@@ -18,7 +18,7 @@
             <div class="flex items-center gap-2 text-xs font-medium text-slate-400">
                 <span>Platform Admin</span>
                 <span>/</span>
-                <span class="text-violet-600">Business Management</span>
+                <span class="text-blue-600">Business Management</span>
             </div>
 
             <h1 class="mt-2 text-2xl font-bold tracking-tight text-slate-900">
@@ -45,7 +45,7 @@
         <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
             <div class="flex items-center justify-between">
                 <p class="text-sm font-medium text-slate-500">Total businesses</p>
-                <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-50 text-violet-600">
+                <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
                     <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
                             d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4M9 9v.01M9 12v.01M9 15v.01M9 18v.01M15 14v.01M15 17v.01" />
@@ -117,14 +117,14 @@
                         <path stroke-linecap="round" stroke-width="1.8" d="m20 20-4-4" />
                     </svg>
                     <input id="business-search" type="search" aria-label="Search business accounts" placeholder="Search business, code, or owner..."
-                        class="w-full rounded-lg border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-violet-400 focus:ring-2 focus:ring-violet-100">
+                        class="w-full rounded-lg border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100">
                 </div>
             </div>
 
             {{-- Filters --}}
             <div class="mt-5 flex flex-wrap items-center gap-2" id="business-filters">
                 <button type="button" data-filter="All"
-                    class="business-filter rounded-lg bg-violet-700 px-3.5 py-2 text-xs font-semibold text-white">
+                    class="business-filter rounded-lg bg-blue-700 px-3.5 py-2 text-xs font-semibold text-white">
                     All businesses <span class="ml-1 opacity-80">{{ number_format($metrics['total'] ?? 0) }}</span>
                 </button>
                 <button type="button" data-filter="Active"
@@ -175,7 +175,7 @@
                             <td class="px-5 py-4">
                                 <div class="flex items-center gap-3">
                                     <div
-                                        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-50 text-xs font-bold text-violet-700">
+                                        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-xs font-bold text-blue-700">
                                         {{ $business->initials ?: 'BU' }}
                                     </div>
                                     <div>
@@ -219,7 +219,7 @@
                             <td class="px-5 py-4 text-right">
                                 <button type="button"
                                     aria-label="View details for {{ $business->business_name }}"
-                                    class="view-business rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 transition hover:border-violet-200 hover:bg-violet-50 hover:text-violet-700">
+                                    class="view-business rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700">
                                     View details
                                 </button>
                             </td>
@@ -275,7 +275,7 @@
     <div class="flex-1 overflow-y-auto p-6">
         <div class="flex items-center gap-4">
             <div id="drawer-initials"
-                class="flex h-14 w-14 items-center justify-center rounded-2xl bg-violet-50 text-lg font-bold text-violet-700">
+                class="flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-lg font-bold text-blue-700">
                 BU
             </div>
             <div class="min-w-0">
@@ -367,7 +367,7 @@
 
         <div class="mt-6 flex gap-3">
             <button type="button" id="cancel-confirm"
-                class="flex-1 rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50">
+                class="cancel-button flex-1 rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50">
                 Cancel
             </button>
             <button type="button" id="confirm-business-action"
@@ -477,7 +477,7 @@
                 });
 
                 this.className =
-                    'business-filter rounded-lg bg-violet-700 px-3.5 py-2 text-xs font-semibold text-white';
+                    'business-filter rounded-lg bg-blue-700 px-3.5 py-2 text-xs font-semibold text-white';
 
                 applyFilters();
             });

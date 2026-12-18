@@ -10,6 +10,7 @@
                 <nav class="space-y-1" aria-label="Supplier workspace">
                     @can('manage material listings')
                         <a href="{{ $moduleLink('supplier-material-listings') }}" @click="sidebarOpen = false"
+                            style="{{ request()->routeIs('role.supplier.material-listings.*', 'supplier.material-listings.*') || (request()->routeIs('role.module') && request()->route('module') === 'supplier-material-listings') ? 'background-color: #005BFF !important;' : '' }}"
                             @class([
                                 'sidebar-link',
                                 'sidebar-link-active' =>

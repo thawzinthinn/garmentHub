@@ -54,7 +54,7 @@
             </div>
 
             <button type="button" @click="showAddGoodsModal = true"
-                class="inline-flex items-center justify-center gap-2 rounded-lg bg-purple-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-purple-800">
+                class="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800">
                 <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
                 </svg>
@@ -75,8 +75,8 @@
                         </h3>
                         <p class="mt-1 text-xs text-gray-400">Registered finished goods</p>
                     </div>
-                    <div class="rounded-lg bg-purple-100 p-3">
-                        <svg class="h-6 w-6 text-purple-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <div class="rounded-lg bg-blue-100 p-3">
+                        <svg class="h-6 w-6 text-blue-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
                         </svg>
@@ -167,11 +167,11 @@
                             </svg>
                             <input type="text" name="search" value="{{ request('search') }}"
                                 placeholder="Search products..."
-                                class="w-full rounded-lg border border-gray-300 py-2 pl-9 pr-3 text-sm focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-100 sm:w-56">
+                                class="w-full rounded-lg border border-gray-300 py-2 pl-9 pr-3 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100 sm:w-56">
                         </div>
 
                         <select name="status"
-                            class="rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-700 focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-100">
+                            class="rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-700 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100">
                             <option value="">All Stock Status</option>
                             <option value="in_stock" @selected(request('status') === 'in_stock')>In Stock</option>
                             <option value="low_stock" @selected(request('status') === 'low_stock')>Low Stock</option>
@@ -179,7 +179,7 @@
                         </select>
 
                         <button type="submit"
-                            class="rounded-lg bg-purple-700 px-4 py-2 text-sm font-semibold text-white hover:bg-purple-800">
+                            class="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800">
                             Filter
                         </button>
 
@@ -232,7 +232,7 @@
                                 }
                             @endphp
 
-                            <tr class="transition hover:bg-purple-50/40">
+                            <tr class="transition hover:bg-blue-50/40">
                                 <td class="whitespace-nowrap px-6 py-4">
                                     <div class="font-semibold text-gray-900">
                                         {{ data_get($item, 'product_name', data_get($item, 'name', 'Unnamed Product')) }}
@@ -278,8 +278,8 @@
                             <tr>
                                 <td colspan="6" class="px-6 py-16 text-center">
                                     <div
-                                        class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-purple-100">
-                                        <svg class="h-7 w-7 text-purple-600" fill="none" stroke="currentColor"
+                                        class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-blue-100">
+                                        <svg class="h-7 w-7 text-blue-600" fill="none" stroke="currentColor"
                                             viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                                 d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
@@ -307,17 +307,17 @@
         </div>
 
         {{-- Information Note --}}
-        <div class="flex items-start gap-3 rounded-xl border border-purple-100 bg-purple-50 p-4">
-            <svg class="mt-0.5 h-5 w-5 shrink-0 text-purple-700" fill="none" stroke="currentColor"
+        <div class="flex items-start gap-3 rounded-xl border border-blue-100 bg-blue-50 p-4">
+            <svg class="mt-0.5 h-5 w-5 shrink-0 text-blue-700" fill="none" stroke="currentColor"
                 viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                     d="M13 16h-1v-4h-1m1-4h.01M12 22a10 10 0 110-20 10 10 0 010 20z" />
             </svg>
             <div>
-                <h3 class="text-sm font-semibold text-purple-900">
+                <h3 class="text-sm font-semibold text-blue-900">
                     Finished Goods Inventory Information
                 </h3>
-                <p class="mt-1 text-sm text-purple-800">
+                <p class="mt-1 text-sm text-blue-800">
                     Finished goods are products that have completed production and passed the required quality checks.
                     Their stock quantities should increase when completed goods are accepted into inventory
                     and decrease when goods are dispatched or otherwise removed.
@@ -356,8 +356,8 @@
                     class="max-h-[70vh] space-y-5 overflow-y-auto px-6 py-6">
                     @csrf
 
-                    <div class="rounded-lg border border-purple-100 bg-purple-50 p-4">
-                        <p class="text-sm text-purple-800">
+                    <div class="rounded-lg border border-blue-100 bg-blue-50 p-4">
+                        <p class="text-sm text-blue-800">
                             Only add products that have completed production and passed quality inspection.
                         </p>
                     </div>
@@ -376,7 +376,7 @@
                                 </label>
                                 <input type="text" id="product_name" name="product_name" required
                                     placeholder="Enter product name"
-                                    class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-100">
+                                    class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100">
                             </div>
 
                             <div>
@@ -385,7 +385,7 @@
                                 </label>
                                 <input type="text" id="product_code" name="product_code"
                                     placeholder="Enter product code"
-                                    class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-100">
+                                    class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100">
                             </div>
 
                             <div>
@@ -393,7 +393,7 @@
                                     Product Category
                                 </label>
                                 <select id="category_id" name="category_id"
-                                    class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-100">
+                                    class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100">
                                     <option value="">Select category</option>
                                     @foreach ($categories as $category)
                                         <option value="{{ data_get($category, 'id') }}">
@@ -408,7 +408,7 @@
                                     Measurement Unit
                                 </label>
                                 <select id="measurement_unit_id" name="measurement_unit_id"
-                                    class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-100">
+                                    class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100">
                                     <option value="">Select unit</option>
                                     @foreach ($units as $unit)
                                         <option value="{{ data_get($unit, 'id') }}">
@@ -435,7 +435,7 @@
                                 </label>
                                 <input type="number" id="available_quantity" name="available_quantity" min="0"
                                     step="0.01" required placeholder="0.00"
-                                    class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-100">
+                                    class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100">
                                 <p class="mt-1 text-xs text-gray-400">
                                     Quantity of completed goods accepted into inventory.
                                 </p>
@@ -447,7 +447,7 @@
                                 </label>
                                 <input type="number" id="reorder_level" name="reorder_level" min="0"
                                     step="0.01" value="0" placeholder="0.00"
-                                    class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-100">
+                                    class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100">
                                 <p class="mt-1 text-xs text-gray-400">
                                     Minimum quantity before a low-stock alert is shown.
                                 </p>
@@ -462,18 +462,18 @@
                             Description
                         </label>
                         <textarea id="description" name="description" rows="3" placeholder="Enter product details or notes..."
-                            class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-100"></textarea>
+                            class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"></textarea>
                     </div>
 
                     {{-- Modal Footer --}}
                     <div class="flex flex-col-reverse gap-3 border-t border-gray-100 pt-5 sm:flex-row sm:justify-end">
                         <button type="button" @click="showAddGoodsModal = false"
-                            class="rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-semibold text-gray-700 transition hover:bg-gray-50">
+                            class="cancel-button rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-semibold text-gray-700 transition hover:bg-gray-50">
                             Cancel
                         </button>
 
                         <button type="submit"
-                            class="inline-flex items-center justify-center gap-2 rounded-lg bg-purple-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-purple-800">
+                            class="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-800">
                             <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                     d="M5 13l4 4L19 7" />

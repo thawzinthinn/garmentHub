@@ -42,7 +42,7 @@
 
             {{-- Record Movement Button --}}
             <button type="button" @click="showRecordMovementModal = true"
-                class="inline-flex items-center gap-2 rounded-lg bg-purple-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-purple-800">
+                class="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800">
                 <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
                 </svg>
@@ -63,8 +63,8 @@
                         </h3>
                         <p class="mt-1 text-xs text-gray-400">Recorded inventory transactions</p>
                     </div>
-                    <div class="rounded-lg bg-purple-100 p-3">
-                        <svg class="h-6 w-6 text-purple-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <div class="rounded-lg bg-blue-100 p-3">
+                        <svg class="h-6 w-6 text-blue-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M8 7h12m0 0l-4-4m4 4l-4 4M16 17H4m0 0l4 4m-4-4l4-4" />
                         </svg>
@@ -159,12 +159,12 @@
                             </svg>
                             <input type="text" name="search" value="{{ request('search') }}"
                                 placeholder="Search product or reference..."
-                                class="w-full rounded-lg border border-gray-300 py-2 pl-9 pr-3 text-sm focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-100 sm:w-60">
+                                class="w-full rounded-lg border border-gray-300 py-2 pl-9 pr-3 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100 sm:w-60">
                         </div>
 
                         {{-- Movement Type --}}
                         <select name="type"
-                            class="rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-700 focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-100">
+                            class="rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-700 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100">
                             <option value="">All Movement Types</option>
                             <option value="stock_in" @selected(request('type') === 'stock_in')>Stock In</option>
                             <option value="stock_out" @selected(request('type') === 'stock_out')>Stock Out</option>
@@ -174,10 +174,10 @@
 
                         {{-- Date --}}
                         <input type="date" name="date" value="{{ request('date') }}"
-                            class="rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-700 focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-100">
+                            class="rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-700 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100">
 
                         <button type="submit"
-                            class="rounded-lg bg-purple-700 px-4 py-2 text-sm font-semibold text-white hover:bg-purple-800">
+                            class="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800">
                             Filter
                         </button>
 
@@ -250,11 +250,11 @@
                                 ];
                             @endphp
 
-                            <tr class="transition hover:bg-purple-50/40">
+                            <tr class="transition hover:bg-blue-50/40">
 
                                 {{-- Reference --}}
                                 <td class="whitespace-nowrap px-6 py-4">
-                                    <span class="font-semibold text-purple-700">
+                                    <span class="font-semibold text-blue-700">
                                         {{ data_get($movement, 'reference_number', '—') }}
                                     </span>
                                 </td>
@@ -315,8 +315,8 @@
                             <tr>
                                 <td colspan="8" class="px-6 py-16 text-center">
                                     <div
-                                        class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-purple-100">
-                                        <svg class="h-7 w-7 text-purple-600" fill="none" stroke="currentColor"
+                                        class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-blue-100">
+                                        <svg class="h-7 w-7 text-blue-600" fill="none" stroke="currentColor"
                                             viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                                 d="M8 7h12m0 0l-4-4m4 4l-4 4M16 17H4m0 0l4 4m-4-4l4-4" />
@@ -348,18 +348,18 @@
         </div>
 
         {{-- Information Note --}}
-        <div class="flex items-start gap-3 rounded-xl border border-purple-100 bg-purple-50 p-4">
-            <svg class="mt-0.5 h-5 w-5 shrink-0 text-purple-700" fill="none" stroke="currentColor"
+        <div class="flex items-start gap-3 rounded-xl border border-blue-100 bg-blue-50 p-4">
+            <svg class="mt-0.5 h-5 w-5 shrink-0 text-blue-700" fill="none" stroke="currentColor"
                 viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                     d="M13 16h-1v-4h-1m1-4h.01M12 22a10 10 0 110-20 10 10 0 010 20z" />
             </svg>
 
             <div>
-                <h3 class="text-sm font-semibold text-purple-900">
+                <h3 class="text-sm font-semibold text-blue-900">
                     Stock Movement Information
                 </h3>
-                <p class="mt-1 text-sm text-purple-800">
+                <p class="mt-1 text-sm text-blue-800">
                     Stock movements provide an audit trail of inventory changes.
                     Every transaction should record the item, movement type, quantity,
                     previous stock, new stock, date, and responsible user.
@@ -408,7 +408,7 @@
                                     Item Name <span class="text-red-500">*</span>
                                 </label>
                                 <input type="text" name="item_name" required placeholder="Enter item name"
-                                    class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-100">
+                                    class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100">
                             </div>
 
                             <div>
@@ -416,7 +416,7 @@
                                     Item Code
                                 </label>
                                 <input type="text" name="item_code" placeholder="Enter item code"
-                                    class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-100">
+                                    class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100">
                             </div>
 
                         </div>
@@ -430,7 +430,7 @@
                                 </label>
 
                                 <select name="movement_type" required
-                                    class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-100">
+                                    class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100">
                                     <option value="">Select Movement Type</option>
                                     <option value="stock_in">Stock In</option>
                                     <option value="stock_out">Stock Out</option>
@@ -445,7 +445,7 @@
                                 </label>
                                 <input type="number" name="quantity" min="0.01" step="0.01" required
                                     placeholder="Enter quantity"
-                                    class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-100">
+                                    class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100">
                             </div>
 
                         </div>
@@ -458,7 +458,7 @@
                                     Reference Number
                                 </label>
                                 <input type="text" name="reference_number" placeholder="e.g. MOV-0001"
-                                    class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-100">
+                                    class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100">
                             </div>
 
                             <div>
@@ -466,7 +466,7 @@
                                     Movement Date <span class="text-red-500">*</span>
                                 </label>
                                 <input type="date" name="movement_date" required value="{{ date('Y-m-d') }}"
-                                    class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-100">
+                                    class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100">
                             </div>
 
                         </div>
@@ -477,17 +477,17 @@
                                 Notes
                             </label>
                             <textarea name="notes" rows="3" placeholder="Enter additional information..."
-                                class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-100"></textarea>
+                                class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"></textarea>
                         </div>
 
                         {{-- Information --}}
-                        <div class="flex items-start gap-2 rounded-lg bg-purple-50 p-3">
-                            <svg class="mt-0.5 h-5 w-5 shrink-0 text-purple-600" fill="none" stroke="currentColor"
+                        <div class="flex items-start gap-2 rounded-lg bg-blue-50 p-3">
+                            <svg class="mt-0.5 h-5 w-5 shrink-0 text-blue-600" fill="none" stroke="currentColor"
                                 viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                     d="M13 16h-1v-4h-1m1-4h.01M12 22a10 10 0 110-20 10 10 0 010 20z" />
                             </svg>
-                            <p class="text-xs text-purple-800">
+                            <p class="text-xs text-blue-800">
                                 Previous stock and new stock quantities should be calculated
                                 automatically when the movement is saved.
                             </p>
@@ -499,12 +499,12 @@
                     <div class="flex justify-end gap-3 border-t border-gray-200 px-6 py-4">
 
                         <button type="button" @click="showRecordMovementModal = false"
-                            class="rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50">
+                            class="cancel-button rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50">
                             Cancel
                         </button>
 
                         <button type="submit"
-                            class="rounded-lg bg-purple-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-purple-800">
+                            class="rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-800">
                             Save Movement
                         </button>
 

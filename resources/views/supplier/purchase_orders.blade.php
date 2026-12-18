@@ -26,6 +26,8 @@
         paymentInstructionOpen: false,
         paymentInstructionAccepting: false,
         paymentDetailsOpen: false,
+        receiptPreviewOpen: false,
+        receiptPreviewUrl: '',
         verificationModalOpen: false,
         pendingAction: '',
         rejectionReason: '',
@@ -416,6 +418,11 @@
             this.selectedOrder = order;
             this.selectedPayment = payment;
             this.paymentDetailsOpen = true;
+        },
+        openReceiptPreview(receipt) {
+            this.paymentDetailsOpen = false;
+            this.receiptPreviewUrl = receipt;
+            this.receiptPreviewOpen = true;
         },
         openVerification(order, payment) {
             if (!order || !payment || payment.status !== 'Under Review') {
@@ -811,8 +818,8 @@
                                     <td class="px-5 py-4">
                                         <p class="font-medium text-slate-800" x-text="payment.method"></p>
                                         <p class="mt-1 text-xs text-slate-500" x-text="payment.reference"></p>
-                                        <a x-show="payment.receipt" class="mt-1 inline-block text-xs font-semibold text-blue-700 hover:underline"
-                                            :href="payment.receipt" target="_blank" rel="noopener">View screenshot</a>
+                                            <a x-show="payment.receipt" href="#" @click.prevent="openReceiptPreview(payment.receipt)"
+                                            class="mt-1 inline-block text-xs font-semibold text-blue-700 hover:underline">View screenshot</a>
                                     </td>
                                     <td class="whitespace-nowrap px-5 py-4 font-semibold text-slate-900"
                                         x-text="formatMoney(payment.amount)"></td>
@@ -1325,7 +1332,7 @@
                 <div
                     class="flex flex-col-reverse gap-3 border-t border-slate-100 bg-slate-50 px-6 py-4 sm:flex-row sm:justify-end">
                     <button type="button" @click="cancelPaymentInstruction()"
-                        class="rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-100">Cancel</button>
+                        class="cancel-button rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-100">Cancel</button>
                     <button type="button" @click="savePaymentInstruction()"
                         class="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
                         x-text="paymentInstructionAccepting ? 'Accept Order & Send Instructions' : 'Save and Share Instructions'"></button>
@@ -1389,18 +1396,17 @@
                     <section>
                         <div class="mb-2 flex items-center justify-between gap-3">
                             <h3 class="text-sm font-semibold text-slate-900">Receipt</h3>
-                            <a x-show="selectedPayment?.receipt" :href="selectedPayment?.receipt"
-                                target="_blank" rel="noopener"
+                            <a x-show="selectedPayment?.receipt" href="#"
+                                @click.prevent="openReceiptPreview(selectedPayment.receipt)"
                                 class="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-700 hover:text-blue-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-                                aria-label="Open receipt image in a new tab">
-                                Open full image
-                                <x-icon name="arrow-up-right" class="h-3.5 w-3.5" />
+                                aria-label="Open receipt image">
+                                View full image
                             </a>
                         </div>
-                        <a x-show="selectedPayment?.receipt" :href="selectedPayment?.receipt"
-                            target="_blank" rel="noopener"
-                            class="group block overflow-hidden rounded-xl border border-slate-200 bg-slate-50 p-2 transition hover:border-blue-200 hover:bg-blue-50/40"
-                            aria-label="Open receipt image in a new tab">
+                        <a href="#" x-show="selectedPayment?.receipt"
+                            @click.prevent="openReceiptPreview(selectedPayment.receipt)"
+                            class="group block w-full overflow-hidden rounded-xl border border-slate-200 bg-slate-50 p-2 transition hover:border-blue-200 hover:bg-blue-50/40"
+                            aria-label="Open receipt image">
                             <img :src="selectedPayment?.receipt" alt="Buyer payment receipt"
                                 class="mx-auto max-h-80 w-full rounded-lg object-contain">
                         </a>
@@ -1427,6 +1433,26 @@
                 </footer>
             </div>
         </div>
+
+        <!-- PAYMENT RECEIPT PREVIEW MODAL -->
+        <template x-teleport="body">
+        <div x-show="receiptPreviewOpen" x-transition.opacity
+            @click.self="receiptPreviewOpen = false"
+            @keydown.escape.window="if (receiptPreviewOpen) receiptPreviewOpen = false"
+            class="fixed inset-0 z-[9999] flex h-screen w-screen items-center justify-center bg-slate-950/70 p-4 backdrop-blur-sm"
+            style="display:none; position:fixed; inset:0; width:100vw; height:100vh; z-index:2147483647;" role="dialog" aria-modal="true" aria-label="Payment screenshot">
+            <div x-show="receiptPreviewOpen" x-transition
+                class="relative flex max-h-[90vh] w-fit max-w-[95vw] items-center justify-center rounded-2xl bg-white p-2 shadow-2xl sm:p-3">
+                <button type="button" @click="receiptPreviewOpen = false"
+                    class="absolute right-3 top-3 z-10 rounded-lg bg-white/90 p-2 text-slate-600 shadow hover:bg-slate-100"
+                    aria-label="Close screenshot">
+                    <x-icon name="x" class="h-5 w-5" />
+                </button>
+                <img :src="receiptPreviewUrl" alt="Buyer payment screenshot"
+                    class="block h-auto w-auto max-h-[84vh] max-w-[90vw] rounded-lg object-contain">
+            </div>
+        </div>
+        </template>
 
         <!-- PAYMENT VERIFICATION MODAL -->
         <div x-show="verificationModalOpen" x-transition.opacity @click.self="verificationModalOpen = false"
@@ -1465,7 +1491,7 @@
                 </div>
                 <div class="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
                     <button type="button" @click="verificationModalOpen = false"
-                        class="rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50">Cancel</button>
+                        class="cancel-button rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50">Cancel</button>
                     <button type="button" @click="completeVerification()"
                         class="rounded-xl px-5 py-2.5 text-sm font-semibold text-white"
                         :class="verification.status === 'Verified' ? 'bg-green-600 hover:bg-green-700' :
@@ -1506,7 +1532,7 @@
                 </div>
                 <div class="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
                     <button type="button" @click="closeAction()"
-                        class="rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50">Cancel</button>
+                        class="cancel-button rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50">Cancel</button>
                     <button type="button" @click="completeAction()"
                         class="rounded-xl px-5 py-2.5 text-sm font-semibold text-white"
                         :class="pendingAction === 'confirm' ? 'bg-green-600 hover:bg-green-700' :

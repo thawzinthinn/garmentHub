@@ -23,7 +23,7 @@
     class="fixed inset-0 z-40 bg-slate-950/40 lg:hidden" aria-hidden="true"></div>
 
 <aside
-    class="fixed inset-y-0 left-0 z-50 flex w-64 -translate-x-full flex-col border-r border-slate-200 bg-white text-slate-700 transition-[width,transform] duration-200 lg:translate-x-0"
+    class="fixed inset-y-0 left-0 z-50 flex w-64 -translate-x-full flex-col border-r border-slate-200 bg-white text-slate-700 transition-[width,transform] duration-200 lg:translate-x-0 {{ $activeRoleSlug === 'supplier' ? 'supplier-sidebar' : '' }}"
     :class="{ 'translate-x-0': sidebarOpen, '-translate-x-full': !sidebarOpen, 'lg:w-[5.5rem]': sidebarCollapsed, 'sidebar-collapsed': sidebarCollapsed }"
     aria-label="Main navigation">
     <div class="flex h-[4.5rem] items-center gap-3 border-b border-slate-200 px-5">
@@ -164,3 +164,30 @@
     </div>
 </aside>
 @endunless
+
+<script>
+    document.addEventListener('pointerover', (event) => {
+        const link = event.target.closest('aside[aria-label="Main navigation"] .sidebar-link');
+        if (!link) return;
+
+        link.style.setProperty('background-color', '#005BFF', 'important');
+        link.style.setProperty('color', '#ffffff', 'important');
+        link.querySelectorAll('svg').forEach((icon) => icon.style.setProperty('color', '#ffffff', 'important'));
+    });
+
+    document.addEventListener('pointerout', (event) => {
+        const link = event.target.closest('aside[aria-label="Main navigation"] .sidebar-link');
+        if (!link || link.contains(event.relatedTarget)) return;
+
+        if (link.classList.contains('sidebar-link-active') || link.classList.contains('active')) {
+            link.style.setProperty('background-color', '#005BFF', 'important');
+            link.style.setProperty('color', '#ffffff', 'important');
+            link.querySelectorAll('svg').forEach((icon) => icon.style.setProperty('color', '#ffffff', 'important'));
+            return;
+        }
+
+        link.style.removeProperty('background-color');
+        link.style.removeProperty('color');
+        link.querySelectorAll('svg').forEach((icon) => icon.style.removeProperty('color'));
+    });
+</script>

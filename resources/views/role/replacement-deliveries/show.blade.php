@@ -4,7 +4,7 @@
 
 @section('content')
     <div class="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
-        <a href="{{ route('role.replacement-deliveries.index', ['roleSlug' => $roleSlug]) }}" class="text-sm font-semibold text-violet-700 hover:text-violet-900">← Replacement Deliveries</a>
+        <a href="{{ route('role.replacement-deliveries.index', ['roleSlug' => $roleSlug]) }}" class="text-sm font-semibold text-blue-700 hover:text-blue-900">← Replacement Deliveries</a>
         @if (session('status'))
             <div class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{{ session('status') }}</div>
         @endif
@@ -16,7 +16,7 @@
             <header class="border-b border-slate-200 bg-slate-50/70 p-5 sm:p-7">
                 <div class="flex flex-wrap items-start justify-between gap-4">
                     <div>
-                        <p class="text-sm font-semibold text-violet-700">Replacement goods receiving</p>
+                        <p class="text-sm font-semibold text-blue-700">Replacement goods receiving</p>
                         <h1 class="mt-1 text-2xl font-bold text-slate-900">{{ $delivery['reference'] }}</h1>
                         <p class="mt-1 text-sm text-slate-600">RFQ {{ $delivery['rfq_number'] }} · Supplier: {{ $delivery['supplier'] }}</p>
                     </div>
@@ -36,7 +36,7 @@
                         <section x-data="{ received: @js((float) old('received_quantity.' . $item['id'], $item['sent_quantity'])), rejected: @js((float) old('rejected_quantity.' . $item['id'], 0)) }" class="rounded-xl border border-slate-200 p-4 sm:p-5">
                             <div class="flex flex-wrap items-start justify-between gap-3">
                                 <div><h3 class="font-semibold text-slate-900">{{ $item['name'] }}</h3><p class="mt-1 text-sm text-slate-500">Supplier sent {{ number_format($item['sent_quantity'], 3) }} {{ $item['unit'] }}</p></div>
-                                <span class="rounded-full bg-violet-50 px-3 py-1 text-xs font-semibold text-violet-800">Material detail</span>
+                                <span class="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-800">Material detail</span>
                             </div>
                             @if ($delivery['status'] === 'received')
                                 <div class="mt-4 grid gap-3 sm:grid-cols-3">
@@ -56,7 +56,7 @@
                         </section>
                     @endforeach
                     @if ($delivery['status'] === 'transferred')
-                        <div class="flex justify-end"><button type="submit" class="rounded-lg bg-violet-700 px-6 py-3 text-sm font-semibold text-white hover:bg-violet-800">Save receiving record</button></div>
+                        <div class="flex justify-end"><button type="submit" class="rounded-lg bg-blue-700 px-6 py-3 text-sm font-semibold text-white hover:bg-blue-800">Save receiving record</button></div>
                     @endif
                 </form>
             @else

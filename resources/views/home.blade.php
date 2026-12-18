@@ -60,7 +60,7 @@
             #gh-home {
                 --gh-ink: #51000E;
                 --gh-plum: #51000E;
-                --gh-purple: #51000E;
+                --gh-blue: #51000E;
                 --gh-lilac: #BDE0FF;
                 --gh-lilac-light: #BDE0FF;
                 --gh-cream: #ffffff;
@@ -100,7 +100,7 @@
                 display: inline-flex;
                 align-items: center;
                 gap: 10px;
-                color: var(--gh-purple);
+                color: var(--gh-blue);
                 font-size: 11px;
                 font-weight: 700;
                 letter-spacing: .19em;
@@ -392,7 +392,7 @@
             }
 
             #gh-home .gh-search-form input:focus {
-                border-color: var(--gh-purple);
+                border-color: var(--gh-blue);
                 box-shadow: 0 0 0 3px rgba(81, 0, 14, .09);
             }
 
@@ -508,7 +508,7 @@
                 align-items: center;
                 justify-content: center;
                 background: var(--gh-lilac-light);
-                color: var(--gh-purple);
+                color: var(--gh-blue);
                 font-family: Georgia, "Times New Roman", serif;
                 font-size: 21px;
             }
@@ -541,7 +541,7 @@
             #gh-home .gh-supplier-link {
                 padding-top: 15px;
                 border-top: 1px solid var(--gh-border);
-                color: var(--gh-purple);
+                color: var(--gh-blue);
                 font-size: 11px;
                 font-weight: 700;
             }
@@ -573,7 +573,7 @@
                 align-items: center;
                 gap: 10px;
                 margin-top: 29px;
-                color: var(--gh-purple);
+                color: var(--gh-blue);
                 font-size: 12px;
                 font-weight: 700;
             }
@@ -645,7 +645,7 @@
             }
 
             #gh-home .gh-material-info h3 span {
-                color: var(--gh-purple);
+                color: var(--gh-blue);
                 font-family: Arial, sans-serif;
                 font-size: 17px;
             }

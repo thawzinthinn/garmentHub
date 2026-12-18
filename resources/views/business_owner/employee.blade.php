@@ -18,7 +18,7 @@
 
             <div class="flex items-center gap-2">
                 <button type="button" @click="showJoinInfo = true"
-                    class="inline-flex items-center gap-2 rounded-xl bg-purple-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-purple-800">
+                    class="inline-flex items-center gap-2 rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800">
                     <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
                     </svg>
@@ -36,7 +36,7 @@
                         <p class="text-sm font-medium text-slate-500">Total Employees</p>
                         <h3 class="mt-2 text-2xl font-bold text-slate-900" x-text="employees.length"></h3>
                     </div>
-                    <div class="rounded-xl bg-purple-100 p-3 text-purple-700">
+                    <div class="rounded-xl bg-blue-100 p-3 text-blue-700">
                         <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
@@ -120,12 +120,12 @@
                                     d="M21 21l-4.35-4.35M19 11a8 8 0 11-16 0 8 8 0 0116 0z" />
                             </svg>
                             <input type="text" x-model="search" placeholder="Search employees..."
-                                class="w-full rounded-xl border border-slate-200 py-2.5 pl-9 pr-3 text-sm outline-none transition focus:border-purple-500 focus:ring-2 focus:ring-purple-100 sm:w-64">
+                                class="w-full rounded-xl border border-slate-200 py-2.5 pl-9 pr-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 sm:w-64">
                         </div>
 
                         <!-- Status Filter -->
                         <select x-model="statusFilter"
-                            class="rounded-xl border border-slate-200 px-3 py-2.5 text-sm text-slate-600 outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100">
+                            class="rounded-xl border border-slate-200 px-3 py-2.5 text-sm text-slate-600 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
                             <option value="All">All Status</option>
                             <option value="Active">Active</option>
                             <option value="Inactive">Inactive</option>
@@ -133,7 +133,7 @@
 
                         <!-- Role Filter -->
                         <select x-model="roleFilter"
-                            class="rounded-xl border border-slate-200 px-3 py-2.5 text-sm text-slate-600 outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100">
+                            class="rounded-xl border border-slate-200 px-3 py-2.5 text-sm text-slate-600 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
                             <option value="All">All Roles</option>
                             <option value="Production & Inventory Manager">
                                 Production & Inventory Manager
@@ -165,7 +165,7 @@
                                 <!-- Employee -->
                                 <td class="px-6 py-4">
                                     <div class="flex items-center gap-3">
-                                        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-purple-100 text-sm font-bold text-purple-700"
+                                        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-100 text-sm font-bold text-blue-700"
                                             x-text="getInitials(employee.name)">
                                         </div>
                                         <div>
@@ -189,7 +189,7 @@
                                 <!-- Role -->
                                 <td class="px-6 py-4">
                                     <span
-                                        class="inline-flex rounded-lg bg-purple-50 px-2.5 py-1.5 text-xs font-medium text-purple-700"
+                                        class="inline-flex rounded-lg bg-blue-50 px-2.5 py-1.5 text-xs font-medium text-blue-700"
                                         x-text="employee.role"></span>
                                 </td>
 
@@ -215,7 +215,7 @@
                                 <td class="px-6 py-4">
                                     <div class="flex items-center justify-end gap-2">
                                         <button type="button" @click="viewEmployee(employee)" title="View employee"
-                                            class="rounded-lg p-2 text-slate-500 transition hover:bg-purple-50 hover:text-purple-700">
+                                            class="icon-button rounded-lg p-2 text-slate-500 transition hover:bg-transparent hover:text-blue-700">
                                             <svg class="h-4 w-4" fill="none" stroke="currentColor"
                                                 viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -226,7 +226,7 @@
                                         </button>
 
                                         <button type="button" @click="editEmployee(employee)" title="Edit employee"
-                                            class="rounded-lg p-2 text-slate-500 transition hover:bg-blue-50 hover:text-blue-700">
+                                            class="icon-button rounded-lg p-2 text-slate-500 transition hover:bg-transparent hover:text-blue-700">
                                             <svg class="h-4 w-4" fill="none" stroke="currentColor"
                                                 viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -235,7 +235,7 @@
                                         </button>
 
                                         <button type="button" @click="confirmRemove(employee)" title="Remove employee"
-                                            class="rounded-lg p-2 text-slate-500 transition hover:bg-red-50 hover:text-red-600">
+                                            class="icon-button rounded-lg p-2 text-slate-500 transition hover:bg-transparent hover:text-red-600">
                                             <svg class="h-4 w-4" fill="none" stroke="currentColor"
                                                 viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -297,7 +297,7 @@
 
                 <div class="space-y-5 p-6" x-if="selectedEmployee">
                     <div class="flex items-center gap-4">
-                        <div class="flex h-14 w-14 items-center justify-center rounded-full bg-purple-100 text-lg font-bold text-purple-700"
+                        <div class="flex h-14 w-14 items-center justify-center rounded-full bg-blue-100 text-lg font-bold text-blue-700"
                             x-text="getInitials(selectedEmployee.name)"></div>
                         <div>
                             <h4 class="font-bold text-slate-900" x-text="selectedEmployee.name"></h4>
@@ -360,7 +360,7 @@
                     <div>
                         <label class="mb-1.5 block text-sm font-medium text-slate-700">Employee Role</label>
                         <select x-model="editForm.role"
-                            class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100">
+                            class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
                             <option value="Production & Inventory Manager">
                                 Production & Inventory Manager
                             </option>
@@ -370,7 +370,7 @@
                     <div>
                         <label class="mb-1.5 block text-sm font-medium text-slate-700">Membership Status</label>
                         <select x-model="editForm.status"
-                            class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100">
+                            class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
                             <option value="Active">Active</option>
                             <option value="Inactive">Inactive</option>
                         </select>
@@ -378,11 +378,11 @@
 
                     <div class="flex justify-end gap-3 border-t border-slate-100 pt-5">
                         <button type="button" @click="showEditModal = false"
-                            class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50">
+                            class="cancel-button rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50">
                             Cancel
                         </button>
                         <button type="submit"
-                            class="rounded-xl bg-purple-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-purple-800">
+                            class="rounded-xl bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-800">
                             Save Changes
                         </button>
                     </div>
@@ -411,7 +411,7 @@
 
                 <div class="mt-6 flex justify-end gap-3">
                     <button type="button" @click="showRemoveModal = false"
-                        class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50">
+                        class="cancel-button rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50">
                         Cancel
                     </button>
                     <button type="button" @click="removeEmployee()"
@@ -426,7 +426,7 @@
         <div x-show="showJoinInfo" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
             @click.self="showJoinInfo = false" @keydown.escape.window="showJoinInfo = false">
             <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl" x-show="showJoinInfo" x-transition>
-                <div class="flex h-12 w-12 items-center justify-center rounded-full bg-purple-100 text-purple-700">
+                <div class="flex h-12 w-12 items-center justify-center rounded-full bg-blue-100 text-blue-700">
                     <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
                     </svg>
@@ -440,7 +440,7 @@
 
                 <div class="mt-6 flex justify-end">
                     <button type="button" @click="showJoinInfo = false"
-                        class="rounded-xl bg-purple-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-purple-800">
+                        class="rounded-xl bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-800">
                         Got it
                     </button>
                 </div>
