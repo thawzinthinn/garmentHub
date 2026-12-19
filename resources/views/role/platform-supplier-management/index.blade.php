@@ -2,6 +2,7 @@
 
 @section('title', __('Supplier Account Management'))
 @section('description', __('Review supplier accounts and marketplace activity across GarmentHub.'))
+@section('hidePageHeading', 'true')
 
 @section('content')
 
@@ -186,7 +187,7 @@
                                 {{ $joinedAt ? \Illuminate\Support\Carbon::parse($joinedAt)->format('M j, Y') : '—' }}
                             </td>
                             <td class="px-5 py-4 text-right">
-                                <button type="button" class="supplier-view-details rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700" aria-label="View details for {{ $supplierName }}">
+                                <button type="button" class="neutral-action supplier-view-details rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700" aria-label="View details for {{ $supplierName }}">
                                     View details
                                 </button>
                             </td>

@@ -44,8 +44,6 @@ class SupplierMaterialListingController extends Controller
 
     public function notificationCenter(Request $request): View
     {
-        abort_if($request->user()->can('manage system permissions'), 404);
-
         return view('notifications.index', $this->supplierMaterialListings->getNotificationPageData(
             (int) $request->user()->getKey()
         ));
@@ -53,8 +51,6 @@ class SupplierMaterialListingController extends Controller
 
     public function markAllNotificationsRead(Request $request): RedirectResponse
     {
-        abort_if($request->user()->can('manage system permissions'), 404);
-
         $this->supplierMaterialListings->markAllUserNotificationsRead((int) $request->user()->getKey());
 
         return redirect()->route('notifications.index');
@@ -62,8 +58,6 @@ class SupplierMaterialListingController extends Controller
 
     public function markNotificationRead(Request $request, int $notification)
     {
-        abort_if($request->user()->can('manage system permissions'), 404);
-
         $updated = $this->supplierMaterialListings->markNotificationRead(
             (int) $request->user()->getKey(),
             $notification

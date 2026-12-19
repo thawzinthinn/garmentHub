@@ -2,6 +2,7 @@
 
 @section('title', __('Business Account Management'))
 @section('description', __('Manage registered business accounts across GarmentHub.'))
+@section('hidePageHeading', 'true')
 
 @section('content')
 
@@ -124,19 +125,19 @@
             {{-- Filters --}}
             <div class="mt-5 flex flex-wrap items-center gap-2" id="business-filters">
                 <button type="button" data-filter="All"
-                    class="business-filter rounded-lg bg-blue-700 px-3.5 py-2 text-xs font-semibold text-white">
-                    All businesses <span class="ml-1 opacity-80">{{ number_format($metrics['total'] ?? 0) }}</span>
+                    class="neutral-action business-filter rounded-lg border border-blue-200 bg-white px-3.5 py-2 text-xs font-semibold text-blue-700 ring-1 ring-blue-100 hover:bg-blue-50">
+                    All businesses <span class="ml-1 text-blue-500">{{ number_format($metrics['total'] ?? 0) }}</span>
                 </button>
                 <button type="button" data-filter="Active"
-                    class="business-filter rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50">
+                    class="neutral-action business-filter rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50">
                     Active <span class="ml-1 text-slate-400">{{ number_format($metrics['active'] ?? 0) }}</span>
                 </button>
                 <button type="button" data-filter="Inactive"
-                    class="business-filter rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50">
+                    class="neutral-action business-filter rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50">
                     Inactive <span class="ml-1 text-slate-400">{{ number_format($metrics['inactive'] ?? 0) }}</span>
                 </button>
                 <button type="button" data-filter="Suspended"
-                    class="business-filter rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50">
+                    class="neutral-action business-filter rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50">
                     Suspended <span class="ml-1 text-slate-400">{{ number_format($metrics['suspended'] ?? 0) }}</span>
                 </button>
             </div>
@@ -219,7 +220,7 @@
                             <td class="px-5 py-4 text-right">
                                 <button type="button"
                                     aria-label="View details for {{ $business->business_name }}"
-                                    class="view-business rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700">
+                                    class="neutral-action view-business rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700">
                                     View details
                                 </button>
                             </td>
@@ -473,11 +474,11 @@
 
                 filters.forEach(filter => {
                     filter.className =
-                        'business-filter rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50';
+                        'neutral-action business-filter rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50';
                 });
 
                 this.className =
-                    'business-filter rounded-lg bg-blue-700 px-3.5 py-2 text-xs font-semibold text-white';
+                    'neutral-action business-filter rounded-lg border border-blue-200 bg-white px-3.5 py-2 text-xs font-semibold text-blue-700 ring-1 ring-blue-100 hover:bg-blue-50';
 
                 applyFilters();
             });

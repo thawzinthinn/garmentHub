@@ -833,13 +833,13 @@
                                     <td class="px-5 py-4 text-right">
                                         <button type="button"
                                             @click="openPaymentDetails(null, payment)"
-                                            class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">View</button>
+                                            class="neutral-action rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">View</button>
                                         <form x-show="payment.status === 'Under Review'"
                                             :action="paymentReviewUrl.replace('__ID__', encodeURIComponent(payment.id))"
                                             method="POST" class="mt-2">
                                             <input type="hidden" name="_token" value="{{ csrf_token() }}">
                                             <input type="hidden" name="decision" value="paid">
-                                            <button class="rounded-lg bg-green-600 px-3 py-2 text-xs font-semibold text-white hover:bg-green-700">Verify</button>
+                                            <button class="neutral-action rounded-lg bg-green-600 px-3 py-2 text-xs font-semibold text-white hover:bg-green-700">Verify</button>
                                         </form>
                                     </td>
                                 </tr>

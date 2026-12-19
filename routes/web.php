@@ -8,6 +8,7 @@ use App\Http\Controllers\Web\DashboardController;
 use App\Http\Controllers\Web\BusinessStatusController;
 use App\Http\Controllers\Web\SupplierStatusController;
 use App\Http\Controllers\Web\MessageController;
+use App\Http\Controllers\Web\LandingContactController;
 use App\Http\Controllers\Web\MasterDataCategoryController;
 use App\Http\Controllers\Web\MasterDataItemController;
 use App\Http\Controllers\Web\PaymentController;
@@ -67,6 +68,17 @@ Route::get('/', function (SupplierMarketplace $marketplace) {
 
     return view('home', compact('suppliers', 'materials', 'supplierCount', 'materialCount'));
 })->name('home');
+
+Route::post('/contact-messages', [LandingContactController::class, 'store'])
+    ->middleware('throttle:10,1')
+    ->name('contact-messages.store');
+
+Route::middleware(['auth', 'share.active.role', 'can:manage system permissions'])
+    ->prefix('platform-admin/contact-messages')
+    ->name('admin.contact-messages.')
+    ->group(function (): void {
+        Route::get('/', [LandingContactController::class, 'index'])->name('index');
+    });
 
 Route::get('/supplier-marketplace', [
     SupplierMarketplaceController::class,

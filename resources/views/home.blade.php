@@ -2078,19 +2078,26 @@
                     </div>
                 </div>
 
-                <form class="gh-contact-form" action="mailto:{{ config('mail.from.address') }}" method="post" enctype="text/plain">
+                <form class="gh-contact-form" action="{{ route('contact-messages.store') }}" method="post">
+                    @csrf
+                    @if (session('contact_message_sent'))
+                        <p role="status" class="mb-4 rounded-xl bg-green-50 px-4 py-3 text-sm text-green-800">{{ session('contact_message_sent') }}</p>
+                    @endif
                     <div class="gh-contact-fields">
                         <div class="gh-contact-field">
                             <label for="contact-name">{{ __('Name') }}</label>
-                            <input id="contact-name" name="Name" type="text" autocomplete="name" placeholder="{{ __('Your name') }}" required>
+                            <input id="contact-name" name="name" type="text" value="{{ old('name') }}" autocomplete="name" placeholder="{{ __('Your name') }}" required>
+                            @error('name')<p class="mt-1 text-xs text-red-700">{{ $message }}</p>@enderror
                         </div>
                         <div class="gh-contact-field">
                             <label for="contact-email">{{ __('Email') }}</label>
-                            <input id="contact-email" name="Email" type="email" autocomplete="email" placeholder="{{ __('you@company.com') }}" required>
+                            <input id="contact-email" name="email" type="email" value="{{ old('email') }}" autocomplete="email" placeholder="{{ __('you@company.com') }}" required>
+                            @error('email')<p class="mt-1 text-xs text-red-700">{{ $message }}</p>@enderror
                         </div>
                         <div class="gh-contact-field gh-contact-field-full">
                             <label for="contact-message">{{ __('Message') }}</label>
-                            <textarea id="contact-message" name="Message" placeholder="{{ __('Garment type, quantity, timeline...') }}" required></textarea>
+                            <textarea id="contact-message" name="message" placeholder="{{ __('Garment type, quantity, timeline...') }}" required>{{ old('message') }}</textarea>
+                            @error('message')<p class="mt-1 text-xs text-red-700">{{ $message }}</p>@enderror
                         </div>
                     </div>
                     <button class="gh-contact-submit" type="submit">{{ __('Send message') }}</button>

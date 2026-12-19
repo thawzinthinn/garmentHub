@@ -192,10 +192,17 @@ class SupplierMaterialListingRepository extends BaseRepository implements Suppli
         $paidTypeId = DB::table('master_data_items as statuses')
             ->join('master_data_categories as categories', 'categories.id', '=', 'statuses.master_data_category_id')
             ->where('categories.key', 'payment-status')->where('statuses.key', 'paid')->value('statuses.id');
+        $pendingPaymentTypeId = DB::table('master_data_items as statuses')
+            ->join('master_data_categories as categories', 'categories.id', '=', 'statuses.master_data_category_id')
+            ->where('categories.key', 'payment-status')->where('statuses.key', 'pending')->value('statuses.id');
 
         if ($statusTypeId) {
             $this->syncMaterialRequestNotifications($userId, (int) $supplierProfileId, (int) $statusTypeId);
             $this->syncDamageReportNotifications($userId, (int) $supplierProfileId, (int) $statusTypeId);
+        }
+
+        if ($pendingPaymentTypeId) {
+            $this->syncPaymentReceivedNotifications($userId, (int) $supplierProfileId, (int) $pendingPaymentTypeId);
         }
 
         if ($paidTypeId) {
@@ -635,6 +642,41 @@ class SupplierMaterialListingRepository extends BaseRepository implements Suppli
                 'related_type' => 'supplier_payment_confirmation',
                 'related_id' => $payment->id,
                 'created_at' => $payment->reviewed_at,
+            ]);
+        }
+    }
+
+    private function syncPaymentReceivedNotifications(int $userId, int $supplierProfileId, int $typeId): void
+    {
+        $payments = DB::table('rfq_payment_transactions as payments')
+            ->join('rfqs', 'rfqs.id', '=', 'payments.rfq_id')
+            ->leftJoin('businesses', 'businesses.id', '=', 'rfqs.business_id')
+            ->where('payments.supplier_profile_id', $supplierProfileId)
+            ->where('payments.status', 'pending')
+            ->whereNotExists(fn ($query) => $query->selectRaw('1')->from('notifications')
+                ->where('notifications.user_id', $userId)
+                ->where('notifications.related_type', 'supplier_payment_received')
+                ->whereColumn('notifications.related_id', 'payments.id'))
+            ->get([
+                'payments.id',
+                'payments.amount',
+                'payments.created_at',
+                'rfqs.rfq_number',
+                'businesses.business_name',
+            ]);
+
+        foreach ($payments as $payment) {
+            DB::table('notifications')->insert([
+                'user_id' => $userId,
+                'notification_type_id' => $typeId,
+                'title' => 'Payment received - verification required',
+                'message' => 'A payment of MMK ' . number_format((float) $payment->amount, 2)
+                    . ' for ' . $payment->rfq_number . ' was submitted by '
+                    . ($payment->business_name ?: 'the business owner')
+                    . ' and is awaiting your verification.',
+                'related_type' => 'supplier_payment_received',
+                'related_id' => $payment->id,
+                'created_at' => $payment->created_at,
             ]);
         }
     }

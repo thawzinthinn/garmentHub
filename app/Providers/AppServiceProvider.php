@@ -8,6 +8,7 @@ use App\Contracts\ColorInterface;
 use App\Contracts\BusinessManagementInterface;
 use App\Contracts\CommonTableInterface;
 use App\Contracts\CustomerInterface;
+use App\Contracts\ContactInquiryInterface;
 use App\Contracts\MasterDataCategoryInterface;
 use App\Contracts\MasterDataItemInterface;
 use App\Contracts\MarketplaceMonitoringInterface;
@@ -35,6 +36,7 @@ use App\Repositories\ColorRepository;
 use App\Repositories\BusinessManagementRepository;
 use App\Repositories\CommonTableRepository;
 use App\Repositories\CustomerRepository;
+use App\Repositories\ContactInquiryRepository;
 use App\Repositories\MasterDataCategoryRepository;
 use App\Repositories\MasterDataItemRepository;
 use App\Repositories\MarketplaceMonitoringRepository;
@@ -75,6 +77,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(OrganizationInterface::class, OrganizationRepository::class);
         $this->app->bind(ClientProfileInterface::class, ClientProfileRepository::class);
         $this->app->bind(CustomerInterface::class, CustomerRepository::class);
+        $this->app->bind(ContactInquiryInterface::class, ContactInquiryRepository::class);
         $this->app->bind(ColorInterface::class, ColorRepository::class);
         $this->app->bind(CommonTableInterface::class, CommonTableRepository::class);
         $this->app->bind(MasterDataCategoryInterface::class, MasterDataCategoryRepository::class);
@@ -106,7 +109,7 @@ class AppServiceProvider extends ServiceProvider
 
         view()->composer('layouts.app', function ($view): void {
             $user = auth()->user();
-            $notificationData = $user && !$user->can('manage system permissions')
+            $notificationData = $user
                 ? app(SupplierMaterialListings::class)->getRecentNotificationData((int) $user->getKey())
                 : ['recentNotifications' => collect(), 'unreadNotificationCount' => 0];
 

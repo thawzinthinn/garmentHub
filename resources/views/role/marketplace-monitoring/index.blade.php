@@ -2,6 +2,7 @@
 
 @section('title', __('Marketplace Monitoring'))
 @section('description', __('Monitor supplier listings and marketplace activity.'))
+@section('hidePageHeading', 'true')
 
 @section('content')
     @php
@@ -250,7 +251,7 @@
 
                                 <td class="px-5 py-4">
                                     <button type="button"
-                                        class="admin-view-listing font-semibold text-blue-700 hover:text-blue-900">
+                                        class="neutral-action admin-view-listing font-semibold text-blue-700 hover:text-blue-900">
                                         View details
                                     </button>
                                 </td>

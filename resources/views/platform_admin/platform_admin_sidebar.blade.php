@@ -10,7 +10,7 @@
                                 (request()->routeIs('role.module') &&
                                 request()->route('module') === 'platform-business-management'),
                         ])>
-                        <x-icon name="layers" class="h-[18px] w-[18px] shrink-0" />
+                        <x-icon name="building-2" class="h-[18px] w-[18px] shrink-0" />
                         <span :class="{ 'lg:hidden': sidebarCollapsed }">Business Account</span>
                     </a>
                     <a href="{{ $moduleLink('platform-supplier-management') }}" @click="sidebarOpen = false"
@@ -21,7 +21,7 @@
                                 (request()->routeIs('role.module') &&
                                 request()->route('module') === 'platform-supplier-management'),
                         ])>
-                        <x-icon name="folder" class="h-[18px] w-[18px] shrink-0" />
+                        <x-icon name="store" class="h-[18px] w-[18px] shrink-0" />
                         <span :class="{ 'lg:hidden': sidebarCollapsed }">Supplier Account</span>
                     </a>
                     <a href="{{ $moduleLink('marketplace-monitoring') }}" @click="sidebarOpen = false"
@@ -32,8 +32,16 @@
                                 (request()->routeIs('role.module') &&
                                 request()->route('module') === 'marketplace-monitoring'),
                         ])>
-                        <x-icon name="check-circle" class="h-[18px] w-[18px] shrink-0" />
+                        <x-icon name="chart-column" class="h-[18px] w-[18px] shrink-0" />
                         <span :class="{ 'lg:hidden': sidebarCollapsed }">Marketplace Monitoring</span>
+                    </a>
+                    <a href="{{ route('admin.contact-messages.index') }}" @click="sidebarOpen = false"
+                        @class([
+                            'sidebar-link',
+                            'sidebar-link-active' => request()->routeIs('admin.contact-messages.*'),
+                        ])>
+                        <x-icon name="mail" class="h-[18px] w-[18px] shrink-0" />
+                        <span :class="{ 'lg:hidden': sidebarCollapsed }">Contact Messages</span>
                     </a>
                 </nav>
             @endcan

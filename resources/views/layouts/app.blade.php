@@ -118,7 +118,6 @@
                         <x-icon name="moon" class="h-5 w-5" x-show="!dark" />
                     </button>
 
-                    @unless (auth()->user()->can('manage system permissions'))
                         <div class="relative" @click.outside="notificationsOpen = false">
                             <button type="button"
                                 class="icon-button relative"
@@ -152,8 +151,8 @@
                                                 'group flex gap-3 rounded-2xl px-3 py-4 transition hover:bg-slate-50',
                                                 'bg-[#F5F8FF]/70 hover:bg-[#EEF4FF]' => ! $notification->read_at,
                                             ])>
-                                            <span class="relative mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-full {{ in_array($notification->related_type, ['supplier_payment_confirmation', 'business_goods_receipt', 'employer_goods_receiving']) ? 'bg-emerald-50 text-emerald-700' : (in_array($notification->related_type, ['supplier_damage_report', 'business_material_request', 'employer_replacement_delivery']) ? 'bg-amber-50 text-amber-700' : 'bg-[#EAF2FF] text-[#005BFF]') }}">
-                                                @if (in_array($notification->related_type, ['supplier_payment_confirmation']))
+                                            <span class="relative mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-full {{ in_array($notification->related_type, ['supplier_payment_received', 'supplier_payment_confirmation', 'business_goods_receipt', 'employer_goods_receiving']) ? 'bg-emerald-50 text-emerald-700' : (in_array($notification->related_type, ['supplier_damage_report', 'business_material_request', 'employer_replacement_delivery']) ? 'bg-amber-50 text-amber-700' : 'bg-[#EAF2FF] text-[#005BFF]') }}">
+                                                @if (in_array($notification->related_type, ['supplier_payment_received', 'supplier_payment_confirmation']))
                                                     <x-icon name="wallet" class="h-5 w-5" />
                                                 @elseif (in_array($notification->related_type, ['supplier_material_request', 'business_rfq_response', 'business_rfq_decline']))
                                                     <x-icon name="mail" class="h-5 w-5" />
@@ -184,8 +183,6 @@
                                 </a>
                             </div>
                         </div>
-                    @endunless
-
                     <div class="relative">
                         <button
                             type="button"

@@ -12,9 +12,11 @@
         $employerRoleSlug = $employerRole ? ($roleSlugs[$employerRole->id] ?? null) : null;
         $notificationLink = static function ($notification) use ($supplierRoleSlug, $businessOwnerRoleSlug, $employerRoleSlug): ?string {
             return match ($notification->related_type) {
+                'contact_inquiry' => auth()->user()?->can('manage system permissions') ? route('admin.contact-messages.index') : null,
                 'supplier_material_listing' => $supplierRoleSlug ? route('role.supplier.material-listings.index', ['roleSlug' => $supplierRoleSlug]) : null,
                 'supplier_material_request' => $supplierRoleSlug ? route('supplier.material_requests.index', ['roleSlug' => $supplierRoleSlug]) : null,
                 'supplier_damage_report' => $supplierRoleSlug ? route('role.damage-reports.show', ['roleSlug' => $supplierRoleSlug, 'receipt' => $notification->related_id]) : null,
+                'supplier_payment_received' => $supplierRoleSlug ? route('supplier.material_requests.index', ['roleSlug' => $supplierRoleSlug]) : null,
                 'supplier_payment_confirmation' => $supplierRoleSlug ? route('purchase-orders.index', ['roleSlug' => $supplierRoleSlug]) : null,
                 'business_rfq_response' => $businessOwnerRoleSlug ? route('rfqs.index', ['roleSlug' => $businessOwnerRoleSlug]) : null,
                 'business_rfq_decline' => $businessOwnerRoleSlug ? route('rfqs.index', ['roleSlug' => $businessOwnerRoleSlug]) : null,
@@ -31,6 +33,7 @@
             'supplier_material_listing' => 'Material listing',
             'supplier_material_request' => 'Material request',
             'supplier_damage_report' => 'Damage report',
+            'supplier_payment_received' => 'Payment',
             'supplier_payment_confirmation' => 'Payment',
             'business_rfq_response' => 'RFQ response',
             'business_rfq_decline' => 'RFQ response',
@@ -40,6 +43,7 @@
             'employer_production_plan' => 'Production plan',
             'employer_goods_receiving' => 'Goods receiving',
             'employer_replacement_delivery' => 'Replacement delivery',
+            'contact_inquiry' => 'Contact message',
             default => 'Update',
         };
     @endphp
@@ -58,10 +62,10 @@
                     @php($url = $notificationLink($notification))
                     @php($savedAt = \Illuminate\Support\Carbon::parse($notification->created_at, 'UTC')->timezone('Asia/Yangon'))
                     <article data-notification-card data-is-read="{{ $notification->read_at ? 'true' : 'false' }}" data-read-url="{{ route('notifications.read-one', ['notification' => $notification->id]) }}" tabindex="{{ $notification->read_at ? '-1' : '0' }}" class="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white px-4 py-4 shadow-sm transition sm:flex-row sm:items-center sm:px-5 {{ $notification->read_at ? '' : 'notification-unread cursor-pointer bg-[#F5F8FF] ring-1 ring-inset ring-[#005BFF]/20 hover:bg-[#EEF4FF] hover:shadow-md' }}">
-                        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full {{ in_array($notification->related_type, ['supplier_damage_report', 'business_material_request', 'employer_replacement_delivery']) ? 'bg-rose-50 text-rose-700' : (in_array($notification->related_type, ['supplier_payment_confirmation', 'business_goods_receipt', 'employer_goods_receiving']) ? 'bg-emerald-50 text-emerald-700' : 'bg-[#EAF2FF] text-[#005BFF]') }}" aria-hidden="true">
+                        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full {{ in_array($notification->related_type, ['supplier_damage_report', 'business_material_request', 'employer_replacement_delivery']) ? 'bg-rose-50 text-rose-700' : (in_array($notification->related_type, ['supplier_payment_received', 'supplier_payment_confirmation', 'business_goods_receipt', 'employer_goods_receiving']) ? 'bg-emerald-50 text-emerald-700' : 'bg-[#EAF2FF] text-[#005BFF]') }}" aria-hidden="true">
                             @if (in_array($notification->related_type, ['supplier_damage_report', 'business_material_request', 'employer_replacement_delivery']))
                                 <x-icon name="alert-triangle" class="h-5 w-5" />
-                            @elseif (in_array($notification->related_type, ['supplier_payment_confirmation', 'business_goods_receipt', 'employer_goods_receiving']))
+                            @elseif (in_array($notification->related_type, ['supplier_payment_received', 'supplier_payment_confirmation', 'business_goods_receipt', 'employer_goods_receiving']))
                                 <x-icon name="{{ in_array($notification->related_type, ['business_goods_receipt', 'employer_goods_receiving']) ? 'check-circle' : 'wallet' }}" class="h-5 w-5" />
                             @elseif (in_array($notification->related_type, ['supplier_material_request', 'business_rfq_response', 'business_rfq_decline']))
                                 <x-icon name="mail" class="h-5 w-5" />
