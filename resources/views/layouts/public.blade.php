@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="{{ request()->routeIs('home', 'supplier.marketplace.public', 'materials.public') ? 'public-no-smooth-scroll' : '' }}">
 
 <head>
     <meta charset="UTF-8">
@@ -13,31 +13,267 @@
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=poppins:400,500,600,700&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <style>
+        html.public-no-smooth-scroll {
+            scroll-behavior: auto !important;
+        }
+
+        body.public-home-nav #public-navbar {
+            position: fixed;
+            inset: 0 0 auto;
+            padding: 16px clamp(18px, 3.5vw, 64px) 0;
+            border: 0;
+            background: transparent;
+            backdrop-filter: none;
+            transition: padding .25s ease, transform .3s ease;
+            will-change: transform;
+        }
+
+        body.public-home-nav #public-navbar.is-hidden {
+            transform: translateY(-110%);
+        }
+
+        body.public-home-nav {
+            background: #f5f5f4;
+        }
+
+        body.public-content-page > main {
+            padding-top: 84px;
+        }
+
+        body.public-home-nav #public-navbar nav {
+            width: 100%;
+            min-height: 70px;
+            padding: 10px clamp(16px, 2vw, 30px);
+            border: 1px solid rgba(255, 255, 255, .3);
+            border-radius: 999px;
+            background: rgba(255, 255, 255, .15);
+            box-shadow: 0 12px 34px rgba(0, 0, 0, .12);
+            backdrop-filter: blur(18px);
+            transition: background-color .25s ease, border-color .25s ease, box-shadow .25s ease;
+        }
+
+        body.public-home-nav #public-navbar.is-scrolled {
+            padding-top: 10px;
+        }
+
+        body.public-home-nav #public-navbar.is-scrolled nav {
+            border-color: rgba(15, 23, 42, .1);
+            background: rgba(255, 255, 255, .82);
+            box-shadow: 0 8px 24px rgba(15, 23, 42, .1);
+        }
+
+        body.public-home-nav #public-navbar:not(.is-scrolled) nav > a span,
+        body.public-home-nav #public-navbar:not(.is-scrolled) nav > div:first-of-type > a,
+        body.public-home-nav #public-navbar:not(.is-scrolled) nav > div:nth-of-type(2) > a.text-slate-700,
+        body.public-home-nav #public-navbar:not(.is-scrolled) nav > div:nth-of-type(2) > div > button {
+            color: #fff;
+        }
+
+        body.public-home-nav #public-navbar.is-scrolled nav > a span,
+        body.public-home-nav #public-navbar.is-scrolled nav > div:first-of-type > a,
+        body.public-home-nav #public-navbar.is-scrolled nav > div:nth-of-type(2) > a.text-slate-700,
+        body.public-home-nav #public-navbar.is-scrolled nav > div:nth-of-type(2) > div > button {
+            color: #000;
+        }
+
+        body.public-home-nav #public-navbar nav > details > summary {
+            border-color: #005BFF;
+            background: #005BFF;
+            color: #fff;
+        }
+
+        .gh-material-card {
+            display: flex;
+            min-width: 0;
+            flex-direction: column;
+            padding: 8px 8px 14px;
+            border: 1px solid rgba(15, 23, 42, .06);
+            border-radius: 24px;
+            background: #fff;
+            box-shadow: 0 8px 22px rgba(15, 23, 42, .06);
+            color: inherit;
+            transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+        }
+
+        .gh-material-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(0, 91, 255, .18);
+            box-shadow: 0 18px 36px rgba(15, 23, 42, .13);
+        }
+
+        .gh-material-image-wrap {
+            overflow: hidden;
+            aspect-ratio: 1.72 / 1;
+            border-radius: 18px;
+            background: repeating-linear-gradient(0deg, #e8e4db 0 5px, #f7f5ef 5px 10px);
+        }
+
+        .gh-material-image-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform .45s ease;
+        }
+
+        .gh-material-card:hover img {
+            transform: scale(1.04);
+        }
+
+        .gh-material-info {
+            padding: 16px 8px 0;
+        }
+
+        .gh-material-info h3 {
+            margin: 0;
+            color: #111827;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .gh-material-info p {
+            margin: 5px 0 0;
+            color: #64748b;
+            font-size: 13px;
+            line-height: 1.55;
+        }
+
+        .gh-material-details {
+            display: grid;
+            gap: 9px;
+            margin-top: 17px;
+            color: #111827;
+            font-size: 12px;
+        }
+
+        .gh-material-detail {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .gh-material-detail span:first-child {
+            color: #94a3b8;
+        }
+
+        .gh-material-detail span:last-child {
+            text-align: right;
+        }
+
+        .gh-material-rfq {
+            display: flex;
+            min-height: 44px;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            margin: 18px 8px 0;
+            padding: 10px 8px;
+            border-radius: 12px;
+            background: #005BFF;
+            color: #fff !important;
+            font-size: 13px;
+            font-weight: 600;
+            transition: background .2s ease, transform .2s ease;
+        }
+
+        .gh-material-rfq:hover {
+            transform: translateY(-1px);
+            background: #0047CC;
+            color: #fff !important;
+        }
+
+        .gh-material-rfq span {
+            color: #fff !important;
+        }
+
+        .public-footer {
+            border-top: 1px solid rgba(15, 23, 42, .08);
+            background: #f5f5f4;
+            color: #64748b;
+        }
+
+        .public-footer-inner {
+            display: grid;
+            width: min(100%, 1440px);
+            grid-template-columns: 1fr 1fr 1fr;
+            align-items: center;
+            gap: 16px;
+            margin: 0 auto;
+            padding: 24px clamp(18px, 3.5vw, 64px);
+            font-size: 12px;
+        }
+
+        .public-footer-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            width: fit-content;
+            color: #111827;
+            font-size: 14px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .public-footer-brand img {
+            width: 28px;
+            height: 28px;
+            object-fit: contain;
+        }
+
+        .public-footer-copy {
+            margin: 0;
+            text-align: center;
+        }
+
+        .public-footer-links {
+            display: flex;
+            justify-content: flex-end;
+            gap: 20px;
+        }
+
+        .public-footer-links a {
+            color: #64748b;
+            text-decoration: none;
+            transition: color .2s ease;
+        }
+
+        .public-footer-links a:hover {
+            color: #005BFF;
+        }
+
+        @media (max-width: 640px) {
+            .public-footer-inner {
+                grid-template-columns: 1fr;
+                justify-items: center;
+                padding-top: 22px;
+                padding-bottom: 22px;
+            }
+
+            .public-footer-links {
+                justify-content: center;
+            }
+        }
+    </style>
 </head>
 
-<body class="min-h-screen bg-white font-sans text-slate-800 antialiased">
+<body class="min-h-screen bg-white font-sans text-slate-800 antialiased {{ request()->routeIs('supplier.marketplace.public', 'materials.public') ? 'public-home-nav public-content-page' : '' }}">
 
     {{-- PUBLIC NAVBAR --}}
-    <header class="sticky top-0 z-50 border-b border-slate-100 bg-white/95 backdrop-blur-md">
-        <nav class="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 lg:px-8">
+    <header id="public-navbar" class="sticky top-0 z-50 border-b border-slate-100 bg-white/95 backdrop-blur-md {{ request()->routeIs('supplier.marketplace.public', 'materials.public') ? 'is-scrolled' : '' }}">
+        <nav class="mx-auto flex max-w-[1440px] items-center justify-between px-5 py-5 lg:px-8 lg:py-6">
 
             {{-- LOGO --}}
             <a href="{{ route('home') }}" class="flex items-center gap-2.5">
-                <div
-                    class="flex h-10 w-10 items-center justify-center rounded-xl bg-[#51000E] text-white shadow-md shadow-[#51000E]/20">
-                    <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M16 4l-4 3-4-3-5 3v13h14V7l-5-3z" />
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 4c0 2 1.8 3 4 3s4-1 4-3" />
-                    </svg>
-                </div>
+                <img src="{{ asset('images/logo.png') }}" alt="" class="h-10 w-10 shrink-0 rounded-lg object-contain">
 
                 <div>
                     <span class="block text-xl font-extrabold tracking-tight text-slate-900">
-                        Garment<span class="text-[#51000E]">Hub</span>
+                        Garment<span class="text-[#005BFF]">Hub</span>
                     </span>
-                    <span class="block text-[9px] font-semibold uppercase tracking-[0.2em] text-slate-400">
+                    {{-- <span class="block text-[9px] font-semibold uppercase tracking-[0.2em] text-slate-400">
                         {{ __('Business Management Platform') }}
-                    </span>
+                    </span> --}}
                 </div>
             </a>
 
@@ -45,66 +281,40 @@
             <div class="hidden items-center gap-7 lg:flex">
 
                 <a href="{{ route('home') }}"
-                    class="text-sm font-semibold text-[#51000E] transition hover:text-[#51000E]">
+                    class="text-sm font-semibold text-[#005BFF] transition hover:text-[#005BFF]">
                     {{ __('Home') }}
                 </a>
 
                 {{-- SUPPLIERS --}}
-                <a href="{{ route('supplier.marketplace.public') }}"
-                    class="text-sm font-medium text-slate-600 transition hover:text-[#51000E]">
+                <a href="{{ route('home') }}#suppliers-title"
+                    class="text-sm font-medium text-slate-600 transition hover:text-[#005BFF]">
                     {{ __('Suppliers') }}
                 </a>
 
                 {{-- MATERIALS --}}
-                <a href="{{ route('materials.public') }}"
-                    class="text-sm font-medium text-slate-600 transition hover:text-[#51000E]">
+                <a href="{{ route('home') }}#materials-title"
+                    class="text-sm font-medium text-slate-600 transition hover:text-[#005BFF]">
                     {{ __('Materials') }}
                 </a>
 
                 <a href="{{ route('home') }}#how-it-works"
-                    class="text-sm font-medium text-slate-600 transition hover:text-[#51000E]">
+                    class="text-sm font-medium text-slate-600 transition hover:text-[#005BFF]">
                     {{ __('How It Works') }}
                 </a>
 
                 <a href="{{ route('home') }}#about"
-                    class="text-sm font-medium text-slate-600 transition hover:text-[#51000E]">
+                    class="text-sm font-medium text-slate-600 transition hover:text-[#005BFF]">
                     {{ __('About') }}
                 </a>
 
                 <a href="{{ route('home') }}#contact"
-                    class="text-sm font-medium text-slate-600 transition hover:text-[#51000E]">
+                    class="text-sm font-medium text-slate-600 transition hover:text-[#005BFF]">
                     {{ __('Contact') }}
                 </a>
             </div>
 
             {{-- DESKTOP ACTIONS --}}
             <div class="hidden items-center gap-4 lg:flex">
-
-                {{-- LANGUAGE SELECTOR --}}
-                <form action="{{ route('language.switch') }}" method="GET">
-                    <label for="language" class="sr-only">{{ __('Select Language') }}</label>
-
-                    <div class="flex items-center gap-2 border-r border-slate-200 pr-4">
-                        <svg class="h-4 w-4 text-[#51000E]" fill="none" viewBox="0 0 24 24" stroke="currentColor"
-                            stroke-width="1.8">
-                            <circle cx="12" cy="12" r="9" />
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18" />
-                        </svg>
-
-                        <select id="language" name="locale" onchange="this.form.submit()"
-                            class="cursor-pointer border-0 bg-transparent py-1 pr-1 text-sm font-semibold text-slate-600 outline-none ring-0 focus:ring-0">
-
-                            <option value="en" {{ app()->getLocale() === 'en' ? 'selected' : '' }}>
-                                EN
-                            </option>
-
-                            <option value="my" {{ app()->getLocale() === 'my' ? 'selected' : '' }}>
-                                MM
-                            </option>
-                        </select>
-                    </div>
-                </form>
 
                 @auth
                     <div class="relative" x-data="{ userMenuOpen: false }">
@@ -114,7 +324,7 @@
                             @if (auth()->user()->profileImage())
                                 <img src="{{ route('profile.image', ['user' => auth()->user()]) }}" alt="" class="h-9 w-9 rounded-full object-cover ring-2 ring-[#BDE0FF]">
                             @else
-                                <span class="flex h-9 w-9 items-center justify-center rounded-full bg-[#BDE0FF] text-sm font-semibold text-[#51000E]">
+                                <span class="flex h-9 w-9 items-center justify-center rounded-full bg-[#BDE0FF] text-sm font-semibold text-[#005BFF]">
                                     {{ strtoupper(substr(auth()->user()->name ?: auth()->user()->email, 0, 1)) }}
                                 </span>
                             @endif
@@ -128,13 +338,13 @@
                                 <p class="truncate text-xs text-slate-500">{{ auth()->user()->email }}</p>
                             </div>
                             <a href="{{ \App\Support\AdminDashboardAccess::profileUrlFor(auth()->user()) }}"
-                                class="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm text-slate-700 transition hover:bg-[#BDE0FF] hover:text-[#51000E]">
+                                class="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm text-slate-700 transition hover:bg-[#BDE0FF] hover:text-[#005BFF]">
                                 <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path stroke-linecap="round" stroke-linejoin="round" d="M5 21a7 7 0 0 1 14 0"/></svg>
                                 {{ __('My profile') }}
                             </a>
                             <form method="POST" action="{{ route('logout') }}">
                                 @csrf
-                                <button type="submit" class="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm text-slate-700 transition hover:bg-[#BDE0FF] hover:text-[#51000E]">
+                                <button type="submit" class="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm text-slate-700 transition hover:bg-[#BDE0FF] hover:text-[#005BFF]">
                                     <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M10 17l5-5-5-5m5 5H3m9-9h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg>
                                     {{ __('Sign out') }}
                                 </button>
@@ -142,10 +352,10 @@
                         </div>
                     </div>
                 @else
-                    <a href="{{ route('login') }}" class="text-sm font-semibold text-slate-700 transition hover:text-[#51000E]">
+                    <a href="{{ route('login') }}" class="text-sm font-semibold text-slate-700 transition hover:text-[#005BFF]">
                         {{ __('Login') }}
                     </a>
-                    <a href="{{ route('register') }}" class="rounded-lg bg-[#51000E] px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-[#51000E]/20 transition hover:bg-[#51000E] hover:shadow-lg">
+                    <a href="{{ route('register') }}" class="rounded-lg bg-[#005BFF] px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-blue-600/20 transition hover:bg-[#0047CC] hover:shadow-lg">
                         {{ __('Get Started') }}
                     </a>
                 @endauth
@@ -172,56 +382,34 @@
                     <div class="flex flex-col gap-1">
 
                         <a href="{{ route('home') }}"
-                            class="rounded-lg px-3 py-2.5 text-sm font-semibold text-[#51000E] hover:bg-[#BDE0FF]">
+                            class="rounded-lg px-3 py-2.5 text-sm font-semibold text-[#005BFF] hover:bg-[#BDE0FF]">
                             {{ __('Home') }}
                         </a>
 
-                        <a href="{{ route('supplier.marketplace.public') }}"
-                            class="rounded-lg px-3 py-2.5 text-sm text-slate-600 hover:bg-[#BDE0FF] hover:text-[#51000E]">
+                        <a href="{{ route('home') }}#suppliers-title"
+                            class="rounded-lg px-3 py-2.5 text-sm text-slate-600 hover:bg-[#BDE0FF] hover:text-[#005BFF]">
                             {{ __('Suppliers') }}
                         </a>
 
-                        <a href="{{ route('materials.public') }}"
-                            class="rounded-lg px-3 py-2.5 text-sm text-slate-600 hover:bg-[#BDE0FF] hover:text-[#51000E]">
+                        <a href="{{ route('home') }}#materials-title"
+                            class="rounded-lg px-3 py-2.5 text-sm text-slate-600 hover:bg-[#BDE0FF] hover:text-[#005BFF]">
                             {{ __('Materials') }}
                         </a>
 
                         <a href="{{ route('home') }}#how-it-works"
-                            class="rounded-lg px-3 py-2.5 text-sm text-slate-600 hover:bg-[#BDE0FF] hover:text-[#51000E]">
+                            class="rounded-lg px-3 py-2.5 text-sm text-slate-600 hover:bg-[#BDE0FF] hover:text-[#005BFF]">
                             {{ __('How It Works') }}
                         </a>
 
                         <a href="{{ route('home') }}#about"
-                            class="rounded-lg px-3 py-2.5 text-sm text-slate-600 hover:bg-[#BDE0FF] hover:text-[#51000E]">
+                            class="rounded-lg px-3 py-2.5 text-sm text-slate-600 hover:bg-[#BDE0FF] hover:text-[#005BFF]">
                             {{ __('About') }}
                         </a>
 
                         <a href="{{ route('home') }}#contact"
-                            class="rounded-lg px-3 py-2.5 text-sm text-slate-600 hover:bg-[#BDE0FF] hover:text-[#51000E]">
+                            class="rounded-lg px-3 py-2.5 text-sm text-slate-600 hover:bg-[#BDE0FF] hover:text-[#005BFF]">
                             {{ __('Contact') }}
                         </a>
-
-                        {{-- MOBILE LANGUAGE SELECTOR --}}
-                        <div class="my-2 border-t border-slate-100 pt-3">
-                            <label for="mobile-language"
-                                class="mb-2 block px-3 text-xs font-semibold uppercase tracking-wider text-slate-400">
-                                {{ __('Language') }}
-                            </label>
-
-                            <form action="{{ route('language.switch') }}" method="GET">
-                                <select id="mobile-language" name="locale" onchange="this.form.submit()"
-                                    class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold text-slate-700 outline-none focus:border-[#51000E] focus:ring-2 focus:ring-[#BDE0FF]">
-
-                                    <option value="en" {{ app()->getLocale() === 'en' ? 'selected' : '' }}>
-                                        English (EN)
-                                    </option>
-
-                                    <option value="my" {{ app()->getLocale() === 'my' ? 'selected' : '' }}>
-                                        မြန်မာ (MM)
-                                    </option>
-                                </select>
-                            </form>
-                        </div>
 
                         <hr class="my-2 border-slate-100">
 
@@ -231,22 +419,22 @@
                                     @if (auth()->user()->profileImage())
                                         <img src="{{ route('profile.image', ['user' => auth()->user()]) }}" alt="" class="h-10 w-10 rounded-full object-cover ring-2 ring-[#BDE0FF]">
                                     @else
-                                        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#BDE0FF] text-sm font-semibold text-[#51000E]">{{ strtoupper(substr(auth()->user()->name ?: auth()->user()->email, 0, 1)) }}</span>
+                                        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#BDE0FF] text-sm font-semibold text-[#005BFF]">{{ strtoupper(substr(auth()->user()->name ?: auth()->user()->email, 0, 1)) }}</span>
                                     @endif
                                     <div class="min-w-0">
                                         <p class="truncate text-sm font-semibold text-slate-800">{{ auth()->user()->name ?: __('Account') }}</p>
                                         <p class="truncate text-xs text-slate-500">{{ auth()->user()->email }}</p>
                                     </div>
                                 </div>
-                                <a href="{{ \App\Support\AdminDashboardAccess::profileUrlFor(auth()->user()) }}" class="mt-1 block rounded-lg px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-[#BDE0FF] hover:text-[#51000E]">{{ __('My profile') }}</a>
+                                <a href="{{ \App\Support\AdminDashboardAccess::profileUrlFor(auth()->user()) }}" class="mt-1 block rounded-lg px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-[#BDE0FF] hover:text-[#005BFF]">{{ __('My profile') }}</a>
                                 <form method="POST" action="{{ route('logout') }}">
                                     @csrf
-                                    <button type="submit" class="w-full rounded-lg px-3 py-2.5 text-left text-sm font-semibold text-slate-700 hover:bg-[#BDE0FF] hover:text-[#51000E]">{{ __('Sign out') }}</button>
+                                    <button type="submit" class="w-full rounded-lg px-3 py-2.5 text-left text-sm font-semibold text-slate-700 hover:bg-[#BDE0FF] hover:text-[#005BFF]">{{ __('Sign out') }}</button>
                                 </form>
                             </div>
                         @else
                             <a href="{{ route('login') }}" class="rounded-lg px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-[#BDE0FF]">{{ __('Login') }}</a>
-                            <a href="{{ route('register') }}" class="mt-1 rounded-lg bg-[#51000E] px-4 py-3 text-center text-sm font-semibold text-white transition hover:bg-[#51000E]">{{ __('Create an Account') }}</a>
+                            <a href="{{ route('register') }}" class="mt-1 rounded-lg bg-[#005BFF] px-4 py-3 text-center text-sm font-semibold text-white transition hover:bg-[#0047CC]">{{ __('Create an Account') }}</a>
                         @endauth
                     </div>
                 </div>
@@ -260,68 +448,53 @@
         @yield('content')
     </main>
 
+    <script>
+        (() => {
+            const header = document.getElementById('public-navbar');
+            if (!header) return;
+
+            const isHome = Boolean(document.getElementById('gh-home'));
+            const isPublicListingPage = document.body.classList.contains('public-content-page');
+            if (!isHome && !isPublicListingPage) return;
+
+            if (isHome) document.body.classList.add('public-home-nav');
+            if (!isHome) header.classList.add('is-scrolled');
+            let previousScrollY = window.scrollY;
+            const updateHeader = () => {
+                const currentScrollY = window.scrollY;
+                const scrollDelta = currentScrollY - previousScrollY;
+
+                header.classList.toggle('is-scrolled', !isHome || currentScrollY > 12);
+
+                if (currentScrollY <= 12) {
+                    header.classList.remove('is-hidden');
+                    previousScrollY = currentScrollY;
+                } else if (scrollDelta > 6) {
+                    header.classList.add('is-hidden');
+                    previousScrollY = currentScrollY;
+                } else if (scrollDelta < -6) {
+                    header.classList.remove('is-hidden');
+                    previousScrollY = currentScrollY;
+                }
+            };
+            updateHeader();
+            window.addEventListener('scroll', updateHeader, { passive: true });
+        })();
+    </script>
+
     @unless (request()->routeIs('supplier.marketplace.public'))
     {{-- FOOTER --}}
-    <footer class="bg-slate-950 text-slate-300">
-        <div class="mx-auto max-w-7xl px-5 py-14 lg:px-8">
-
-            <div class="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
-
-                <div class="lg:col-span-2">
-                    <a href="{{ route('home') }}" class="inline-flex items-center gap-2.5">
-                        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-[#51000E] text-white">
-                            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"
-                                stroke-width="1.8">
-                                <path stroke-linecap="round" stroke-linejoin="round"
-                                    d="M16 4l-4 3-4-3-5 3v13h14V7l-5-3z" />
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M8 4c0 2 1.8 3 4 3s4-1 4-3" />
-                            </svg>
-                        </div>
-
-                        <span class="text-xl font-extrabold text-white">
-                            Garment<span class="text-[#BDE0FF]">Hub</span>
-                        </span>
-                    </a>
-
-                    <p class="mt-5 max-w-md text-sm leading-7 text-slate-400">
-                        {{ __('A connected platform designed to simplify garment manufacturing, manage business operations and connect businesses with suppliers.') }}
-                    </p>
-                </div>
-
-                <div>
-                    <h3 class="mb-4 text-sm font-bold text-white">{{ __('Explore') }}</h3>
-
-                    <ul class="space-y-3 text-sm text-slate-400">
-                        <li><a href="{{ route('supplier.marketplace.public') }}"
-                                class="hover:text-[#BDE0FF]">{{ __('Suppliers') }}</a></li>
-                        <li><a href="{{ route('materials.public') }}"
-                                class="hover:text-[#BDE0FF]">{{ __('Materials') }}</a></li>
-                        <li><a href="{{ route('home') }}#how-it-works"
-                                class="hover:text-[#BDE0FF]">{{ __('How It Works') }}</a></li>
-                        <li><a href="{{ route('home') }}#about"
-                                class="hover:text-[#BDE0FF]">{{ __('About Us') }}</a></li>
-                    </ul>
-                </div>
-
-                <div>
-                    <h3 class="mb-4 text-sm font-bold text-white">{{ __('Account') }}</h3>
-
-                    <ul class="space-y-3 text-sm text-slate-400">
-                        <li><a href="{{ route('login') }}" class="hover:text-[#BDE0FF]">{{ __('Login') }}</a>
-                        </li>
-                        <li><a href="{{ route('register') }}" class="hover:text-[#BDE0FF]">{{ __('Register') }}</a>
-                        </li>
-                        <li><a href="{{ route('home') }}#contact"
-                                class="hover:text-[#BDE0FF]">{{ __('Contact') }}</a></li>
-                    </ul>
-                </div>
-
-            </div>
-
-            <div class="mt-12 border-t border-slate-800 pt-6 text-center text-xs text-slate-500">
-                © {{ date('Y') }} GarmentHub. {{ __('All rights reserved.') }}
-            </div>
-
+        <footer class="public-footer">
+        <div class="public-footer-inner">
+            <a href="{{ route('home') }}" class="public-footer-brand">
+                <img src="{{ asset('images/logo.png') }}" alt="">
+                <span>GarmentHub</span>
+            </a>
+            <p class="public-footer-copy">&copy; {{ date('Y') }} GarmentHub. {{ __('All rights reserved.') }}</p>
+            <nav class="public-footer-links" aria-label="{{ __('Account links') }}">
+                <a href="{{ route('login') }}">{{ __('Login') }}</a>
+                <a href="{{ route('register') }}">{{ __('Register') }}</a>
+            </nav>
         </div>
     </footer>
     @endunless

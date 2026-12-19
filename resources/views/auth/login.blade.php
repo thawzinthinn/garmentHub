@@ -1,8 +1,7 @@
-<x-guest-layout maxWidth="max-w-sm">
-    <div class="mb-7">
-        <p class="text-xs font-semibold uppercase tracking-[0.16em] text-indigo-600">Sign in</p>
-        <h1 class="mt-2 text-2xl font-semibold tracking-tight text-slate-900">Welcome back</h1>
-        <p class="mt-2 text-sm leading-6 text-slate-500">Enter your details to access your workspace.</p>
+<x-guest-layout maxWidth="max-w-md">
+    <div class="mb-10 py-10">
+        <h1 class="text-2xl font-normal tracking-tight text-slate-900">Login</h1>
+        <p class="mt-1 text-sm leading-6 text-slate-500">Enter your details to access your account.</p>
     </div>
 
     <x-auth-session-status class="mb-4" :status="session('status')" />
@@ -19,7 +18,7 @@
 
         <div class="mb-4">
             <x-input-label for="email" :value="__('Email')" :required="true" />
-            <x-text-input id="email" class="mt-1 w-full" type="email" name="email" :value="old('email')" autofocus
+            <x-text-input id="email" class="mt-1 w-full rounded-2xl border-slate-300 px-5 py-3.5 shadow-none focus:border-[#005BFF] focus:ring-[#005BFF]/15" type="email" name="email" :value="old('email')" autofocus
                 autocomplete="username" placeholder="you@company.com" />
             <x-input-error :messages="$errors->get('email')" class="mt-2" />
         </div>
@@ -28,12 +27,12 @@
             <div class="flex items-center justify-between">
                 <x-input-label for="password" :value="__('Password')" :required="true" />
                 @if (Route::has('password.request'))
-                    <a class="text-xs font-medium text-indigo-600 hover:text-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                <a class="text-xs font-medium text-slate-500 hover:text-[#005BFF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#005BFF]"
                         href="{{ route('password.request') }}">{{ __('Forgot password?') }}</a>
                 @endif
             </div>
             <div x-data="{ showPassword: false }" class="mt-1" style="position: relative;">
-                <x-text-input id="password" class="w-full pr-12" x-bind:type="showPassword ? 'text' : 'password'"
+                <x-text-input id="password" class="w-full rounded-2xl border-slate-300 px-5 py-3.5 pr-12 shadow-none focus:border-[#005BFF] focus:ring-[#005BFF]/15" x-bind:type="showPassword ? 'text' : 'password'"
                     name="password" autocomplete="current-password" placeholder="Enter your password" />
 
                 <button type="button" @click="showPassword = !showPassword" aria-label="Toggle password visibility"
@@ -70,8 +69,8 @@
         </div>
 
         <div>
-            <x-primary-button class="w-full">
-                {{ __('Sign in') }}
+            <x-primary-button class="w-full min-h-[3.4rem] rounded-full bg-[#005BFF] text-base font-medium hover:bg-[#004FE0]">
+                {{ __('Login') }}
             </x-primary-button>
         </div>
         <x-input-error :messages="$errors->get('recaptcha_token')" class="mt-3" />
@@ -79,14 +78,14 @@
 
     <div class="my-6 flex items-center gap-3">
         <span class="h-px flex-1 bg-slate-200"></span>
-        <span class="text-xs font-medium uppercase tracking-[0.12em] text-slate-400">or continue with</span>
+        <span class="text-xs font-medium text-slate-400">or</span>
         <span class="h-px flex-1 bg-slate-200"></span>
     </div>
 
     <div class="grid grid-cols-1 gap-3">
         {{-- Google Login --}}
         <a href="{{ route('google') }}"
-            class="login-google flex min-h-[2.75rem] items-center justify-center gap-2 bg-white px-3">
+            class="login-google-button">
             <svg class="h-5 w-5 shrink-0" viewBox="0 0 48 48" aria-hidden="true">
                 <path fill="#EA4335"
                     d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z" />
@@ -97,16 +96,15 @@
                 <path fill="#34A853"
                     d="M24 48c6.48 0 11.93-2.13 15.91-5.8l-7.73-6c-2.14 1.45-4.88 2.3-8.18 2.3-6.26 0-11.57-4.22-13.46-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48Z" />
             </svg>
-            <span>Google</span>
+            <span>Continue with Google</span>
         </a>
     </div>
 
 
     @if (Route::has('register'))
-        <p class="mt-6 border-t border-slate-100 pt-5 text-center text-sm text-slate-500">
-            Don't have an account?
-            <a href="{{ route('register') }}" class="font-medium text-indigo-600 hover:text-indigo-700">Create an
-                account</a>
+        <p class="mt-7 text-center text-sm text-slate-500">
+            New to GarmentHub?
+            <a href="{{ route('register') }}" class="font-medium text-slate-900 underline underline-offset-2 hover:text-[#005BFF]">Create an account</a>
         </p>
     @endif
 </x-guest-layout>

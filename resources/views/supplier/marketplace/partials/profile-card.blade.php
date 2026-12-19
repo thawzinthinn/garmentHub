@@ -34,11 +34,13 @@
             @endif
 
             <div class="min-w-0 flex-1">
-                <span class="inline-flex items-center gap-1.5 rounded-full border border-blue-100 bg-white/80 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-blue-700">
-                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
-                    {{ __('Supplier') }}
-                </span>
-                <h3 class="mt-2 truncate text-lg font-bold tracking-tight text-slate-900">{{ $supplier->supplier_name }}</h3>
+                <div class="flex min-w-0 items-center justify-between gap-2">
+                    <h3 class="min-w-0 truncate text-lg font-bold tracking-tight text-slate-900">{{ $supplier->supplier_name }}</h3>
+                    <span class="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-blue-100 bg-white/80 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-blue-700">
+                        <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+                        {{ __('Supplier') }}
+                    </span>
+                </div>
                 @if ($supplier->user?->name)
                     <p class="mt-1 truncate text-sm text-slate-500">{{ $supplier->user->name }}</p>
                 @elseif ($supplier->supplier_code)
@@ -80,9 +82,9 @@
                 @endif
             </div>
 
-            <a href="{{ route('materials.public', ['q' => $supplier->supplier_name]) }}" class="flex w-full items-center justify-center gap-2 rounded-xl bg-[#51000E] px-4 py-3 text-sm font-semibold text-white shadow-sm shadow-[#51000E]/15 transition hover:bg-[#51000E] focus:outline-none focus:ring-2 focus:ring-[#51000E] focus:ring-offset-2">
+            <a href="{{ route('materials.public', ['q' => $supplier->supplier_name]) }}" class="flex w-full items-center justify-center gap-2 rounded-xl bg-[#005BFF] px-4 py-3 text-sm font-semibold text-white shadow-sm shadow-blue-600/25 transition hover:bg-[#0047CC] focus:outline-none focus:ring-2 focus:ring-[#005BFF] focus:ring-offset-2" style="color: #fff !important">
                 {{ __('View supplier materials') }}
-                <span class="transition-transform group-hover:translate-x-1" aria-hidden="true">&rarr;</span>
+                <span class="transition-transform group-hover:translate-x-1" style="color: #fff !important" aria-hidden="true">&rarr;</span>
             </a>
         </div>
     </div>
