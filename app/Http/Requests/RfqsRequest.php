@@ -22,6 +22,20 @@ class RfqsRequest extends FormRequest
             'quotation_deadline' => ['required', 'date', 'after_or_equal:today'],
             'required_date' => ['required', 'date', 'after_or_equal:quotation_deadline'],
             'delivery_address' => ['required', 'string', 'max:500'],
+            'state_id' => ['required', 'integer', 'exists:states,id'],
+            'district_id' => [
+                'required', 'integer',
+                Rule::exists('districts', 'id')->where('state_id', $this->input('state_id')),
+            ],
+            'township_id' => [
+                'required', 'integer',
+                Rule::exists('townships', 'id')->where('district_id', $this->input('district_id')),
+            ],
+            'ward_id' => [
+                'required', 'integer',
+                Rule::exists('wards', 'id')->where('township_id', $this->input('township_id')),
+            ],
+            'address_details' => ['required', 'string', 'max:350'],
             'payment_preference' => [
                 'required',
                 'string',

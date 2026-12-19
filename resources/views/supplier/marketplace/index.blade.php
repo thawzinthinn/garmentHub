@@ -688,12 +688,28 @@
                                             <h5 class="text-sm font-bold text-slate-900">Delivery Details</h5>
                                         </div>
 
-                                        <label class="block text-xs font-semibold text-slate-700">
-                                            <textarea rows="3" x-model="getSupplierRfqDetails(group.id).delivery_address"
-                                                aria-label="Delivery Address" required
-                                                placeholder="Enter the complete delivery address"
-                                                class="mt-1.5 w-full resize-y rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"></textarea>
-                                        </label>
+                                        <div class="grid gap-4 sm:grid-cols-2">
+                                            <template x-for="[key, label] in [['states','State / Region'],['districts','District'],['townships','Township'],['wards','Ward / Village tract']]" :key="key">
+                                                <div class="relative text-sm font-semibold text-slate-700" @click.outside="open = false" x-data="{ open: false, query: '' }">
+                                                    <span class="mb-1.5 block" x-text="label"></span>
+                                                    <button type="button" @click="open = !open; query = ''" :disabled="!getSupplierRfqDetails(group.id)[key].length" class="rfq-dropdown-button rfq-location-select !flex !w-full !items-center !justify-between !rounded-xl !border-2 !border-slate-200 !bg-white !px-4 !py-3.5 !text-left !text-base !font-normal !text-slate-800 !shadow-none outline-none transition hover:!border-purple-300 focus:!border-purple-500 focus:!ring-4 focus:!ring-purple-100 disabled:!cursor-not-allowed disabled:!bg-white disabled:!text-slate-400">
+                                                        <span x-text="(() => { const d=getSupplierRfqDetails(group.id); const id=d[{states:'state_id',districts:'district_id',townships:'township_id',wards:'ward_id'}[key]]; const row=d[key].find(x=>String(x.id)===String(id)); return row ? (row.name_local ? `${row.name} (${row.name_local})` : row.name) : 'Select ' + label; })()"></span>
+                                                        <svg class="ml-3 h-5 w-5 shrink-0 transition-transform" :class="open ? 'rotate-180' : ''" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m5 7.5 5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                                                    </button>
+                                                    <div x-cloak x-show="open" x-transition class="absolute z-40 mt-2 w-full overflow-hidden rounded-xl border border-slate-100 !bg-white shadow-xl ring-1 ring-black/5">
+                                                        <div class="sticky top-0 border-b border-slate-100 !bg-white p-2"><input type="search" x-model="query" @keydown.escape.stop="open = false" :placeholder="'Search ' + label.toLowerCase() + '…'" class="w-full rounded-lg border border-slate-200 !bg-white px-3 py-2.5 text-sm font-normal text-slate-800 placeholder:text-slate-400 focus:border-purple-400 focus:outline-none focus:ring-2 focus:ring-purple-100"></div>
+                                                        <div class="max-h-56 overflow-y-auto !bg-white p-2">
+                                                            <template x-for="option in getSupplierRfqDetails(group.id)[key].filter(item => `${item.name} ${item.name_local || ''}`.toLowerCase().includes(query.toLowerCase()))" :key="option.id"><button type="button" @click="setRfqLocation(group.id, key, option.id); open = false; query = ''" class="rfq-dropdown-option !block !w-full !rounded-lg !bg-white !px-4 !py-3 !text-left !text-base !font-normal !text-slate-800 !shadow-none transition hover:!bg-slate-100 focus:!bg-slate-100 focus:!outline-none" x-text="option.name_local ? `${option.name} (${option.name_local})` : option.name"></button></template>
+                                                            <p x-show="!getSupplierRfqDetails(group.id)[key].some(item => `${item.name} ${item.name_local || ''}`.toLowerCase().includes(query.toLowerCase()))" class="px-4 py-3 text-sm font-normal text-slate-500">No matching locations</p>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </template>
+                                            <label class="block text-xs font-semibold text-slate-700 sm:col-span-2">Street / Address Details
+                                                <textarea rows="2" x-model="getSupplierRfqDetails(group.id).address_details" required maxlength="350" placeholder="Building, street, nearby landmark"
+                                                    class="mt-1.5 w-full resize-y rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"></textarea>
+                                            </label>
+                                        </div>
                                     </div>
 
                                     <!-- THIS SUPPLIER'S COMMERCIAL TERMS -->
@@ -1046,13 +1062,47 @@
                         this.supplierRfqDetails[groupId] = {
                             deadline: '',
                             delivery_date: '',
-                            delivery_address: '',
+                            delivery_address: '', address_details: '',
+                            states: [], districts: [], townships: [], wards: [],
+                            state_id: '', district_id: '', township_id: '', ward_id: '',
                             payment_preference: 'payment_on_delivery',
                             notes: ''
                         };
+                        this.loadRfqLocations(groupId, 'states');
                     }
 
                     return this.supplierRfqDetails[groupId];
+                },
+
+                async loadRfqLocations(groupId, level, parentId) {
+                    const detail = this.getSupplierRfqDetails(groupId);
+                    const config = {
+                        states: ['/address-locations/countries/1/states', 'districts'],
+                        districts: [`/address-locations/states/${parentId}/districts`, 'townships'],
+                        townships: [`/address-locations/districts/${parentId}/townships`, 'wards'],
+                        wards: [`/address-locations/townships/${parentId}/wards`, null],
+                    };
+                    if (level === 'states' && !detail.states.length) {
+                        const response = await fetch(config.states[0], { headers: { Accept: 'application/json' } });
+                        if (response.ok) detail.states = await response.json();
+                    } else if (parentId) {
+                        const response = await fetch(config[level][0], { headers: { Accept: 'application/json' } });
+                        if (response.ok) detail[level] = await response.json();
+                    }
+                },
+                async setRfqLocation(groupId, level, value) {
+                    const detail = this.getSupplierRfqDetails(groupId);
+                    const idKey = { states: 'state_id', districts: 'district_id', townships: 'township_id', wards: 'ward_id' }[level];
+                    detail[idKey] = value;
+                    const chain = { states: ['districts', 'district_id'], districts: ['townships', 'township_id'], townships: ['wards', 'ward_id'] };
+                    const downstream = chain[level];
+                    if (downstream) {
+                        const [child, childId] = downstream;
+                        detail[child] = []; detail[childId] = '';
+                        if (child === 'districts' && value) await this.loadRfqLocations(groupId, child, value);
+                        if (child === 'townships' && value) await this.loadRfqLocations(groupId, child, value);
+                        if (child === 'wards' && value) await this.loadRfqLocations(groupId, child, value);
+                    }
                 },
 
                 restoreCart() {
@@ -1187,7 +1237,7 @@
                             return;
                         }
 
-                        if (!details.delivery_address || !details.delivery_address.trim()) {
+                        if (!details.state_id || !details.district_id || !details.township_id || !details.ward_id || !details.address_details.trim()) {
                             this.rfqNoticeTitle = 'Delivery address required';
                             this.rfqNoticeMessage =
                                 `Please enter a delivery address for ${group.name}.`;
@@ -1222,7 +1272,18 @@
                             const payload = {
                                 quotation_deadline: details.deadline,
                                 required_date: details.delivery_date,
-                                delivery_address: details.delivery_address.trim(),
+                                state_id: Number(details.state_id),
+                                district_id: Number(details.district_id),
+                                township_id: Number(details.township_id),
+                                ward_id: Number(details.ward_id),
+                                delivery_address: [
+                                    details.address_details.trim(),
+                                    ...['states', 'districts', 'townships', 'wards'].map(level => {
+                                        const id = details[{states:'state_id',districts:'district_id',townships:'township_id',wards:'ward_id'}[level]];
+                                        const row = details[level].find(option => String(option.id) === String(id));
+                                        return row?.name_local ? `${row.name} (${row.name_local})` : row?.name;
+                                    })
+                                ].filter(Boolean).join(', '),
                                 payment_preference: details.payment_preference,
                                 notes: details.notes.trim() || null,
 

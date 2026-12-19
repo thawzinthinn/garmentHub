@@ -20,6 +20,10 @@ class Rfq extends BaseModel
         'required_date',
         'total_amount',
         'delivery_address',
+        'state_id',
+        'district_id',
+        'township_id',
+        'ward_id',
         'payment_preference',
         'notes',
     ];
@@ -39,6 +43,26 @@ class Rfq extends BaseModel
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function state(): BelongsTo
+    {
+        return $this->belongsTo(State::class);
+    }
+
+    public function district(): BelongsTo
+    {
+        return $this->belongsTo(District::class);
+    }
+
+    public function township(): BelongsTo
+    {
+        return $this->belongsTo(Township::class);
+    }
+
+    public function ward(): BelongsTo
+    {
+        return $this->belongsTo(Ward::class);
     }
 
     public function status(): BelongsTo

@@ -418,7 +418,7 @@ html:not([data-theme="dark"]) body:not(.public-site) textarea::placeholder {
 }
 
 /* Keep all action controls consistently blue across dashboards and public pages. */
-button:not(.icon-button):not(.neutral-action):not(.cancel-button):not(.payment-action):not(.menu-link):not(.sidebar-link):not(.summary-card):not(.account-type-option):not(.material-name-button):not(.material-details-button):not(.clear-filters-button):not([aria-label="Open profile menu"]),
+button:not(.icon-button):not(.neutral-action):not(.cancel-button):not(.payment-action):not(.menu-link):not(.sidebar-link):not(.summary-card):not(.account-type-option):not(.material-name-button):not(.material-details-button):not(.clear-filters-button):not(.rfq-dropdown-button):not(.rfq-dropdown-option):not([aria-label="Open profile menu"]),
 input[type="submit"]:not(.icon-button),
 input[type="button"]:not(.icon-button) {
     background-color: #005BFF !important;
@@ -426,7 +426,7 @@ input[type="button"]:not(.icon-button) {
     color: #ffffff !important;
 }
 
-button:not(.icon-button):not(.neutral-action):not(.cancel-button):not(.payment-action):not(.menu-link):not(.sidebar-link):not(.summary-card):not(.account-type-option):not(.material-name-button):not(.material-details-button):not(.clear-filters-button):not([aria-label="Open profile menu"]):hover,
+button:not(.icon-button):not(.neutral-action):not(.cancel-button):not(.payment-action):not(.menu-link):not(.sidebar-link):not(.summary-card):not(.account-type-option):not(.material-name-button):not(.material-details-button):not(.clear-filters-button):not(.rfq-dropdown-button):not(.rfq-dropdown-option):not([aria-label="Open profile menu"]):hover,
 input[type="submit"]:not(.icon-button):hover,
 input[type="button"]:not(.icon-button):hover {
     background-color: #004FE0 !important;

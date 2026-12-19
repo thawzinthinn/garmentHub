@@ -61,6 +61,7 @@ class Rfqs extends Common
     public function create(array $data): Model
     {
         $items = Arr::pull($data, 'items', []);
+        Arr::forget($data, 'address_details');
         $data['rfq_number'] = 'RFQ-' . now()->format('YmdHis') . '-' . Str::upper(Str::random(5));
         $data['created_by'] = Auth::id();
         $data['request_date'] = now();
