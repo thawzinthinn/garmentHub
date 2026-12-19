@@ -45,7 +45,7 @@
             <div class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
 
                 {{-- TABS --}}
-                <div class="border-b border-gray-200 px-4">
+                <div class="flex flex-col gap-2 border-b border-gray-200 px-4 sm:flex-row sm:items-center sm:justify-between">
                     <nav class="flex gap-8">
                         <button type="button" @click="activeTab = 'plans'"
                             :class="activeTab === 'plans' ? 'border-blue-600 text-blue-700' :
@@ -57,14 +57,14 @@
                         </button>
 
                     </nav>
+                    <div class="flex justify-end py-3">
+                        <input type="text" x-model="planSearch" placeholder="Search production plans..."
+                            class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100 sm:w-80 md:w-[28rem]">
+                    </div>
                 </div>
 
                 {{-- PRODUCTION PLANS --}}
                 <div>
-                    <div class="flex justify-end border-b border-gray-100 p-4">
-                        <input type="text" x-model="planSearch" placeholder="Search production plans..."
-                            class="w-full max-w-md rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100">
-                    </div>
 
                     <div class="overflow-x-auto">
                         <table class="w-full table-fixed divide-y divide-gray-200">

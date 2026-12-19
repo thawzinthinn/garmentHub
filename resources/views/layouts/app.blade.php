@@ -49,13 +49,21 @@
                 $breadcrumbCurrentLabel = trim($__env->yieldContent('hidePageTitleAndDescription')) === 'true'
                     ? __('Dashboard')
                     : trim($__env->yieldContent('title', 'Dashboard'));
-                if ($isEmployeeContext
-                    && (request()->routeIs('role.dashboard')
-                        || (request()->routeIs('role.module') && request()->route('module') === 'production-tasks'))) {
+                if ($isEmployeeContext && request()->routeIs('role.dashboard')) {
+                    $breadcrumbCurrentLabel = __('Dashboards');
+                } elseif ($isEmployeeContext
+                    && request()->routeIs('role.module')
+                    && request()->route('module') === 'production-tasks') {
                     $breadcrumbCurrentLabel = __('Production Plans');
+                } elseif (request()->routeIs('role.raw-materials.*')) {
+                    $breadcrumbCurrentLabel = 'Raw Materials & Stock';
                 }
                 $hidePageTitleAndDescription = $isBusinessOwnerContext
-                    || trim($__env->yieldContent('hidePageTitleAndDescription')) === 'true';
+                    || trim($__env->yieldContent('hidePageTitleAndDescription')) === 'true'
+                    || ($isEmployeeContext
+                        && request()->routeIs('role.module')
+                        && request()->route('module') === 'production-tasks')
+                    || ($isEmployeeContext && request()->routeIs('role.employee-wages.*'));
             @endphp
             <header class="sticky top-0 z-30 bg-white/90 backdrop-blur">
                 <div class="flex min-h-[4.5rem] items-center gap-4 px-4 sm:px-6 lg:px-8">

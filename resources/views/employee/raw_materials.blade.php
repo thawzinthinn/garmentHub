@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Raw Materials')
+@section('title', 'Raw Materials & Stock')
 
 @section('content')
     <div class="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
