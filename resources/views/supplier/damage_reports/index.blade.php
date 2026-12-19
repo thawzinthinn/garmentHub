@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Damaged Material Reports')
+@section('hidePageHeading', 'true')
 
 @section('content')
     <div class="min-h-[calc(100vh-4.5rem)] space-y-6 bg-[#f1f2f4] p-4 sm:p-6 lg:p-8">

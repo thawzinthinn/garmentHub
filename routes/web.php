@@ -615,6 +615,9 @@ Route::middleware(['auth', 'resolve.role.dashboard', 'share.active.role'])
             'index',
         ])
             ->name('supplier.marketplace.index');
+
+    Route::get('/rfqs/create', [BusinessOwnerSupplierMarketplaceController::class, 'createRfq'])
+        ->name('rfqs.create');
     });
 
 Route::middleware(['auth', 'resolve.role.dashboard', 'share.active.role'])

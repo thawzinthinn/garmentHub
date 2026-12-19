@@ -5,6 +5,7 @@
     $showPlatformOverview = $user->can('manage system permissions');
     $showBusinessOverview = !$showPlatformOverview && $user->can('view reports');
     $showProductionOverview = !$showBusinessOverview && $user->can('view production tasks');
+    $showSupplierOverview = !$showPlatformOverview && !$showBusinessOverview && !$showProductionOverview;
 @endphp
 
 @section('title',
@@ -23,6 +24,7 @@
     : __('An overview of procurement,
     inventory, sales and production.')))
 @section('hidePageTitleAndDescription', ($showBusinessOverview || $showProductionOverview) ? 'true' : 'false')
+@section('hidePageHeading', $showSupplierOverview ? 'true' : 'false')
 
 @section('content')
     @if ($showPlatformOverview)

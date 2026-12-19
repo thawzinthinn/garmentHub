@@ -1,6 +1,6 @@
 @extends(auth()->check() ? 'layouts.app' : 'layouts.public')
 
-@section('title', __('Supplier Marketplace'))
+@section('title', ($rfqPage ?? false) ? __('Create Request for Quotation') : __('Supplier Marketplace'))
 
 @section('content')
     <div x-data="supplierMarketplace()" class="min-h-screen bg-slate-50 p-4 sm:p-6 lg:p-8">
@@ -28,8 +28,126 @@
                 box-shadow: 0 10px 25px rgba(45, 10, 65, .07);
                 border-color: #d8b4fe;
             }
+
+            .rfq-location-select {
+                box-sizing: border-box !important;
+                min-height: 52px !important;
+                padding: 12px 18px !important;
+                border: 2px solid #e5e7eb !important;
+                border-radius: 20px !important;
+                background: #fff !important;
+                color: #1f2937 !important;
+                font-size: 14px !important;
+                font-weight: 400 !important;
+                line-height: 1.4 !important;
+                -webkit-user-select: none;
+                user-select: none;
+            }
+
+            button.rfq-location-select {
+                display: flex !important;
+                width: 100% !important;
+                min-height: 52px !important;
+                align-items: center !important;
+                justify-content: space-between !important;
+                padding: 12px 18px !important;
+                background-color: #fff !important;
+                color: #1f2937 !important;
+            }
+
+            .rfq-location-select > span {
+                display: block;
+                flex: 1 1 auto;
+                color: inherit !important;
+                text-align: left;
+            }
+
+            .rfq-location-select > svg {
+                flex: 0 0 20px;
+                color: #334155 !important;
+            }
+
+            .rfq-location-select:focus {
+                border-color: #a855f7 !important;
+                box-shadow: 0 0 0 5px rgba(168, 85, 247, .14) !important;
+            }
+
+            .rfq-location-select:disabled {
+                border-color: #e5e7eb !important;
+                background: #f8fafc !important;
+                color: #94a3b8 !important;
+                opacity: 1 !important;
+            }
+
+            .rfq-location-select:disabled > svg {
+                color: #cbd5e1 !important;
+            }
+
+            .rfq-location-menu {
+                border: 1px solid #e5e7eb !important;
+                border-radius: 20px !important;
+                background: #fff !important;
+                box-shadow: 0 18px 42px rgba(15, 23, 42, .16) !important;
+            }
+
+            .rfq-location-search {
+                box-sizing: border-box;
+                min-height: 60px;
+                padding: 14px 18px !important;
+                border: 1px solid #e5e7eb !important;
+                border-radius: 14px !important;
+                background: #fff !important;
+                color: #1f2937 !important;
+                font-size: 14px !important;
+                font-weight: 400 !important;
+            }
+
+            .rfq-location-options {
+                max-height: min(60vh, 460px);
+                overflow-y: auto;
+                background: #fff !important;
+            }
+
+            .rfq-dropdown-option {
+                box-sizing: border-box;
+                min-height: 60px;
+                padding: 16px 20px !important;
+                border: 0 !important;
+                border-radius: 12px !important;
+                background: #fff !important;
+                color: #1f2937 !important;
+                font-size: 14px !important;
+                line-height: 1.45 !important;
+                font-weight: 400 !important;
+                -webkit-user-select: none;
+                user-select: none;
+            }
+
+            button.rfq-dropdown-option,
+            button.rfq-dropdown-option:hover,
+            button.rfq-dropdown-option:focus {
+                display: block !important;
+                width: 100% !important;
+                padding: 16px 20px !important;
+                background-color: #fff !important;
+                color: #1f2937 !important;
+                text-align: left !important;
+            }
+
+            .rfq-dropdown-option:hover,
+            .rfq-dropdown-option:focus {
+                background-color: #f8fafc !important;
+                color: #0f172a !important;
+            }
+
+            button.rfq-dropdown-option:hover,
+            button.rfq-dropdown-option:focus {
+                background-color: #f8fafc !important;
+                color: #0f172a !important;
+            }
         </style>
 
+        @unless($rfqPage ?? false)
         <!-- PAGE HEADER -->
         <div class="mb-7 flex flex-wrap items-center justify-between gap-4">
             <div>
@@ -511,13 +629,19 @@
             </aside>
         </div>
 
+        @endunless
+
         <!-- RFQ COMPOSER -->
+        @if($rfqPage ?? false)
+        <main class="mx-auto min-h-[calc(100vh-4rem)] w-full max-w-5xl py-2 sm:py-4">
+        @else
         <div x-show="rfqComposerOpen" x-cloak
             class="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/60 p-3 backdrop-blur-sm sm:p-5"
             @click.self="rfqComposerOpen = false" @keydown.escape.window="rfqComposerOpen = false">
+        @endif
 
             <form @submit.prevent="submitRfq"
-                class="flex max-h-[94vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
+                class="flex {{ ($rfqPage ?? false) ? 'min-h-[calc(100vh-6rem)] w-full' : 'max-h-[94vh] w-full max-w-3xl' }} flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
 
                 <!-- HEADER -->
                 <div class="flex shrink-0 items-center justify-between border-b border-slate-200 px-5 py-4 sm:px-6">
@@ -530,11 +654,15 @@
                         </p>
                     </div>
 
-                    <button type="button" @click="rfqComposerOpen = false"
-                        class="neutral-action flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-xl text-slate-500 transition hover:bg-white"
-                        aria-label="Close RFQ form">
-                        &times;
-                    </button>
+                    @if($rfqPage ?? false)
+                        <a href="{{ route('supplier.marketplace.index', ['roleSlug' => request()->route('roleSlug')]) }}"
+                            class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xl text-slate-500 transition hover:bg-slate-100"
+                            aria-label="Back to supplier marketplace">&times;</a>
+                    @else
+                        <button type="button" @click="rfqComposerOpen = false"
+                            class="neutral-action flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-xl text-slate-500 transition hover:bg-white"
+                            aria-label="Close RFQ form">&times;</button>
+                    @endif
                 </div>
 
                 <!-- SCROLLABLE FORM CONTENT -->
@@ -685,21 +813,21 @@
                                     <!-- THIS SUPPLIER'S DELIVERY DETAILS -->
                                     <div class="border-t border-slate-200 p-4 sm:p-5">
                                         <div class="mb-4">
-                                            <h5 class="text-sm font-bold text-slate-900">Delivery Details</h5>
+                                            <h5 class="text-base font-normal tracking-tight text-slate-900">Delivery Details</h5>
                                         </div>
 
-                                        <div class="grid gap-4 sm:grid-cols-2">
+                                        <div class="grid gap-x-6 gap-y-7 sm:grid-cols-2">
                                             <template x-for="[key, label] in [['states','State / Region'],['districts','District'],['townships','Township'],['wards','Ward / Village tract']]" :key="key">
-                                                <div class="relative text-sm font-semibold text-slate-700" @click.outside="open = false" x-data="{ open: false, query: '' }">
-                                                    <span class="mb-1.5 block" x-text="label"></span>
-                                                    <button type="button" @click="open = !open; query = ''" :disabled="!getSupplierRfqDetails(group.id)[key].length" class="rfq-dropdown-button rfq-location-select !flex !w-full !items-center !justify-between !rounded-xl !border-2 !border-slate-200 !bg-white !px-4 !py-3.5 !text-left !text-base !font-normal !text-slate-800 !shadow-none outline-none transition hover:!border-purple-300 focus:!border-purple-500 focus:!ring-4 focus:!ring-purple-100 disabled:!cursor-not-allowed disabled:!bg-white disabled:!text-slate-400">
+                                                <div class="relative text-sm font-normal text-slate-700" @click.outside="open = false" x-data="{ open: false, query: '' }">
+                                                    <span class="mb-2 block text-sm font-normal tracking-tight" x-text="label"></span>
+                                                    <button type="button" @click="open = !open; query = ''" :disabled="!getSupplierRfqDetails(group.id)[key].length" style="display:flex!important;width:100%!important;min-height:52px!important;align-items:center!important;justify-content:space-between!important;padding:12px 18px!important;border:2px solid #e5e7eb!important;border-radius:16px!important;background:#fff!important;color:#1f2937!important;font-size:14px!important;font-weight:400!important;box-shadow:none!important;user-select:none!important" class="rfq-dropdown-button rfq-location-select !flex !w-full !items-center !justify-between !rounded-2xl !border-2 !border-slate-100 !bg-white !px-4 !py-3 !text-left !text-sm !font-normal !text-slate-800 !shadow-none !select-none outline-none transition hover:!border-purple-300 focus:!border-purple-500 focus:!ring-4 focus:!ring-purple-100 disabled:!cursor-not-allowed disabled:!bg-slate-50 disabled:!text-slate-400">
                                                         <span x-text="(() => { const d=getSupplierRfqDetails(group.id); const id=d[{states:'state_id',districts:'district_id',townships:'township_id',wards:'ward_id'}[key]]; const row=d[key].find(x=>String(x.id)===String(id)); return row ? (row.name_local ? `${row.name} (${row.name_local})` : row.name) : 'Select ' + label; })()"></span>
                                                         <svg class="ml-3 h-5 w-5 shrink-0 transition-transform" :class="open ? 'rotate-180' : ''" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m5 7.5 5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
                                                     </button>
-                                                    <div x-cloak x-show="open" x-transition class="absolute z-40 mt-2 w-full overflow-hidden rounded-xl border border-slate-100 !bg-white shadow-xl ring-1 ring-black/5">
-                                                        <div class="sticky top-0 border-b border-slate-100 !bg-white p-2"><input type="search" x-model="query" @keydown.escape.stop="open = false" :placeholder="'Search ' + label.toLowerCase() + '…'" class="w-full rounded-lg border border-slate-200 !bg-white px-3 py-2.5 text-sm font-normal text-slate-800 placeholder:text-slate-400 focus:border-purple-400 focus:outline-none focus:ring-2 focus:ring-purple-100"></div>
-                                                        <div class="max-h-56 overflow-y-auto !bg-white p-2">
-                                                            <template x-for="option in getSupplierRfqDetails(group.id)[key].filter(item => `${item.name} ${item.name_local || ''}`.toLowerCase().includes(query.toLowerCase()))" :key="option.id"><button type="button" @click="setRfqLocation(group.id, key, option.id); open = false; query = ''" class="rfq-dropdown-option !block !w-full !rounded-lg !bg-white !px-4 !py-3 !text-left !text-base !font-normal !text-slate-800 !shadow-none transition hover:!bg-slate-100 focus:!bg-slate-100 focus:!outline-none" x-text="option.name_local ? `${option.name} (${option.name_local})` : option.name"></button></template>
+                                                    <div x-cloak x-show="open" x-transition class="rfq-location-menu absolute z-40 mt-3 w-full overflow-hidden rounded-2xl border border-slate-200 !bg-white shadow-2xl ring-1 ring-black/5">
+                                                        <div class="sticky top-0 border-b border-slate-100 !bg-white p-3"><input type="search" x-model="query" @keydown.escape.stop="open = false" :placeholder="'Search ' + label.toLowerCase() + '…'" class="rfq-location-search w-full rounded-xl border border-slate-200 !bg-white px-4 py-4 text-sm font-normal text-slate-800 placeholder:text-slate-400 focus:border-purple-400 focus:outline-none focus:ring-2 focus:ring-purple-100"></div>
+                                                        <div class="rfq-location-options max-h-80 overflow-y-auto !bg-white p-2">
+                                                            <template x-for="option in getSupplierRfqDetails(group.id)[key].filter(item => `${item.name} ${item.name_local || ''}`.toLowerCase().includes(query.toLowerCase()))" :key="option.id"><button type="button" @click="setRfqLocation(group.id, key, option.id); open = false; query = ''" style="display:block!important;width:100%!important;min-height:60px!important;padding:16px 20px!important;border:0!important;border-radius:12px!important;background:#fff!important;color:#1f2937!important;font-size:14px!important;font-weight:400!important;text-align:left!important;box-shadow:none!important;user-select:none!important" class="rfq-dropdown-option !block !w-full !rounded-xl !bg-white !px-5 !py-4 !text-left !text-sm !font-normal !text-slate-800 !shadow-none transition hover:!bg-slate-100 focus:!bg-slate-100 focus:!outline-none" x-text="option.name_local ? `${option.name} (${option.name_local})` : option.name"></button></template>
                                                             <p x-show="!getSupplierRfqDetails(group.id)[key].some(item => `${item.name} ${item.name_local || ''}`.toLowerCase().includes(query.toLowerCase()))" class="px-4 py-3 text-sm font-normal text-slate-500">No matching locations</p>
                                                         </div>
                                                     </div>
@@ -744,7 +872,11 @@
                         <div x-show="cart.length === 0"
                             class="rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-8 text-center">
                             <p class="text-sm font-semibold text-slate-700">No materials selected</p>
-                            <p class="mt-1 text-xs text-slate-500">Close this form and add materials to your RFQ cart.</p>
+                            @unless($rfqPage ?? false)
+                                <p class="mt-1 text-xs text-slate-500">Close this form and add materials to your RFQ cart.</p>
+                            @else
+                                <a href="{{ route('supplier.marketplace.index', ['roleSlug' => request()->route('roleSlug')]) }}" class="mt-3 inline-block text-xs font-semibold text-blue-700 hover:underline">Browse materials</a>
+                            @endunless
                         </div>
                     </section>
                 </div>
@@ -757,10 +889,13 @@
                     </p>
 
                     <div class="flex justify-end gap-2">
-                        <button type="button" @click="rfqComposerOpen = false"
-                            class="cancel-button rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50">
-                            Cancel
-                        </button>
+                        @if($rfqPage ?? false)
+                            <a href="{{ route('supplier.marketplace.index', ['roleSlug' => request()->route('roleSlug')]) }}"
+                                class="cancel-button rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50">Back to marketplace</a>
+                        @else
+                            <button type="button" @click="rfqComposerOpen = false"
+                                class="cancel-button rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50">Cancel</button>
+                        @endif
 
                         <button type="submit" :disabled="rfqSubmitting || cart.length === 0"
                             class="rounded-lg bg-blue-700 px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60">
@@ -769,7 +904,11 @@
                     </div>
                 </div>
             </form>
+        @if($rfqPage ?? false)
+        </main>
+        @else
         </div>
+        @endif
 
         <!-- NOTICE -->
         <div x-show="showNotice" x-cloak class="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/50 p-4"
@@ -785,10 +924,15 @@
 
                 <p class="mt-2 text-xs leading-5 text-slate-500" x-text="rfqNoticeMessage"></p>
 
-                <button type="button" @click="showNotice = false"
-                    class="mt-5 rounded-lg bg-blue-700 px-6 py-2.5 text-xs font-semibold text-white hover:bg-blue-800">
-                    Close
-                </button>
+                @if($rfqPage ?? false)
+                    <a x-show="rfqSubmitted" href="{{ route('supplier.marketplace.index', ['roleSlug' => request()->route('roleSlug')]) }}"
+                        class="mt-5 inline-block rounded-lg bg-blue-700 px-6 py-2.5 text-xs font-semibold text-white hover:bg-blue-800">Back to marketplace</a>
+                    <button x-show="!rfqSubmitted" type="button" @click="showNotice = false"
+                        class="mt-5 rounded-lg bg-blue-700 px-6 py-2.5 text-xs font-semibold text-white hover:bg-blue-800">Close</button>
+                @else
+                    <button type="button" @click="showNotice = false"
+                        class="mt-5 rounded-lg bg-blue-700 px-6 py-2.5 text-xs font-semibold text-white hover:bg-blue-800">Close</button>
+                @endif
             </div>
         </div>
 
@@ -805,7 +949,7 @@
                 availableOnly: false,
                 detailsOpen: false,
                 supplierProfileOpen: false,
-                rfqComposerOpen: false,
+                rfqComposerOpen: @js($rfqPage ?? false),
                 cartOpen: false,
                 authPromptOpen: false,
                 showNotice: false,
@@ -821,6 +965,8 @@
                 loginUrl: @js(route('login')),
                 registerUrl: @js(url('/register')),
                 rfqSubmitUrl: @js(route('rfqs.store')),
+                rfqCreateUrl: @js(route('rfqs.create', ['roleSlug' => request()->route('roleSlug')])),
+                marketplaceUrl: @js(route('supplier.marketplace.index', ['roleSlug' => request()->route('roleSlug')])),
                 csrfToken: @js(csrf_token()),
 
                 currentPage: 1,
@@ -915,6 +1061,10 @@
 
                 init() {
                     this.restoreCart();
+
+                    if (@js($rfqPage ?? false)) {
+                        this.supplierGroups.forEach(group => this.getSupplierRfqDetails(group.id));
+                    }
 
                     const url = new URL(window.location.href);
                     const requestedMaterialId = Number(url.searchParams.get('add_material'));
@@ -1181,6 +1331,11 @@
                         return;
                     }
 
+                    if (!@js($rfqPage ?? false)) {
+                        if (this.persistCart()) window.location.href = this.rfqCreateUrl;
+                        return;
+                    }
+
                     this.rfqSubmitted = false;
                     this.rfqNoticeTitle = '';
                     this.rfqNoticeMessage = '';
@@ -1276,6 +1431,7 @@
                                 district_id: Number(details.district_id),
                                 township_id: Number(details.township_id),
                                 ward_id: Number(details.ward_id),
+                                address_details: details.address_details.trim(),
                                 delivery_address: [
                                     details.address_details.trim(),
                                     ...['states', 'districts', 'townships', 'wards'].map(level => {

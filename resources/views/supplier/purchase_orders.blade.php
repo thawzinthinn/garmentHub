@@ -1,5 +1,8 @@
 @extends('layouts.app')
 
+@section('title', __('Payment History'))
+@section('hidePageHeading', 'true')
+
 @section('content')
     @php
         $orders = collect($orders ?? [])->map(function ($order) {

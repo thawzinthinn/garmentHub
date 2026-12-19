@@ -1,5 +1,8 @@
 @extends('layouts.app')
 
+@section('title', 'Material Listings')
+@section('hidePageHeading', 'true')
+
 @section('content')
     <div class="min-h-[calc(100vh-4.5rem)] bg-[#f1f2f4] p-4 sm:p-6 lg:p-8">
         <div class="space-y-6">
@@ -220,7 +223,7 @@
         )
         ->values(),
 ]))"
-                                                class="rounded-lg bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-100">
+                                                class="neutral-action rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-blue-700 transition hover:border-blue-300 hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2">
                                                 Edit
                                             </button>
 
@@ -234,7 +237,7 @@
 ),
                                                     @js($listing->material?->material_name)
                                                 )"
-                                                class="rounded-lg bg-red-50 px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-100">
+                                                class="neutral-action rounded-lg bg-red-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2">
                                                 Delete
                                             </button>
                                         </div>
@@ -281,7 +284,7 @@
                 </div>
 
                 <button type="button" onclick="closeMaterialModal()"
-                    class="rounded-lg px-3 py-2 text-slate-400 hover:bg-slate-100">
+                    class="neutral-action rounded-lg px-3 py-2 text-slate-400 hover:bg-slate-100">
                     ✕
                 </button>
             </div>
@@ -400,15 +403,22 @@
 
                         <div id="colorOptions" class="flex flex-wrap gap-2">
                             @forelse ($colors as $color)
-                                <label
-                                    class="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 hover:border-blue-400">
-                                    <input type="checkbox" name="colors[]" value="{{ $color->id }}">
-                                    <span class="h-5 w-5 rounded-full border border-slate-300"
-                                        style="background-color: {{ $color->color_code }}"></span>
-                                    <span class="text-sm text-slate-700">
-                                        {{ $color->color_name }}
-                                    </span>
-                                </label>
+                                <div data-color-option
+                                    class="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white p-1.5 transition-colors hover:border-blue-300">
+                                    <label
+                                        class="flex cursor-pointer items-center gap-2 rounded-md px-1.5 py-1">
+                                        <input type="checkbox" name="colors[]" value="{{ $color->id }}">
+                                        <span class="h-5 w-5 rounded-full border border-slate-300"
+                                            style="background-color: {{ $color->color_code }}"></span>
+                                        <span class="text-sm text-slate-700">
+                                            {{ $color->color_name }}
+                                        </span>
+                                    </label>
+                                    <button type="button" data-remove-color
+                                        class="neutral-action flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-lg leading-none text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-300"
+                                        aria-label="Remove {{ $color->color_name }} from this form"
+                                        title="Remove color from this form">&times;</button>
+                                </div>
                             @empty
                                 <p id="noColorsMessage" class="text-sm text-slate-500">
                                     No colors available.
@@ -567,6 +577,7 @@
         const materialModal = document.getElementById('materialModal');
         const deleteModal = document.getElementById('deleteMaterialModal');
         const materialForm = document.getElementById('materialForm');
+        const colorOptions = document.getElementById('colorOptions');
 
         const storeUrl = @json(route('role.supplier.material-listings.store', [
                 'roleSlug' => 'supplier',
@@ -594,10 +605,26 @@
 
         // Reset color selections.
         function resetColorSelections() {
-            document.querySelectorAll('#colorOptions input[name="colors[]"]').forEach(checkbox => {
+            colorOptions.querySelectorAll('[data-color-option]').forEach(option => {
+                option.classList.remove('hidden');
+                const checkbox = option.querySelector('input[name="colors[]"]');
+                checkbox.disabled = false;
                 checkbox.checked = false;
             });
         }
+
+        colorOptions.addEventListener('click', event => {
+            const removeButton = event.target.closest('[data-remove-color]');
+            if (!removeButton) return;
+
+            const colorOption = removeButton.closest('[data-color-option]');
+            const checkbox = colorOption?.querySelector('input[name="colors[]"]');
+            if (!colorOption || !checkbox) return;
+
+            checkbox.checked = false;
+            checkbox.disabled = true;
+            colorOption.classList.add('hidden');
+        });
 
         // Add modal.
         function openAddModal() {
@@ -813,9 +840,14 @@
                     throw new Error(result.message || 'The server did not return the saved color.');
                 }
 
+                const colorOption = document.createElement('div');
+                colorOption.dataset.colorOption = '';
+                colorOption.className =
+                    'inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white p-1.5 transition-colors hover:border-blue-300';
+
                 const label = document.createElement('label');
                 label.className =
-                    'flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 hover:border-blue-400';
+                    'flex cursor-pointer items-center gap-2 rounded-md px-1.5 py-1';
 
                 const checkbox = document.createElement('input');
                 checkbox.type = 'checkbox';
@@ -833,8 +865,18 @@
                 text.className = 'text-sm text-slate-700';
                 text.textContent = color.color_name;
 
+                const removeButton = document.createElement('button');
+                removeButton.type = 'button';
+                removeButton.dataset.removeColor = '';
+                removeButton.className =
+                    'neutral-action flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-lg leading-none text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-300';
+                removeButton.setAttribute('aria-label', `Remove ${color.color_name} from this form`);
+                removeButton.title = 'Remove color from this form';
+                removeButton.textContent = '×';
+
                 label.append(checkbox, swatch, text);
-                document.getElementById('colorOptions').appendChild(label);
+                colorOption.append(label, removeButton);
+                colorOptions.appendChild(colorOption);
 
                 document.getElementById('noColorsMessage')?.remove();
 

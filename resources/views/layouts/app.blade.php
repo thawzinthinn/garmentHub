@@ -48,7 +48,7 @@
                     : (($activeRole ?? null) ? \Illuminate\Support\Str::headline($activeRole->name) : null);
                 $breadcrumbCurrentLabel = trim($__env->yieldContent('hidePageTitleAndDescription')) === 'true'
                     ? __('Dashboard')
-                    : trim($__env->yieldContent('title', 'Dashboard'));
+                    : html_entity_decode(trim($__env->yieldContent('title', 'Dashboard')), ENT_QUOTES | ENT_HTML5, 'UTF-8');
                 if ($isEmployeeContext && request()->routeIs('role.dashboard')) {
                     $breadcrumbCurrentLabel = __('Dashboards');
                 } elseif ($isEmployeeContext
@@ -64,6 +64,8 @@
                         && request()->routeIs('role.module')
                         && request()->route('module') === 'production-tasks')
                     || ($isEmployeeContext && request()->routeIs('role.employee-wages.*'));
+                $hidePageHeading = $hidePageTitleAndDescription
+                    || trim($__env->yieldContent('hidePageHeading')) === 'true';
             @endphp
             <header class="sticky top-0 z-30 bg-white/90 backdrop-blur">
                 <div class="flex min-h-[4.5rem] items-center gap-4 px-4 sm:px-6 lg:px-8">
@@ -92,7 +94,7 @@
                             <span class="mx-1.5 text-slate-300">/</span>
                             <span class="text-slate-700">{{ $breadcrumbCurrentLabel }}</span>
                         </nav>
-                        @if (!$hidePageTitleAndDescription)
+                        @if (!$hidePageHeading)
                             <div class="flex items-center gap-3">
                                 @hasSection('title')
                                     <h1 class="truncate text-base font-semibold tracking-tight text-slate-900 sm:text-lg">@yield('title')</h1>
