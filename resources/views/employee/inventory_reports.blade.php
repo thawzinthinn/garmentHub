@@ -3,7 +3,7 @@
 @section('title', 'Inventory Reports')
 
 @section('content')
-    <div class="min-h-screen bg-gray-50 px-4 py-6 sm:px-6 lg:px-8" x-data="inventoryReportsPage()">
+    <div class="min-h-screen bg-gray-50" x-data="inventoryReportsPage()">
 
         {{-- Page Header --}}
         <div class="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">

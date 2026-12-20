@@ -3,7 +3,7 @@
 @section('title', 'Material Request Details')
 
 @section('content')
-    <div class="mx-auto max-w-4xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+    <div class="mx-auto max-w-4xl space-y-6">
         <a href="{{ route('role.low-stock-alerts.index', ['roleSlug' => $roleSlug]) }}" class="text-sm font-semibold text-blue-700 hover:text-blue-900">← Material Requests</a>
         <header><p class="text-sm font-semibold text-blue-700">Employee replenishment request</p><h1 class="mt-1 text-2xl font-bold text-slate-900">{{ $requestItem['material'] }}</h1><p class="mt-1 text-sm text-slate-600">{{ $requestItem['code'] }} · {{ $requestItem['employee'] }}</p></header>
         <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">

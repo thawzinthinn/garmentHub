@@ -11,7 +11,7 @@
         $materials = is_array($data->materials) ? $data->materials : (json_decode($data->materials ?? '[]', true) ?: []);
     @endphp
 
-    <div class="min-h-screen space-y-6 bg-slate-50/50 p-4 sm:p-6 lg:p-8">
+    <div class="min-h-screen space-y-6 bg-slate-50/50">
         <div class="mx-auto max-w-5xl space-y-6">
             <a href="{{ route('role.module', ['roleSlug' => request()->route('roleSlug'), 'module' => 'production-tasks']) }}"
                 class="inline-flex items-center gap-2 text-sm font-semibold text-blue-700 hover:text-blue-900">

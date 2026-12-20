@@ -3,7 +3,7 @@
 @section('title', 'Create Production Plan')
 
 @section('content')
-    <div class="min-h-screen space-y-6 bg-slate-50/50 p-4 sm:p-6 lg:p-8">
+    <div class="min-h-screen space-y-6 bg-slate-50/50">
         <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
                 <div class="flex items-center gap-2 text-sm text-slate-500">

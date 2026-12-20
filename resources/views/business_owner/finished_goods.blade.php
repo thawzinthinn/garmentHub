@@ -9,7 +9,7 @@
         $pendingTransfers = $finishedGoods->where('status', 'pending')->count();
         $totalQuantity = $finishedGoods->sum('quantity');
     @endphp
-    <div class="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+    <div class="mx-auto max-w-7xl space-y-6">
         <header>
             <p class="text-sm font-semibold text-blue-700">Business Overview / Inventory</p>
             <h1 class="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Finished Goods</h1>

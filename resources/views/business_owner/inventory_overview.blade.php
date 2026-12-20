@@ -3,7 +3,7 @@
 @section('title', 'Inventory Overview')
 
 @section('content')
-    <div x-data="ownerInventoryOverview(@js($inventoryOverview ?? ['materials' => [], 'movements' => [], 'summary' => ['total' => 0, 'low' => 0, 'out' => 0, 'in_stock' => 0]]))" class="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+    <div x-data="ownerInventoryOverview(@js($inventoryOverview ?? ['materials' => [], 'movements' => [], 'summary' => ['total' => 0, 'low' => 0, 'out' => 0, 'in_stock' => 0]]))" class="mx-auto max-w-7xl space-y-6">
         <header class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div><p class="text-sm font-semibold text-blue-700">Business Overview / Inventory</p><h1 class="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Inventory Overview</h1><p class="mt-2 text-sm text-slate-600">Monitor current raw-material balances, replenishment thresholds, and recent stock movements.</p></div>
             <a href="{{ route('role.low-stock-alerts.index', ['roleSlug' => $roleSlug]) }}" class="inline-flex items-center justify-center gap-2 rounded-xl border border-blue-200 bg-white px-4 py-2.5 text-sm font-semibold text-blue-700 hover:bg-blue-50">View material requests</a>

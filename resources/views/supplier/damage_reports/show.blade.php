@@ -3,7 +3,7 @@
 @section('title', 'Damage Report Details')
 
 @section('content')
-    <div class="min-h-[calc(100vh-4.5rem)] space-y-6 bg-[#f1f2f4] p-4 sm:p-6 lg:p-8">
+    <div class="min-h-[calc(100vh-4.5rem)] space-y-6 bg-[#f1f2f4]">
         <a href="{{ route('role.damage-reports.index', ['roleSlug' => $roleSlug]) }}" class="text-sm font-semibold text-blue-700 hover:text-blue-900">← Back to Damage Reports</a>
         @if (session('status'))
             <div class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{{ session('status') }}</div>

@@ -84,6 +84,10 @@ class DashboardController
 
     public function showModule(string $roleSlug, string $module): View|RedirectResponse
     {
+        if ($module === 'reports' && Str::beforeLast($roleSlug, '--') === 'business-owner') {
+            abort(404);
+        }
+
         // Get module configuration.
         $moduleConfig = config("dashboard.modules.{$module}");
 

@@ -14,6 +14,36 @@ class BusinessOwnerPurchaseOrdersTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_business_owner_reports_page_is_removed_from_the_dashboard(): void
+    {
+        $role = Role::create([
+            'name' => 'business_owner',
+            'guard_name' => 'web',
+        ]);
+        $role->givePermissionTo(
+            Permission::create(['name' => 'view reports', 'guard_name' => 'web'])
+        );
+
+        $owner = User::factory()->create();
+        $owner->assignRole($role);
+
+        $roleSlug = AdminDashboardAccess::slugFor($role);
+        $session = ['active_role_id' => (int) $role->getKey()];
+        $reportsUrl = route('role.module', [
+            'roleSlug' => $roleSlug,
+            'module' => 'reports',
+        ]);
+
+        $this->actingAs($owner)
+            ->withSession($session)
+            ->get($reportsUrl)
+            ->assertNotFound();
+
+        $this->get(route('role.dashboard', ['roleSlug' => $roleSlug]))
+            ->assertOk()
+            ->assertDontSee('View Reports');
+    }
+
     public function test_business_owner_purchase_orders_are_limited_to_their_own_businesses(): void
     {
         $role = Role::create([

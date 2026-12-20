@@ -3,7 +3,7 @@
 @section('title', 'Material Requests')
 
 @section('content')
-    <div class="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+    <div class="mx-auto max-w-7xl space-y-6">
         <header><p class="text-sm font-semibold text-blue-700">Business Owner · Inventory</p><h1 class="mt-1 text-2xl font-bold text-slate-900">Material Requests</h1><p class="mt-1 text-sm text-slate-600">Material replenishment requests submitted by your employees.</p></header>
         @if (session('status'))<div class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{{ session('status') }}</div>@endif
         <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">

@@ -85,7 +85,7 @@
         $deliveredOrders = $purchaseOrders->where('status', 'Delivered')->count();
     @endphp
 
-    <div class="min-h-screen space-y-6 bg-slate-50 p-4 sm:p-6" x-data="employerPurchaseOrders(@js($purchaseOrders))">
+    <div class="min-h-screen space-y-6 bg-slate-50" x-data="employerPurchaseOrders(@js($purchaseOrders))">
         <!-- PAGE HEADER -->
         <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <div>

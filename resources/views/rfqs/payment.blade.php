@@ -9,7 +9,7 @@
         $paymentOptions = collect($quotation['payment_options'] ?? []);
     @endphp
 
-    <main class="px-4 py-4 sm:px-6 sm:py-5 lg:px-8">
+    <main>
         <div class="mx-auto max-w-7xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-lg shadow-slate-200/60">
             <header class="bg-blue-900 px-5 py-4 text-white sm:px-7">
                 <div class="flex flex-wrap items-center justify-between gap-3">

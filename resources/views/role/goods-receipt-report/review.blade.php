@@ -3,7 +3,7 @@
 @section('title', 'Review Damaged Materials')
 
 @section('content')
-    <div class="mx-auto max-w-5xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+    <div class="mx-auto max-w-5xl space-y-6">
         <a href="{{ route('role.goods-receipt-report.index', ['roleSlug' => $roleSlug]) }}" class="inline-flex items-center gap-2 text-sm font-semibold text-blue-700 hover:text-blue-900">
             <x-icon name="arrow-left" class="h-4 w-4" />
             Back to Goods Receiving History

@@ -3,7 +3,7 @@
 @section('title', 'Transfer Details')
 
 @section('content')
-    <div class="min-h-screen bg-slate-50 px-4 py-5 sm:px-6 lg:px-8">
+    <div class="min-h-screen bg-slate-50">
         <div class="mx-auto max-w-7xl">
 
             <a href="{{ route('role.goods-receiving.index', ['roleSlug' => $roleSlug]) }}"

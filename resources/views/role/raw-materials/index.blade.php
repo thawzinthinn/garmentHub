@@ -3,7 +3,7 @@
 @section('title', 'Raw Materials & Stock')
 
 @section('content')
-    <div class="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+    <div class="mx-auto max-w-7xl space-y-6">
         <header class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
                 <p class="text-sm font-medium text-blue-700">Inventory Management</p>

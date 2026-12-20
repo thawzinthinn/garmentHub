@@ -3,8 +3,8 @@
 @section('title', 'Production Plans')
 
 @section('content')
-    <div x-data="productionManagementPage()" class="min-h-screen bg-gray-50 px-4 py-6 sm:px-6 lg:px-8">
-        <div class="mx-auto max-w-7xl space-y-6">
+    <div x-data="productionManagementPage()" class="min-h-screen bg-gray-50">
+        <div class="space-y-6">
 
             {{-- PAGE HEADER --}}
             <div>

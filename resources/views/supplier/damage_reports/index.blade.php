@@ -4,7 +4,7 @@
 @section('hidePageHeading', 'true')
 
 @section('content')
-    <div class="min-h-[calc(100vh-4.5rem)] space-y-6 bg-[#f1f2f4] p-4 sm:p-6 lg:p-8">
+    <div class="min-h-[calc(100vh-4.5rem)] space-y-6 bg-[#f1f2f4]">
         <header>
             <h1 class="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Damaged Material Reports</h1>
             <p class="mt-1 text-sm text-slate-600">Review owner-approved damage reports and record replacement shipments.</p>

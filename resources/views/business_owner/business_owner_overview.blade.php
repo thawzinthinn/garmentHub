@@ -115,14 +115,6 @@
                 </p>
             </div>
 
-            <a href="{{ url('/business-owner/reports') }}"
-                class="inline-flex items-center justify-center gap-2 self-start rounded-xl bg-white px-5 py-3 text-sm font-semibold text-blue-900 shadow-md transition duration-200 hover:-translate-y-0.5 hover:bg-blue-50 sm:self-center">
-
-                <x-icon name="chart-column" class="h-4 w-4" />
-                View Reports
-                <x-icon name="arrow-up-right" class="h-4 w-4" />
-            </a>
-
         </div>
     </section>
 

@@ -3,7 +3,7 @@
 @section('title', 'Production Plans')
 
 @section('content')
-    <div class="min-h-screen space-y-6 bg-slate-50/50 p-4 sm:p-6 lg:p-8">
+    <div class="min-h-screen space-y-6 bg-slate-50/50">
         @if (session('success'))
             <div class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">{{ session('success') }}</div>
         @endif

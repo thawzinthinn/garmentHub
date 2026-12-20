@@ -3,7 +3,7 @@
 @section('title', 'Low Stock Alerts')
 
 @section('content')
-    <div x-data="lowStockAlertsPage()" class="min-h-screen bg-gray-50 p-4 sm:p-6 lg:p-8">
+    <div x-data="lowStockAlertsPage()" class="min-h-screen bg-gray-50">
         <div class="mx-auto max-w-7xl space-y-6">
 
             {{-- Page Header --}}

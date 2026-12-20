@@ -4,7 +4,7 @@
 
 @section('content')
     @php($selectedMaterial = !empty($filters['material']) ? collect($materials)->firstWhere('id', (int) $filters['material']) : null)
-    <div class="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+    <div class="mx-auto max-w-7xl space-y-6">
         <a href="{{ route('role.raw-materials.index', ['roleSlug' => $roleSlug]) }}"
             class="inline-flex items-center gap-2 text-sm font-semibold text-blue-700 transition hover:text-blue-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
             <x-icon name="arrow-left" class="h-4 w-4" />

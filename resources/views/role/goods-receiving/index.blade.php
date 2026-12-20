@@ -1,7 +1,9 @@
 @extends('layouts.app')
 
+@section('title', 'Goods Receiving')
+
 @section('content')
-    <div class="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+    <div class="mx-auto max-w-7xl space-y-6">
         <div>
             <p class="text-sm font-medium text-blue-700">Inventory Management</p>
             <h1 class="mt-1 text-2xl font-bold text-slate-900">Goods Receiving</h1>

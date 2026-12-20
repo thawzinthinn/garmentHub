@@ -7,7 +7,7 @@
         $sentRfqs = isset($ownerRfqs) ? $ownerRfqs : collect();
     @endphp
 
-    <div x-data="rfqsPage(@js($sentRfqs))" class="min-h-screen space-y-6 bg-slate-50 p-4 sm:p-6">
+    <div x-data="rfqsPage(@js($sentRfqs))" class="min-h-screen space-y-6 bg-slate-50">
         {{-- Page Header --}}
         <header class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>

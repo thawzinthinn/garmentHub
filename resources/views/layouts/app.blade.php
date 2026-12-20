@@ -55,6 +55,8 @@
                     && request()->routeIs('role.module')
                     && request()->route('module') === 'production-tasks') {
                     $breadcrumbCurrentLabel = __('Production Plans');
+                } elseif ($isEmployeeContext && request()->routeIs('role.goods-receiving.*')) {
+                    $breadcrumbCurrentLabel = __('Goods Receiving');
                 } elseif (request()->routeIs('role.raw-materials.*')) {
                     $breadcrumbCurrentLabel = 'Raw Materials & Stock';
                 }
@@ -65,7 +67,17 @@
                         && request()->route('module') === 'production-tasks')
                     || ($isEmployeeContext && request()->routeIs('role.employee-wages.*'));
                 $hidePageHeading = $hidePageTitleAndDescription
-                    || trim($__env->yieldContent('hidePageHeading')) === 'true';
+                    || trim($__env->yieldContent('hidePageHeading')) === 'true'
+                    || ($isEmployeeContext && (
+                        request()->routeIs(
+                            'role.raw-materials.*',
+                            'role.finished-goods.*',
+                            'role.goods-receiving.*',
+                            'role.replacement-deliveries.*',
+                            'role.employee-low-stock-alerts.*'
+                        )
+                        || (request()->routeIs('role.module') && request()->route('module') === 'finished-goods')
+                    ));
             @endphp
             <header class="sticky top-0 z-30 bg-white/90 backdrop-blur">
                 <div class="flex min-h-[4.5rem] items-center gap-4 px-4 sm:px-6 lg:px-8">

@@ -3,7 +3,7 @@
 @section('title', 'Daily Output Records')
 
 @section('content')
-<div class="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+<div class="mx-auto max-w-7xl space-y-6">
     <a href="{{ route('role.finished-goods.index', ['roleSlug' => $roleSlug]) }}" class="text-sm font-semibold text-blue-700">&larr; Back to Finished Goods</a>
     <header>
         <p class="text-sm font-semibold text-blue-700">{{ $product['name'] }} @if($product['variant']) &middot; {{ $product['variant'] }} @endif</p>
