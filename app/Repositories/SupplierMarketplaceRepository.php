@@ -48,10 +48,38 @@ class SupplierMarketplaceRepository extends BaseRepository implements SupplierMa
         ];
     }
 
+    public function publicLandingPageData(): array
+    {
+        $suppliers = SupplierProfile::query()
+            ->with([
+                'user:id,first_name,middle_name,last_name,email,phone',
+                'user.media',
+            ])
+            ->withCount(['materialListings as material_listings_count' => fn ($listings) =>
+                $listings->whereDoesntHave('reviewStatus', fn ($status) => $status->where('key', 'rejected'))
+            ])
+            ->whereHas('status', fn ($status) => $status->where('key', 'active'))
+            ->latest()
+            ->take(6)
+            ->get();
+
+        return [
+            'suppliers' => $suppliers,
+            'supplierCount' => SupplierProfile::query()
+                ->whereHas('status', fn ($status) => $status->where('key', 'active'))
+                ->count(),
+            'materialCount' => SupplierMaterialListing::query()
+                ->whereHas('supplierProfile.status', fn ($status) => $status->where('key', 'active'))
+                ->whereHas('reviewStatus', fn ($status) => $status->where('key', 'approved'))
+                ->count(),
+        ];
+    }
+
     public function publicSupplierProfiles(?string $search = null)
     {
         return SupplierProfile::query()
             ->with([
+                'user:id,first_name,middle_name,last_name,email,phone',
                 'user.media',
                 'user.addresses' => fn ($addresses) => $addresses
                     ->with(['country', 'state', 'district', 'township', 'ward', 'street'])

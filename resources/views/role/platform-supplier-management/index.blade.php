@@ -229,7 +229,7 @@
             <h2 class="text-base font-bold text-slate-900">Supplier details</h2>
             <p class="mt-1 text-xs text-slate-500">Supplier account and marketplace information.</p>
         </div>
-        <button id="supplier-detail-close" type="button" aria-label="Close supplier details" class="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700">
+        <button id="supplier-detail-close" type="button" aria-label="Close supplier details" class="neutral-action rounded-lg bg-transparent p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700">
             <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-width="1.8" d="m18 6-12 12M6 6l12 12" /></svg>
         </button>
     </header>
@@ -262,7 +262,7 @@
     </div>
     <footer class="border-t border-slate-100 bg-white p-5">
         <div class="flex gap-3">
-            <button id="supplier-detail-close-bottom" type="button" class="flex-1 rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50">Close</button>
+            <button id="supplier-detail-close-bottom" type="button" class="neutral-action flex-1 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50">Close</button>
             <button id="supplier-detail-status-action" type="button" class="flex-1 rounded-lg px-4 py-2.5 text-sm font-semibold text-white transition">Suspend account</button>
         </div>
     </footer>

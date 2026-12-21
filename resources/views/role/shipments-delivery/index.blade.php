@@ -122,29 +122,42 @@
             <div class="border-t border-slate-100 px-5 py-3 text-xs text-slate-500"><span x-text="`Showing ${filteredShipments.length} of ${shipments.length} paid material requests`"></span></div>
         </section>
 
-        <div x-show="transferOpen" x-cloak x-transition.opacity @click.self="closeTransfer()" @keydown.escape.window="closeTransfer()" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4" style="display:none" role="dialog" aria-modal="true" aria-labelledby="transfer-modal-title">
-            <div class="w-full max-w-lg rounded-2xl bg-white shadow-2xl">
-                <div class="flex items-start justify-between border-b border-slate-100 px-6 py-5">
+        <div x-show="transferOpen" x-cloak x-transition.opacity @click.self="closeTransfer()" @keydown.escape.window="closeTransfer()" class="fixed inset-0 z-50 overflow-y-auto bg-slate-950/50 p-3 sm:p-4" style="display:none" role="dialog" aria-modal="true" aria-labelledby="transfer-modal-title">
+            <div class="mx-auto my-3 flex max-h-[calc(100dvh-1.5rem)] w-full max-w-lg flex-col overflow-hidden rounded-2xl bg-white shadow-2xl sm:my-4 sm:max-h-[calc(100dvh-2rem)]">
+                <div class="flex shrink-0 items-start justify-between border-b border-slate-100 px-5 py-4 sm:px-6 sm:py-5">
                     <div>
                         <h2 id="transfer-modal-title" class="text-lg font-bold text-slate-900">Confirm material transfer</h2>
                         <p class="mt-1 text-sm text-slate-500" x-text="selectedShipment?.rfq_ref"></p>
                     </div>
-                    <button type="button" @click="closeTransfer()" aria-label="Close" class="rounded-lg px-2 py-1 text-xl text-slate-400 hover:bg-slate-100">&times;</button>
+                    <button type="button" @click="closeTransfer()" aria-label="Close" class="neutral-action rounded-lg bg-transparent px-2 py-1 text-xl text-slate-400 hover:bg-slate-100">&times;</button>
                 </div>
-                <form method="POST" :action="transferUrlTemplate.replace('__ID__', selectedShipment?.id || '')" class="space-y-4 p-6">
+                <form method="POST" :action="transferUrlTemplate.replace('__ID__', selectedShipment?.id || '')" class="flex min-h-0 flex-1 flex-col">
                     @csrf
-                    <p class="text-sm leading-6 text-slate-600">Confirm that this paid or partially paid request is being transferred for fulfillment. This records the transfer against the supplier quotation.</p>
-                    <div class="rounded-xl bg-slate-50 p-4">
-                        <p class="text-xs font-medium text-slate-500">Buyer</p>
-                        <p class="mt-1 font-semibold text-slate-800" x-text="selectedShipment?.buyer"></p>
-                        <p class="mt-3 text-xs font-medium text-slate-500">Accepted payment</p>
-                        <p class="mt-1 font-semibold text-emerald-700" x-text="formatMoney(selectedShipment?.accepted_amount)"></p>
+                    <div class="min-h-0 flex-1 space-y-4 overflow-y-auto p-5 sm:p-6">
+                        <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                            <div>
+                                <p class="text-xs font-medium text-slate-500">Buyer</p>
+                                <p class="mt-1 font-semibold text-slate-800" x-text="selectedShipment?.buyer"></p>
+                            </div>
+                            <div class="mt-3 border-t border-slate-200 pt-3">
+                                <p class="text-xs font-medium text-slate-500">Business owner phone</p>
+                                <p class="mt-1 font-medium text-slate-800" x-text="selectedShipment?.buyer_phone || 'Not provided'"></p>
+                            </div>
+                            <div class="mt-3 border-t border-slate-200 pt-3">
+                                <p class="text-xs font-medium text-slate-500">Delivery address</p>
+                                <p class="mt-1 whitespace-pre-line break-words font-medium text-slate-800" x-text="selectedShipment?.delivery_address || 'Not provided'"></p>
+                            </div>
+                            <div class="mt-3 border-t border-slate-200 pt-3">
+                                <p class="text-xs font-medium text-slate-500">Accepted payment</p>
+                                <p class="mt-1 font-semibold text-emerald-700" x-text="formatMoney(selectedShipment?.accepted_amount)"></p>
+                            </div>
+                        </div>
+                        <label class="block">
+                            <span class="mb-1.5 block text-sm font-semibold text-slate-700">Transfer note <span class="font-normal text-slate-400">(optional)</span></span>
+                            <textarea name="transfer_note" x-model="transferNote" rows="3" maxlength="1000" placeholder="Add a dispatch or handoff note..." class="w-full rounded-xl border border-slate-200 px-3.5 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"></textarea>
+                        </label>
                     </div>
-                    <label class="block">
-                        <span class="mb-1.5 block text-sm font-semibold text-slate-700">Transfer note <span class="font-normal text-slate-400">(optional)</span></span>
-                        <textarea name="transfer_note" x-model="transferNote" rows="3" maxlength="1000" placeholder="Add a dispatch or handoff note..." class="w-full rounded-xl border border-slate-200 px-3.5 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"></textarea>
-                    </label>
-                    <div class="flex justify-end gap-3 border-t border-slate-100 pt-4">
+                    <div class="flex shrink-0 justify-end gap-3 border-t border-slate-100 bg-white px-5 py-4 sm:px-6">
                         <button type="button" @click="closeTransfer()" class="cancel-button rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50">Cancel</button>
                         <button type="submit" style="background-color: #005BFF; color: #ffffff;" class="rounded-xl px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#004FE0]">Confirm Transfer</button>
                     </div>

@@ -3,6 +3,7 @@
 namespace App\Repositories;
 
 use App\Contracts\MarketplaceMonitoringInterface;
+use App\Models\SupplierMaterialListing;
 use Illuminate\Support\Facades\DB;
 
 class MarketplaceMonitoringRepository extends BaseRepository implements MarketplaceMonitoringInterface
@@ -32,6 +33,15 @@ class MarketplaceMonitoringRepository extends BaseRepository implements Marketpl
                 'review_statuses.value as review_status', 'availability_statuses.value as availability_status',
                 'listings.created_at',
             ])
+            ->selectSub(
+                DB::table('media')
+                    ->select('url')
+                    ->where('mediable_type', SupplierMaterialListing::class)
+                    ->whereColumn('mediable_id', 'listings.id')
+                    ->orderBy('id')
+                    ->limit(1),
+                'photo_url'
+            )
             ->latest('listings.created_at')
             ->limit(12)
             ->get();
@@ -45,8 +55,11 @@ class MarketplaceMonitoringRepository extends BaseRepository implements Marketpl
             ->get();
 
         $reviewStatusCounts = $reviewStatuses->pluck('total', 'status_key');
+        $postedListingsCount = (int) ($reviewStatusCounts['pending'] ?? 0)
+            + (int) ($reviewStatusCounts['published'] ?? 0);
 
         return [
+            'posted_listings_count' => $postedListingsCount,
             'metrics' => [
                 ['label' => 'Material listings', 'value' => DB::table('supplier_material_listings')->count()],
                 ['label' => 'Suppliers represented', 'value' => DB::table('supplier_material_listings')->distinct()->count('supplier_profile_id')],
@@ -63,6 +76,7 @@ class MarketplaceMonitoringRepository extends BaseRepository implements Marketpl
                 $listing->created_at,
                 $listing->id,
                 $listing->rejection_reason,
+                $listing->photo_url,
             ]),
             'summary' => $reviewStatuses->map(fn ($status) => [
                 'key' => $status->status_key,

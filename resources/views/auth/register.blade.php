@@ -27,6 +27,10 @@
             <p class="mt-1.5 text-sm leading-5 text-slate-500">Join GarmentHub in under a minute.</p>
         </div>
 
+        @if (session('status'))
+            <div role="status" class="mb-3 rounded-lg border border-blue-200 bg-blue-50 px-3.5 py-3 text-sm text-blue-800">{{ session('status') }}</div>
+        @endif
+
         <form method="POST" action="{{ route('register') }}" data-recaptcha-action="register" class="space-y-2">
             @csrf
             <input type="hidden" name="recaptcha_token" value="">
@@ -104,7 +108,7 @@
                         </label>
                         <x-text-input id="name"
                             class="h-11 w-full rounded-[11px] border-slate-200 px-4 py-0 text-sm shadow-none focus:border-[#005BFF] focus:ring-[#005BFF]/15"
-                            type="text" name="name" :value="old('name')" autofocus autocomplete="name"
+                            type="text" name="name" :value="old('name', session('oauth_profile.name'))" autofocus autocomplete="name"
                             placeholder="Your name" />
                         <x-input-error :messages="$errors->get('name')" class="mt-2" />
                     </div>
@@ -115,7 +119,7 @@
                         </label>
                         <x-text-input id="email"
                             class="h-11 w-full rounded-[11px] border-slate-200 px-4 py-0 text-sm shadow-none focus:border-[#005BFF] focus:ring-[#005BFF]/15"
-                            type="email" name="email" :value="old('email')" autocomplete="username"
+                            type="email" name="email" :value="old('email', session('oauth_profile.email'))" autocomplete="username"
                             placeholder="you@company.com" />
                         <x-input-error :messages="$errors->get('email')" class="mt-2" />
                     </div>
@@ -192,7 +196,7 @@
 
             <div>
                 <x-primary-button
-                    class="h-12 w-full justify-center !rounded-full !bg-[#2864ed] !py-0 !text-[26px] !font-semibold !shadow-none transition hover:!bg-[#1e55d6] focus:!ring-[#005BFF]">
+                    class="h-12 w-full justify-center !rounded-full !bg-[#2864ed] !py-0 !text-[22px] !font-semibold !shadow-none transition hover:!bg-[#1e55d6] focus:!ring-[#005BFF]">
                     Create account
                     <svg class="ml-2 h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M5 12h14m-6-6 6 6-6 6" />

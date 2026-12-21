@@ -53,7 +53,7 @@
 
         <button
             type="submit"
-            class="w-full text-center text-sm font-medium text-indigo-600 hover:text-indigo-700"
+            class="neutral-action w-full bg-transparent text-center text-sm font-medium text-indigo-600 hover:bg-transparent hover:text-indigo-700"
         >
             Resend verification code
         </button>

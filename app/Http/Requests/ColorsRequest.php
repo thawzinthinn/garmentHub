@@ -3,7 +3,6 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 
 class ColorsRequest extends FormRequest
 {
@@ -19,7 +18,6 @@ class ColorsRequest extends FormRequest
                 'required',
                 'string',
                 'max:100',
-                Rule::unique('colors', 'color_name'),
             ],
             'color_code' => ['required', 'string', 'regex:/^#[0-9A-Fa-f]{6}$/'],
         ];

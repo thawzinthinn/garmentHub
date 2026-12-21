@@ -40,34 +40,10 @@ use App\Http\Controllers\Web\LowStockMaterialRequestController;
 use App\Http\Controllers\Web\FinishedGoodsController;
 use App\Http\Controllers\Web\WageLedgerController;
 use App\Support\AdminDashboardAccess;
-use App\Services\SupplierMarketplace;
-use App\Models\SupplierProfile;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function (SupplierMarketplace $marketplace) {
-    $suppliers = SupplierProfile::query()
-        ->with('user.media')
-        ->withCount(['materialListings as material_listings_count' => fn ($listings) =>
-            $listings->whereDoesntHave('reviewStatus', fn ($status) => $status->where('key', 'rejected'))
-        ])
-        ->whereHas('status', fn ($status) => $status->where('key', 'active'))
-        ->latest()
-        ->take(6)
-        ->get();
-
-    $materials = $marketplace->getFeaturedPublicMaterialListings();
-
-    $supplierCount = SupplierProfile::query()
-        ->whereHas('status', fn ($status) => $status->where('key', 'active'))
-        ->count();
-    $materialCount = \App\Models\SupplierMaterialListing::query()
-        ->whereHas('supplierProfile.status', fn ($status) => $status->where('key', 'active'))
-        ->whereHas('reviewStatus', fn ($status) => $status->where('key', 'approved'))
-        ->count();
-
-    return view('home', compact('suppliers', 'materials', 'supplierCount', 'materialCount'));
-})->name('home');
+Route::get('/', [SupplierMarketplaceController::class, 'landing'])->name('home');
 
 Route::post('/contact-messages', [LandingContactController::class, 'store'])
     ->middleware('throttle:10,1')

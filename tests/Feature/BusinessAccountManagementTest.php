@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Permission;
 use App\Models\Role;
+use App\Models\SupplierMaterialListing;
 use App\Models\User;
 use App\Support\AdminDashboardAccess;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -63,6 +64,79 @@ class BusinessAccountManagementTest extends TestCase
             ->assertSee('Platform activity')
             ->assertSee('Recent platform notifications')
             ->assertSee('No notifications recorded');
+    }
+
+    public function test_marketplace_monitoring_displays_material_listing_photos(): void
+    {
+        [$admin, $role] = $this->createPlatformAdmin();
+        $statusId = $this->createStatus('status', 'pending');
+        $unitId = DB::table('measurement_units')->insertGetId([
+            'unit_code' => 'YARD-PHOTO',
+            'unit_name' => 'Yards',
+            'unit_symbol' => 'yd',
+            'is_active' => true,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        $categoryId = DB::table('material_categories')->insertGetId([
+            'category_code' => 'FABRIC-PHOTO',
+            'category_name' => 'Fabric Photo Test',
+            'is_active' => true,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        $supplierUser = User::factory()->create();
+        $supplierId = DB::table('supplier_profiles')->insertGetId([
+            'user_id' => $supplierUser->getKey(),
+            'supplier_name' => 'Fabric Supplier',
+            'supplier_code' => 'SUP-PHOTO',
+            'supplier_status_id' => $statusId,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        for ($index = 1; $index <= 3; $index++) {
+            $materialId = DB::table('material_catalog')->insertGetId([
+                'material_category_id' => $categoryId,
+                'measurement_unit_id' => $unitId,
+                'material_name' => $index === 1 ? 'Cotton Fabric' : "Fabric {$index}",
+                'material_code' => "FABRIC-PHOTO-{$index}",
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+            $listingId = DB::table('supplier_material_listings')->insertGetId([
+                'supplier_profile_id' => $supplierId,
+                'material_catalog_id' => $materialId,
+                'availability_status_id' => $statusId,
+                'listing_review_status_id' => $statusId,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+
+            if ($index === 1) {
+                DB::table('media')->insert([
+                    'mediable_type' => SupplierMaterialListing::class,
+                    'mediable_id' => $listingId,
+                    'url' => 'materials/cotton-fabric.jpg',
+                    'original_filename' => 'cotton-fabric.jpg',
+                    'mime_type' => 'image/jpeg',
+                    'size' => 100,
+                    'uploaded_at' => now(),
+                ]);
+            }
+        }
+
+        $photoUrl = asset('storage/materials/cotton-fabric.jpg');
+        $this->actingAs($admin)
+            ->withSession(['active_role_id' => (int) $role->getKey()])
+            ->get(route('role.module', [
+                'roleSlug' => AdminDashboardAccess::slugFor($role),
+                'module' => 'marketplace-monitoring',
+            ]))
+            ->assertOk()
+            ->assertSee('Cotton Fabric')
+            ->assertSee('data-photo-url="'.$photoUrl.'"', false)
+            ->assertSee('src="'.$photoUrl.'"', false)
+            ->assertViewHas('platformData', fn ($data) => $data['posted_listings_count'] === 3);
     }
 
     public function test_platform_admin_can_view_accounts_and_update_business_status(): void
@@ -142,6 +216,36 @@ class BusinessAccountManagementTest extends TestCase
         ]);
     }
 
+    public function test_platform_admin_sees_owner_account_status_and_profile_photo_without_business_profile(): void
+    {
+        [$admin, $role] = $this->createPlatformAdmin();
+        $owner = User::factory()->create([
+            'account_type' => 'business_owner',
+        ]);
+        DB::table('media')->insert([
+            'mediable_type' => User::class,
+            'mediable_id' => $owner->getKey(),
+            'url' => 'profile-images/business-owner.jpg',
+            'original_filename' => 'business-owner.jpg',
+            'mime_type' => 'image/jpeg',
+            'size' => 100,
+            'uploaded_at' => now(),
+        ]);
+        $profilePhotoUrl = route('business-owner.profile-image', ['user' => $owner->getKey()]);
+
+        $response = $this->actingAs($admin)
+            ->withSession(['active_role_id' => (int) $role->getKey()])
+            ->get(route('role.module', [
+                'roleSlug' => AdminDashboardAccess::slugFor($role),
+                'module' => 'platform-business-management',
+            ]));
+
+        $response->assertOk()
+            ->assertSee('Active')
+            ->assertSee('data-photo-url="'.$profilePhotoUrl.'"', false)
+            ->assertSee('src="'.$profilePhotoUrl.'"', false);
+    }
+
     private function createPlatformAdmin(): array
     {
         $permission = Permission::create([
@@ -174,5 +278,28 @@ class BusinessAccountManagementTest extends TestCase
             ->value('id');
 
         return [$activeId, $suspendedId];
+    }
+
+    private function createStatus(string $categoryKey, string $statusKey): int
+    {
+        $categoryId = DB::table('master_data_categories')->insertGetId([
+            'key' => $categoryKey,
+            'name' => $categoryKey,
+            'sort_order' => 1,
+            'is_active' => true,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        return DB::table('master_data_items')->insertGetId([
+            'master_data_category_id' => $categoryId,
+            'key' => $statusKey,
+            'value' => ucfirst($statusKey),
+            'label' => ucfirst($statusKey),
+            'sort_order' => 1,
+            'is_active' => true,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
     }
 }

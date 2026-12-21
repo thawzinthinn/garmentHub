@@ -31,7 +31,12 @@ class ResolveRoleDashboard
             ?? $availableRoles->first();
 
         if (! $activeRole || $activeRole->getKey() !== $role->getKey()) {
-            abort(403);
+            if ($request->routeIs('role.access-requests.index')
+                && $availableRoles->contains('id', $role->getKey())) {
+                $activeRole = $role;
+            } else {
+                abort(403);
+            }
         }
 
         $request->session()->put('active_role_id', $activeRole->getKey());

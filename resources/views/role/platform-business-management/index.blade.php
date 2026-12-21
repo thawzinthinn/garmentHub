@@ -172,12 +172,18 @@
                             data-joined="{{ $business->created_at ? \Illuminate\Support\Carbon::parse($business->created_at)->format('M d, Y') : '—' }}"
                             data-status="{{ $business->status ?: 'Unknown' }}"
                             data-status-url="{{ $business->id ? route('role.businesses.status.update', ['roleSlug' => $roleSlug, 'business' => $business->id]) : '' }}"
+                            data-photo-url="{{ $business->profile_photo_url ?? '' }}"
                             data-initials="{{ $business->initials ?: 'BU' }}">
                             <td class="px-5 py-4">
                                 <div class="flex items-center gap-3">
                                     <div
-                                        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-xs font-bold text-blue-700">
+                                        class="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-xs font-bold text-blue-700">
                                         {{ $business->initials ?: 'BU' }}
+                                        @if ($business->profile_photo_url)
+                                            <img src="{{ $business->profile_photo_url }}" alt=""
+                                                class="absolute inset-0 h-full w-full rounded-xl object-cover"
+                                                onerror="this.remove()">
+                                        @endif
                                     </div>
                                     <div>
                                         <p class="text-sm font-semibold text-slate-800">{{ $business->business_name }}
@@ -266,7 +272,7 @@
             <p class="mt-1 text-xs text-slate-500">Review business account information.</p>
         </div>
         <button type="button" id="close-business-drawer"
-            class="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700">
+            class="neutral-action rounded-lg bg-transparent p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700">
             <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-width="1.8" d="m18 6-12 12M6 6l12 12" />
             </svg>
@@ -275,9 +281,11 @@
 
     <div class="flex-1 overflow-y-auto p-6">
         <div class="flex items-center gap-4">
-            <div id="drawer-initials"
-                class="flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-lg font-bold text-blue-700">
-                BU
+            <div
+                class="relative flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-lg font-bold text-blue-700">
+                <span id="drawer-initials">BU</span>
+                <img id="drawer-photo" alt=""
+                    class="absolute inset-0 hidden h-full w-full rounded-2xl object-cover">
             </div>
             <div class="min-w-0">
                 <h3 id="drawer-name" class="text-lg font-bold text-slate-900">Select a business</h3>
@@ -331,7 +339,7 @@
     <div class="border-t border-slate-100 bg-white p-5">
         <div class="flex gap-3">
             <button type="button" id="drawer-close-bottom"
-                class="flex-1 rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50">
+                class="neutral-action flex-1 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50">
                 Close
             </button>
             <button type="button" id="drawer-status-action"
@@ -490,6 +498,17 @@
             currentRow = row;
 
             document.getElementById('drawer-initials').textContent = row.dataset.initials;
+            const drawerPhoto = document.getElementById('drawer-photo');
+            drawerPhoto.classList.toggle('hidden', !row.dataset.photoUrl);
+            drawerPhoto.alt = row.dataset.photoUrl ? row.dataset.owner + ' profile photo' : '';
+            drawerPhoto.onerror = function() {
+                this.classList.add('hidden');
+            };
+            if (row.dataset.photoUrl) {
+                drawerPhoto.src = row.dataset.photoUrl;
+            } else {
+                drawerPhoto.removeAttribute('src');
+            }
             document.getElementById('drawer-name').textContent = row.dataset.name;
             document.getElementById('drawer-id').textContent = row.dataset.id;
             document.getElementById('drawer-owner').textContent = row.dataset.owner;

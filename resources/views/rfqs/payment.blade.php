@@ -121,7 +121,7 @@
                             </div>
                             <div>
                                 <label for="paid_at" class="block text-xs font-semibold text-slate-700">{{ __('Payment date') }} <span class="text-red-600">*</span></label>
-                                <input id="paid_at" name="paid_at" type="date" value="{{ old('paid_at', now()->toDateString()) }}" required class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+                                <input id="paid_at" name="paid_at" type="date" value="{{ old('paid_at', now()->toDateString()) }}" min="{{ now()->toDateString() }}" required class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
                             </div>
                         </div>
 

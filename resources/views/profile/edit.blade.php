@@ -78,7 +78,7 @@
 
                         @if ($profileMedia)
                             <button type="submit" form="delete-profile-image"
-                                class="text-sm font-medium text-rose-600 hover:text-rose-700">
+                                class="neutral-action bg-transparent text-sm font-medium text-rose-600 hover:bg-transparent hover:text-rose-700">
                                 Remove
                             </button>
                         @endif

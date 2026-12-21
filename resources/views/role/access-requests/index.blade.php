@@ -106,7 +106,7 @@
                                 {{-- Role --}}
                                 <td class="px-5 py-4">
                                     <span class="rounded-md bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700"
-                                        x-text="request.role">
+                                        x-text="requestedRoleLabel(request.role)">
                                     </span>
                                 </td>
 
@@ -129,19 +129,19 @@
                                 <td class="px-5 py-4">
                                     <div class="flex items-center justify-end gap-2">
                                         <button type="button" @click="viewRequest(request)"
-                                            class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-100">
+                                            class="neutral-action rounded-lg border border-slate-300 bg-transparent px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-100">
                                             View
                                         </button>
 
                                         <template x-if="request.status === 'pending'">
                                             <div class="flex gap-2">
                                                 <button type="button" @click="confirmAction(request, 'approved')"
-                                                    class="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-700">
+                                                    class="neutral-action rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-700">
                                                     Approve
                                                 </button>
 
                                                 <button type="button" @click="confirmAction(request, 'rejected')"
-                                                    class="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-rose-700">
+                                                    class="neutral-action rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-rose-700">
                                                     Reject
                                                 </button>
                                             </div>
@@ -203,7 +203,7 @@
                         <div class="grid grid-cols-2 gap-4">
                             <div class="rounded-lg bg-slate-50 p-3">
                                 <p class="text-xs text-slate-500">Requested Role</p>
-                                <p class="mt-1 text-sm font-semibold text-slate-800" x-text="selectedRequest.role"></p>
+                                <p class="mt-1 text-sm font-semibold text-slate-800" x-text="requestedRoleLabel(selectedRequest.role)"></p>
                             </div>
                             <div class="rounded-lg bg-slate-50 p-3">
                                 <p class="text-xs text-slate-500">Request Date</p>
@@ -232,11 +232,11 @@
                         <template x-if="selectedRequest.status === 'pending'">
                             <div class="flex justify-end gap-2 border-t border-slate-100 pt-4">
                                 <button @click="confirmAction(selectedRequest, 'rejected')"
-                                    class="rounded-lg border border-rose-200 px-4 py-2 text-sm font-semibold text-rose-600 hover:bg-rose-50">
+                                    class="neutral-action rounded-lg bg-rose-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-rose-700">
                                     Reject
                                 </button>
                                 <button @click="confirmAction(selectedRequest, 'approved')"
-                                    class="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800">
+                                    class="neutral-action rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700">
                                     Approve Request
                                 </button>
                             </div>
@@ -323,6 +323,10 @@
 
                 countByStatus(status) {
                     return this.requests.filter(request => request.status === status).length;
+                },
+
+                requestedRoleLabel(role) {
+                    return String(role || '').toLowerCase() === 'employer' ? 'employee' : role;
                 },
 
                 initials(name) {

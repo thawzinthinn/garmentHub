@@ -6,6 +6,8 @@ interface SupplierMarketplaceInterface extends BaseInterface
 {
     public function marketplacePageData(): array;
 
+    public function publicLandingPageData(): array;
+
     public function publicSupplierProfiles(?string $search = null);
 
     public function featuredPublicMaterialListings(): \Illuminate\Support\Collection;

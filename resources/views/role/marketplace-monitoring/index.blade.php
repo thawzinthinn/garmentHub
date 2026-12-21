@@ -17,9 +17,7 @@
             'unavailable' => 'bg-slate-100 text-slate-600 ring-slate-500/10',
         ];
 
-        $publishedCount = $listingRows
-            ->filter(fn($row) => strtolower((string) data_get($row, 3, '')) === 'published')
-            ->count();
+        $postedCount = (int) data_get($platformData, 'posted_listings_count', 0);
         $hiddenCount = $listingRows
             ->filter(fn($row) => strtolower((string) data_get($row, 3, '')) === 'hidden')
             ->count();
@@ -87,9 +85,9 @@
             </article>
 
             <article class="rounded-2xl border border-emerald-200 bg-emerald-50 p-5">
-                <p class="text-sm font-medium text-emerald-700">Published Listings</p>
+                <p class="text-sm font-medium text-emerald-700">Posted Listings</p>
                 <p class="mt-3 text-3xl font-semibold text-emerald-800">
-                    {{ number_format($publishedCount) }}
+                    {{ number_format($postedCount) }}
                 </p>
             </article>
 
@@ -200,10 +198,14 @@
                                 $listedAt = data_get($row, 5);
                                 $listingId = (int) data_get($row, 6, 0);
                                 $removalReason = (string) (data_get($row, 7) ?? '');
+                                $photoPath = data_get($row, 8);
+                                $photoUrl = $photoPath ? asset('storage/' . $photoPath) : null;
+                                $isPosted = strtolower($listingStatus) === 'pending';
 
-                                $listingTone =
-                                    $statusTones[strtolower($listingStatus)] ??
-                                    'bg-slate-100 text-slate-600 ring-slate-500/10';
+                                $listingTone = $isPosted
+                                    ? $statusTones['published']
+                                    : ($statusTones[strtolower($listingStatus)] ??
+                                        'bg-slate-100 text-slate-600 ring-slate-500/10');
                                 $availabilityTone =
                                     $statusTones[strtolower($availability)] ??
                                     'bg-slate-100 text-slate-600 ring-slate-500/10';
@@ -215,11 +217,24 @@
                                 data-availability="{{ strtolower($availability) }}" data-material="{{ e($materialName) }}"
                                 data-supplier="{{ e($supplierName) }}" data-price="{{ e($price) }}"
                                 data-listed="{{ e($listedAt ?? '') }}" data-listing-id="{{ $listingId }}"
+                                data-photo-url="{{ $photoUrl ?? '' }}"
                                 data-removal-reason="{{ $removalReason }}"
-                                data-remove-url="{{ route('role.marketplace-monitoring.listings.remove', ['roleSlug' => $roleSlug, 'listing' => $listingId]) }}"
-                                data-approve-url="{{ route('role.marketplace-monitoring.listings.approve', ['roleSlug' => $roleSlug, 'listing' => $listingId]) }}">
+                                data-remove-url="{{ route('role.marketplace-monitoring.listings.remove', ['roleSlug' => $roleSlug, 'listing' => $listingId]) }}">
                                 <td class="px-5 py-4">
-                                    <p class="text-sm font-semibold text-slate-800">{{ $materialName }}</p>
+                                    <div class="flex items-center gap-3">
+                                        <div class="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-slate-100 text-slate-400">
+                                            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                                <rect x="3" y="3" width="18" height="18" rx="2" stroke-width="1.7" />
+                                                <circle cx="8.5" cy="8.5" r="1.5" stroke-width="1.7" />
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="m21 15-5-5L5 21" />
+                                            </svg>
+                                            @if ($photoUrl)
+                                                <img src="{{ $photoUrl }}" alt="Photo of {{ $materialName }}"
+                                                    class="absolute inset-0 h-full w-full object-cover" onerror="this.remove()">
+                                            @endif
+                                        </div>
+                                        <p class="text-sm font-semibold text-slate-800">{{ $materialName }}</p>
+                                    </div>
                                 </td>
 
                                 <td class="px-5 py-4">
@@ -234,7 +249,7 @@
                                 <td class="px-5 py-4">
                                     <span
                                         class="inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset {{ $listingTone }}">
-                                        {{ $listingStatus }}
+                                        {{ $isPosted ? 'Posted' : $listingStatus }}
                                     </span>
                                 </td>
 
@@ -298,13 +313,19 @@
                     <h2 id="admin-modal-title" class="mt-1 text-xl font-bold text-slate-900">Listing Details</h2>
                 </div>
                 <button type="button" id="admin-modal-close"
-                    class="rounded-lg px-2 text-2xl text-slate-400 hover:bg-slate-100"
+                    class="neutral-action rounded-lg bg-transparent px-2 text-2xl text-slate-400 hover:bg-transparent"
                     aria-label="Close modal">&times;</button>
             </div>
 
             <div class="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-4">
                 <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Material</p>
                 <p id="detail-material" class="mt-1 text-lg font-bold text-slate-900">—</p>
+                <div class="mt-3 overflow-hidden rounded-lg border border-slate-200 bg-white">
+                    <img id="detail-photo" alt="" class="hidden max-h-64 w-full object-contain">
+                    <div id="detail-photo-placeholder" class="flex h-40 items-center justify-center text-sm text-slate-400">
+                        No material photo
+                    </div>
+                </div>
 
                 <div class="mt-4 grid grid-cols-2 gap-4">
                     <div>
@@ -339,11 +360,6 @@
             </div>
 
             <div class="mt-6 flex flex-wrap justify-end gap-3">
-                <button type="button" id="admin-approve-listing"
-                    class="rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700">
-                    Accept Listing
-                </button>
-
                 <button type="button" id="admin-hide-listing"
                     class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm font-semibold text-amber-800 hover:bg-amber-100">
                     Hide Listing
@@ -395,9 +411,6 @@
         @csrf
         <input id="admin-remove-listing-reason" type="hidden" name="reason" value="">
     </form>
-    <form id="admin-approve-listing-form" method="POST" class="hidden">
-        @csrf
-    </form>
 
     <script>
         document.addEventListener('DOMContentLoaded', function() {
@@ -444,11 +457,12 @@
             const detailStatus = document.getElementById('detail-status');
             const detailAvailability = document.getElementById('detail-availability');
             const detailListed = document.getElementById('detail-listed');
+            const detailPhoto = document.getElementById('detail-photo');
+            const detailPhotoPlaceholder = document.getElementById('detail-photo-placeholder');
 
             const hideButton = document.getElementById('admin-hide-listing');
             const restoreButton = document.getElementById('admin-restore-listing');
             const removeButton = document.getElementById('admin-remove-listing');
-            const approveButton = document.getElementById('admin-approve-listing');
             const removalReasonWrap = document.getElementById('admin-remove-reason-wrap');
             const removalReasonInput = document.getElementById('admin-remove-reason');
             const removalReasonError = document.getElementById('admin-remove-reason-error');
@@ -471,10 +485,21 @@
                 detailStatus.textContent = row.dataset.status || '—';
                 detailAvailability.textContent = row.dataset.availability || '—';
                 detailListed.textContent = row.dataset.listed || '—';
+                detailPhoto.alt = row.dataset.photoUrl ? 'Photo of ' + row.dataset.material : '';
+                detailPhoto.classList.toggle('hidden', !row.dataset.photoUrl);
+                detailPhotoPlaceholder.classList.toggle('hidden', Boolean(row.dataset.photoUrl));
+                detailPhoto.onerror = function() {
+                    this.classList.add('hidden');
+                    detailPhotoPlaceholder.classList.remove('hidden');
+                };
+                if (row.dataset.photoUrl) {
+                    detailPhoto.src = row.dataset.photoUrl;
+                } else {
+                    detailPhoto.removeAttribute('src');
+                }
 
                 const currentStatus = row.dataset.status;
 
-                approveButton.classList.toggle('hidden', ['approved', 'rejected', 'removed'].includes(currentStatus));
                 hideButton.classList.toggle('hidden', currentStatus !== 'published');
                 restoreButton.classList.toggle('hidden', currentStatus !== 'hidden');
                 removeButton.classList.toggle('hidden', ['removed', 'rejected'].includes(currentStatus));
@@ -516,12 +541,6 @@
                         button: 'Remove Listing',
                         color: 'bg-rose-600 hover:bg-rose-700'
                     },
-                    approve: {
-                        title: 'Accept this listing?',
-                        message: 'This listing will be approved and the supplier will receive a notification.',
-                        button: 'Accept Listing',
-                        color: 'bg-emerald-600 hover:bg-emerald-700'
-                    }
                 };
 
                 const config = settings[action];
@@ -550,7 +569,6 @@
             hideButton.addEventListener('click', () => askConfirmation('hide'));
             restoreButton.addEventListener('click', () => askConfirmation('restore'));
             removeButton.addEventListener('click', () => askConfirmation('remove'));
-            approveButton.addEventListener('click', () => askConfirmation('approve'));
 
             document.getElementById('admin-confirm-cancel').addEventListener('click', function() {
                 confirmModal.classList.add('hidden');
@@ -560,13 +578,6 @@
 
             document.getElementById('admin-confirm-action').addEventListener('click', function() {
                 if (!selectedRow || !pendingAction) return;
-
-                if (pendingAction === 'approve') {
-                    const form = document.getElementById('admin-approve-listing-form');
-                    form.action = selectedRow.dataset.approveUrl;
-                    form.requestSubmit();
-                    return;
-                }
 
                 if (pendingAction === 'remove') {
                     const reason = removalReasonInput.value.trim();

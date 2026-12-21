@@ -28,9 +28,9 @@
     aria-label="Main navigation">
     <div class="flex h-[4.5rem] items-center gap-3 border-b border-slate-200 px-5">
         <img src="{{ asset('images/logo.png') }}" alt="" class="h-14 w-14 shrink-0 rounded-lg object-contain">
-        <span class="truncate text-sm font-semibold tracking-wide text-slate-900"
+        <span class="truncate {{ auth()->user()->can('manage material listings') ? 'text-base' : 'text-sm' }} font-semibold tracking-wide text-slate-900"
             :class="{ 'lg:hidden': sidebarCollapsed }">
-            {{ auth()->user()->can('manage material listings') ? 'SupplyChain' : config('app.name', 'Workspace') }}
+            {{ auth()->user()->can('manage material listings') ? 'GarmentHub' : config('app.name', 'Workspace') }}
         </span>
     </div>
 

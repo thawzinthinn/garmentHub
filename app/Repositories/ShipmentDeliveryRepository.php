@@ -45,6 +45,7 @@ class ShipmentDeliveryRepository extends BaseRepository implements ShipmentDeliv
             ->join('rfqs', 'rfqs.id', '=', 'recipients.rfq_id')
             ->leftJoin('businesses', 'businesses.id', '=', 'rfqs.business_id')
             ->leftJoin('users as buyers', 'buyers.id', '=', 'rfqs.created_by')
+            ->leftJoin('users as business_owners', 'business_owners.id', '=', 'businesses.owner_user_id')
             ->leftJoin('rfq_goods_receipts as receipts', 'receipts.quotation_id', '=', 'quotations.id')
             ->leftJoin('users as response_users', 'response_users.id', '=', 'receipts.supplier_delivery_response_by')
             ->leftJoinSub($paidTotals, 'paid_totals', 'paid_totals.quotation_id', '=', 'quotations.id')
@@ -57,7 +58,9 @@ class ShipmentDeliveryRepository extends BaseRepository implements ShipmentDeliv
                 'quotations.supplier_transfer_status', 'quotations.supplier_transferred_at', 'quotations.supplier_transferred_by',
                 'quotations.supplier_transfer_note', 'rfqs.id as rfq_id', 'rfqs.rfq_number',
                 'rfqs.required_date', 'rfqs.delivery_address', 'businesses.business_name',
-                'buyers.first_name', 'buyers.middle_name', 'buyers.last_name', 'paid_totals.accepted_amount',
+                'buyers.first_name', 'buyers.middle_name', 'buyers.last_name',
+                DB::raw('COALESCE(business_owners.phone, buyers.phone) as buyer_phone'),
+                'paid_totals.accepted_amount',
                 'receipts.id as goods_receipt_id', 'receipts.decision as receipt_decision',
                 'receipts.received_at', 'receipts.supplier_delivery_response',
                 'receipts.supplier_delivery_response_note', 'receipts.supplier_delivery_response_at',
@@ -166,6 +169,7 @@ class ShipmentDeliveryRepository extends BaseRepository implements ShipmentDeliv
                 'rfq_ref' => $request->rfq_number,
                 'quotation_ref' => $request->quotation_number,
                 'buyer' => $request->business_name ?: ($buyerName ?: 'Business buyer'),
+                'buyer_phone' => $request->buyer_phone,
                 'items' => $items,
                 'total_amount' => (float) $request->total_amount,
                 'accepted_amount' => (float) $request->accepted_amount,

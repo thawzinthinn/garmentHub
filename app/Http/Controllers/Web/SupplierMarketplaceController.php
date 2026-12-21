@@ -14,6 +14,13 @@ class SupplierMarketplaceController extends Controller
         parent::__construct($marketplace);
     }
 
+    public function landing()
+    {
+        return view('home', $this->service->getPublicLandingPageData() + [
+            'materials' => $this->service->getFeaturedPublicMaterialListings(),
+        ]);
+    }
+
     public function index()
     {
         $request = request();

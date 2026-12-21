@@ -27,6 +27,13 @@
                 </div>
             </div>
 
+            @if (session('success'))
+                <div role="status" class="flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+                    <x-icon name="check-circle" class="mt-0.5 h-5 w-5 shrink-0" />
+                    <p>{{ session('success') }}</p>
+                </div>
+            @endif
+
             {{-- Listing decision notifications --}}
             <div id="supplier-notification-overlay" class="fixed inset-0 z-[70] hidden bg-slate-950/50 backdrop-blur-[2px]" onclick="closeSupplierNotifications()"></div>
             <aside id="supplier-notification-sidebar" role="dialog" aria-modal="true" aria-labelledby="supplier-notification-title"
@@ -72,13 +79,6 @@
                     </div>
                 @endif
             </aside>
-
-            {{-- Messages --}}
-            @if (session('success'))
-                <div class="rounded-xl bg-emerald-50 p-4 text-sm text-emerald-700">
-                    {{ session('success') }}
-                </div>
-            @endif
 
             @if ($errors->any())
                 <div class="rounded-xl bg-rose-50 p-4 text-sm text-rose-700">
@@ -195,7 +195,7 @@
                                         @else
                                             <span
                                                 class="inline-flex rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700">
-                                                Pending review
+                                                Posted
                                             </span>
                                         @endif
                                     </td>
@@ -790,6 +790,25 @@
         });
 
         // Add color using AJAX.
+        const colorNameInput = document.getElementById('newColorName');
+        const colorCodeInput = document.getElementById('newColorCode');
+        colorNameInput.addEventListener('input', function() {
+            const candidate = this.value.trim().toLowerCase();
+            const probe = document.createElement('span');
+            probe.style.color = '';
+            probe.style.color = candidate;
+            if (!probe.style.color) return;
+
+            document.body.appendChild(probe);
+            const rgb = getComputedStyle(probe).color.match(/\d+/g);
+            probe.remove();
+            if (rgb?.length >= 3) {
+                colorCodeInput.value = '#' + rgb.slice(0, 3)
+                    .map(value => Number(value).toString(16).padStart(2, '0'))
+                    .join('');
+            }
+        });
+
         document.getElementById('addColorButton').addEventListener('click', async function() {
             const nameInput = document.getElementById('newColorName');
             const codeInput = document.getElementById('newColorCode');

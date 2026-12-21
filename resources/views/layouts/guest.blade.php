@@ -58,6 +58,18 @@
             background-color: #f5f5f4;
         }
 
+        .register-auth-frame {
+            height: auto;
+            min-height: min(740px, calc(100svh - 48px));
+            grid-template-rows: auto;
+        }
+
+        .register-form-panel {
+            height: auto;
+            overflow-y: visible;
+            scrollbar-gutter: auto;
+        }
+
         .login-form-wrap {
             max-width: 405px;
         }

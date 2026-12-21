@@ -110,7 +110,7 @@
             </a>
         @endcan
 
-        @can('view access requests')
+        @can('view employees')
             <a href="{{ $moduleLink('access-requests') }}" @click="sidebarOpen = false"
                 class="sidebar-link {{ request()->routeIs('role.access-requests.index') ? 'active' : '' }}">
                 <x-icon name="user-check" class="h-[18px] w-[18px] shrink-0" />

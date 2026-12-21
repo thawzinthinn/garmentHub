@@ -19,6 +19,11 @@ class SupplierMarketplace extends Common
         return $this->marketplace->marketplacePageData();
     }
 
+    public function getPublicLandingPageData(): array
+    {
+        return $this->marketplace->publicLandingPageData();
+    }
+
     public function getPublicSupplierProfiles(?string $search = null)
     {
         return $this->marketplace->publicSupplierProfiles($search);

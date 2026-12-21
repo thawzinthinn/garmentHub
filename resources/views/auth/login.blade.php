@@ -69,7 +69,7 @@
         </div>
 
         <div>
-            <x-primary-button class="w-full min-h-14 rounded-full bg-[#005BFF] text-base font-medium hover:bg-[#004FE0]">
+            <x-primary-button class="w-full min-h-14 rounded-full bg-[#005BFF] px-4 py-2 text-base font-medium hover:bg-[#004FE0]">
                 {{ __('Login') }}
             </x-primary-button>
         </div>

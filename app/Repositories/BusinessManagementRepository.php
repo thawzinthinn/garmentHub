@@ -3,6 +3,7 @@
 namespace App\Repositories;
 
 use App\Contracts\BusinessManagementInterface;
+use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -24,7 +25,7 @@ class BusinessManagementRepository extends BaseRepository implements BusinessMan
     {
         $businessOwnerIds = DB::table('model_has_roles as assignments')
             ->join('roles', 'roles.id', '=', 'assignments.role_id')
-            ->where('assignments.model_type', \App\Models\User::class)
+            ->where('assignments.model_type', User::class)
             ->where('roles.name', 'business_owner')
             ->select('assignments.model_id');
 
@@ -32,18 +33,24 @@ class BusinessManagementRepository extends BaseRepository implements BusinessMan
         $businesses = DB::table('users as owners')
             ->leftJoin('businesses as businesses', 'businesses.owner_user_id', '=', 'owners.id')
             ->leftJoin('master_data_items as statuses', 'statuses.id', '=', 'businesses.business_status_id')
+            ->leftJoin('master_data_items as account_statuses', 'account_statuses.id', '=', 'owners.account_status_id')
             ->where(function ($query) use ($businessOwnerIds) {
                 $query->where('owners.account_type', 'business_owner')
                     ->orWhereIn('owners.id', $businessOwnerIds)
                     ->orWhereNotNull('businesses.id');
             })
             ->select([
-                'businesses.id', 'businesses.business_code',
+                'businesses.id', 'businesses.business_code', 'owners.id as owner_user_id',
                 'owners.first_name as owner_first_name', 'owners.middle_name as owner_middle_name',
                 'owners.last_name as owner_last_name', 'owners.email as owner_email',
                 'owners.phone as owner_phone',
-                'statuses.value as status', 'statuses.key as status_key',
+                'statuses.value as business_status', 'statuses.key as business_status_key',
+                'account_statuses.value as account_status', 'account_statuses.key as account_status_key',
             ])
+            ->selectRaw(
+                '(SELECT media.id FROM media WHERE media.mediable_type = ? AND media.mediable_id = owners.id ORDER BY media.id ASC LIMIT 1) as profile_media_id',
+                [User::class]
+            )
             ->selectRaw('COALESCE(businesses.created_at, owners.created_at) as created_at')
             ->selectRaw("COALESCE(NULLIF(businesses.business_name, ''), NULLIF(CONCAT_WS(' ', owners.first_name, owners.middle_name, owners.last_name), ''), owners.email) as business_name")
             ->selectRaw('COALESCE(businesses.business_email, owners.email) as business_email')
@@ -51,11 +58,30 @@ class BusinessManagementRepository extends BaseRepository implements BusinessMan
             ->orderByDesc(DB::raw('COALESCE(businesses.created_at, owners.created_at)'))
             ->get();
 
-        $statusCounts = DB::table('businesses as businesses')
-            ->leftJoin('master_data_items as statuses', 'statuses.id', '=', 'businesses.business_status_id')
-            ->selectRaw('statuses.key as status_key, COUNT(*) as total')
-            ->groupBy('statuses.key')
-            ->pluck('total', 'status_key');
+        $businesses = $businesses->map(function ($business) {
+            $business->status = $business->business_status ?: $business->account_status ?: 'Active';
+            $business->status_key = $business->business_status_key ?: $business->account_status_key ?: 'active';
+            $business->profile_photo_url = $business->profile_media_id
+                ? route('business-owner.profile-image', ['user' => $business->owner_user_id])
+                : null;
+
+            $business->owner_name = trim(implode(' ', array_filter([
+                $business->owner_first_name,
+                $business->owner_middle_name,
+                $business->owner_last_name,
+            ]))) ?: '—';
+
+            $business->initials = Str::of($business->business_name)
+                ->explode(' ')
+                ->filter()
+                ->take(2)
+                ->map(fn ($part) => Str::upper(Str::substr($part, 0, 1)))
+                ->implode('');
+
+            return $business;
+        });
+
+        $statusCounts = $businesses->countBy(fn ($business) => strtolower((string) $business->status_key));
 
         return [
             'metrics' => [
@@ -64,22 +90,7 @@ class BusinessManagementRepository extends BaseRepository implements BusinessMan
                 'inactive' => (int) ($statusCounts['inactive'] ?? 0),
                 'suspended' => (int) ($statusCounts['suspended'] ?? 0),
             ],
-            'businesses' => $businesses->map(function ($business) {
-                $business->owner_name = trim(implode(' ', array_filter([
-                    $business->owner_first_name,
-                    $business->owner_middle_name,
-                    $business->owner_last_name,
-                ]))) ?: '—';
-
-                $business->initials = Str::of($business->business_name)
-                    ->explode(' ')
-                    ->filter()
-                    ->take(2)
-                    ->map(fn ($part) => Str::upper(Str::substr($part, 0, 1)))
-                    ->implode('');
-
-                return $business;
-            }),
+            'businesses' => $businesses,
         ];
     }
 }

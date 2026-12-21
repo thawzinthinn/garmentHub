@@ -9,12 +9,12 @@ class BusinessAccessRequestPolicy
 {
     public function viewAny(User $user): bool
     {
-        return $user->can('view access requests');
+        return $user->can('view employees');
     }
 
     public function view(User $user, BusinessAccessRequest $request): bool
     {
-        return $user->can('view access requests')
+        return $user->can('view employees')
             && ((int) $request->business_owner_id === (int) $user->getKey()
                 || $request->business()->where('owner_user_id', $user->getKey())->exists());
     }

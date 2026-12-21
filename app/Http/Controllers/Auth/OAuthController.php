@@ -9,6 +9,8 @@ use App\Support\AdminDashboardAccess;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\Support\Str;
 use Laravel\Socialite\Facades\Socialite;
 use Throwable;
@@ -18,8 +20,15 @@ class OAuthController extends Controller
     // -------------------
     // Google OAuth
     // -------------------
-    public function redirectToGoogle()
+    public function redirectToGoogle(Request $request)
     {
+        if ($request->filled('account_type')) {
+            $data = validator($request->query(), [
+                'account_type' => ['required', Rule::in(['business_owner', 'supplier', 'employee'])],
+                'business_owner_id' => ['nullable', 'integer', Rule::exists('users', 'id')->where('account_type', 'business_owner')],
+            ])->validate();
+            $request->session()->put('oauth_registration', $data);
+        }
         return Socialite::driver('google')->redirect();
     }
 
@@ -89,21 +98,31 @@ class OAuthController extends Controller
         } else {
             $name = trim((string) ($providerUser->name ?: $providerUser->nickname ?: strstr($email, '@', true)));
 
+            if (! session()->has('oauth_registration')) {
+                session()->put('oauth_profile', ['name' => $name, 'email' => $email]);
+                return redirect()->route('register')->with('status', 'Choose your account type, then continue with Google.');
+            }
+
             // Match the public registration default and create a usable RBAC
             // account for first-time Google sign-ins.
-            $user = DB::transaction(function () use ($name, $email): User {
+            $registration = session()->pull('oauth_registration');
+            session()->forget('oauth_profile');
+            $user = DB::transaction(function () use ($name, $email, $registration): User {
                 $newUser = User::create([
                     'name' => $name !== '' ? $name : 'Google user',
                     'email' => $email,
                     'password' => Hash::make(Str::random(40)),
                 ]);
                 $newUser->forceFill([
-                    'account_type' => 'business_owner',
+                    'account_type' => $registration['account_type'],
                     'email_verified_at' => now(),
                 ])->save();
 
+                $roleName = match ($registration['account_type']) {
+                    'supplier' => 'Supplier', 'employee' => 'employer', default => 'business_owner',
+                };
                 $role = Role::query()
-                    ->where('name', 'business_owner')
+                    ->where('name', $roleName)
                     ->where('guard_name', 'web')
                     ->first();
 
