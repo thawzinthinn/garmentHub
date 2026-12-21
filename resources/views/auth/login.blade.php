@@ -1,6 +1,6 @@
 <x-guest-layout maxWidth="max-w-md">
-    <div class="mb-10 py-10">
-        <h1 class="text-2xl font-normal tracking-tight text-slate-900">Login</h1>
+    <div class="mb-6 py-2">
+        <h1 class="text-[22px] font-normal tracking-tight text-slate-900">Login</h1>
         <p class="mt-1 text-sm leading-6 text-slate-500">Enter your details to access your account.</p>
     </div>
 
@@ -16,14 +16,14 @@
         @csrf
         <input type="hidden" name="recaptcha_token" value="">
 
-        <div class="mb-4">
+        <div class="mb-3">
             <x-input-label for="email" :value="__('Email')" :required="true" />
             <x-text-input id="email" class="mt-1 w-full rounded-2xl border-slate-300 px-5 py-3.5 shadow-none focus:border-[#005BFF] focus:ring-[#005BFF]/15" type="email" name="email" :value="old('email')" autofocus
                 autocomplete="username" placeholder="you@company.com" />
             <x-input-error :messages="$errors->get('email')" class="mt-2" />
         </div>
 
-        <div class="mb-4">
+        <div class="mb-3">
             <div class="flex items-center justify-between">
                 <x-input-label for="password" :value="__('Password')" :required="true" />
                 @if (Route::has('password.request'))
@@ -60,7 +60,7 @@
             <x-input-error :messages="$errors->get('password')" class="mt-2" />
         </div>
 
-        <div class="mb-6">
+        <div class="mb-4">
             <label for="remember_me" class="inline-flex cursor-pointer items-center gap-2 text-sm text-slate-600">
                 <input id="remember_me" type="checkbox"
                     class="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" name="remember">
@@ -69,14 +69,14 @@
         </div>
 
         <div>
-            <x-primary-button class="w-full min-h-[3.4rem] rounded-full bg-[#005BFF] text-base font-medium hover:bg-[#004FE0]">
+            <x-primary-button class="w-full min-h-14 rounded-full bg-[#005BFF] text-base font-medium hover:bg-[#004FE0]">
                 {{ __('Login') }}
             </x-primary-button>
         </div>
         <x-input-error :messages="$errors->get('recaptcha_token')" class="mt-3" />
     </form>
 
-    <div class="my-6 flex items-center gap-3">
+    <div class="my-4 flex items-center gap-3 py-2">
         <span class="h-px flex-1 bg-slate-200"></span>
         <span class="text-xs font-medium text-slate-400">or</span>
         <span class="h-px flex-1 bg-slate-200"></span>
@@ -102,7 +102,7 @@
 
 
     @if (Route::has('register'))
-        <p class="mt-7 text-center text-sm text-slate-500">
+        <p class="mt-5 text-center text-sm text-slate-500">
             New to GarmentHub?
             <a href="{{ route('register') }}" class="font-medium text-slate-900 underline underline-offset-2 hover:text-[#005BFF]">Create an account</a>
         </p>

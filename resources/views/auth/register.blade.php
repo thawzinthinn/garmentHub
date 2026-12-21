@@ -22,17 +22,17 @@
         }
     }" class="w-full">
 
-        <div class="mb-5">
-            <h1 class="text-[32px] font-normal leading-tight tracking-tight text-slate-900">Create account</h1>
+        <div class="mb-3">
+            <h1 class="text-[34px] font-normal leading-tight tracking-tight text-slate-900">Create account</h1>
             <p class="mt-1.5 text-sm leading-5 text-slate-500">Join GarmentHub in under a minute.</p>
         </div>
 
-        <form method="POST" action="{{ route('register') }}" data-recaptcha-action="register" class="space-y-3">
+        <form method="POST" action="{{ route('register') }}" data-recaptcha-action="register" class="space-y-2">
             @csrf
             <input type="hidden" name="recaptcha_token" value="">
 
             <div>
-                <label class="mb-1.5 block text-xs font-medium text-slate-600">
+                <label class="mb-1 block text-xs font-medium text-slate-600">
                     Account type <span class="text-rose-500">*</span>
                 </label>
                 <div class="grid grid-cols-3 gap-2">
@@ -97,9 +97,9 @@
 
             </div>
 
-            <div class="space-y-3">
+            <div class="space-y-2">
                     <div>
-                        <label for="name" class="mb-1.5 block text-xs font-medium text-slate-600">
+                        <label for="name" class="mb-1 block text-xs font-medium text-slate-600">
                             Full name <span class="text-rose-500">*</span>
                         </label>
                         <x-text-input id="name"
@@ -110,7 +110,7 @@
                     </div>
 
                     <div>
-                        <label for="email" class="mb-1.5 block text-xs font-medium text-slate-600">
+                        <label for="email" class="mb-1 block text-xs font-medium text-slate-600">
                             Email <span class="text-rose-500">*</span>
                         </label>
                         <x-text-input id="email"
@@ -121,7 +121,7 @@
                     </div>
 
                     <div>
-                        <label for="password" class="mb-1.5 block text-xs font-medium text-slate-600">
+                        <label for="password" class="mb-1 block text-xs font-medium text-slate-600">
                             Password <span class="text-rose-500">*</span>
                         </label>
                         <div class="relative">
@@ -148,7 +148,7 @@
                     </div>
 
                     <div>
-                        <label for="password_confirmation" class="mb-1.5 block text-xs font-medium text-slate-600">
+                        <label for="password_confirmation" class="mb-1 block text-xs font-medium text-slate-600">
                             Confirm password <span class="text-rose-500">*</span>
                         </label>
                         <div class="relative">
@@ -177,7 +177,7 @@
                 </div>
             </div>
 
-            <div class="py-4">
+            <div class="py-2">
                 <label for="terms" class="flex cursor-pointer items-start gap-2 text-xs leading-5 text-slate-600">
                     <input id="terms" type="checkbox" name="terms" value="1" @checked(old('terms'))
                         class="mt-1 h-4 w-4 shrink-0 rounded border-slate-300 text-[#005BFF] focus:ring-[#005BFF]">
@@ -192,7 +192,7 @@
 
             <div>
                 <x-primary-button
-                    class="h-11 w-full justify-center !rounded-full !bg-[#2864ed] !py-0 !text-2xl !font-semibold !shadow-none transition hover:!bg-[#1e55d6] focus:!ring-[#005BFF]">
+                    class="h-12 w-full justify-center !rounded-full !bg-[#2864ed] !py-0 !text-[26px] !font-semibold !shadow-none transition hover:!bg-[#1e55d6] focus:!ring-[#005BFF]">
                     Create account
                     <svg class="ml-2 h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M5 12h14m-6-6 6 6-6 6" />
@@ -202,7 +202,7 @@
             </div>
         </form>
 
-        <div class="mt-4 text-center">
+        <div class="mt-2 text-center">
             <p class="text-xs text-slate-500">
                 Already have an account?
                 <a href="{{ route('login') }}" class="ml-1 font-medium text-slate-900 underline underline-offset-2 transition hover:text-[#005BFF]">Login</a>

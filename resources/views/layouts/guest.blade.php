@@ -251,7 +251,9 @@
 
         {{-- Right Authentication Panel --}}
         <section @class([
-            'flex min-h-[560px] flex-col items-center justify-center px-6 py-10 sm:px-10 lg:px-12 xl:px-16',
+            'flex min-h-[560px] flex-col items-center justify-center px-6 sm:px-10 lg:px-12 xl:px-16',
+            'py-5' => request()->routeIs('register'),
+            'py-10' => !request()->routeIs('register'),
             'login-form-panel' => request()->routeIs('login'),
             'register-form-panel' => request()->routeIs('register'),
             'rounded-[24px]' => !request()->routeIs('login') && !request()->routeIs('register'),
