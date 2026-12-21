@@ -9,7 +9,7 @@ class AssignedProductionPlanPolicy
 {
     public function viewAny(User $user): bool
     {
-        return $user->can('view manufacturing');
+        return $user->can('view manufacturing') || $user->can('view production tasks');
     }
 
     public function create(User $user): bool

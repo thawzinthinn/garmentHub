@@ -243,7 +243,7 @@
                 'w-full max-w-none min-h-screen p-0' => request()->routeIs('role.supplier.material-listings.*', 'supplier.material-listings.*', 'supplier.material_requests.*', 'purchase-orders.*', 'purchase-history.*', 'supplier.payment_profiles.*', 'role.shipments-delivery.*', 'notifications.*') || (request()->routeIs('role.dashboard') && auth()->user()->can('manage material listings') && ! auth()->user()->can('view reports')),
                 'bg-[#f1f2f4]' => request()->routeIs('role.supplier.material-listings.*', 'supplier.material-listings.*', 'supplier.material_requests.*', 'purchase-orders.*', 'purchase-history.*', 'supplier.payment_profiles.*', 'role.shipments-delivery.*', 'notifications.*') || (request()->routeIs('role.dashboard') && auth()->user()->can('manage material listings') && ! auth()->user()->can('view reports')),
             ])>
-                @if (session('success') && ! request()->routeIs('role.supplier.material-listings.*', 'supplier.material-listings.*', 'supplier.payment_profiles.show'))
+                @if (session('success') && ! request()->routeIs('role.supplier.material-listings.*', 'supplier.material-listings.*', 'supplier.payment_profiles.show', 'role.employee-wages.*', 'role.production-plans.index'))
                     <div role="status" class="mb-6 flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
                         <x-icon name="check-circle" class="mt-0.5 h-5 w-5 shrink-0" />
                         <p>{{ session('success') }}</p>

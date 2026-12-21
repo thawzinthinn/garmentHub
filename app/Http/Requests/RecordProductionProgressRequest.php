@@ -18,7 +18,7 @@ class RecordProductionProgressRequest extends FormRequest
         return [
             'work_date' => ['nullable', 'date', 'after_or_equal:today', 'required_with:quantity_completed'],
             'quantity_completed' => ['nullable', 'integer', 'min:1'],
-            'used_on' => ['nullable', 'date', 'before_or_equal:today'],
+            'used_on' => ['nullable', 'date', 'after_or_equal:today'],
             'notes' => ['nullable', 'string', 'max:1000'],
             'material_usage' => ['nullable', 'array'],
             'material_usage.*' => ['nullable', 'numeric', 'min:0'],

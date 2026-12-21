@@ -12,7 +12,7 @@
                     <h1 class="mt-2 text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">{{ __('Materials') }}
                     </h1>
                     <p class="mt-2 max-w-2xl text-sm leading-6 text-slate-600">
-                        {{ __('Browse materials, compare supplier prices and minimum order quantities.') }}</p>
+                        {{ __('Browse materials, compare supplier prices and available stock.') }}</p>
                 </div>
                 <form action="{{ route('materials.public') }}" method="GET"
                     class="flex w-full max-w-md gap-2 rounded-xl border border-slate-200 bg-white p-2 shadow-sm sm:w-auto">

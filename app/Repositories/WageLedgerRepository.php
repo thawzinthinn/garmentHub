@@ -33,7 +33,30 @@ class WageLedgerRepository extends BaseRepository implements WageLedgerInterface
         $this->assertApprovedEmployee($ownerId, (int) $data['employee_id']);
         $data['business_owner_id'] = $ownerId;
 
-        return parent::create($data);
+        return DB::transaction(function () use ($data, $ownerId): Model {
+            $entry = parent::create($data);
+            $notificationTypeId = DB::table('master_data_items as statuses')
+                ->join('master_data_categories as categories', 'categories.id', '=', 'statuses.master_data_category_id')
+                ->where('categories.key', 'status')
+                ->where('statuses.key', 'pending')
+                ->value('statuses.id');
+
+            if ($notificationTypeId) {
+                DB::table('notifications')->insert([
+                    'user_id' => $entry->employee_id,
+                    'notification_type_id' => $notificationTypeId,
+                    'title' => 'Wage payment recorded',
+                    'message' => 'Your business owner recorded a wage payment of MMK '
+                        . number_format((float) $entry->amount, 2)
+                        . ' for ' . $entry->work_date->toDateString() . '.',
+                    'related_type' => 'employer_wage_entry',
+                    'related_id' => $entry->getKey(),
+                    'created_at' => now(),
+                ]);
+            }
+
+            return $entry;
+        });
     }
 
     public function update(int $id, array $data): Model

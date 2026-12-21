@@ -8,6 +8,7 @@ use App\Http\Requests\RecordProductionProgressRequest;
 use App\Services\ProductionPlans;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class ProductionPlanController extends Controller
 {
@@ -25,6 +26,20 @@ class ProductionPlanController extends Controller
         $this->authorize('create', $model::class);
 
         return view($this->getBladePath(), $this->plans->getCreateData());
+    }
+
+    public function index(): View|\Illuminate\Http\JsonResponse
+    {
+        $this->authorize('viewAny', $this->plans->getModelInstance()::class);
+
+        if (request()->user()->can('view production tasks')
+            && ! request()->user()->can('view manufacturing')) {
+            return view('employee.production_tasks', [
+                'plans' => $this->plans->forEmployee((int) request()->user()->getKey()),
+            ]);
+        }
+
+        return parent::index();
     }
 
     public function destroy($id = null): RedirectResponse

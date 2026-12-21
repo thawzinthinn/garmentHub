@@ -30,7 +30,7 @@
             </div>
             @if ($listing->minimum_order_quantity !== null)
                 <div class="gh-material-detail">
-                    <span>{{ __('MOQ') }}</span>
+                    <span>{{ __('Available stock') }}</span>
                     <span>{{ rtrim(rtrim(number_format((float) $listing->minimum_order_quantity, 3), '0'), '.') }} {{ $materialUnit }}</span>
                 </div>
             @endif

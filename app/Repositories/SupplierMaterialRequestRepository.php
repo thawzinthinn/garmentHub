@@ -128,6 +128,7 @@ class SupplierMaterialRequestRepository extends BaseRepository
                 'items.requested_quantity',
                 'items.unit_price as rfq_item_unit_price',
                 'supplier_listings.unit_price as current_listing_unit_price',
+                'supplier_listings.minimum_order_quantity as supplier_stock_quantity',
                 'items.specifications',
                 'units.id as measurement_unit_id',
                 'units.unit_name',
@@ -205,6 +206,9 @@ class SupplierMaterialRequestRepository extends BaseRepository
                 'colors' => $colorsByMaterial->get($rfq->material_catalog_id, []),
                 'category' => 'Materials',
                 'quantity' => (float) ($rfq->requested_quantity ?? 0),
+                'available_quantity' => $rfq->supplier_stock_quantity === null
+                    ? null
+                    : (float) $rfq->supplier_stock_quantity,
                 'rfq_total_amount' => $rfq->rfq_total_amount === null
                     ? null
                     : (float) $rfq->rfq_total_amount,

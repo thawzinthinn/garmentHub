@@ -116,7 +116,7 @@
                                 <th class="px-4 py-4">Category</th>
                                 <th class="px-4 py-4">Unit</th>
                                 <th class="px-4 py-4">Price</th>
-                                <th class="px-4 py-4">Minimum order</th>
+                                <th class="px-4 py-4">Available stock quantity</th>
                                 <th class="px-4 py-4">Availability</th>
                                 <th class="px-5 py-4">Review</th>
                                 <th class="px-5 py-4">Actions</th>
@@ -373,11 +373,9 @@
                             </div>
 
                             <div>
-                                <label class="mb-1 block text-sm font-medium text-slate-700">
-                                    Minimum order quantity
-                                </label>
-                                <input type="number" id="minimumOrder" name="minimum_order_quantity" min="0"
-                                    step="0.001" class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm">
+                                <label class="mb-1 block text-sm font-medium text-slate-700">Available stock quantity *</label>
+                                <input type="number" id="minimumOrder" name="minimum_order_quantity" min="0" step="0.001"
+                                    required class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm">
                             </div>
 
                             <div class="sm:col-span-2">

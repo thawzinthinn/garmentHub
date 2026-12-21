@@ -234,7 +234,7 @@ class SupplierMaterialListings extends Common
                 'supplier_profile_id' => $supplierProfileId,
                 'material_catalog_id' => $material->id,
                 'unit_price' => $data['unit_price'] ?? null,
-                'minimum_order_quantity' => $data['minimum_order_quantity'] ?? null,
+                'minimum_order_quantity' => $data['minimum_order_quantity'],
                 'availability_status_id' => $data['availability_status_id'],
                 'listing_review_status_id' => $pendingStatusId,
                 'description' => $data['listing_description'] ?? null,
@@ -274,7 +274,7 @@ class SupplierMaterialListings extends Common
             // Do not modify the shared MaterialCatalog record.
             $listing->update([
                 'unit_price' => $data['unit_price'] ?? null,
-                'minimum_order_quantity' => $data['minimum_order_quantity'] ?? null,
+                'minimum_order_quantity' => $data['minimum_order_quantity'] ?? $listing->minimum_order_quantity,
                 'availability_status_id' => $data['availability_status_id'],
                 'description' => $data['listing_description'] ?? null,
             ]);

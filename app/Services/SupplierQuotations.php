@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Repositories\SupplierQuotationRepository;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class SupplierQuotations
 {
@@ -35,6 +36,20 @@ class SupplierQuotations
             abort_unless((int) $item->measurement_unit_id === (int) $data['measurement_unit_id'], 422, 'The quotation unit must match the requested unit.');
             abort_unless($this->quotations->canQuoteMaterial($supplierId, (int) $item->material_catalog_id), 403, 'You cannot quote this material.');
 
+            $offeredQuantity = (float) $data['offered_quantity'];
+            if ($offeredQuantity > (float) $item->requested_quantity + 0.0001) {
+                throw ValidationException::withMessages([
+                    'offered_quantity' => 'Offered quantity cannot exceed the business owner requested quantity.',
+                ]);
+            }
+
+            $stock = $this->quotations->listingStock($supplierId, (int) $item->material_catalog_id, true);
+            if ($stock !== null && $offeredQuantity > $stock + 0.0001) {
+                throw ValidationException::withMessages([
+                    'offered_quantity' => 'Offered quantity exceeds your available stock.',
+                ]);
+            }
+
             $unitPrice = $item->unit_price !== null
                 ? (float) $item->unit_price
                 : $this->quotations->listingUnitPrice($supplierId, (int) $item->material_catalog_id);
@@ -51,7 +66,7 @@ class SupplierQuotations
             $quotationId = $this->quotations->saveQuotation($existing ? (int) $existing->id : null, $quotationData, (int) $recipient->id);
             $quotationItemData = array_merge($data, [
                 'unit_price' => $unitPrice,
-                'offered_quantity' => (float) $item->requested_quantity,
+                'offered_quantity' => $offeredQuantity,
             ]);
             $totals = $this->quotations->saveItem($quotationId, $quotationItemData);
             $this->quotations->markResponded((int) $recipient->id);

@@ -59,6 +59,21 @@ class SupplierQuotationRepository
         return $price === null ? null : (float) $price;
     }
 
+    public function listingStock(int $supplierId, int $catalogId, bool $lock = false): ?float
+    {
+        $query = DB::table('supplier_material_listings')
+            ->where('supplier_profile_id', $supplierId)
+            ->where('material_catalog_id', $catalogId);
+
+        if ($lock) {
+            $query->lockForUpdate();
+        }
+
+        $stock = $query->value('minimum_order_quantity');
+
+        return $stock === null ? null : (float) $stock;
+    }
+
     public function statusId(string $key): int
     {
         $id = DB::table('master_data_items as items')

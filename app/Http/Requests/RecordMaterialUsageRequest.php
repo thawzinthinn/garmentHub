@@ -16,7 +16,7 @@ class RecordMaterialUsageRequest extends FormRequest
         return [
             'material_index' => ['required', 'integer', 'min:0'],
             'quantity' => ['required', 'numeric', 'gt:0'],
-            'used_on' => ['required', 'date', 'before_or_equal:today'],
+            'used_on' => ['required', 'date', 'after_or_equal:today'],
             'notes' => ['nullable', 'string', 'max:1000'],
         ];
     }

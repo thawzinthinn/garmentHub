@@ -10,6 +10,7 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class Rfqs extends Common
 {
@@ -167,11 +168,18 @@ class Rfqs extends Common
         $pendingResponseStatusId = $this->pendingStatusId('status');
         $existingRecipients = $rfq->recipients()->get()->keyBy('id');
 
-        foreach ($items as $item) {
+        foreach ($items as $index => $item) {
             $listing = $listings->get((int) $item['listing_id']);
             $materialCatalogId = (int) $listing->getAttribute('material_catalog_id');
             $measurementUnitId = (int) ($listing->material?->measurement_unit_id ?? 0);
             abort_unless($measurementUnitId > 0, 422, 'A selected material has no measurement unit configured.');
+
+            $availableStock = $listing->minimum_order_quantity;
+            if ($availableStock !== null && (float) $item['requested_quantity'] > (float) $availableStock + 0.0001) {
+                throw ValidationException::withMessages([
+                    "items.{$index}.requested_quantity" => 'Requested quantity exceeds available stock (' . number_format((float) $availableStock, 3) . ').',
+                ]);
+            }
 
             if ($listing->unit_price === null) {
                 $hasPricesForEveryItem = false;

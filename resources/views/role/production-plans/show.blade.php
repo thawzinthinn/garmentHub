@@ -136,7 +136,7 @@
                         <div class="mt-5 grid gap-4 border-t border-slate-100 pt-5 sm:grid-cols-2 lg:grid-cols-3">
                             <label>
                                 <span class="mb-1.5 block text-xs font-semibold text-slate-600">Material use date</span>
-                                <input type="date" name="used_on" value="{{ old('used_on', now()->toDateString()) }}" max="{{ now()->toDateString() }}"
+                                <input type="date" name="used_on" value="{{ old('used_on', now()->toDateString()) }}" min="{{ now()->toDateString() }}"
                                     class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100">
                             </label>
                             <label>

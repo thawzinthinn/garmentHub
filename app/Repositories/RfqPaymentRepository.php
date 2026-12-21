@@ -34,12 +34,55 @@ class RfqPaymentRepository
 
     public function review(int $id, int $supplierProfileId, string $status, ?string $response, int $userId): bool
     {
-        return DB::table('rfq_payment_transactions')
-            ->where('id', $id)->where('supplier_profile_id', $supplierProfileId)->where('status', 'pending')
-            ->update([
+        return DB::transaction(function () use ($id, $supplierProfileId, $status, $response, $userId): bool {
+            $payment = DB::table('rfq_payment_transactions')
+                ->where('id', $id)->where('supplier_profile_id', $supplierProfileId)->where('status', 'pending')
+                ->lockForUpdate()->first(['id', 'quotation_id', 'amount']);
+
+            if (! $payment) {
+                return false;
+            }
+
+            $quotation = DB::table('quotations')->where('id', $payment->quotation_id)
+                ->lockForUpdate()->first(['id', 'total_amount']);
+            $previouslyAcceptedAmount = (float) DB::table('rfq_payment_transactions')
+                ->where('quotation_id', $payment->quotation_id)
+                ->where('status', 'paid')
+                ->sum('amount');
+
+            DB::table('rfq_payment_transactions')->where('id', $id)->update([
                 'status' => $status, 'supplier_response' => $response,
                 'reviewed_by' => $userId, 'reviewed_at' => now(), 'updated_at' => now(),
-            ]) > 0;
+            ]);
+
+            if ($status === 'paid' && $quotation && $previouslyAcceptedAmount <= 0.009) {
+                $quantities = DB::table('quotation_items as quote_items')
+                    ->join('rfq_items as requested_items', 'requested_items.id', '=', 'quote_items.rfq_item_id')
+                    ->where('quote_items.quotation_id', $quotation->id)
+                    ->groupBy('requested_items.material_catalog_id')
+                    ->get([
+                        'requested_items.material_catalog_id',
+                        DB::raw('SUM(quote_items.offered_quantity) as purchased_quantity'),
+                    ]);
+
+                foreach ($quantities as $item) {
+                    $listing = DB::table('supplier_material_listings')
+                        ->where('supplier_profile_id', $supplierProfileId)
+                        ->where('material_catalog_id', $item->material_catalog_id)
+                        ->whereNotNull('minimum_order_quantity')
+                        ->lockForUpdate()->first(['id', 'minimum_order_quantity']);
+
+                    if ($listing) {
+                        DB::table('supplier_material_listings')->where('id', $listing->id)->update([
+                            'minimum_order_quantity' => max(0, (float) $listing->minimum_order_quantity - (float) $item->purchased_quantity),
+                            'updated_at' => now(),
+                        ]);
+                    }
+                }
+            }
+
+            return true;
+        });
     }
 
     public function supplierProfileId(int $userId): ?int

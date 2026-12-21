@@ -22,7 +22,7 @@ class SupplierMaterialListingsRequest extends FormRequest
             'measurement_unit_id' => [$creating ? 'required' : 'sometimes', 'integer', 'exists:measurement_units,id'],
             'material_description' => ['nullable', 'string'],
             'unit_price' => ['nullable', 'numeric', 'min:0'],
-            'minimum_order_quantity' => ['nullable', 'numeric', 'min:0'],
+            'minimum_order_quantity' => [$creating ? 'required' : 'sometimes', 'numeric', 'min:0'],
             'availability_status_id' => ['required', 'integer', 'exists:master_data_items,id'],
             'listing_description' => ['nullable', 'string'],
             'colors' => ['sometimes', 'array'],

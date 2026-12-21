@@ -270,8 +270,8 @@
                                     </p>
                                 </div>
                                 <div class="min-w-0 text-right">
-                                    <p class="text-xs text-slate-400">Minimum order</p>
-                                    <p class="mt-1 text-sm font-semibold text-slate-700" x-text="material.minimum"></p>
+                                    <p class="text-xs text-slate-400">Available stock</p>
+                                    <p class="mt-1 text-sm font-semibold text-slate-700" x-text="material.stock"></p>
                                 </div>
                             </div>
 
@@ -438,15 +438,15 @@
                         </div>
 
                         <div class="rounded-xl border border-slate-200 p-5">
-                            <h4 class="text-sm font-bold text-slate-900">Minimum Order Information</h4>
+                            <h4 class="text-sm font-bold text-slate-900">Available Stock</h4>
                             <p class="mt-2 text-sm text-slate-600"
-                                x-text="selectedSupplierProfile?.minimum || 'Contact supplier for details.'"></p>
+                                x-text="selectedSupplierProfile?.stock || 'See individual material listings.'"></p>
                         </div>
 
                         <div class="rounded-xl bg-blue-50 p-4">
                             <p class="text-sm leading-6 text-blue-800">
                                 Explore this supplier's available materials in the marketplace.
-                                Review material details and minimum order quantities before preparing a Request for
+                                Review material details and available stock before preparing a Request for
                                 Quotation (RFQ).
                             </p>
                         </div>
@@ -495,8 +495,8 @@
                             </p>
                         </div>
                         <div>
-                            <p class="text-slate-400">Minimum Order</p>
-                            <p class="mt-1 font-semibold text-slate-800" x-text="selectedMaterial?.minimum"></p>
+                            <p class="text-slate-400">Available Stock</p>
+                            <p class="mt-1 font-semibold text-slate-800" x-text="selectedMaterial?.stock"></p>
                         </div>
                         <div>
                             <p class="text-slate-400">Availability</p>
@@ -739,7 +739,7 @@
                                                             <p class="mt-1 text-xs text-slate-500" x-text="item.category">
                                                             </p>
                                                             <p class="mt-1 text-xs text-slate-400"
-                                                                x-text="item.minimum ? 'Minimum order: ' + item.minimum : ''">
+                                                                x-text="item.stock ? 'Available stock: ' + item.stock : ''">
                                                             </p>
                                                             <div class="mt-2 flex flex-wrap gap-1.5">
                                                                 <template x-if="!item.colors?.length">
@@ -767,9 +767,16 @@
                                                     <label class="block text-xs font-semibold text-slate-700">
                                                         Quantity
                                                         <input type="number" min="0.01" step="0.01"
+                                                            :max="item.available_quantity ?? null"
+                                                            :aria-invalid="item.available_quantity !== null && item.requested_quantity !== '' && Number(item.requested_quantity) > Number(item.available_quantity)"
+                                                            :class="item.available_quantity !== null && item.requested_quantity !== '' && Number(item.requested_quantity) > Number(item.available_quantity) ? 'border-red-500 focus:border-red-500 focus:ring-red-100' : 'border-slate-200 focus:border-blue-500 focus:ring-blue-100'"
                                                             x-model="item.requested_quantity" required
                                                             placeholder="Enter quantity"
-                                                            class="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm font-medium text-slate-800 outline-none transition placeholder:font-normal placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+                                                            class="mt-1.5 w-full rounded-lg border bg-white px-3 py-2.5 text-sm font-medium text-slate-800 outline-none transition placeholder:font-normal placeholder:text-slate-400 focus:ring-2">
+                                                        <span x-cloak
+                                                            x-show="item.available_quantity !== null && item.requested_quantity !== '' && Number(item.requested_quantity) > Number(item.available_quantity)"
+                                                            class="mt-1.5 block text-xs font-semibold text-red-600"
+                                                            x-text="'Requested quantity exceeds available stock (' + Number(item.available_quantity).toLocaleString('en-US') + ' ' + item.unit + ').'"></span>
                                                     </label>
 
                                                     <div class="block text-xs font-semibold text-slate-700">
@@ -1004,7 +1011,7 @@
                 'verified' => false,
                 'categories' => $categories->implode(', '),
                 'description' => $supplier->description ?? '',
-                'minimum' => 'See individual material listings',
+                'stock' => 'See individual material listings',
             ];
         })
         ->values(),
@@ -1017,7 +1024,7 @@
             $supplier = $listing->supplierProfile;
 
             $unitName = $material?->measurementUnit?->unit_name ?? 'unit';
-            $minimumQuantity = $listing->minimum_order_quantity;
+            $availableQuantity = $listing->minimum_order_quantity;
             $materialMedia = $listing->media->first();
 
             return [
@@ -1037,8 +1044,10 @@
                 'supplier_id' => (int) ($supplier?->id ?? 0),
                 'price' => $listing->unit_price !== null ? (float) $listing->unit_price : null,
                 'unit' => $unitName,
-                'minimum' => $minimumQuantity !== null ? $minimumQuantity . ' ' . $unitName : 'Not specified',
-                'stock' => 'Contact supplier for availability',
+                'available_quantity' => $availableQuantity !== null ? (float) $availableQuantity : null,
+                'stock' => $availableQuantity !== null
+                    ? rtrim(rtrim(number_format((float) $availableQuantity, 3), '0'), '.') . ' ' . $unitName
+                    : 'Contact supplier for availability',
                 'image' => $materialMedia?->url ? \Illuminate\Support\Facades\Storage::disk('public')->url($materialMedia->url) : null,
                 'verified' => false,
                 'available' => true,
@@ -1409,6 +1418,18 @@
                             this.rfqNoticeTitle = 'Material details incomplete';
                             this.rfqNoticeMessage =
                                 `Enter a valid quantity and measurement unit for ${invalidItem.name} (${group.name}).`;
+                            this.showNotice = true;
+                            return;
+                        }
+
+                        const overstockItem = group.items.find(item =>
+                            item.available_quantity !== null && item.available_quantity !== undefined &&
+                            Number(item.requested_quantity) > Number(item.available_quantity) + 0.0001
+                        );
+
+                        if (overstockItem) {
+                            this.rfqNoticeTitle = 'Quantity exceeds available stock';
+                            this.rfqNoticeMessage = `${overstockItem.name}: requested quantity exceeds available stock (${Number(overstockItem.available_quantity).toLocaleString('en-US')} ${overstockItem.unit}).`;
                             this.showNotice = true;
                             return;
                         }

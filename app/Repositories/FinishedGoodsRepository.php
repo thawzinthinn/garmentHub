@@ -36,11 +36,38 @@ class FinishedGoodsRepository extends BaseRepository implements FinishedGoodsInt
                 throw ValidationException::withMessages(['transfer' => 'This production plan has already been transferred to the business owner.']);
             }
 
+            $transferredAt = now();
             DB::table('assigned_production_plans')->where('id', $planId)->update([
-                'finished_goods_transferred_at' => now(),
+                'finished_goods_transferred_at' => $transferredAt,
                 'finished_goods_transfer_status' => 'pending',
                 'updated_at' => now(),
             ]);
+
+            $notificationTypeId = DB::table('master_data_items as statuses')
+                ->join('master_data_categories as categories', 'categories.id', '=', 'statuses.master_data_category_id')
+                ->where('categories.key', 'status')
+                ->where('statuses.key', 'pending')
+                ->value('statuses.id');
+
+            if ($notificationTypeId) {
+                $employee = DB::table('users')->where('id', $employeeId)->first(['first_name', 'middle_name', 'last_name']);
+                $employeeName = trim(implode(' ', array_filter([
+                    $employee?->first_name,
+                    $employee?->middle_name,
+                    $employee?->last_name,
+                ]))) ?: 'An employee';
+
+                DB::table('notifications')->insert([
+                    'user_id' => $plan->business_owner_id,
+                    'notification_type_id' => $notificationTypeId,
+                    'title' => 'Finished goods transfer received',
+                    'message' => $employeeName . ' transferred ' . $plan->product_name . ' ('
+                        . number_format($completedQuantity) . ' units) for review.',
+                    'related_type' => 'business_finished_goods_transfer',
+                    'related_id' => $planId,
+                    'created_at' => $transferredAt,
+                ]);
+            }
         });
     }
 

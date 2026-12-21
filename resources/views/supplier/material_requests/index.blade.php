@@ -206,6 +206,7 @@
         rejectOpen: false,
     
         quotation: {
+            offered_quantity: 0,
             delivery_days: 7,
             valid_until: '',
             payment_terms: 'Partial Advance',
@@ -359,6 +360,9 @@
             this.selectedRequest = request;
     
             this.quotation = {
+                offered_quantity: request.available_quantity === null || request.available_quantity === undefined
+                    ? Number(request.quantity || 0)
+                    : Math.min(Number(request.quantity || 0), Number(request.available_quantity || 0)),
                 delivery_days: 7,
                 valid_until: '',
                 payment_terms: 'Partial Advance',
@@ -394,7 +398,13 @@
             }
     
             const unitPrice = Number(request.unit_price);
+            const offeredQuantity = Number(this.quotation.offered_quantity);
             const deliveryDays = Number(this.quotation.delivery_days);
+
+            if (!Number.isFinite(offeredQuantity) || offeredQuantity <= 0) {
+                this.showToast('Enter a quantity greater than zero and within your available stock.');
+                return;
+            }
     
             if (!Number.isInteger(deliveryDays) || deliveryDays < 1) {
                 this.showToast('Please enter a valid delivery period.');
@@ -476,7 +486,7 @@
                         rfq_id: request.rfq_id,
                         rfq_item_id: request.rfq_item_id,
                         rfq_recipient_id: request.rfq_recipient_id,
-                        offered_quantity: Number(request.quantity),
+                        offered_quantity: offeredQuantity,
                         measurement_unit_id: request.measurement_unit_id,
                         delivery_days: deliveryDays,
                         valid_until: this.quotation.valid_until,
@@ -501,7 +511,7 @@
                     rfq_ref: request.ref,
                     business: request.business,
                     item: request.item,
-                    quantity: request.quantity,
+                    quantity: offeredQuantity,
                     unit: request.unit,
                     unit_price: unitPrice,
                     total: Number(result.data?.line_total ?? 0),
@@ -1071,6 +1081,27 @@
                         </div>
                     </div>
 
+                    <div class="grid gap-4 sm:grid-cols-2">
+                        <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                            <p class="text-sm font-medium text-slate-600">Your available stock</p>
+                            <p class="mt-2 text-lg font-bold text-slate-900">
+                                <span x-text="selectedRequest?.available_quantity === null || selectedRequest?.available_quantity === undefined ? 'Not specified' : Number(selectedRequest.available_quantity).toLocaleString('en-US')"></span>
+                                <span x-text="selectedRequest?.unit"></span>
+                            </p>
+                        </div>
+                        <label class="rounded-xl border border-blue-100 bg-blue-50 p-4">
+                            <span class="text-sm font-medium text-slate-700">Quantity you can supply *</span>
+                            <div class="mt-2 flex items-center gap-2">
+                                <input type="number" min="0.001" step="0.001"
+                                    :max="selectedRequest?.available_quantity ?? selectedRequest?.quantity"
+                                    x-model.number="quotation.offered_quantity" required
+                                    class="w-full rounded-lg border border-blue-200 bg-white px-3 py-3 text-sm font-semibold text-blue-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+                                <span class="shrink-0 text-sm text-slate-500" x-text="selectedRequest?.unit"></span>
+                            </div>
+                            <span class="mt-2 block text-xs text-slate-500">You can offer less than requested, but not more than your stock.</span>
+                        </label>
+                    </div>
+
                     <div class="rounded-xl border border-slate-200 bg-white p-4">
                         <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Supplier Available Colors</p>
                         <div class="mt-2 flex flex-wrap gap-1.5">
@@ -1099,15 +1130,15 @@
 
                             <div class="rounded-xl border border-blue-100 bg-blue-50 p-4">
                                 <label class="mb-2 block text-sm font-medium text-slate-700">
-                                    RFQ Total Amount
+                                    Quotation Total Amount
                                 </label>
                                 <div class="mt-2 rounded-lg bg-white px-3 py-3 text-sm font-bold text-blue-800"
-                                    x-text="formatMoney(selectedRequest?.rfq_total_amount)"></div>
+                                    x-text="formatMoney(Number(selectedRequest?.unit_price || 0) * Number(quotation.offered_quantity || 0))"></div>
                             </div>
                         </div>
 
                         <p class="mt-3 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600">
-                            Total quotation = requested quantity × unit price.
+                            Total quotation = supplied quantity × unit price.
                         </p>
                     </section>
 
