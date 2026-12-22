@@ -106,7 +106,7 @@ class SupplierMarketplaceRepository extends BaseRepository implements SupplierMa
     {
         return $this->publicMaterialListingsQuery()
             ->latest()
-            ->limit(3)
+            ->limit(4)
             ->get();
     }
 

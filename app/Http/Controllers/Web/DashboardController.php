@@ -8,6 +8,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Str;
 use App\Services\ProductionPlans;
 use App\Services\RawMaterials;
+use App\Services\GoodsReceiving;
 use App\Services\ReportsAnalytics;
 use App\Services\SupplierDashboardData;
 use App\Services\AccessRequests;
@@ -18,6 +19,7 @@ class DashboardController
         private readonly \App\Services\DashboardService $dashboard,
         private readonly ProductionPlans $productionPlans,
         private readonly RawMaterials $rawMaterials,
+        private readonly GoodsReceiving $goodsReceiving,
         private readonly ReportsAnalytics $reportsAnalytics,
         private readonly SupplierDashboardData $supplierDashboardData,
         private readonly AccessRequests $accessRequests
@@ -56,6 +58,48 @@ class DashboardController
             $platformAdmin,
             $user->can('view reports')
         );
+
+        if ($user->account_type === 'employee') {
+            $employeeId = (int) $user->getKey();
+            $plans = $user->can('view production tasks')
+                ? $this->productionPlans->forEmployee($employeeId)
+                : [];
+            $monthlyOutput = $user->can('view production tasks')
+                ? $this->productionPlans->productionReportData($employeeId)['monthlyOutput']
+                : [];
+            $materials = $user->can('view raw materials')
+                ? $this->rawMaterials->stockBalancesForEmployee($employeeId)
+                : [];
+            $lowStockMaterials = $user->can('view low stock alerts')
+                ? $this->rawMaterials->lowStockMaterialsForEmployee($employeeId)
+                : [];
+            $receivedTransfers = $user->can('view goods receiving')
+                ? array_values(array_filter(
+                    $this->goodsReceiving->getIndexData()['transferredRequests'],
+                    fn (array $transfer): bool => ! empty($transfer['received_at'])
+                ))
+                : [];
+            usort(
+                $receivedTransfers,
+                fn (array $left, array $right): int => strcmp(
+                    (string) $right['received_at'],
+                    (string) $left['received_at']
+                )
+            );
+
+            $homeData['employeeDashboard'] = [
+                'plans' => $plans,
+                'active_plan_count' => count(array_filter(
+                    $plans,
+                    fn (array $plan): bool => in_array($plan['status'] ?? '', ['scheduled', 'in_progress', 'delayed'], true)
+                )),
+                'completed_output' => array_sum(array_column($plans, 'completed_quantity')),
+                'monthly_output' => $monthlyOutput,
+                'materials' => $materials,
+                'low_stock_materials' => $lowStockMaterials,
+                'received_transfers' => $receivedTransfers,
+            ];
+        }
 
         if (! $platformAdmin && ! $user->can('view reports') && $user->can('manage material listings')) {
             $homeData['supplierDashboard'] = $this->supplierDashboardData->forUser((int) $user->getKey());
