@@ -51,9 +51,9 @@ class DamageReplacementController extends Controller
 
     public function transferSupplierDelivery(Request $request, string $roleSlug, int $delivery): RedirectResponse
     {
-        $receipt = $this->replacements->transferSupplierDelivery($delivery, (int) $request->user()->getKey());
+        $this->replacements->transferSupplierDelivery($delivery, (int) $request->user()->getKey());
 
-        return redirect()->route('role.shipments-delivery.index', ['roleSlug' => $roleSlug])
+        return redirect()->route('role.damage-reports.index', ['roleSlug' => $roleSlug])
             ->with('status', 'Replacement shipment marked as transferred to the business.');
     }
 

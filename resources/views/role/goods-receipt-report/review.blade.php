@@ -30,7 +30,7 @@
         <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
             <div class="border-b border-slate-100 px-5 py-4 sm:px-6">
                 <h2 class="font-semibold text-slate-900">Receipt and employee report</h2>
-                <p class="mt-1 text-sm text-slate-500">Review the rejected quantities and employee notes before requesting a supplier response.</p>
+                <p class="mt-1 text-sm text-slate-500">Received is the total physically received; rejected is the portion with issues. Review the employee notes before requesting a supplier response.</p>
             </div>
             <div class="overflow-x-auto">
                 <table class="w-full min-w-[900px] text-left text-sm">
@@ -39,7 +39,6 @@
                             <th class="px-5 py-3 font-semibold">Material</th>
                             <th class="px-5 py-3 font-semibold">Ordered</th>
                             <th class="px-5 py-3 font-semibold">Received</th>
-                            <th class="px-5 py-3 font-semibold">Accepted</th>
                             <th class="px-5 py-3 font-semibold">Rejected</th>
                             <th class="px-5 py-3 font-semibold">Employee rejection note</th>
                         </tr>
@@ -55,7 +54,6 @@
                                 </td>
                                 <td class="whitespace-nowrap px-5 py-4 text-slate-600">{{ number_format($item['order_quantity'], 3) }} {{ $item['unit'] }}</td>
                                 <td class="whitespace-nowrap px-5 py-4 text-slate-600">{{ number_format($item['received_quantity'], 3) }} {{ $item['unit'] }}</td>
-                                <td class="whitespace-nowrap px-5 py-4 font-semibold text-emerald-700">{{ number_format($item['accepted_quantity'], 3) }} {{ $item['unit'] }}</td>
                                 <td class="whitespace-nowrap px-5 py-4 font-semibold {{ $item['rejected_quantity'] > 0 ? 'text-rose-700' : 'text-slate-500' }}">{{ number_format($item['rejected_quantity'], 3) }} {{ $item['unit'] }}</td>
                                 <td class="max-w-sm whitespace-normal px-5 py-4 {{ $item['rejected_quantity'] > 0 ? 'text-rose-800' : 'text-slate-400' }}">{{ $item['rejected_quantity'] > 0 ? ($item['rejection_reason'] ?: 'No rejection note provided.') : '—' }}</td>
                             </tr>

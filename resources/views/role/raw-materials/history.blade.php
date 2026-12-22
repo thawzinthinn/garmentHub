@@ -45,9 +45,9 @@
             <div
                 class="flex flex-col gap-1 border-b border-slate-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
                 <div>
-                    <h2 class="font-semibold text-slate-900">{{ $selectedMaterial ? $selectedMaterial['name'] . ' stock movements' : 'Accepted stock movements' }}</h2>
+                    <h2 class="font-semibold text-slate-900">{{ $selectedMaterial ? $selectedMaterial['name'] . ' stock movements' : 'Received stock movements' }}</h2>
                     <p class="mt-1 text-sm text-slate-500">
-                        {{ $selectedMaterial ? 'Each accepted receipt for this material is listed separately with its resulting balance.' : 'Each material receipt is listed separately with its resulting balance.' }}
+                        {{ $selectedMaterial ? 'Each physical delivery for this material is listed separately with its resulting balance.' : 'Each physical material delivery is listed separately with its resulting balance.' }}
                     </p>
                 </div>
 
@@ -68,7 +68,7 @@
                             <th scope="col" class="px-5 py-3 font-semibold">Material</th>
                             <th scope="col" class="px-5 py-3 font-semibold">Transfer</th>
                             <th scope="col" class="px-5 py-3 font-semibold">Supplier</th>
-                            <th scope="col" class="px-5 py-3 font-semibold">Accepted</th>
+                            <th scope="col" class="px-5 py-3 font-semibold">Received</th>
                             <th scope="col" class="px-5 py-3 font-semibold">Rejected</th>
                             <th scope="col" class="px-5 py-3 font-semibold">Balance after receipt</th>
                         </tr>
@@ -107,7 +107,7 @@
 
                                 <td class="whitespace-nowrap px-5 py-4">
                                     <span class="font-semibold tabular-nums text-emerald-700">
-                                        +{{ number_format($movement['accepted_quantity'], 3) }} {{ $movement['unit'] }}
+                                        +{{ number_format($movement['received_quantity'], 3) }} {{ $movement['unit'] }}
                                     </span>
                                 </td>
 
@@ -142,11 +142,11 @@
                                     </span>
 
                                     <p class="mt-4 font-semibold text-slate-900">
-                                        {{ !empty($filters['search']) ? 'No matching stock movements' : 'No accepted deliveries yet' }}
+                                        {{ !empty($filters['search']) ? 'No matching stock movements' : 'No deliveries received yet' }}
                                     </p>
 
                                     <p class="mx-auto mt-1 max-w-sm text-sm text-slate-500">
-                                        {{ !empty($filters['search']) ? 'Try another search term or clear your search.' : 'Accepted supplier deliveries will appear here after goods receiving is recorded.' }}
+                                        {{ !empty($filters['search']) ? 'Try another search term or clear your search.' : 'Supplier deliveries will appear here after goods receiving is recorded.' }}
                                     </p>
                                 </td>
                             </tr>
@@ -181,9 +181,9 @@
 
                         <div class="grid grid-cols-2 gap-3 rounded-xl bg-slate-50 p-3 text-sm">
                             <div>
-                                <p class="text-xs text-slate-500">Accepted</p>
+                                <p class="text-xs text-slate-500">Received</p>
                                 <p class="mt-0.5 font-semibold tabular-nums text-emerald-700">
-                                    +{{ number_format($movement['accepted_quantity'], 3) }} {{ $movement['unit'] }}
+                                    +{{ number_format($movement['received_quantity'], 3) }} {{ $movement['unit'] }}
                                 </p>
                             </div>
 
@@ -217,11 +217,11 @@
                         </span>
 
                         <p class="mt-4 font-semibold text-slate-900">
-                            {{ !empty($filters['search']) ? 'No matching stock movements' : 'No accepted deliveries yet' }}
+                            {{ !empty($filters['search']) ? 'No matching stock movements' : 'No deliveries received yet' }}
                         </p>
 
                         <p class="mx-auto mt-1 max-w-sm text-sm text-slate-500">
-                            {{ !empty($filters['search']) ? 'Try another search term or clear your search.' : 'Accepted supplier deliveries will appear here after goods receiving is recorded.' }}
+                            {{ !empty($filters['search']) ? 'Try another search term or clear your search.' : 'Supplier deliveries will appear here after goods receiving is recorded.' }}
                         </p>
                     </div>
                 @endforelse

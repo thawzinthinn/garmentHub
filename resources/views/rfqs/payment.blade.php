@@ -70,6 +70,12 @@
                                             <p class="font-semibold text-slate-900">{{ $option['payment_name'] ?? __('Payment method') }}</p>
                                             @if (!empty($option['account_holder_name']))<p class="mt-1 break-words text-slate-600">{{ __('Account holder: :name', ['name' => $option['account_holder_name']]) }}</p>@endif
                                             @if (!empty($option['account_number']))<p class="mt-1 break-all text-slate-600">{{ __('Account number: :number', ['number' => $option['account_number']]) }}</p>@endif
+                                            @if (!empty($option['image_url']))
+                                                <a href="{{ $option['image_url'] }}" download
+                                                    class="mt-2 inline-flex font-semibold text-blue-700 hover:text-blue-900">
+                                                    {{ __('Download QR image') }}
+                                                </a>
+                                            @endif
                                         </div>
                                     </div>
                                 @endforeach

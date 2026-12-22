@@ -92,6 +92,12 @@
         @case('users-round')
             <path d="M18 21a8 8 0 0 0-16 0"/><circle cx="10" cy="8" r="5"/><path d="M22 21a8 8 0 0 0-6-7.75M16 3.13a5 5 0 0 1 0 9.75"/>
             @break
+        @case('factory')
+            <path d="M2 21h20M3 21V10l6 4V9l6 5V5h5v16"/><path d="M15 5V3h5v2M17 9h.01M17 12h.01M17 15h.01"/>
+            @break
+        @case('shopping-cart')
+            <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/>
+            @break
         @case('activity')
             <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
             @break

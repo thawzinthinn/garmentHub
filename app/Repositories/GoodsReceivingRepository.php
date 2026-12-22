@@ -193,7 +193,7 @@ class GoodsReceivingRepository extends BaseRepository implements GoodsReceivingI
                 $previousStock = null;
                 $newStock = null;
 
-                if ($lineAccepted > 0) {
+                if ($lineReceived > 0) {
                     $rawMaterial = RawMaterial::query()
                         ->where('business_owner_id', (int) $quotation->business_owner_id)
                         ->where('material_catalog_id', (int) $line->material_catalog_id)
@@ -222,10 +222,10 @@ class GoodsReceivingRepository extends BaseRepository implements GoodsReceivingI
                     }
 
                     $previousStock = (float) $rawMaterial->total_stock;
-                    $newStock = $previousStock + $lineAccepted;
+                    $newStock = $previousStock + $lineReceived;
                     $rawMaterial->forceFill([
                         'business_id' => $rawMaterial->business_id ?: $quotation->business_id,
-                        'recent_stock' => $lineAccepted,
+                        'recent_stock' => $lineReceived,
                         'total_stock' => $newStock,
                     ])->save();
                 }

@@ -1344,6 +1344,7 @@
         </div>
 
         <!-- PAYMENT DETAILS MODAL -->
+        <template x-teleport="body">
         <div x-show="paymentDetailsOpen" x-transition.opacity @click.self="paymentDetailsOpen = false"
             @keydown.escape.window="if (paymentDetailsOpen) paymentDetailsOpen = false"
             class="fixed inset-0 z-[55] flex items-end justify-center bg-slate-950/60 p-0 backdrop-blur-sm sm:items-center sm:p-4"
@@ -1357,7 +1358,7 @@
                         <p class="mt-1 truncate text-sm font-medium text-slate-600" x-text="selectedOrder?.ref"></p>
                     </div>
                     <button type="button" @click="paymentDetailsOpen = false"
-                        class="shrink-0 rounded-lg p-2 text-slate-400 transition hover:bg-white hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                        class="neutral-action shrink-0 rounded-lg p-2 text-slate-400 transition hover:bg-white hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
                         aria-label="Close payment details">
                         <x-icon name="x" class="h-5 w-5" />
                     </button>
@@ -1436,6 +1437,7 @@
                 </footer>
             </div>
         </div>
+        </template>
 
         <!-- PAYMENT RECEIPT PREVIEW MODAL -->
         <template x-teleport="body">

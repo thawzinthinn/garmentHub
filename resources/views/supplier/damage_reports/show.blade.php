@@ -51,12 +51,7 @@
                     </div>
                     <p class="mt-1 text-xs text-slate-500">Created {{ \Illuminate\Support\Carbon::parse($delivery['created_at'], 'UTC')->timezone('Asia/Yangon')->format('M j, Y g:i A') }}{{ $delivery['received_at'] ? ' · Received ' . \Illuminate\Support\Carbon::parse($delivery['received_at'], 'UTC')->timezone('Asia/Yangon')->format('M j, Y g:i A') : '' }}</p>
                     @if ($delivery['supplier_note'])<p class="mt-2 text-sm text-slate-600">{{ $delivery['supplier_note'] }}</p>@endif
-                    @if ($delivery['status'] === 'ready_to_transfer')
-                        <form method="POST" action="{{ route('role.damage-reports.deliveries.transfer', ['roleSlug' => $roleSlug, 'delivery' => $delivery['id']]) }}" class="mt-3">
-                            @csrf
-                            <button type="submit" class="rounded-lg bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800">Mark transferred</button>
-                        </form>
-                    @elseif ($delivery['transferred_at'])
+                    @if ($delivery['transferred_at'])
                         <p class="mt-2 text-xs text-blue-700">Transferred {{ \Illuminate\Support\Carbon::parse($delivery['transferred_at'], 'UTC')->timezone('Asia/Yangon')->format('M j, Y g:i A') }}</p>
                     @endif
                     <div class="mt-3 space-y-1 text-sm text-slate-700">

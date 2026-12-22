@@ -50,12 +50,32 @@ class RawMaterialRepository extends BaseRepository implements RawMaterialInterfa
             ->join('rfq_items as requested_items', 'requested_items.id', '=', 'quote_items.rfq_item_id')
             ->whereIn('receipts.business_owner_id', $ownerIds)
             ->whereIn('requested_items.material_catalog_id', $catalogIds)
+            ->where('receipt_lines.received_quantity', '>', 0)
             ->orderByDesc('receipts.received_at')->orderByDesc('receipt_lines.id')
             ->get([
+                'receipt_lines.id',
                 'receipts.business_owner_id', 'requested_items.material_catalog_id',
-                'receipt_lines.previous_stock', 'receipt_lines.new_stock', 'receipt_lines.accepted_quantity',
-                'receipts.received_at',
-            ])
+                'receipt_lines.previous_stock', 'receipt_lines.new_stock', 'receipt_lines.received_quantity',
+                'receipts.received_at as occurred_at',
+            ]);
+        $latestReplacementLines = DB::table('rfq_damage_replacement_delivery_items as replacement_items')
+            ->join('rfq_damage_replacement_deliveries as deliveries', 'deliveries.id', '=', 'replacement_items.delivery_id')
+            ->join('rfq_goods_receipt_items as receipt_lines', 'receipt_lines.id', '=', 'replacement_items.goods_receipt_item_id')
+            ->join('quotation_items as quote_items', 'quote_items.id', '=', 'receipt_lines.quotation_item_id')
+            ->join('rfq_items as requested_items', 'requested_items.id', '=', 'quote_items.rfq_item_id')
+            ->where('deliveries.status', 'received')
+            ->where('replacement_items.received_quantity', '>', 0)
+            ->whereIn('deliveries.business_owner_id', $ownerIds)
+            ->whereIn('requested_items.material_catalog_id', $catalogIds)
+            ->orderByDesc('deliveries.received_at')->orderByDesc('replacement_items.id')
+            ->get([
+                'replacement_items.id',
+                'deliveries.business_owner_id', 'requested_items.material_catalog_id',
+                'replacement_items.previous_stock', 'replacement_items.new_stock', 'replacement_items.received_quantity',
+                'deliveries.received_at as occurred_at',
+            ]);
+        $latestStockLines = $latestReceiptLines->concat($latestReplacementLines)
+            ->sortByDesc(fn ($line): string => $line->occurred_at . ':' . str_pad((string) $line->id, 12, '0', STR_PAD_LEFT))
             ->unique(fn ($line): string => $line->business_owner_id . ':' . $line->material_catalog_id)
             ->keyBy(fn ($line): string => $line->business_owner_id . ':' . $line->material_catalog_id);
 
@@ -66,8 +86,8 @@ class RawMaterialRepository extends BaseRepository implements RawMaterialInterfa
             ->unique('raw_material_id')
             ->keyBy('raw_material_id');
 
-        return $materials->map(function ($material) use ($latestReceiptLines, $latestRequests): array {
-            $lastReceipt = $latestReceiptLines->get($material->business_owner_id . ':' . $material->material_catalog_id);
+        return $materials->map(function ($material) use ($latestStockLines, $latestRequests): array {
+            $lastReceipt = $latestStockLines->get($material->business_owner_id . ':' . $material->material_catalog_id);
             $latestRequest = $latestRequests->get((int) $material->getKey());
 
             return [
@@ -75,11 +95,11 @@ class RawMaterialRepository extends BaseRepository implements RawMaterialInterfa
                 'name' => $material->material_name,
                 'code' => $material->material_code,
                 'unit' => $material->measurementUnit?->unit_symbol ?: $material->measurementUnit?->unit_name ?: '',
-                'recent_stock' => (float) ($lastReceipt?->accepted_quantity ?? $material->recent_stock ?? 0),
+                'recent_stock' => (float) ($lastReceipt?->received_quantity ?? $material->recent_stock ?? 0),
                 'new_stock' => (float) ($lastReceipt?->new_stock ?? $material->total_stock ?? 0),
                 'total_stock' => (float) ($material->total_stock ?? 0),
                 'previous_stock' => (float) ($lastReceipt?->previous_stock ?? 0),
-                'last_received_at' => $lastReceipt?->received_at,
+                'last_received_at' => $lastReceipt?->occurred_at,
                 'reorder_level' => (float) ($material->reorder_level ?? 0),
                 'is_low_stock' => (float) ($material->total_stock ?? 0) < 50,
                 'request_status' => $latestRequest?->status,
@@ -125,11 +145,11 @@ class RawMaterialRepository extends BaseRepository implements RawMaterialInterfa
             ->leftJoin('rfqs', 'rfqs.id', '=', 'recipients.rfq_id')
             ->leftJoin('supplier_profiles as suppliers', 'suppliers.id', '=', 'recipients.supplier_profile_id')
             ->where('receipts.business_owner_id', $ownerId)
-            ->where('receipt_items.accepted_quantity', '>', 0)
+            ->where('receipt_items.received_quantity', '>', 0)
             ->orderByDesc('receipts.received_at')
             ->limit(20)
             ->get([
-                'receipt_items.id', 'receipt_items.accepted_quantity as quantity', 'receipts.received_at as occurred_at',
+                'receipt_items.id', 'receipt_items.received_quantity as quantity', 'receipts.received_at as occurred_at',
                 'catalog.material_name', 'rfqs.rfq_number', 'suppliers.supplier_name',
             ])->map(fn ($movement): array => [
                 'id' => 'receipt-' . $movement->id,
@@ -150,11 +170,11 @@ class RawMaterialRepository extends BaseRepository implements RawMaterialInterfa
             ->leftJoin('supplier_profiles as suppliers', 'suppliers.id', '=', 'deliveries.supplier_profile_id')
             ->where('deliveries.business_owner_id', $ownerId)
             ->where('deliveries.status', 'received')
-            ->where('replacement_items.accepted_quantity', '>', 0)
+            ->where('replacement_items.received_quantity', '>', 0)
             ->orderByDesc('deliveries.received_at')
             ->limit(20)
             ->get([
-                'replacement_items.id', 'replacement_items.accepted_quantity as quantity',
+                'replacement_items.id', 'replacement_items.received_quantity as quantity',
                 'deliveries.received_at as occurred_at', 'deliveries.reference', 'catalog.material_name',
                 'suppliers.supplier_name',
             ])->map(fn ($movement): array => [
@@ -237,7 +257,7 @@ class RawMaterialRepository extends BaseRepository implements RawMaterialInterfa
             ->join('rfq_recipients as recipients', 'recipients.id', '=', 'quotations.rfq_recipient_id')
             ->join('rfqs', 'rfqs.id', '=', 'recipients.rfq_id')
             ->leftJoin('supplier_profiles', 'supplier_profiles.id', '=', 'recipients.supplier_profile_id')
-            ->where('receipt_lines.accepted_quantity', '>', 0)
+            ->where('receipt_lines.received_quantity', '>', 0)
             ->when($historyMaterials->isEmpty(), fn ($query) => $query->whereRaw('1 = 0'))
             ->when($historyMaterials->isNotEmpty(), function ($query) use ($historyMaterials): void {
                 $query->where(function ($ownerCatalogs) use ($historyMaterials): void {
@@ -319,7 +339,7 @@ class RawMaterialRepository extends BaseRepository implements RawMaterialInterfa
             ->join('rfqs', 'rfqs.id', '=', 'recipients.rfq_id')
             ->leftJoin('supplier_profiles', 'supplier_profiles.id', '=', 'deliveries.supplier_profile_id')
             ->where('deliveries.status', 'received')
-            ->where('replacement_items.accepted_quantity', '>', 0)
+            ->where('replacement_items.received_quantity', '>', 0)
             ->when($historyMaterials->isEmpty(), fn ($replacementQuery) => $replacementQuery->whereRaw('1 = 0'))
             ->when($historyMaterials->isNotEmpty(), function ($replacementQuery) use ($historyMaterials): void {
                 $replacementQuery->where(function ($ownerCatalogs) use ($historyMaterials): void {

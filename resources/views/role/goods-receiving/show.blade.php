@@ -221,7 +221,7 @@
                                 @csrf
                                 <div class="flex gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-3 text-xs leading-5 text-blue-900">
                                     <x-icon name="info" class="mt-0.5 h-4 w-4 shrink-0" />
-                                    <span>Received quantity is the physical count. Rejected quantity is part of that count. Accepted quantity updates as you enter values.</span>
+                                    <span>Received quantity is the physical count. Rejected quantity is part of that count. All received units, including rejected units, are added to raw-material stock. Accepted quantity updates as you enter values.</span>
                                 </div>
 
                                 @foreach ($transfer['items'] as $index => $item)

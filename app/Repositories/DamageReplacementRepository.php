@@ -252,7 +252,7 @@ class DamageReplacementRepository implements DamageReplacementInterface
 
                 $acceptedQuantity = $receivedQuantity - $rejectedQuantity;
                 $previousStock = $newStock = null;
-                if ($acceptedQuantity > 0) {
+                if ($receivedQuantity > 0) {
                     $rawMaterial = RawMaterial::query()
                         ->where('business_owner_id', (int) $delivery->business_owner_id)
                         ->where('material_catalog_id', (int) $item->material_catalog_id)
@@ -281,10 +281,10 @@ class DamageReplacementRepository implements DamageReplacementInterface
                     }
 
                     $previousStock = (float) $rawMaterial->total_stock;
-                    $newStock = $previousStock + $acceptedQuantity;
+                    $newStock = $previousStock + $receivedQuantity;
                     $rawMaterial->forceFill([
                         'business_id' => $rawMaterial->business_id ?: $delivery->business_id,
-                        'recent_stock' => $acceptedQuantity,
+                        'recent_stock' => $receivedQuantity,
                         'total_stock' => $newStock,
                     ])->save();
                 }

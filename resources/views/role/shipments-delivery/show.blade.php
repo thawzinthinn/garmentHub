@@ -82,7 +82,7 @@
                     <div class="overflow-x-auto">
                         <table class="w-full min-w-[850px] text-left text-sm">
                             <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500"><tr>
-                                <th class="px-5 py-3 font-semibold sm:px-7">Material</th><th class="px-4 py-3 font-semibold">Ordered</th><th class="px-4 py-3 font-semibold">Received</th><th class="px-4 py-3 font-semibold">Accepted</th><th class="px-4 py-3 font-semibold">Rejected</th><th class="px-4 py-3 font-semibold">Remaining</th><th class="px-5 py-3 font-semibold sm:px-7">Rejection reason</th>
+                                <th class="px-5 py-3 font-semibold sm:px-7">Material</th><th class="px-4 py-3 font-semibold">Ordered</th><th class="px-4 py-3 font-semibold">Received</th><th class="px-4 py-3 font-semibold">Rejected</th><th class="px-4 py-3 font-semibold">Remaining</th><th class="px-5 py-3 font-semibold sm:px-7">Rejection reason</th>
                             </tr></thead>
                             <tbody class="divide-y divide-slate-100">
                                 @foreach ($shipment['goods_receipt']['items'] as $item)
@@ -90,7 +90,6 @@
                                         <td class="px-5 py-4 font-semibold text-slate-900 sm:px-7">{{ $item['name'] }}</td>
                                         <td class="whitespace-nowrap px-4 py-4">{{ number_format($item['order_quantity'], 3) }} {{ $item['unit'] }}</td>
                                         <td class="whitespace-nowrap px-4 py-4">{{ number_format($item['received_quantity'], 3) }} {{ $item['unit'] }}</td>
-                                        <td class="whitespace-nowrap px-4 py-4 font-semibold text-emerald-700">{{ number_format($item['accepted_quantity'], 3) }} {{ $item['unit'] }}</td>
                                         <td class="whitespace-nowrap px-4 py-4 font-semibold text-rose-700">{{ $shipment['goods_receipt']['damage_review_pending'] ? 'Pending review' : number_format($item['rejected_quantity'], 3) . ' ' . $item['unit'] }}</td>
                                         <td class="whitespace-nowrap px-4 py-4 font-semibold text-amber-700">{{ number_format($item['remaining_quantity'], 3) }} {{ $item['unit'] }}</td>
                                         <td class="max-w-xs whitespace-normal px-5 py-4 text-rose-800 sm:px-7">{{ $shipment['goods_receipt']['damage_review_pending'] ? 'Details will be available after the business owner requests a supplier response.' : ($item['rejected_quantity'] > 0 ? ($item['rejection_reason'] ?: 'No reason recorded') : '—') }}</td>

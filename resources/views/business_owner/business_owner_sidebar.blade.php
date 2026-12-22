@@ -66,7 +66,7 @@
 
         @can('view sales')
             <a href="{{ $moduleLink('sales') }}" @click="sidebarOpen = false"
-                class="sidebar-link {{ request()->routeIs('role.module') && request()->route('module') === 'sales' ? 'active' : '' }}">
+                class="sidebar-link {{ request()->routeIs('role.sales.*') || (request()->routeIs('role.module') && request()->route('module') === 'sales') ? 'active' : '' }}">
                 <x-icon name="check-circle" class="h-[18px] w-[18px] shrink-0" />
                 <span :class="{ 'lg:hidden': sidebarCollapsed }">
                     {{ __('Sales Records') }}

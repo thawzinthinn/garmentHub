@@ -2,7 +2,6 @@
     $totalEmployees = $totalEmployees ?? 0;
     $activeProductionOrders = $activeProductionOrders ?? 0;
     $pendingPurchaseOrders = $pendingPurchaseOrders ?? 0;
-    $pendingPayments = $pendingPayments ?? 0;
     $currency = $currency ?? 'MMK';
 
     $productionSummary = $productionSummary ?? [
@@ -51,21 +50,12 @@
             'link' => route('purchase-orders.index'),
             'description' => 'Orders awaiting processing',
         ],
-        [
-            'label' => 'Pending Payments',
-            'value' => $pendingPayments,
-            'icon' => 'wallet',
-            'color' => 'rose',
-            'link' => route('role.module', ['module' => 'payments']),
-            'description' => 'Payments requiring attention',
-        ],
     ];
 
     $colorClasses = [
         'blue' => ['bg' => 'bg-blue-50', 'text' => 'text-blue-600', 'hover' => 'group-hover:bg-blue-600'],
         'blue' => ['bg' => 'bg-blue-50', 'text' => 'text-blue-600', 'hover' => 'group-hover:bg-blue-600'],
         'amber' => ['bg' => 'bg-amber-50', 'text' => 'text-amber-600', 'hover' => 'group-hover:bg-amber-500'],
-        'rose' => ['bg' => 'bg-rose-50', 'text' => 'text-rose-600', 'hover' => 'group-hover:bg-rose-600'],
     ];
 
     $barColors = [
@@ -129,7 +119,7 @@
             </p>
         </div>
 
-        <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
+        <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
 
             @foreach ($stats as $stat)
                 @php

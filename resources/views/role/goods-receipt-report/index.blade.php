@@ -1,5 +1,12 @@
 @extends('layouts.app')
 
+@php
+    $isBusinessOwnerRole = \Illuminate\Support\Str::beforeLast(
+        (string) request()->route('roleSlug'),
+        '--'
+    ) === 'business-owner';
+@endphp
+
 @section('title', 'Goods Receiving History')
 
 @section('content')
@@ -16,7 +23,11 @@
             <p class="mt-2 max-w-3xl text-sm text-slate-600">Review regular and replacement supplier deliveries received by your employer team, including accepted and rejected quantities and stock balances.</p>
         </header>
 
-        <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <section @class([
+            'grid gap-4 sm:grid-cols-2',
+            'xl:grid-cols-3' => $isBusinessOwnerRole,
+            'xl:grid-cols-4' => !$isBusinessOwnerRole,
+        ])>
             <article class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
                 <div class="flex items-start justify-between gap-4">
                     <div>
@@ -47,27 +58,29 @@
                 </div>
                 <p class="mt-1 text-xs text-rose-800">Review the rejection reason on each line</p>
             </article>
-            <article class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-                <div class="flex items-start justify-between gap-4">
-                    <div>
-                        <h2 class="text-sm font-semibold text-slate-900">Quantity totals by unit</h2>
-                    </div>
-                    <span class="rounded-xl bg-emerald-50 p-2 text-emerald-700"><x-icon name="activity" class="h-5 w-5" /></span>
-                </div>
-                <div class="mt-2 space-y-2">
-                    @forelse ($totalsByUnit as $total)
-                        <div class="border-t border-slate-100 pt-2 first:border-0 first:pt-0">
-                            <p class="text-xs font-semibold text-slate-800">{{ $total['unit'] }}</p>
-                            <div class="mt-1 grid grid-cols-2 gap-3">
-                                <div><p class="text-xs text-slate-500">Accepted</p><p class="mt-0.5 text-sm font-bold tabular-nums text-emerald-700">{{ number_format($total['accepted_quantity'], 3) }}</p></div>
-                                <div><p class="text-xs text-slate-500">Rejected</p><p class="mt-0.5 text-sm font-bold tabular-nums text-rose-700">{{ number_format($total['rejected_quantity'], 3) }}</p></div>
-                            </div>
+            @unless ($isBusinessOwnerRole)
+                <article class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+                    <div class="flex items-start justify-between gap-4">
+                        <div>
+                            <h2 class="text-sm font-semibold text-slate-900">Quantity totals by unit</h2>
                         </div>
-                    @empty
-                        <p class="text-sm text-slate-500">No quantity totals yet.</p>
-                    @endforelse
-                </div>
-            </article>
+                        <span class="rounded-xl bg-emerald-50 p-2 text-emerald-700"><x-icon name="activity" class="h-5 w-5" /></span>
+                    </div>
+                    <div class="mt-2 space-y-2">
+                        @forelse ($totalsByUnit as $total)
+                            <div class="border-t border-slate-100 pt-2 first:border-0 first:pt-0">
+                                <p class="text-xs font-semibold text-slate-800">{{ $total['unit'] }}</p>
+                                <div class="mt-1 grid grid-cols-2 gap-3">
+                                    <div><p class="text-xs text-slate-500">Accepted</p><p class="mt-0.5 text-sm font-bold tabular-nums text-emerald-700">{{ number_format($total['accepted_quantity'], 3) }}</p></div>
+                                    <div><p class="text-xs text-slate-500">Rejected</p><p class="mt-0.5 text-sm font-bold tabular-nums text-rose-700">{{ number_format($total['rejected_quantity'], 3) }}</p></div>
+                                </div>
+                            </div>
+                        @empty
+                            <p class="text-sm text-slate-500">No quantity totals yet.</p>
+                        @endforelse
+                    </div>
+                </article>
+            @endunless
         </section>
 
         <section class="space-y-4">
@@ -122,7 +135,6 @@
                                     <th class="px-5 py-3 font-semibold">Material</th>
                                     <th class="px-5 py-3 font-semibold">Ordered</th>
                                     <th class="px-5 py-3 font-semibold">Received</th>
-                                    <th class="px-5 py-3 font-semibold">Accepted</th>
                                     <th class="px-5 py-3 font-semibold">Rejected</th>
                                     <th class="px-5 py-3 font-semibold">Rejection reason</th>
                                     <th class="px-5 py-3 font-semibold">New stock balance</th>
@@ -144,7 +156,6 @@
                                         </td>
                                         <td class="whitespace-nowrap px-5 py-4 text-slate-600">{{ number_format($item['order_quantity'], 3) }} {{ $item['unit'] }}</td>
                                         <td class="whitespace-nowrap px-5 py-4 text-slate-600">{{ number_format($item['received_quantity'], 3) }} {{ $item['unit'] }}</td>
-                                        <td class="whitespace-nowrap px-5 py-4 font-semibold text-emerald-700">{{ number_format($item['accepted_quantity'], 3) }} {{ $item['unit'] }}</td>
                                         <td class="whitespace-nowrap px-5 py-4 font-semibold {{ $item['rejected_quantity'] > 0 ? 'text-rose-700' : 'text-slate-500' }}">{{ !$receipt['damage_reviewed_at'] && $item['rejected_quantity'] > 0 ? 'Open Review' : number_format($item['rejected_quantity'], 3) . ' ' . $item['unit'] }}</td>
                                         <td class="max-w-xs px-5 py-4">
                                             @if ($item['rejected_quantity'] > 0)

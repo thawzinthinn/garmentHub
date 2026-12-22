@@ -10,6 +10,13 @@
             <p class="mt-1 text-sm text-slate-600">Review owner-approved damage reports and record replacement shipments.</p>
         </header>
 
+        @if (session('status'))
+            <div class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{{ session('status') }}</div>
+        @endif
+        @if ($errors->any())
+            <div class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">{{ $errors->first() }}</div>
+        @endif
+
         @forelse ($reports as $report)
             <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
                 <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
@@ -21,7 +28,18 @@
                         <p class="mt-1 text-sm text-slate-600">Business: {{ $report['business_name'] }}</p>
                         <p class="mt-1 text-xs text-slate-500">Request received {{ \Illuminate\Support\Carbon::parse($report['requested_at'], 'UTC')->timezone('Asia/Yangon')->format('M j, Y g:i A') }}</p>
                     </div>
-                    <a href="{{ route('role.damage-reports.show', ['roleSlug' => $roleSlug, 'receipt' => $report['id']]) }}" class="inline-flex w-fit rounded-lg bg-gradient-to-b from-[#005BFF] to-[#004FE0] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:from-[#004FE0] hover:to-[#003FB8]">Review report</a>
+                    <div class="flex flex-wrap items-center gap-2 sm:justify-end">
+                        @foreach ($report['deliveries'] as $delivery)
+                            @if ($delivery['status'] === 'ready_to_transfer')
+                                <form method="POST" action="{{ route('role.damage-reports.deliveries.transfer', ['roleSlug' => $roleSlug, 'delivery' => $delivery['id']]) }}">
+                                    @csrf
+                                    <button type="submit" title="{{ $delivery['reference'] }}" aria-label="Mark {{ $delivery['reference'] }} transferred"
+                                        class="rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-800">Mark transferred</button>
+                                </form>
+                            @endif
+                        @endforeach
+                        <a href="{{ route('role.damage-reports.show', ['roleSlug' => $roleSlug, 'receipt' => $report['id']]) }}" class="inline-flex w-fit rounded-lg bg-gradient-to-b from-[#005BFF] to-[#004FE0] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:from-[#004FE0] hover:to-[#003FB8]">Review report</a>
+                    </div>
                 </div>
                 <div class="mt-4 space-y-2">
                     @foreach ($report['lines'] as $line)

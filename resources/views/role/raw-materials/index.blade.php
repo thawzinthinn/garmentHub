@@ -8,7 +8,7 @@
             <div>
                 <p class="text-sm font-medium text-blue-700">Inventory Management</p>
                 <h1 class="mt-1 text-2xl font-bold text-slate-900">Raw Materials</h1>
-                <p class="mt-1 text-sm text-slate-600">Review accepted supplier deliveries, current stock, and materials assigned to your production plans.</p>
+                <p class="mt-1 text-sm text-slate-600">Review supplier deliveries, current stock, and materials assigned to your production plans.</p>
             </div>
         </header>
 
@@ -22,7 +22,7 @@
         <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
             <header class="border-b border-slate-100 px-5 py-4 sm:px-6">
                 <h2 class="font-semibold text-slate-900">Business stock balances</h2>
-                <p class="mt-1 text-sm text-slate-500">Accepted quantities from goods receiving are added to total stock. Rejected quantities are excluded.</p>
+                <p class="mt-1 text-sm text-slate-500">All physically received quantities, including damaged or rejected units, are added to total stock.</p>
             </header>
             <div class="overflow-x-auto">
                 <table class="w-full min-w-[960px] text-left text-sm">
@@ -80,7 +80,7 @@
                             <tr><td colspan="8" class="px-5 py-12 text-center">
                                 <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-500"><x-icon name="boxes" class="h-6 w-6" /></div>
                                 <p class="mt-3 font-semibold text-slate-900">No business stock recorded yet</p>
-                                <p class="mt-1 text-sm text-slate-500">Accepted goods receipts will create or update material stock balances here.</p>
+                                <p class="mt-1 text-sm text-slate-500">Goods receipts will create or update material stock balances here.</p>
                             </td></tr>
                         @endforelse
                     </tbody>

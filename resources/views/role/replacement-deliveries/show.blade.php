@@ -31,7 +31,7 @@
             @if ($delivery['status'] === 'transferred')
                 <form method="POST" action="{{ route('role.replacement-deliveries.receive', ['roleSlug' => $roleSlug, 'delivery' => $delivery['id']]) }}" class="space-y-5 p-5 sm:p-7">
                     @csrf
-                    <div><h2 class="text-lg font-bold text-slate-900">Record materials received</h2><p class="mt-1 text-sm text-slate-600">Enter the physical quantity received. Rejected units are excluded from employee stock.</p></div>
+                    <div><h2 class="text-lg font-bold text-slate-900">Record materials received</h2><p class="mt-1 text-sm text-slate-600">Enter the physical quantity received. All received units, including rejected units, are added to employee stock; rejected units are tracked separately.</p></div>
                     @foreach ($delivery['items'] as $item)
                         <section x-data="{ received: @js((float) old('received_quantity.' . $item['id'], $item['sent_quantity'])), rejected: @js((float) old('rejected_quantity.' . $item['id'], 0)) }" class="rounded-xl border border-slate-200 p-4 sm:p-5">
                             <div class="flex flex-wrap items-start justify-between gap-3">
@@ -50,7 +50,7 @@
                                     <label class="text-xs font-semibold text-slate-600">Received quantity ({{ $item['unit'] }})<input type="number" name="received_quantity[{{ $item['id'] }}]" min="0" max="{{ $item['sent_quantity'] }}" step="0.001" x-model.number="received" required class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm text-slate-900"></label>
                                     <label class="text-xs font-semibold text-slate-600">Rejected quantity ({{ $item['unit'] }})<input type="number" name="rejected_quantity[{{ $item['id'] }}]" min="0" max="{{ $item['sent_quantity'] }}" step="0.001" x-bind:max="received" x-model.number="rejected" required class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm text-slate-900"></label>
                                 </div>
-                                <p class="mt-3 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">Will add to stock: <strong x-text="`${Math.max(0, Number(received || 0) - Number(rejected || 0)).toFixed(3)} {{ $item['unit'] }}`"></strong></p>
+                                <p class="mt-3 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">Will add to stock: <strong x-text="`${Math.max(0, Number(received || 0)).toFixed(3)} {{ $item['unit'] }}`"></strong></p>
                                 <label class="mt-3 block text-xs font-semibold text-slate-600">Rejection note (required when rejecting)<input type="text" name="rejection_reason[{{ $item['id'] }}]" maxlength="500" value="{{ old('rejection_reason.' . $item['id']) }}" placeholder="Describe damaged or missing material" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm text-slate-900"></label>
                             @endif
                         </section>
@@ -60,7 +60,7 @@
                     @endif
                 </form>
             @else
-                <div class="p-5 sm:p-7"><h2 class="text-lg font-bold text-slate-900">Receiving record saved</h2><p class="mt-1 text-sm text-slate-600">Accepted quantities were added to employee raw material stock and are listed in its stock history.</p></div>
+                <div class="p-5 sm:p-7"><h2 class="text-lg font-bold text-slate-900">Receiving record saved</h2><p class="mt-1 text-sm text-slate-600">All physically received quantities were added to employee raw material stock. Rejected quantities remain tracked separately in stock history.</p></div>
             @endif
         </main>
     </div>
