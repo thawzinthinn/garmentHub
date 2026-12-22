@@ -32,7 +32,7 @@
             'value' => $totalEmployees,
             'icon' => 'users',
             'color' => 'blue',
-            'link' => url('/business-owner/employees'),
+            'link' => route('role.module', ['module' => 'employees']),
             'description' => 'Registered team members',
         ],
         [
@@ -40,7 +40,7 @@
             'value' => $activeProductionOrders,
             'icon' => 'factory',
             'color' => 'blue',
-            'link' => url('/business-owner/task-assignments'),
+            'link' => route('role.production-plans.index'),
             'description' => 'Ongoing production orders',
         ],
         [
@@ -56,7 +56,7 @@
             'value' => $pendingPayments,
             'icon' => 'wallet',
             'color' => 'rose',
-            'link' => url('/business-owner/supplier-payment-requests'),
+            'link' => route('role.module', ['module' => 'payments']),
             'description' => 'Payments requiring attention',
         ],
     ];
@@ -235,7 +235,7 @@
 
             <div class="mt-8 border-t border-slate-100 pt-5">
 
-                <a href="{{ url('/business-owner/task-assignments') }}"
+                <a href="{{ route('role.production-plans.index') }}"
                     class="inline-flex items-center gap-2 text-sm font-semibold text-blue-700 transition hover:gap-3 hover:text-blue-900">
 
                     Manage Production

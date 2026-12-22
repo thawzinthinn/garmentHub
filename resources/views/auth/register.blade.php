@@ -196,7 +196,7 @@
 
             <div>
                 <x-primary-button
-                    class="h-12 w-full justify-center !rounded-full !bg-[#2864ed] !py-0 !text-[22px] !font-semibold !shadow-none transition hover:!bg-[#1e55d6] focus:!ring-[#005BFF]">
+                    class="h-11 w-full justify-center !rounded-full !bg-[#2864ed] !py-0 !text-base !font-semibold !shadow-none transition hover:!bg-[#1e55d6] focus:!ring-[#005BFF]">
                     Create account
                     <svg class="ml-2 h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M5 12h14m-6-6 6 6-6 6" />

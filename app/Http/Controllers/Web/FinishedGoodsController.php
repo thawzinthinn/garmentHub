@@ -21,8 +21,12 @@ class FinishedGoodsController extends Controller
 
         if (\Illuminate\Support\Str::beforeLast($roleSlug, '--') === 'business-owner') {
             abort_unless($user->can('view inventory') || $user->can('view finished goods'), 403);
+            $availableVariants = app(\App\Services\SalesRecords::class)
+                ->availableVariantsForOwner((int) $user->getKey());
+
             return view('business_owner.finished_goods', [
                 'finishedGoods' => app(\App\Services\ProductionPlans::class)->finishedGoodsForOwner((int) $user->getKey()),
+                'availableFinishedGoodsStock' => collect($availableVariants)->sum('stock'),
                 'roleSlug' => $roleSlug,
             ]);
         }

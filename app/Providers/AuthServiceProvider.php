@@ -88,6 +88,33 @@ class AuthServiceProvider extends ServiceProvider
          * into the active role's dashboard.
          */
         Gate::before(function (User $user, string $ability): ?bool {
+            // Platform administrators retain access to manage suspended businesses.
+            if ($user->hasPermissionTo('manage system permissions', 'web')) {
+                return null;
+            }
+
+            $isWebPermission = Permission::query()
+                ->where('guard_name', 'web')
+                ->where('name', $ability)
+                ->exists();
+
+            if ($isWebPermission && $user->businesses()->exists()) {
+                $hasAvailableBusiness = $user->businesses()
+                    ->whereNotExists(function ($query): void {
+                        $query->selectRaw('1')
+                            ->from('master_data_items as status_items')
+                            ->join('master_data_categories as status_categories', 'status_categories.id', '=', 'status_items.master_data_category_id')
+                            ->whereColumn('status_items.id', 'businesses.business_status_id')
+                            ->where('status_categories.key', 'business-status')
+                            ->where('status_items.key', 'suspended');
+                    })
+                    ->exists();
+
+                if (! $hasAvailableBusiness) {
+                    abort(403, 'Your business account is suspended. Please contact the platform administrator for assistance.');
+                }
+            }
+
             if (! request()->routeIs('role.*')) {
                 return null;
             }
@@ -97,11 +124,6 @@ class AuthServiceProvider extends ServiceProvider
             if (! $activeRole instanceof Role) {
                 return null;
             }
-
-            $isWebPermission = Permission::query()
-                ->where('guard_name', 'web')
-                ->where('name', $ability)
-                ->exists();
 
             if (! $isWebPermission) {
                 return null;

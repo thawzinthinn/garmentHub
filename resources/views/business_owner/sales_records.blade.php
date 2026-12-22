@@ -4,7 +4,11 @@
 @section('description', 'Track and manage your business sales.')
 
 @section('content')
-    <div x-data="salesPage()" class="space-y-6">
+    <div x-data="salesPage(@js($sales ?? []), @js($finishedGoodsVariants ?? []))" class="space-y-6">
+
+        @if (session('status'))
+            <div class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">{{ session('status') }}</div>
+        @endif
 
         {{-- Page Header --}}
         <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -221,47 +225,67 @@
                     <button @click="showAddModal = false" class="text-xl text-slate-400">&times;</button>
                 </div>
 
-                <form @submit.prevent="addSale()" class="mt-5 space-y-4">
+                <form method="POST" action="{{ route('role.sales.store', ['roleSlug' => $roleSlug]) }}" class="mt-5 space-y-4">
+                    @csrf
+
+                    @if ($errors->any())
+                        <div class="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">{{ $errors->first() }}</div>
+                    @endif
 
                     <div>
                         <label class="mb-1.5 block text-sm font-medium text-slate-700">Customer Name</label>
-                        <input x-model="form.customer" required type="text"
+                        <input name="customer_name" value="{{ old('customer_name') }}" required type="text" maxlength="180"
                             class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:border-blue-500 focus:outline-none"
                             placeholder="Enter customer name">
                     </div>
 
                     <div>
-                        <label class="mb-1.5 block text-sm font-medium text-slate-700">Number of Items</label>
-                        <input x-model.number="form.items" required min="1" type="number"
+                        <label class="mb-1.5 block text-sm font-medium text-slate-700">Finished Goods Product</label>
+                        <select name="stock_key" required
+                            class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:border-blue-500 focus:outline-none">
+                            <option value="">Select available product</option>
+                            @foreach ($finishedGoodsVariants ?? [] as $variant)
+                                <option value="{{ $variant['id'] }}" @selected(old('stock_key') === $variant['id'])>
+                                    {{ $variant['label'] }} · {{ number_format($variant['stock'], 3) }} in stock
+                                </option>
+                            @endforeach
+                        </select>
+                        @if (empty($finishedGoodsVariants))
+                            <p class="mt-1 text-xs text-amber-700">No accepted finished goods are currently available for sale.</p>
+                        @endif
+                    </div>
+
+                    <div>
+                        <label class="mb-1.5 block text-sm font-medium text-slate-700">Quantity</label>
+                        <input name="quantity" value="{{ old('quantity', 1) }}" required min="0.001" step="0.001" type="number"
                             class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:border-blue-500 focus:outline-none">
                     </div>
 
                     <div>
                         <label class="mb-1.5 block text-sm font-medium text-slate-700">Total Amount (MMK)</label>
-                        <input x-model.number="form.amount" required min="0.01" step="0.01" type="number"
+                        <input name="total_amount" value="{{ old('total_amount') }}" required min="0.01" step="0.01" type="number"
                             class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:border-blue-500 focus:outline-none"
                             placeholder="Enter total amount">
                     </div>
 
                     <div>
                         <label class="mb-1.5 block text-sm font-medium text-slate-700">Payment Method</label>
-                        <select x-model="form.payment" required
+                        <select name="payment_method" required
                             class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:border-blue-500 focus:outline-none">
                             <option value="">Select payment method</option>
-                            <option value="Cash">Cash</option>
-                            <option value="Bank Transfer">Bank Transfer</option>
-                            <option value="Mobile Banking">Mobile Banking</option>
-                            <option value="Credit">Credit</option>
+                            <option value="cash" @selected(old('payment_method') === 'cash')>Cash</option>
+                            <option value="bank-transfer" @selected(old('payment_method') === 'bank-transfer')>Bank Transfer</option>
+                            <option value="mobile-wallet" @selected(old('payment_method') === 'mobile-wallet')>Mobile Wallet</option>
                         </select>
                     </div>
 
                     <div>
                         <label class="mb-1.5 block text-sm font-medium text-slate-700">Status</label>
-                        <select x-model="form.status" required
+                        <select name="status" required
                             class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:border-blue-500 focus:outline-none">
-                            <option value="pending">Pending</option>
-                            <option value="completed">Completed</option>
-                            <option value="cancelled">Cancelled</option>
+                            <option value="pending" @selected(old('status', 'pending') === 'pending')>Pending</option>
+                            <option value="completed" @selected(old('status') === 'completed')>Completed</option>
+                            <option value="cancelled" @selected(old('status') === 'cancelled')>Cancelled</option>
                         </select>
                     </div>
 
@@ -271,7 +295,7 @@
                             Cancel
                         </button>
 
-                        <button type="submit"
+                        <button type="submit" @disabled(empty($finishedGoodsVariants))
                             class="rounded-xl bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-800">
                             Save Sale
                         </button>
@@ -287,23 +311,15 @@
     </div>
 
     <script>
-        function salesPage() {
+        function salesPage(initialSales, finishedGoodsVariants) {
             return {
                 search: '',
                 statusFilter: 'all',
                 showDetails: false,
-                showAddModal: false,
+                showAddModal: {{ $errors->any() ? 'true' : 'false' }},
                 selectedSale: null,
-                toast: '',
-                sales: [],
-
-                form: {
-                    customer: '',
-                    items: 1,
-                    amount: '',
-                    payment: '',
-                    status: 'pending'
-                },
+                sales: initialSales,
+                finishedGoodsVariants,
 
                 get filteredSales() {
                     return this.sales.filter(sale => {
@@ -345,56 +361,8 @@
                 },
 
                 openAddModal() {
-                    this.form = {
-                        customer: '',
-                        items: 1,
-                        amount: '',
-                        payment: '',
-                        status: 'pending'
-                    };
-
                     this.showAddModal = true;
                 },
-
-                addSale() {
-                    const amount = Number(this.form.amount);
-
-                    if (
-                        !this.form.customer.trim() ||
-                        !Number.isFinite(amount) ||
-                        amount <= 0 ||
-                        !Number.isInteger(Number(this.form.items)) ||
-                        Number(this.form.items) < 1 ||
-                        !this.form.payment
-                    ) {
-                        this.showToast('Please enter valid sale information.');
-                        return;
-                    }
-
-                    const nextId = Math.max(0, ...this.sales.map(sale => sale.id)) + 1;
-
-                    this.sales.unshift({
-                        id: nextId,
-                        saleNumber: 'SAL-2026-' + String(nextId).padStart(3, '0'),
-                        customer: this.form.customer.trim(),
-                        date: new Date().toISOString().slice(0, 10),
-                        items: Number(this.form.items),
-                        amount: amount,
-                        payment: this.form.payment,
-                        status: this.form.status
-                    });
-
-                    this.showAddModal = false;
-                    this.showToast('Sale record added successfully.');
-                },
-
-                showToast(message) {
-                    this.toast = message;
-
-                    setTimeout(() => {
-                        this.toast = '';
-                    }, 3000);
-                }
             };
         }
     </script>

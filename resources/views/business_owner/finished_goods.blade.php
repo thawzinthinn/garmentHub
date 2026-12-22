@@ -5,7 +5,7 @@
 @section('content')
     @php
         $finishedGoods = collect($finishedGoods ?? []);
-        $acceptedQuantity = $finishedGoods->where('status', 'accepted')->sum('quantity');
+        $availableQuantity = $availableFinishedGoodsStock ?? 0;
         $pendingTransfers = $finishedGoods->where('status', 'pending')->count();
         $totalQuantity = $finishedGoods->sum('quantity');
     @endphp
@@ -20,14 +20,14 @@
             <article class="rounded-2xl border border-emerald-100 bg-emerald-50/70 p-5 shadow-sm transition-shadow hover:shadow-md">
                 <div class="flex items-start justify-between gap-4">
                     <div>
-                        <p class="text-sm font-medium text-emerald-800">Accepted units</p>
-                        <p class="mt-2 text-3xl font-bold tabular-nums text-emerald-950">{{ number_format($acceptedQuantity) }} <span class="text-sm font-medium">pieces</span></p>
+                        <p class="text-sm font-medium text-emerald-800">Available stock</p>
+                        <p class="mt-2 text-3xl font-bold tabular-nums text-emerald-950">{{ number_format($availableQuantity, 3) }} <span class="text-sm font-medium">pieces</span></p>
                     </div>
                     <span class="rounded-xl bg-white/80 p-2.5 text-emerald-700">
                         <x-icon name="check-circle" class="h-5 w-5" />
                     </span>
                 </div>
-                <p class="mt-1 text-xs text-emerald-800">Accepted into your finished goods inventory.</p>
+                <p class="mt-1 text-xs text-emerald-800">Accepted production less recorded sales.</p>
             </article>
             <article class="rounded-2xl border border-amber-100 bg-amber-50/70 p-5 shadow-sm transition-shadow hover:shadow-md">
                 <div class="flex items-start justify-between gap-4">

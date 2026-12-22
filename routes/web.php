@@ -38,6 +38,7 @@ use App\Http\Controllers\Web\GoodsReceiptReportController;
 use App\Http\Controllers\Web\RawMaterialController;
 use App\Http\Controllers\Web\LowStockMaterialRequestController;
 use App\Http\Controllers\Web\FinishedGoodsController;
+use App\Http\Controllers\Web\SalesRecordController;
 use App\Http\Controllers\Web\WageLedgerController;
 use App\Support\AdminDashboardAccess;
 use Illuminate\Http\Request;
@@ -516,6 +517,10 @@ Route::middleware(['auth', 'resolve.role.dashboard', 'share.active.role'])
             ->whereNumber('requestId')->middleware('can:view inventory')->name('low-stock-alerts.marketplace');
         Route::get('/finished-goods', [FinishedGoodsController::class, 'index'])
             ->name('finished-goods.index');
+        Route::get('/sales', [SalesRecordController::class, 'salesIndex'])
+            ->name('sales.index');
+        Route::post('/sales', [SalesRecordController::class, 'storeSale'])
+            ->name('sales.store');
         Route::get('/finished-goods/products/{productKey}', [FinishedGoodsController::class, 'productHistory'])
             ->name('finished-goods.product-history');
         Route::post('/finished-goods/{plan}/transfer', [FinishedGoodsController::class, 'transfer'])
