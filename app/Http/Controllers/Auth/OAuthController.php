@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\Role;
 use App\Models\User;
+use App\Services\AccessRequests;
 use App\Support\AdminDashboardAccess;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -17,6 +18,11 @@ use Throwable;
 
 class OAuthController extends Controller
 {
+    public function __construct(private readonly AccessRequests $accessRequests)
+    {
+        parent::__construct($accessRequests);
+    }
+
     // -------------------
     // Google OAuth
     // -------------------
@@ -25,7 +31,19 @@ class OAuthController extends Controller
         if ($request->filled('account_type')) {
             $data = validator($request->query(), [
                 'account_type' => ['required', Rule::in(['business_owner', 'supplier', 'employee'])],
-                'business_owner_id' => ['nullable', 'integer', Rule::exists('users', 'id')->where('account_type', 'business_owner')],
+                'business_owner_id' => [
+                    'required_if:account_type,employee',
+                    'nullable',
+                    'integer',
+                    Rule::exists('users', 'id')->where(function ($query): void {
+                        $query->where('account_type', 'business_owner')
+                            ->orWhereIn('id', DB::table('model_has_roles as assignments')
+                                ->join('roles', 'roles.id', '=', 'assignments.role_id')
+                                ->where('assignments.model_type', User::class)
+                                ->where('roles.name', 'business_owner')
+                                ->select('assignments.model_id'));
+                    }),
+                ],
             ])->validate();
             $request->session()->put('oauth_registration', $data);
         }
@@ -128,6 +146,13 @@ class OAuthController extends Controller
 
                 if ($role) {
                     $newUser->assignRole($role);
+                }
+
+                if ($registration['account_type'] === 'employee') {
+                    $this->accessRequests->requestToJoin(
+                        (int) $newUser->getKey(),
+                        (int) ($registration['business_owner_id'] ?? 0)
+                    );
                 }
 
                 return $newUser;

@@ -44,7 +44,7 @@ class DashboardController
                 return view('dashboards.employee-pending', [
                     'employeeApprovalPending' => true,
                     'employeeApprovalStatus' => $employeeAccessStatus,
-                    'employeeAvailableBusinessOwners' => in_array($employeeAccessStatus, ['rejected', 'removed'], true)
+                    'employeeAvailableBusinessOwners' => in_array($employeeAccessStatus, ['not_requested', 'rejected', 'removed'], true)
                         ? $this->accessRequests->availableBusinessOwnersForEmployee((int) $user->getKey())
                         : [],
                 ]);

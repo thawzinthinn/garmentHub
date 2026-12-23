@@ -47,6 +47,10 @@ class DashboardRepository
             ->orderByDesc('requests.id')
             ->value('statuses.key');
 
+        if ($latestRequestStatus === null) {
+            return 'not_requested';
+        }
+
         if ($latestRequestStatus === 'rejected') {
             $latestRequestReason = DB::table('business_access_requests as requests')
                 ->join('master_data_items as statuses', 'statuses.id', '=', 'requests.request_status_id')

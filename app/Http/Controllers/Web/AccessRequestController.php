@@ -8,12 +8,29 @@ use App\Services\DashboardService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class AccessRequestController extends Controller
 {
     public function __construct(AccessRequests $requests)
     {
         parent::__construct($requests);
+    }
+
+    /**
+     * Join requests are stored against the owner account, so render them from
+     * the owner-scoped request query instead of the generic cached resource
+     * listing used by Controller::index().
+     */
+    public function index(): View
+    {
+        $modelClass = $this->service->getModelInstance()::class;
+        $this->authorize('viewAny', $modelClass);
+
+        return view($this->getBladePath(), [
+            'accessRequests' => $this->service->getIndexData()['accessRequests'],
+            'roleSlug' => (string) request()->route('roleSlug'),
+        ]);
     }
 
     public function review(Request $request, string $roleSlug, int $accessRequest): JsonResponse
@@ -38,7 +55,7 @@ class AccessRequestController extends Controller
 
         abort_unless($user->account_type === 'employee', 403);
         abort_unless(
-            in_array(app(DashboardService::class)->employeeBusinessAccessStatus($userId), ['rejected', 'removed'], true),
+            in_array(app(DashboardService::class)->employeeBusinessAccessStatus($userId), ['not_requested', 'rejected', 'removed'], true),
             403
         );
 

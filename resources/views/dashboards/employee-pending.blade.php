@@ -2,6 +2,7 @@
 
 @php($employeeAccessRemoved = ($employeeApprovalStatus ?? 'pending') === 'removed')
 @php($employeeRequestRejected = ($employeeApprovalStatus ?? 'pending') === 'rejected')
+@php($employeeRequestMissing = ($employeeApprovalStatus ?? 'pending') === 'not_requested')
 
 @section('title', $employeeAccessRemoved ? __('Business access removed') : ($employeeRequestRejected ? __('Join request not approved') : __('Employee Dashboard')))
 @section('description', $employeeAccessRemoved ? __('Your access to this business was removed.') : ($employeeRequestRejected ? __('Your employee join request was not approved.') : __('Your employee dashboard will be available after approval.')))
@@ -23,14 +24,16 @@
                 @endif
             </div>
             <h1 class="mt-5 text-xl font-bold text-slate-900">
-                {{ $employeeAccessRemoved ? __('Your business access was removed') : ($employeeRequestRejected ? __('Your join request was not approved') : __('Waiting for business owner approval')) }}
+                {{ $employeeAccessRemoved ? __('Your business access was removed') : ($employeeRequestRejected ? __('Your join request was not approved') : ($employeeRequestMissing ? __('Choose a business owner to request access') : __('Waiting for business owner approval'))) }}
             </h1>
             <p class="mt-2 text-sm leading-6 text-slate-500">
                 {{ $employeeAccessRemoved
                     ? __('Sorry, the business owner removed your access. Your employee dashboard is no longer available. Contact the business owner for more information.')
                     : ($employeeRequestRejected
                     ? __('Sorry, the business owner did not approve your join request. Contact them for more information.')
-                    : __('Your employee dashboard will be available after the business owner approves your join request.')) }}
+                    : ($employeeRequestMissing
+                        ? __('Select the business owner you want to work for. Your dashboard will be available after they approve your request.')
+                        : __('Your employee dashboard will be available after the business owner approves your join request.'))) }}
             </p>
 
             @if (session('status'))
@@ -45,7 +48,7 @@
                 </p>
             @endif
 
-            @if ($employeeRequestRejected || $employeeAccessRemoved)
+            @if ($employeeRequestMissing || $employeeRequestRejected || $employeeAccessRemoved)
                 <div class="mt-8 border-t border-slate-200 pt-6 text-left">
                     <h2 class="text-lg font-semibold text-slate-900">{{ __('Request to join another business') }}</h2>
                     <p class="mt-1 text-sm leading-6 text-slate-500">

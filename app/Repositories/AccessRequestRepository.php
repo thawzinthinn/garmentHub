@@ -180,17 +180,48 @@ class AccessRequestRepository extends BaseRepository implements AccessRequestInt
 
         abort_unless($roleId && $pendingStatusId && $requestTypeId, 500, 'Employee access request data is not configured.');
 
-        DB::table('business_access_requests')->insert([
-            'business_id' => $businessId,
-            'business_owner_id' => $businessOwnerId,
-            'user_id' => $userId,
-            'request_type_id' => $requestTypeId,
-            'requested_business_role_id' => $roleId,
-            'request_reason' => 'Employee registration request.',
-            'request_status_id' => $pendingStatusId,
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
+        DB::transaction(function () use (
+            $businessId,
+            $businessOwnerId,
+            $userId,
+            $requestTypeId,
+            $roleId,
+            $pendingStatusId
+        ): void {
+            $createdAt = now();
+            $requestId = DB::table('business_access_requests')->insertGetId([
+                'business_id' => $businessId,
+                'business_owner_id' => $businessOwnerId,
+                'user_id' => $userId,
+                'request_type_id' => $requestTypeId,
+                'requested_business_role_id' => $roleId,
+                'request_reason' => 'Employee registration request.',
+                'request_status_id' => $pendingStatusId,
+                'created_at' => $createdAt,
+                'updated_at' => $createdAt,
+            ]);
+
+            $employee = DB::table('users')
+                ->where('id', $userId)
+                ->first(['first_name', 'middle_name', 'last_name']);
+            abort_unless($employee !== null, 500, 'The employee account is not available.');
+
+            $employeeName = trim(implode(' ', array_filter([
+                $employee->first_name,
+                $employee->middle_name,
+                $employee->last_name,
+            ]))) ?: 'An employee';
+
+            DB::table('notifications')->insert([
+                'user_id' => $businessOwnerId,
+                'notification_type_id' => $pendingStatusId,
+                'title' => 'Employee join request',
+                'message' => $employeeName.' requested to join your business as employer.',
+                'related_type' => 'business_employee_join_request',
+                'related_id' => $requestId,
+                'created_at' => $createdAt,
+            ]);
+        });
     }
 
     public function reviewRequest(int $requestId, int $ownerUserId, string $decision): array
